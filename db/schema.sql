@@ -215,3 +215,7 @@ CREATE TABLE IF NOT EXISTS transfer_claims (
   decided_at  timestamptz
 );
 CREATE UNIQUE INDEX IF NOT EXISTS transfer_claims_one_pending ON transfer_claims (user_id) WHERE status = 'pending';
+-- The Approve / Reject links in the owner's email: only the SHA-256 of the link's secret is stored.
+-- A link works while the claim is still pending and not past link_expires_at, so each one works once.
+ALTER TABLE transfer_claims ADD COLUMN IF NOT EXISTS link_token_hash text UNIQUE;
+ALTER TABLE transfer_claims ADD COLUMN IF NOT EXISTS link_expires_at timestamptz;

@@ -5,7 +5,8 @@ import { pool } from "../db/pool.js";
 import { buildDictionary, buildGrammar, buildQuestions, buildStats } from "./content.js";
 import { explain, NotConfiguredError } from "./explain.js";
 import { analyticsPages } from "./analytics.js";
-import { loadUser, authRouter, kofiWebhook, gateApi, gatePages, requireJson, paymentRequired } from "./auth.js";
+import { mailEnabled, appUrl } from "./mail.js";
+import { loadUser, authRouter, adminLinkRouter, kofiWebhook, gateApi, gatePages, requireJson, paymentRequired } from "./auth.js";
 
 const app = express();
 if (process.env.TRUST_PROXY) app.set("trust proxy", Number(process.env.TRUST_PROXY) || process.env.TRUST_PROXY);
@@ -17,6 +18,7 @@ app.use(loadUser);   // req.user when a session cookie is valid
 // Accounts, the Ko-fi webhook, the home page numbers and the health check work without signing in.
 app.post("/api/kofi/webhook", kofiWebhook);
 app.use("/api/auth", authRouter);
+app.use("/admin", adminLinkRouter);   // Approve / Reject links in the owner's payment emails (secret link, no sign-in)
 app.get("/api/health", async (req, res) => {
   try { await pool.query("SELECT 1"); res.json({ ok: true }); }
   catch (e) { res.status(503).json({ ok: false, error: e.message }); }
@@ -158,5 +160,6 @@ app.listen(port, () => {
   console.log(paymentRequired()
     ? `Access: sign-in + ${process.env.PAYMENT_AMOUNT || "1.00"} ${process.env.PAYMENT_CURRENCY || "USD"} Ko-fi payment required${process.env.KOFI_VERIFICATION_TOKEN ? "" : " (KOFI_VERIFICATION_TOKEN not set: payments can't be confirmed automatically)"}`
     : "Access: sign-in required, payment not required (REQUIRE_PAYMENT=false)");
+  console.log(mailEnabled() ? `Owner emails: on (to ${process.env.ADMIN_EMAIL}, links point to ${appUrl()})` : "Owner emails: off (set RESEND_API_KEY and ADMIN_EMAIL to get an email with Approve / Reject buttons for each Toss/Raast payment)");
   console.log(process.env.UMAMI_WEBSITE_ID && process.env.UMAMI_SCRIPT_URL ? "Visitor analytics: on (Umami)" : "Visitor analytics: off (set UMAMI_WEBSITE_ID and UMAMI_SCRIPT_URL in .env to turn on)");
 });

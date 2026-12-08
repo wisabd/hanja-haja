@@ -41,6 +41,12 @@ services:
         sync: false
       - key: RAAST_AMOUNT_PKR
         value: "300"
+      - key: RESEND_API_KEY        # optional (README 9f): email you each Toss/Raast claim with Approve / Reject buttons
+        sync: false
+      - key: ADMIN_EMAIL           # where those emails go; on Resend's free plan, the address you signed up to Resend with
+        sync: false
+      - key: ADMIN_TIMEZONE
+        value: Asia/Karachi
       - key: ANTHROPIC_API_KEY     # optional, turns on "Explain my mistake"
         sync: false
       - key: UMAMI_WEBSITE_ID      # optional visitor analytics
