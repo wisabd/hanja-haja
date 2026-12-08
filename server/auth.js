@@ -5,6 +5,7 @@ import crypto from "node:crypto";
 import { promisify } from "node:util";
 import express from "express";
 import { pool } from "../db/pool.js";
+import { notifyOwner, transferClaimMail, kofiMail, mailEnabled, linkDays, confirmPage, messagePage } from "./mail.js";
 
 const scrypt = promisify(crypto.scrypt);
 const COOKIE = "hh_session";
@@ -219,14 +220,80 @@ authRouter.post("/transfer-sent", async (req, res, next) => {
   if (!loginLimit(`transfer|${req.user.id}`)) return res.status(429).json({ error: "Too many attempts. Try again later." });
   try {
     const name = String(req.body?.senderName || req.user.pay_code).trim().slice(0, 60);
-    await pool.query(`INSERT INTO transfer_claims (user_id, method, sender_name) VALUES ($1, $2, $3)
-      ON CONFLICT (user_id) WHERE status = 'pending' DO UPDATE SET method = $2, sender_name = $3, created_at = now()`, [req.user.id, method, name]);
+    // a fresh secret for the email's Approve / Reject links; pressing "I've sent it" again replaces the old one
+    const token = crypto.randomBytes(32).toString("base64url");
+    const { rows: [claim] } = await pool.query(`INSERT INTO transfer_claims (user_id, method, sender_name, link_token_hash, link_expires_at)
+      VALUES ($1, $2, $3, $4, now() + make_interval(days => $5))
+      ON CONFLICT (user_id) WHERE status = 'pending' DO UPDATE SET method = $2, sender_name = $3, created_at = now(), link_token_hash = $4, link_expires_at = now() + make_interval(days => $5)
+      RETURNING created_at`, [req.user.id, method, name, sha256(token), linkDays()]);
     console.log(`${TRANSFER_LABEL[method]} transfer reported by ${req.user.email} (sender "${name}", code ${req.user.pay_code}). Check your bank app, then: npm run admin -- approve ${req.user.email}`);
+    const pay = paymentInfo();
+    if (mailEnabled()) {
+      const m = transferClaimMail({ method: TRANSFER_LABEL[method], amount: method === "raast" ? `${pay.raast.amountPkr} PKR` : `${pay.toss.amountKrw} KRW`,
+        email: req.user.email, name: req.user.name, payCode: req.user.pay_code, senderName: name, createdAt: claim.created_at, token });
+      notifyOwner(m.subject, m.html, m.text);
+    }
     res.json({ ok: true });
   } catch (e) { next(e); }
 });
 
 // ------------------------------------------------------------- payments
+// Approve (opens the app right away) or reject a learner's pending Toss/Raast claim.
+// Used by the email links and by `npm run admin -- approve|reject`. Returns how many pending claims it decided.
+export async function decideTransfer(userId, approve) {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const { rowCount } = await client.query("UPDATE transfer_claims SET status = $1, decided_at = now(), link_token_hash = NULL WHERE user_id = $2 AND status = 'pending'",
+      [approve ? "approved" : "rejected", userId]);
+    if (approve) await client.query("UPDATE users SET paid_at = COALESCE(paid_at, now()) WHERE id = $1", [userId]);
+    await client.query("COMMIT");
+    return rowCount;
+  } catch (e) { await client.query("ROLLBACK").catch(() => {}); throw e; }
+  finally { client.release(); }
+}
+
+// The owner's email links: GET shows a confirm page (safe for mail scanners that open links), POST decides.
+const linkLimit = limiter(30, 15 * 60 * 1000);
+async function claimByLinkToken(token) {
+  if (!/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
+  const { rows: [c] } = await pool.query(`SELECT t.*, u.email, u.name, u.pay_code, u.paid_at FROM transfer_claims t JOIN users u ON u.id = t.user_id
+    WHERE t.link_token_hash = $1 AND t.status = 'pending' AND t.link_expires_at > now()`, [sha256(token)]);
+  return c || null;
+}
+const claimView = (c) => {
+  const pay = paymentInfo();
+  return { method: TRANSFER_LABEL[c.method] || c.method, amount: c.method === "raast" ? `${pay.raast?.amountPkr ?? process.env.RAAST_AMOUNT_PKR ?? 300} PKR` : `${pay.toss?.amountKrw ?? process.env.TOSS_AMOUNT_KRW ?? 1500} KRW`,
+    payCode: c.pay_code, senderName: c.sender_name, email: c.email, createdAt: c.created_at };
+};
+const GONE = "This link was already used, has expired, or was replaced by a newer email. Run `npm run admin -- pending` in Render's Shell to see what is still waiting.";
+export const adminLinkRouter = express.Router();
+adminLinkRouter.use((req, res, next) => {
+  res.set({ "Referrer-Policy": "no-referrer", "X-Robots-Tag": "noindex", "Cache-Control": "no-store", "X-Frame-Options": "DENY" });
+  if (!linkLimit(req.ip)) return res.status(429).type("html").send(messagePage("Too many tries", "Wait 15 minutes and try again."));
+  next();
+});
+adminLinkRouter.get("/transfer/:token", async (req, res, next) => {
+  try {
+    const c = await claimByLinkToken(req.params.token);
+    if (!c) return res.status(410).type("html").send(messagePage("Link no longer works", GONE));
+    res.type("html").send(confirmPage(claimView(c), ["approve", "reject"].includes(req.query.do) ? req.query.do : null));
+  } catch (e) { next(e); }
+});
+adminLinkRouter.post("/transfer/:token", express.urlencoded({ extended: false, limit: "2kb" }), async (req, res, next) => {
+  const action = req.body?.do;
+  if (action !== "approve" && action !== "reject") return res.status(400).type("html").send(messagePage("Choose approve or reject", "Go back and press one of the buttons."));
+  try {
+    const c = await claimByLinkToken(req.params.token);
+    if (!c) return res.status(410).type("html").send(messagePage("Link no longer works", GONE));
+    await decideTransfer(c.user_id, action === "approve");
+    console.log(`Email link: ${action === "approve" ? "approved" : "rejected"} the ${c.method} transfer from ${c.email}.`);
+    res.type("html").send(action === "approve"
+      ? messagePage("Approved", `${c.email} can use the app now. If their account page is open, it unlocks within a few seconds.`)
+      : messagePage("Rejected", `${c.email} sees a note to contact you. If they send it again later, you get a new email.`));
+  } catch (e) { next(e); }
+});
+
 export const qualifies = (p) =>
   String(p.currency).toUpperCase() === paymentInfo().currency.toUpperCase() && Number(p.amount) + 1e-9 >= Number(paymentInfo().amount);
 
@@ -261,6 +328,11 @@ export const kofiWebhook = [express.urlencoded({ extended: false, limit: "50kb" 
       let { rows: [u] } = code ? await pool.query("SELECT id FROM users WHERE pay_code = $1", [code]) : { rows: [] };
       if (!u && d.email) ({ rows: [u] } = await pool.query("SELECT id FROM users WHERE email = $1", [String(d.email).toLowerCase()]));
       if (u && qualifies(p)) await matchPayment(d.kofi_transaction_id, u.id);
+      if (mailEnabled() && process.env.NOTIFY_KOFI !== "false") {
+        const { rows: [acct] } = u && qualifies(p) ? await pool.query("SELECT email FROM users WHERE id = $1", [u.id]) : { rows: [] };
+        const m = kofiMail({ amount: d.amount, currency: d.currency, email: d.email, fromName: d.from_name, message: d.message, unlocked: !!acct, accountEmail: acct?.email });
+        notifyOwner(m.subject, m.html, m.text);
+      }
       console.log(`Ko-fi ${d.type} ${d.amount} ${d.currency}: ${u && qualifies(p) ? "unlocked an account" : "saved, not matched to an account yet"}`);
     }
     res.status(200).end();   // Ko-fi retries on anything but 200

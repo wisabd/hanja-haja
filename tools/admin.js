@@ -9,7 +9,7 @@
 //   npm run admin -- reject  someone@example.com     no such transfer arrived
 import crypto from "node:crypto";
 import { pool } from "../db/pool.js";
-import { hashPassword } from "../server/auth.js";
+import { hashPassword, decideTransfer } from "../server/auth.js";
 
 const [cmd, a, b] = process.argv.slice(2);
 const user = async (email) => {
@@ -40,8 +40,7 @@ try {
     if (!rows.length) console.log("No transfers waiting."); else console.table(rows);
   } else if (cmd === "approve" || cmd === "reject") {
     const u = await user(a);
-    const { rowCount } = await pool.query("UPDATE transfer_claims SET status = $1, decided_at = now() WHERE user_id = $2 AND status = 'pending'", [cmd === "approve" ? "approved" : "rejected", u.id]);
-    if (cmd === "approve") await pool.query("UPDATE users SET paid_at = COALESCE(paid_at, now()) WHERE id = $1", [u.id]);
+    const rowCount = await decideTransfer(u.id, cmd === "approve");
     console.log(cmd === "approve" ? `Opened the app for ${u.email}.` : rowCount ? `Rejected the transfer claim from ${u.email}. They see a note to contact you.` : `${u.email} has no pending transfer.`);
   } else console.log("Commands: grant <email> | revoke <email> | password <email> | unmatched | link <transaction_id> <email> | pending | approve <email> | reject <email>");
 } catch (e) { console.error(e.message); process.exitCode = 1; }

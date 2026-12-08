@@ -26,6 +26,7 @@ TOPIK vocabulary by Hanja root, TOPIK I and II grammar, and TOPIK II past-paper 
 9c. [Practice sets (new questions in the TOPIK II format)](#9c-practice-sets-new-questions-in-the-topik-ii-format)
 9d. [See who visits the app with Umami (optional)](#9d-see-who-visits-the-app-with-umami-optional)
 9e. [Accounts and the $1 payment (Ko-fi, Toss, Raast)](#9e-accounts-and-the-1-payment-ko-fi-toss-raast)
+9f. [Email me to approve Toss / Raast payments (optional)](#9f-email-me-to-approve-toss--raast-payments-optional)
 10. [Every day after that](#10-every-day-after-that)
 11. [All the scripts](#11-all-the-scripts)
 12. [Changing the content (Excel → database)](#12-changing-the-content-excel--database)
@@ -436,13 +437,39 @@ npm run admin -- approve someone@example.com      # you found their Toss/Raast t
 npm run admin -- reject someone@example.com       # no transfer arrived: they're asked to check and resend
 ```
 
-There is no email sending, so "forgot password" is the `password` command above: the learner contacts you and you give them the temporary password.
+The app only emails you, the owner (section 9f), never learners, so "forgot password" is the `password` command above: the learner contacts you and you give them the temporary password.
 
 ### Costs
 
 On Ko-fi Free, Ko-fi takes 0% of one-off donations; PayPal still charges its usual fee (about 3% + 30¢, more for cross-border payments). On a $1 payment that leaves roughly 60–67¢. Check Ko-fi's and PayPal's current fee pages.
 
 ---
+
+## 9f. Email me to approve Toss / Raast payments (optional)
+
+With this on, every time a learner presses **I've sent it** for Toss or Raast you get an email with the method, amount, their `HH-` code, the sender name they gave, their account email and the time. It has two buttons:
+
+- **✓ I received it: open the app** — opens a page in your browser; press **Yes, I received it** and that learner's account opens at once (their account page unlocks within a few seconds, no restart).
+- **✗ Not received: reject** — same, but they see a note asking them to check and contact you.
+
+You also get a short FYI email for every Ko-fi payment (those unlock by themselves). Set `NOTIFY_KOFI=false` to stop those.
+
+Safety: each email's links carry a long random secret (only its SHA-256 is stored), work **once**, expire after `ADMIN_LINK_DAYS` (default 14) days, and stop working when the claim is decided some other way (for example with `npm run admin -- approve`). Opening a link never changes anything by itself; only pressing the button on the page does, so email virus scanners that open links can't approve anyone. Don't forward these emails: anyone holding a link can press the button.
+
+Emails are sent with **Resend** (<https://resend.com>), free for up to 100 emails a day / 3,000 a month, over HTTPS (works on Render).
+
+1. Sign up at <https://resend.com/signup> **with the same email address you want the alerts sent to**. On the free plan without your own domain, Resend only delivers to the address you signed up with, which is exactly what this needs.
+2. In Resend open **API Keys → Create API Key**, permission **Sending access**, and copy the key (starts with `re_`).
+3. In `.env` (or Render → your service → **Environment**):
+   ```
+   RESEND_API_KEY=re_...
+   ADMIN_EMAIL=you@example.com
+   ```
+   Optional: `ADMIN_TIMEZONE` (default `Asia/Karachi`, the time shown in the email), `APP_URL` (the address the buttons open; on Render it is filled in automatically, locally it is `http://localhost:3000`), `MAIL_FROM` (only if you verified your own domain in Resend, e.g. `한자하자 <pay@yourdomain.com>`), `ADMIN_EMAIL` can hold several addresses separated by commas once you have your own domain.
+4. Restart. The start-up log shows `Owner emails: on (to you@example.com ...)`.
+5. Test: sign up a test account, open the Raast or Toss tab, press **I've sent it**. The email arrives in a few seconds (check Spam the first time and mark it "Not spam"). If nothing comes, Render's **Logs** show `Owner email failed (...)` with Resend's reason.
+
+The `npm run admin -- pending|approve|reject` commands keep working alongside the emails.
 
 ## 10. Every day after that
 
@@ -586,7 +613,8 @@ hanja-roots-app/
 │  ├─ content.js         builds the API responses from the database
 │  ├─ explain.js         "Explain my mistake": retrieval + Claude call + cache
 │  ├─ auth.js            accounts, sessions, Ko-fi webhook, the $1 access gate (section 9e)
-│  └─ analytics.js       adds the Umami visitor script to pages (section 9d)
+│  ├─ analytics.js       adds the Umami visitor script to pages (section 9d)
+│  └─ mail.js            owner emails with Approve / Reject buttons, via Resend (section 9f)
 ├─ public/               the website
 │  ├─ index.html         home page (open to everyone)
 │  ├─ account.html       sign in / create account / pay $1 / change password
@@ -611,7 +639,7 @@ See `db/schema.sql` for every column.
 - **Grammar:** `grammar_patterns` (324), `grammar_examples`.
 - **Practice:** `exam_questions` (832 official questions with the official answer key and model answers for writing, plus practice-set questions with `source = 'practice'`, a listening `script` and a short `rationale`).
 - **Progress:** `learners` (one per account, `user_id`), `grammar_learned`, `question_attempts`.
-- **Accounts:** `users` (email, scrypt password hash, `pay_code`, `paid_at`), `sessions` (hashed session tokens), `payments` (every Ko-fi payment the webhook reported, and which account it unlocked), `transfer_claims` (Toss and Raast transfers learners reported, and whether you approved them).
+- **Accounts:** `users` (email, scrypt password hash, `pay_code`, `paid_at`), `sessions` (hashed session tokens), `payments` (every Ko-fi payment the webhook reported, and which account it unlocked), `transfer_claims` (Toss and Raast transfers learners reported, whether you approved them, and the hashed secret of the email's Approve / Reject link).
 - **Explanations:** `explanations` (one saved AI explanation per question + wrong option, with the grammar and words it was given).
 
 Each account has one learner row, and its progress is saved in Postgres. Pages also keep a local copy, so they still work if the server is down. Progress a browser made before its owner signed up is moved into the new account.
@@ -636,7 +664,9 @@ POST /api/auth/login                        { email, password }
 POST /api/auth/logout
 POST /api/auth/password                     { current, next }
 POST /api/auth/claim                        { transactionId }  link a Ko-fi payment to the signed-in account
-POST /api/auth/transfer-sent                "I've sent it" for a bank transfer, body { method: "toss"|"raast", senderName? } (404 when that method is off)
+POST /api/auth/transfer-sent                "I've sent it" for a bank transfer, body { method: "toss"|"raast", senderName? } (404 when that method is off); emails the owner when 9f is on
+GET  /admin/transfer/:token?do=approve|reject   confirm page from the owner's email (changes nothing)
+POST /admin/transfer/:token                 form field do=approve|reject: decides the claim; link works once
 POST /api/kofi/webhook                      Ko-fi only (form field data=JSON, checked by verification_token)
 
 GET  /api/roots                             all roots with their word lists
@@ -688,6 +718,7 @@ You don't need to create tables in Neon: the app does it when it starts.
    - `KOFI_PAGE_URL`: your Ko-fi page, e.g. `https://ko-fi.com/yourname`.
    - `KOFI_VERIFICATION_TOKEN`: from <https://ko-fi.com/manage/webhooks> (see step 3; you can add it later).
    - Leave `TOSS_ID_URL`, `RAAST_ID`, `RAAST_NAME`, `ANTHROPIC_API_KEY`, `UMAMI_WEBSITE_ID`, `UMAMI_SCRIPT_URL` empty unless you use them.
+   - For payment emails with Approve / Reject buttons, fill `RESEND_API_KEY` and `ADMIN_EMAIL` (section 9f).
 4. Add a payment card on Render when it asks (Starter is $7/month, charged by the second it runs).
 5. Wait for the first deploy (3–6 minutes: installing, loading the content into Neon, starting). The log ends with `Let's Learn Hanja is running`. Your address is shown at the top, like `https://hanja-haja.onrender.com`.
 
