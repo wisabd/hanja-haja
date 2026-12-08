@@ -5,15 +5,17 @@
   "description": "한자하자 Let's Learn Hanja — TOPIK vocabulary by Hanja root, grammar and past-paper practice, backed by Postgres",
   "type": "module",
   "scripts": {
-    "start": "node server/index.js",
+    "start": "node db/prepare.js && node server/index.js",
     "dev": "node --watch server/index.js",
     "db:schema": "node db/migrate.js",
     "db:seed": "node db/seed.js",
     "db:setup": "node db/migrate.js && node db/seed.js",
-    "admin": "node tools/admin.js"
+    "admin": "node tools/admin.js",
+    "start:server": "node server/index.js",
+    "db:prepare": "node db/prepare.js"
   },
   "engines": {
-    "node": ">=20"
+    "node": "22.x"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",

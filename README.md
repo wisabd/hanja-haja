@@ -646,7 +646,8 @@ The app runs on **Render** (the Node server, $7/month "Starter" plan, never slee
 
 The repository already has everything Render needs:
 
-- `render.yaml` describes the web service: build `npm ci && npm run db:setup` (creates or updates the tables and loads the content; learner accounts, payments and progress are kept), start `npm start`, health check `/api/health`, region Singapore.
+- `npm start` first runs `db/prepare.js`: it creates or updates the tables, and loads the content from `seed/` when the database is empty or `seed/` changed since the last load (learner accounts, payments and progress are kept). So a plain Render Web Service with build `npm install` and start `npm start` works; nothing else to run.
+- `render.yaml` describes the same web service for Render's Blueprint option: build `npm ci`, start `npm start`, health check `/api/health`, region Singapore.
 - `.gitignore` keeps `.env` and `node_modules/` out of GitHub. **Never put keys, tokens or passwords in the repository.** They go in Render's Environment page.
 
 ### Step 1. Neon (the database)
@@ -657,7 +658,7 @@ The repository already has everything Render needs:
    `postgresql://neondb_owner:...@ep-xxxx.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require`.
    Keep it private: it contains the database password.
 
-You don't need to create tables in Neon: Render does it on every deploy.
+You don't need to create tables in Neon: the app does it when it starts.
 
 ### Step 2. Render (the web server)
 

@@ -7,7 +7,8 @@ services:
     runtime: node
     plan: starter            # $7/month, never sleeps. Use "free" to try it out (sleeps after 15 idle minutes).
     region: singapore        # closest Render region to Pakistan and Korea; pick the same region in Neon
-    buildCommand: npm ci && npm run db:setup   # creates/updates tables and loads content (learner data is kept)
+    buildCommand: npm ci
+    # npm start first creates/updates the tables and reloads content when seed/ changed (learner data is kept)
     startCommand: npm start
     healthCheckPath: /api/health
     autoDeploy: true
