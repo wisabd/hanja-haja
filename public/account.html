@@ -83,7 +83,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset
 <ol class="steps">
 <li><b>Copy your code</b><div class="code"><b id="code">HH-······</b><button type="button" id="copy">Copy</button></div></li>
 <li><b>Pay</b>
-<div class="tabs" id="methods" role="tablist" hidden style="margin:10px 0 4px"><button type="button" role="tab" id="mKofi" aria-selected="true">Card / PayPal</button><button type="button" role="tab" id="mToss" aria-selected="false">Toss 토스 (Korea)</button></div>
+<div class="tabs" id="methods" role="tablist" hidden style="margin:10px 0 4px"><button type="button" role="tab" id="mKofi" aria-selected="true">Card / PayPal</button><button type="button" role="tab" id="mToss" aria-selected="false" hidden>Toss 토스 (Korea)</button><button type="button" role="tab" id="mRaast" aria-selected="false" hidden>Raast (Pakistan)</button></div>
 <div id="payKofi">
 <p style="margin:6px 0 0">Pay <span id="amt2">$1</span> on Ko-fi and paste the code into the message box. You can tick "make this message private".</p>
 <a class="btn" id="kofi" href="#" target="_blank" rel="noopener">Open Ko-fi ↗</a>
@@ -92,9 +92,19 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset
 <div id="payToss" hidden>
 <p style="margin:6px 0 0">Send <b id="krw">₩1,500</b> with Toss. When Toss asks for the sender name (보내는 분), type your code. 보내는 분 이름에 위 코드를 입력해 주세요.</p>
 <a class="btn" id="toss" href="#" target="_blank" rel="noopener" style="background:#0064FF">Open Toss ↗</a>
-<button type="button" class="btn out" id="sent">I've sent it 보냈어요</button>
-<p class="err" id="eSent" role="alert"></p>
+<button type="button" class="btn out sent" data-method="toss">I've sent it 보냈어요</button>
+<p class="err eSent" role="alert"></p>
 <p class="hint">Transfers are checked by hand, usually within a day. You can close this page; your account opens the next time you sign in.</p>
+</div>
+<div id="payRaast" hidden>
+<p style="margin:6px 0 0">Send <b id="pkr">Rs 300</b> by Raast from any Pakistani bank app, JazzCash or Easypaisa (Send money → Raast ID). 파키스탄 은행 앱, JazzCash, Easypaisa에서 라스트(Raast)로 보내 주세요.</p>
+<div class="code" style="margin-top:12px"><b id="raastId" style="font-size:19px;letter-spacing:.02em;word-break:break-all">03xx</b><button type="button" id="copyRaast">Copy</button></div>
+<p class="hint">Account name 예금주: <b id="raastName"></b>. Check that your app shows this name before you send.</p>
+<p style="margin:10px 0 0">Type your code in the note or remarks box (purpose/메모). 메모란에 위 코드를 입력해 주세요.</p>
+<label style="display:block;margin-top:14px"><span class="hint" style="display:block;margin:0 0 4px">Name on your account (helps find your transfer) 보내는 분 이름</span><input id="raastSender" maxlength="60" autocomplete="name"></label>
+<button type="button" class="btn out sent" data-method="raast">I've sent it 보냈어요</button>
+<p class="err eSent" role="alert"></p>
+<p class="hint">Raast is free and instant. Transfers are checked by hand, usually within a day. You can close this page; your account opens the next time you sign in.</p>
 </div>
 </li>
 </ol>
@@ -177,19 +187,22 @@ $("#fPw").onsubmit = async (e) => {
 };
 
 let method = "kofi";
+const METHODS = { kofi: ["#mKofi", "#payKofi"], toss: ["#mToss", "#payToss"], raast: ["#mRaast", "#payRaast"] };
+const LABEL = { toss: "Toss", raast: "Raast" };
 function setMethod(m) {
   method = m;
-  $("#mKofi").setAttribute("aria-selected", m === "kofi"); $("#mToss").setAttribute("aria-selected", m === "toss");
-  $("#payKofi").hidden = m !== "kofi"; $("#payToss").hidden = m !== "toss";
+  for (const [k, [tab, pane]] of Object.entries(METHODS)) { $(tab).setAttribute("aria-selected", k === m); $(pane).hidden = k !== m; }
 }
-$("#mKofi").onclick = () => setMethod("kofi");
-$("#mToss").onclick = () => setMethod("toss");
-$("#sent").onclick = async () => {
-  $("#eSent").textContent = "";
-  const r = await post("/api/auth/transfer-sent", {});
-  if (!r.ok) { $("#eSent").textContent = r.data.error || "Something went wrong. Try again."; return; }
+for (const k of Object.keys(METHODS)) $(METHODS[k][0]).onclick = () => setMethod(k);
+for (const b of document.querySelectorAll(".sent")) b.onclick = async () => {
+  const err = b.parentElement.querySelector(".eSent"); err.textContent = "";
+  const body = { method: b.dataset.method };
+  if (b.dataset.method === "raast") body.senderName = $("#raastSender").value.trim() || undefined;
+  const r = await post("/api/auth/transfer-sent", body);
+  if (!r.ok) { err.textContent = r.data.error || "Something went wrong. Try again."; return; }
   load();
 };
+$("#copyRaast").onclick = () => navigator.clipboard?.writeText($("#raastId").textContent).then(() => { $("#copyRaast").textContent = "Copied ✓"; setTimeout(() => ($("#copyRaast").textContent = "Copy"), 1500); });
 
 const money = (a, c) => c === "USD" ? `$${Number(a).toString()}` : `${a} ${c}`;
 
@@ -210,17 +223,22 @@ async function load() {
     const k = $("#kofi");
     if (me.payment.pageUrl) { k.href = me.payment.pageUrl; k.removeAttribute("aria-disabled"); }
     else { k.removeAttribute("href"); k.setAttribute("aria-disabled", "true"); k.textContent = "Ko-fi page not set up yet"; }
-    const t = me.payment.toss;
-    $("#methods").hidden = !t;
-    if (t) {
-      $("#toss").href = t.url; $("#krw").textContent = "₩" + t.amountKrw.toLocaleString("en-US");
-      if (u.transfer === "pending" && method === "kofi" && !load.once) setMethod("toss");
-    } else setMethod("kofi");
+    const t = me.payment.toss, ra = me.payment.raast;
+    $("#methods").hidden = !t && !ra; $("#mToss").hidden = !t; $("#mRaast").hidden = !ra;
+    if (t) { $("#toss").href = t.url; $("#krw").textContent = "₩" + t.amountKrw.toLocaleString("en-US"); }
+    if (ra) {
+      $("#raastId").textContent = ra.id; $("#raastName").textContent = ra.name;
+      $("#pkr").textContent = "Rs " + ra.amountPkr.toLocaleString("en-US");
+    }
+    if (!me.payment[method]) setMethod("kofi");
+    const tm = u.transferMethod;
+    if (u.transfer === "pending" && tm && me.payment[tm] && !load.once) setMethod(tm);
     load.once = true;
-    $("#waitText").textContent = u.transfer === "pending" ? "Toss transfer reported. Waiting for it to be confirmed…"
-      : u.transfer === "rejected" ? "Your Toss transfer couldn't be found. Check the amount and sender name, then press “I've sent it” again."
+    $("#waitText").textContent = u.transfer === "pending" ? `${LABEL[tm] || "Bank"} transfer reported. Waiting for it to be confirmed…`
+      : u.transfer === "rejected" ? `Your ${LABEL[tm] || "bank"} transfer couldn't be found. Check the amount and the code in the note, then press “I've sent it” again.`
       : "Waiting for your payment…";
-    $("#sent").textContent = u.transfer === "pending" ? "Sent ✓ (press again if you re-sent)" : "I've sent it 보냈어요";
+    for (const b of document.querySelectorAll(".sent"))
+      b.textContent = u.transfer === "pending" && tm === b.dataset.method ? "Sent ✓ (press again if you re-sent)" : "I've sent it 보냈어요";
     poll = setTimeout(load, 8000);
   }
   document.dispatchEvent(new Event("hh-auth"));
