@@ -35,6 +35,12 @@ services:
         sync: false
       - key: TOSS_AMOUNT_KRW
         value: "1500"
+      - key: RAAST_ID              # optional Raast tab (Pakistan): your Raast ID, the mobile number or IBAN linked to your account
+        sync: false
+      - key: RAAST_NAME            # account-holder name, as the sender's bank app shows it
+        sync: false
+      - key: RAAST_AMOUNT_PKR
+        value: "300"
       - key: ANTHROPIC_API_KEY     # optional, turns on "Explain my mistake"
         sync: false
       - key: UMAMI_WEBSITE_ID      # optional visitor analytics

@@ -203,13 +203,13 @@ CREATE INDEX IF NOT EXISTS payments_email_idx ON payments (lower(email)) WHERE u
 -- Each account has one learner row for its progress.
 ALTER TABLE learners ADD COLUMN IF NOT EXISTS user_id uuid UNIQUE REFERENCES users(id) ON DELETE CASCADE;
 
--- Bank-app transfers (Toss ID link). The learner presses "I've sent it"; you check your
+-- Bank-app transfers (Toss ID link in Korea, Raast in Pakistan). The learner presses "I've sent it"; you check your
 -- bank/Toss app and approve with `npm run admin -- approve <email>`.
 CREATE TABLE IF NOT EXISTS transfer_claims (
   id          serial PRIMARY KEY,
   user_id     uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  method      text NOT NULL DEFAULT 'toss',
-  sender_name text,                                  -- what they typed as the sender name (normally their HH- code)
+  method      text NOT NULL DEFAULT 'toss',               -- 'toss' or 'raast'
+  sender_name text,                                  -- sender name they gave (Toss: their HH- code; Raast: name on their account)
   status      text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','approved','rejected')),
   created_at  timestamptz NOT NULL DEFAULT now(),
   decided_at  timestamptz

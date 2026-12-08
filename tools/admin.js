@@ -4,7 +4,7 @@
 //   npm run admin -- password someone@example.com    set a new password (prints a temporary one)
 //   npm run admin -- unmatched                       Ko-fi payments not linked to any account
 //   npm run admin -- link <kofi_transaction_id> someone@example.com
-//   npm run admin -- pending                         Toss transfers learners say they sent
+//   npm run admin -- pending                         Toss/Raast transfers learners say they sent
 //   npm run admin -- approve someone@example.com     you found the transfer: open the app for them
 //   npm run admin -- reject  someone@example.com     no such transfer arrived
 import crypto from "node:crypto";
@@ -35,7 +35,7 @@ try {
     await pool.query("UPDATE users SET paid_at = COALESCE(paid_at, now()) WHERE id = $1", [u.id]);
     console.log(`Linked payment ${a} to ${u.email} and opened the app.`);
   } else if (cmd === "pending") {
-    const { rows } = await pool.query(`SELECT u.email, t.sender_name, t.method, t.created_at FROM transfer_claims t JOIN users u ON u.id = t.user_id
+    const { rows } = await pool.query(`SELECT u.email, u.pay_code, t.sender_name, t.method, t.created_at FROM transfer_claims t JOIN users u ON u.id = t.user_id
       WHERE t.status = 'pending' AND u.paid_at IS NULL ORDER BY t.created_at`);
     if (!rows.length) console.log("No transfers waiting."); else console.table(rows);
   } else if (cmd === "approve" || cmd === "reject") {

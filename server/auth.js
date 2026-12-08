@@ -72,7 +72,7 @@ const loginLimit = limiter(10, 15 * 60 * 1000);
 const signupLimit = limiter(20, 60 * 60 * 1000);
 
 export const publicUser = (u) => u && ({
-  email: u.email, name: u.name, payCode: u.pay_code, paid: !!u.paid_at, paidAt: u.paid_at, transfer: u.transfer_status || null,
+  email: u.email, name: u.name, payCode: u.pay_code, paid: !!u.paid_at, paidAt: u.paid_at, transfer: u.transfer_status || null, transferMethod: u.transfer_method || null,
   hasAccess: !paymentRequired() || !!u.paid_at, learnerId: u.learner_id,
 });
 
@@ -84,7 +84,8 @@ export async function loadUser(req, res, next) {
   try {
     const { rows: [u] } = await pool.query(
       `SELECT u.*, l.id AS learner_id,
-         (SELECT status FROM transfer_claims t WHERE t.user_id = u.id ORDER BY t.id DESC LIMIT 1) AS transfer_status
+         (SELECT status FROM transfer_claims t WHERE t.user_id = u.id ORDER BY t.id DESC LIMIT 1) AS transfer_status,
+         (SELECT method FROM transfer_claims t WHERE t.user_id = u.id ORDER BY t.id DESC LIMIT 1) AS transfer_method
        FROM sessions s JOIN users u ON u.id = s.user_id
        LEFT JOIN learners l ON l.user_id = u.id
        WHERE s.token_hash = $1 AND s.expires_at > now()`, [sha256(token)]);
@@ -113,6 +114,7 @@ authRouter.get("/me", (req, res) => {
 
 export function paymentInfo() {
   const toss = (process.env.TOSS_ID_URL || "").trim();
+  const raastId = (process.env.RAAST_ID || "").trim(), raastName = (process.env.RAAST_NAME || "").trim();
   return {
     provider: "ko-fi",
     pageUrl: process.env.KOFI_PAGE_URL || null,
@@ -120,6 +122,8 @@ export function paymentInfo() {
     currency: process.env.PAYMENT_CURRENCY || "USD",
     // Toss ID link (https://toss.me/yourid): off until TOSS_ID_URL is set
     toss: /^https:\/\/toss\.me\/[^\s]+$/.test(toss) ? { url: toss, amountKrw: Number(process.env.TOSS_AMOUNT_KRW) || 1500 } : null,
+    // Raast (Pakistan): off until both RAAST_ID (mobile number or IBAN) and RAAST_NAME are set
+    raast: raastId && raastName ? { id: raastId, name: raastName, amountPkr: Number(process.env.RAAST_AMOUNT_PKR) || 300 } : null,
   };
 }
 
@@ -205,17 +209,19 @@ authRouter.post("/claim", async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-// body: { senderName? } — "I've sent it" after a Toss transfer; you approve it from the command line
+// body: { method: "toss" | "raast", senderName? } — "I've sent it" after a bank-app transfer; you approve it from the command line
+const TRANSFER_LABEL = { toss: "Toss", raast: "Raast" };
 authRouter.post("/transfer-sent", async (req, res, next) => {
   if (!req.user) return res.status(401).json({ error: "Sign in first." });
-  if (!paymentInfo().toss) return res.status(404).json({ error: "Toss payments aren't open yet." });
+  const method = req.body?.method === "raast" ? "raast" : "toss";
+  if (!paymentInfo()[method]) return res.status(404).json({ error: `${TRANSFER_LABEL[method]} payments aren't open yet.` });
   if (req.user.paid_at) return res.json({ ok: true });
   if (!loginLimit(`transfer|${req.user.id}`)) return res.status(429).json({ error: "Too many attempts. Try again later." });
   try {
-    const name = String(req.body?.senderName || req.user.pay_code).trim().slice(0, 40);
-    await pool.query(`INSERT INTO transfer_claims (user_id, method, sender_name) VALUES ($1, 'toss', $2)
-      ON CONFLICT (user_id) WHERE status = 'pending' DO UPDATE SET sender_name = $2, created_at = now()`, [req.user.id, name]);
-    console.log(`Toss transfer reported by ${req.user.email} (sender name "${name}"). Check your Toss/Woori app, then: npm run admin -- approve ${req.user.email}`);
+    const name = String(req.body?.senderName || req.user.pay_code).trim().slice(0, 60);
+    await pool.query(`INSERT INTO transfer_claims (user_id, method, sender_name) VALUES ($1, $2, $3)
+      ON CONFLICT (user_id) WHERE status = 'pending' DO UPDATE SET method = $2, sender_name = $3, created_at = now()`, [req.user.id, method, name]);
+    console.log(`${TRANSFER_LABEL[method]} transfer reported by ${req.user.email} (sender "${name}", code ${req.user.pay_code}). Check your bank app, then: npm run admin -- approve ${req.user.email}`);
     res.json({ ok: true });
   } catch (e) { next(e); }
 });

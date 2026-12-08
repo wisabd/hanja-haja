@@ -25,7 +25,7 @@ TOPIK vocabulary by Hanja root, TOPIK I and II grammar, and TOPIK II past-paper 
 9b. [Turn on "Explain my mistake" (optional)](#9b-turn-on-explain-my-mistake-optional)
 9c. [Practice sets (new questions in the TOPIK II format)](#9c-practice-sets-new-questions-in-the-topik-ii-format)
 9d. [See who visits the app with Umami (optional)](#9d-see-who-visits-the-app-with-umami-optional)
-9e. [Accounts and the $1 payment (Ko-fi, Toss)](#9e-accounts-and-the-1-payment-ko-fi-toss)
+9e. [Accounts and the $1 payment (Ko-fi, Toss, Raast)](#9e-accounts-and-the-1-payment-ko-fi-toss-raast)
 10. [Every day after that](#10-every-day-after-that)
 11. [All the scripts](#11-all-the-scripts)
 12. [Changing the content (Excel → database)](#12-changing-the-content-excel--database)
@@ -346,9 +346,9 @@ Only choose this if you'd rather keep the data on your own computer or server. Y
 
 ---
 
-## 9e. Accounts and the $1 payment (Ko-fi, Toss)
+## 9e. Accounts and the $1 payment (Ko-fi, Toss, Raast)
 
-Learners create an account (email + password) and pay **$1 once**: through Ko-fi (card or PayPal, unlocks automatically), or, if you turn it on, by sending ₩1,500 with Toss (for people in Korea, confirmed by you). Until the payment is confirmed, every page except the home page and `account.html` sends them to `account.html`, and the API answers `401` (not signed in) or `402` (not paid yet).
+Learners create an account (email + password) and pay **$1 once**: through Ko-fi (card or PayPal, unlocks automatically), or, if you turn them on, by sending ₩1,500 with Toss (for people in Korea) or Rs 300 by Raast (for people in Pakistan), both confirmed by you. Until the payment is confirmed, every page except the home page and `account.html` sends them to `account.html`, and the API answers `401` (not signed in) or `402` (not paid yet).
 
 How it stays safe:
 
@@ -402,6 +402,25 @@ How it works: the learner opens your Toss link, sends ₩1,500 and types their `
 
 Toss can't notify the app by itself, so this step is always done by hand. Fully automatic Korean checkouts (Toss Payments, KakaoPay, PortOne) need a Korean business registration and an online-sales report (통신판매업 신고).
 
+### Optional: Raast for learners in Pakistan
+
+Raast is the State Bank of Pakistan's free instant transfer system. Learners can pay from any Pakistani bank app, JazzCash or Easypaisa, which suits people who have no card for overseas payments.
+
+It stays **off** until you set both `RAAST_ID` and `RAAST_NAME`.
+
+1. In your bank, JazzCash or Easypaisa app, register a Raast ID (usually your mobile number) linked to the account you want paid into. An IBAN also works as the ID.
+2. In `.env` (or Render → Environment):
+   ```
+   RAAST_ID=03001234567
+   RAAST_NAME=Your Name As The Bank Shows It
+   RAAST_AMOUNT_PKR=300
+   ```
+3. Restart. The pay page now has a **Raast (Pakistan)** tab showing the ID, the account name and the amount.
+
+How it works: the learner sends the amount to your Raast ID, types their `HH-` code in the note/remarks box, optionally types the name on their own account, and presses **I've sent it**. Some apps don't pass the note on, so `npm run admin -- pending` lists the code and the sender name side by side. Check the transfer in your bank app, then run `npm run admin -- approve their@email.com` (or `reject`). Set `RAAST_AMOUNT_PKR` to about $1 in rupees, and raise it if the rupee falls.
+
+The Raast ID and account name are shown to every signed-in learner who hasn't paid yet, so use an ID you're happy to share (a mobile number is the usual choice).
+
 ### Admin commands
 
 Run on the server, in the project folder:
@@ -412,8 +431,8 @@ npm run admin -- revoke someone@example.com       # close it again (e.g. after a
 npm run admin -- password someone@example.com     # forgotten password: prints a temporary one
 npm run admin -- unmatched                        # Ko-fi payments not linked to an account yet
 npm run admin -- link <transaction_id> someone@example.com   # link one of those to an account
-npm run admin -- pending                          # Toss transfers learners say they sent
-npm run admin -- approve someone@example.com      # you found their Toss transfer: open the app
+npm run admin -- pending                          # Toss/Raast transfers learners say they sent
+npm run admin -- approve someone@example.com      # you found their Toss/Raast transfer: open the app
 npm run admin -- reject someone@example.com       # no transfer arrived: they're asked to check and resend
 ```
 
@@ -592,7 +611,7 @@ See `db/schema.sql` for every column.
 - **Grammar:** `grammar_patterns` (324), `grammar_examples`.
 - **Practice:** `exam_questions` (832 official questions with the official answer key and model answers for writing, plus practice-set questions with `source = 'practice'`, a listening `script` and a short `rationale`).
 - **Progress:** `learners` (one per account, `user_id`), `grammar_learned`, `question_attempts`.
-- **Accounts:** `users` (email, scrypt password hash, `pay_code`, `paid_at`), `sessions` (hashed session tokens), `payments` (every Ko-fi payment the webhook reported, and which account it unlocked), `transfer_claims` (Toss transfers learners reported, and whether you approved them).
+- **Accounts:** `users` (email, scrypt password hash, `pay_code`, `paid_at`), `sessions` (hashed session tokens), `payments` (every Ko-fi payment the webhook reported, and which account it unlocked), `transfer_claims` (Toss and Raast transfers learners reported, and whether you approved them).
 - **Explanations:** `explanations` (one saved AI explanation per question + wrong option, with the grammar and words it was given).
 
 Each account has one learner row, and its progress is saved in Postgres. Pages also keep a local copy, so they still work if the server is down. Progress a browser made before its owner signed up is moved into the new account.
@@ -617,7 +636,7 @@ POST /api/auth/login                        { email, password }
 POST /api/auth/logout
 POST /api/auth/password                     { current, next }
 POST /api/auth/claim                        { transactionId }  link a Ko-fi payment to the signed-in account
-POST /api/auth/transfer-sent                "I've sent it" for a Toss transfer (404 when TOSS_ID_URL is empty)
+POST /api/auth/transfer-sent                "I've sent it" for a bank transfer, body { method: "toss"|"raast", senderName? } (404 when that method is off)
 POST /api/kofi/webhook                      Ko-fi only (form field data=JSON, checked by verification_token)
 
 GET  /api/roots                             all roots with their word lists
@@ -668,7 +687,7 @@ You don't need to create tables in Neon: the app does it when it starts.
    - `DATABASE_URL`: the Neon connection string from step 1.
    - `KOFI_PAGE_URL`: your Ko-fi page, e.g. `https://ko-fi.com/yourname`.
    - `KOFI_VERIFICATION_TOKEN`: from <https://ko-fi.com/manage/webhooks> (see step 3; you can add it later).
-   - Leave `TOSS_ID_URL`, `ANTHROPIC_API_KEY`, `UMAMI_WEBSITE_ID`, `UMAMI_SCRIPT_URL` empty unless you use them.
+   - Leave `TOSS_ID_URL`, `RAAST_ID`, `RAAST_NAME`, `ANTHROPIC_API_KEY`, `UMAMI_WEBSITE_ID`, `UMAMI_SCRIPT_URL` empty unless you use them.
 4. Add a payment card on Render when it asks (Starter is $7/month, charged by the second it runs).
 5. Wait for the first deploy (3–6 minutes: installing, loading the content into Neon, starting). The log ends with `Let's Learn Hanja is running`. Your address is shown at the top, like `https://hanja-haja.onrender.com`.
 
