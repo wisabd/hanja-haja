@@ -696,7 +696,7 @@ Buy a domain (e.g. Namecheap, Cloudflare, Gabia), then Render â†’ your service â
 
 ### Costs
 
-Render Starter $7/month. Neon free plan: 0.5 GB storage (this app uses about 60 MB), the database sleeps after 5 idle minutes and wakes in about a second on the next visit. GitHub private repositories are free.
+Render Starter $7/month. Neon free plan: 0.5 GB storage (this app uses about 15 MB), the database sleeps after 5 idle minutes and wakes in about a second on the next visit. GitHub private repositories are free.
 
 ## Notes
 
