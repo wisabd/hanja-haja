@@ -1,0 +1,217 @@
+-- Let's Learn Hanja (한자하자) — Postgres schema.
+-- Content tables are reloaded by `npm run db:seed`; learner tables are never touched by the seed.
+
+-- gen_random_uuid() is built into Postgres 13+, so no extension is needed.
+
+-- ------------------------------------------------------------ dictionary
+CREATE TABLE IF NOT EXISTS roots (
+  key              text PRIMARY KEY,                 -- '가-家'; permanent
+  hangul           text NOT NULL,
+  hanja            text NOT NULL,
+  gloss            text,
+  homophone_order  int  NOT NULL DEFAULT 0,          -- book order among same-sound roots
+  standalone       boolean NOT NULL DEFAULT false,   -- also used as a word on its own
+  alt_spellings    text[] NOT NULL DEFAULT '{}',     -- initial-rule spellings (리-理 → 이)
+  see_root         text REFERENCES roots(key) DEFERRABLE INITIALLY DEFERRED  -- stub pointing at main spelling
+);
+CREATE INDEX IF NOT EXISTS roots_hanja_idx ON roots (hanja);
+CREATE INDEX IF NOT EXISTS roots_hangul_idx ON roots (hangul);
+
+CREATE TABLE IF NOT EXISTS words (
+  key           text PRIMARY KEY,                    -- permanent: learner progress points at it
+  hangul        text NOT NULL,
+  meaning       text,
+  level         text NOT NULL CHECK (level IN ('I','II')),   -- TOPIK I / II
+  list_no       int,                                 -- number in the TOPIK vocabulary list
+  hada          boolean NOT NULL DEFAULT false,      -- the book's * mark
+  parent_key    text REFERENCES words(key) DEFERRABLE INITIALLY DEFERRED,
+  show_literal  boolean NOT NULL DEFAULT false,
+  note          text,
+  card_image    text,                                -- assets/cards/0001.png
+  in_dictionary boolean NOT NULL DEFAULT true,       -- false = TOPIK list word with no Hanja breakdown
+  UNIQUE (level, list_no)
+);
+CREATE INDEX IF NOT EXISTS words_hangul_idx ON words (hangul);
+
+CREATE TABLE IF NOT EXISTS word_parts (
+  word_key  text NOT NULL REFERENCES words(key) ON DELETE CASCADE,
+  position  int  NOT NULL,
+  surface   text NOT NULL,
+  root_key  text REFERENCES roots(key),
+  origin    text NOT NULL CHECK (origin IN ('sino','native','english')),
+  hanja     text,                                    -- non-root Hanja part
+  gloss     text,
+  ending    boolean NOT NULL DEFAULT false,          -- 하다, 히 …
+  PRIMARY KEY (word_key, position)
+);
+CREATE INDEX IF NOT EXISTS word_parts_root_idx ON word_parts (root_key);
+
+CREATE TABLE IF NOT EXISTS root_words (                -- which root lists a word appears in
+  root_key   text NOT NULL REFERENCES roots(key) ON DELETE CASCADE,
+  word_key   text NOT NULL REFERENCES words(key) ON DELETE CASCADE,
+  sort_order int  NOT NULL,
+  PRIMARY KEY (root_key, word_key)
+);
+CREATE INDEX IF NOT EXISTS root_words_word_idx ON root_words (word_key);
+
+CREATE TABLE IF NOT EXISTS phrases (
+  word_key    text NOT NULL REFERENCES words(key) ON DELETE CASCADE,
+  sort_order  int  NOT NULL,
+  text_ko     text NOT NULL,
+  text_en     text,
+  is_example  boolean NOT NULL DEFAULT true,         -- false = short usage phrase
+  scene_image text,
+  PRIMARY KEY (word_key, sort_order)
+);
+
+-- --------------------------------------------------------------- grammar
+CREATE TABLE IF NOT EXISTS grammar_patterns (
+  id        serial PRIMARY KEY,
+  level     text NOT NULL CHECK (level IN ('I','II')),
+  pattern   text NOT NULL,
+  meaning   text,
+  category  text,
+  note      text,
+  sources   text[] NOT NULL DEFAULT '{}',
+  sort      int  NOT NULL,
+  UNIQUE (level, pattern)                            -- the stable id learners' progress uses
+);
+
+CREATE TABLE IF NOT EXISTS grammar_examples (
+  pattern_id int  NOT NULL REFERENCES grammar_patterns(id) ON DELETE CASCADE,
+  sort       int  NOT NULL,
+  ko         text NOT NULL,
+  rom        text,
+  en         text,
+  written_for_app boolean NOT NULL DEFAULT false,
+  PRIMARY KEY (pattern_id, sort)
+);
+
+-- ------------------------------------------------- TOPIK past-paper questions
+CREATE TABLE IF NOT EXISTS exam_questions (
+  id             text PRIMARY KEY,                   -- '35L1' = 35th test, Listening, Q1
+  exam_no        int  NOT NULL,
+  test_level     text NOT NULL DEFAULT 'II',
+  section        char(1) NOT NULL CHECK (section IN ('L','R','W')),
+  number         int  NOT NULL,
+  block          text,                               -- '1. Picture / graph selection'
+  qtype          text,
+  topic          text,
+  theme          text,
+  instruction    text,
+  passage        text,
+  stem           text,
+  options        text[] NOT NULL DEFAULT '{}',
+  answer         smallint,                           -- 1–4, null = no key
+  written_answer text,                               -- Q51–52 accepted answers
+  model_answer   text,                               -- Q53–54 model answer
+  ocr            boolean NOT NULL DEFAULT false,
+  image          text,
+  UNIQUE (exam_no, section, number)
+);
+CREATE INDEX IF NOT EXISTS exam_questions_filter_idx ON exam_questions (section, exam_no, block);
+-- Practice sets written for this app (not official TOPIK questions) live in the same table:
+-- source = 'practice', exam_no 901+ (practice set 1, 2 …), ids like 'P1L1'. Listening ones carry
+-- their audio script, and every practice question has a short English explanation of the answer.
+ALTER TABLE exam_questions ADD COLUMN IF NOT EXISTS source    text NOT NULL DEFAULT 'official';
+ALTER TABLE exam_questions ADD COLUMN IF NOT EXISTS script    text;   -- listening transcript
+ALTER TABLE exam_questions ADD COLUMN IF NOT EXISTS rationale text;   -- why the answer is right
+
+
+-- -------------------------------------------------------------- learners
+-- No sign-in yet: each browser gets an anonymous learner id. Link it to a real
+-- account later by adding a users table and a user_id column here.
+CREATE TABLE IF NOT EXISTS learners (
+  id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  last_seen  timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS grammar_learned (
+  learner_id uuid NOT NULL REFERENCES learners(id) ON DELETE CASCADE,
+  level      text NOT NULL,
+  pattern    text NOT NULL,                          -- (level, pattern) survives reseeding
+  learned_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (learner_id, level, pattern)
+);
+
+CREATE TABLE IF NOT EXISTS question_attempts (
+  learner_id  uuid NOT NULL REFERENCES learners(id) ON DELETE CASCADE,
+  question_id text NOT NULL,                         -- exam_questions.id
+  choice      smallint,                              -- multiple choice pick
+  correct     boolean,
+  state       jsonb NOT NULL DEFAULT '{}',           -- writing answers, self-marks
+  updated_at  timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (learner_id, question_id)
+);
+
+-- ------------------------------------------------- "Explain my mistake" cache
+-- One AI explanation per question + wrong option, generated once and reused for every learner.
+-- Delete rows here to regenerate them (e.g. after improving the prompt).
+CREATE TABLE IF NOT EXISTS explanations (
+  question_id  text NOT NULL,                        -- exam_questions.id
+  chosen       smallint NOT NULL CHECK (chosen BETWEEN 1 AND 4),
+  model        text NOT NULL,
+  explanation  text NOT NULL,
+  grammar      jsonb NOT NULL DEFAULT '[]',          -- grammar patterns given to the model, shown as links
+  words        jsonb NOT NULL DEFAULT '[]',          -- vocabulary given to the model
+  input_tokens  int,
+  output_tokens int,
+  created_at   timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (question_id, chosen)
+);
+
+-- ------------------------------------------------------- accounts + $1 access
+-- Sign-in with email + password (scrypt hash, never the password itself).
+-- The app opens once a $1 Ko-fi payment is matched to the account (paid_at set).
+CREATE TABLE IF NOT EXISTS users (
+  id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  email         text NOT NULL UNIQUE,               -- stored lower-case
+  name          text,
+  password_hash text NOT NULL,                      -- scrypt$N$r$p$salt$hash
+  pay_code      text NOT NULL UNIQUE,               -- HH-XXXXXX, typed into the Ko-fi message
+  paid_at       timestamptz,                        -- null = has not paid yet
+  created_at    timestamptz NOT NULL DEFAULT now()
+);
+
+-- Only a SHA-256 of the session token is kept, so a database leak can't be used to sign in.
+CREATE TABLE IF NOT EXISTS sessions (
+  token_hash text PRIMARY KEY,
+  user_id    uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  expires_at timestamptz NOT NULL
+);
+CREATE INDEX IF NOT EXISTS sessions_user_idx ON sessions (user_id);
+
+-- Every payment Ko-fi reports through its webhook. user_id is filled when it is matched
+-- to an account (by the HH- code in the message, or by email).
+CREATE TABLE IF NOT EXISTS payments (
+  kofi_transaction_id text PRIMARY KEY,
+  user_id     uuid REFERENCES users(id) ON DELETE SET NULL,
+  type        text,
+  amount      numeric(10,2) NOT NULL,
+  currency    text NOT NULL,
+  email       text,
+  from_name   text,
+  message     text,
+  raw         jsonb NOT NULL,
+  received_at timestamptz NOT NULL DEFAULT now(),
+  matched_at  timestamptz
+);
+CREATE INDEX IF NOT EXISTS payments_email_idx ON payments (lower(email)) WHERE user_id IS NULL;
+
+-- Each account has one learner row for its progress.
+ALTER TABLE learners ADD COLUMN IF NOT EXISTS user_id uuid UNIQUE REFERENCES users(id) ON DELETE CASCADE;
+
+-- Bank-app transfers (Toss ID link). The learner presses "I've sent it"; you check your
+-- bank/Toss app and approve with `npm run admin -- approve <email>`.
+CREATE TABLE IF NOT EXISTS transfer_claims (
+  id          serial PRIMARY KEY,
+  user_id     uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  method      text NOT NULL DEFAULT 'toss',
+  sender_name text,                                  -- what they typed as the sender name (normally their HH- code)
+  status      text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','approved','rejected')),
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  decided_at  timestamptz
+);
+CREATE UNIQUE INDEX IF NOT EXISTS transfer_claims_one_pending ON transfer_claims (user_id) WHERE status = 'pending';

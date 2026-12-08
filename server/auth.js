@@ -1,0 +1,278 @@
+// Accounts: sign up, sign in, sign out, sessions, and the $1 access check.
+// Passwords are hashed with scrypt (Node's built-in crypto, no extra packages).
+// Sessions are random tokens in an HttpOnly cookie; only their SHA-256 is stored.
+import crypto from "node:crypto";
+import { promisify } from "node:util";
+import express from "express";
+import { pool } from "../db/pool.js";
+
+const scrypt = promisify(crypto.scrypt);
+const COOKIE = "hh_session";
+const SESSION_DAYS = 30;
+const SCRYPT = { N: 16384, r: 8, p: 1 };
+const KEYLEN = 64;
+
+export const paymentRequired = () => String(process.env.REQUIRE_PAYMENT ?? "true").toLowerCase() !== "false";
+
+// ------------------------------------------------------------- passwords
+export async function hashPassword(pw) {
+  const salt = crypto.randomBytes(16);
+  const key = await scrypt(pw.normalize("NFKC"), salt, KEYLEN, SCRYPT);
+  return `scrypt$${SCRYPT.N}$${SCRYPT.r}$${SCRYPT.p}$${salt.toString("base64")}$${key.toString("base64")}`;
+}
+
+export async function verifyPassword(pw, stored) {
+  const [alg, N, r, p, salt, hash] = String(stored).split("$");
+  if (alg !== "scrypt") return false;
+  const want = Buffer.from(hash, "base64");
+  const got = await scrypt(pw.normalize("NFKC"), Buffer.from(salt, "base64"), want.length, { N: +N, r: +r, p: +p });
+  return crypto.timingSafeEqual(want, got);
+}
+// Used when the email doesn't exist, so a wrong email takes as long as a wrong password.
+const DUMMY_HASH = await hashPassword(crypto.randomBytes(12).toString("hex"));
+
+// --------------------------------------------------------------- helpers
+const sha256 = (s) => crypto.createHash("sha256").update(s).digest("hex");
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";   // no 0/O, 1/I
+export const newPayCode = () => "HH-" + Array.from(crypto.randomBytes(6), (b) => CODE_CHARS[b % CODE_CHARS.length]).join("");
+
+function readCookie(req, name) {
+  const raw = req.headers.cookie || "";
+  for (const part of raw.split(";")) {
+    const i = part.indexOf("=");
+    if (i > 0 && part.slice(0, i).trim() === name) return decodeURIComponent(part.slice(i + 1).trim());
+  }
+  return null;
+}
+
+function setSessionCookie(req, res, token, maxAgeSec) {
+  const secure = req.secure || process.env.NODE_ENV === "production";
+  res.append("Set-Cookie", `${COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAgeSec}${secure ? "; Secure" : ""}`);
+}
+
+async function startSession(req, res, userId) {
+  const token = crypto.randomBytes(32).toString("base64url");
+  await pool.query(`INSERT INTO sessions (token_hash, user_id, expires_at) VALUES ($1, $2, now() + interval '${SESSION_DAYS} days')`, [sha256(token), userId]);
+  setSessionCookie(req, res, token, SESSION_DAYS * 86400);
+}
+
+// Small in-memory limiter: at most `max` attempts per key per window.
+function limiter(max, windowMs) {
+  const hits = new Map();
+  setInterval(() => { const now = Date.now(); for (const [k, v] of hits) if (v.reset < now) hits.delete(k); }, windowMs).unref();
+  return (key) => {
+    const now = Date.now();
+    let h = hits.get(key);
+    if (!h || h.reset < now) { h = { n: 0, reset: now + windowMs }; hits.set(key, h); }
+    return ++h.n <= max;
+  };
+}
+const loginLimit = limiter(10, 15 * 60 * 1000);
+const signupLimit = limiter(20, 60 * 60 * 1000);
+
+export const publicUser = (u) => u && ({
+  email: u.email, name: u.name, payCode: u.pay_code, paid: !!u.paid_at, paidAt: u.paid_at, transfer: u.transfer_status || null,
+  hasAccess: !paymentRequired() || !!u.paid_at, learnerId: u.learner_id,
+});
+
+// ---------------------------------------------------------- middleware
+// Puts req.user on every request that carries a valid session cookie.
+export async function loadUser(req, res, next) {
+  const token = readCookie(req, COOKIE);
+  if (!token) return next();
+  try {
+    const { rows: [u] } = await pool.query(
+      `SELECT u.*, l.id AS learner_id,
+         (SELECT status FROM transfer_claims t WHERE t.user_id = u.id ORDER BY t.id DESC LIMIT 1) AS transfer_status
+       FROM sessions s JOIN users u ON u.id = s.user_id
+       LEFT JOIN learners l ON l.user_id = u.id
+       WHERE s.token_hash = $1 AND s.expires_at > now()`, [sha256(token)]);
+    if (u) { req.user = u; req.sessionHash = sha256(token); }
+    next();
+  } catch (e) { next(e); }
+}
+
+export const hasAccess = (req) => !!req.user && (!paymentRequired() || !!req.user.paid_at);
+
+// Blocks cross-site form posts: state-changing API calls must be JSON (browsers can't
+// send that cross-site without a CORS preflight, which this server never allows).
+export function requireJson(req, res, next) {
+  if (req.method === "GET" || req.method === "HEAD") return next();
+  if (!req.is("application/json")) return res.status(415).json({ error: "JSON body required" });
+  next();
+}
+
+// ---------------------------------------------------------------- routes
+export const authRouter = express.Router();
+authRouter.use(requireJson);
+
+authRouter.get("/me", (req, res) => {
+  res.json({ user: publicUser(req.user) || null, paymentRequired: paymentRequired(), payment: paymentInfo() });
+});
+
+export function paymentInfo() {
+  const toss = (process.env.TOSS_ID_URL || "").trim();
+  return {
+    provider: "ko-fi",
+    pageUrl: process.env.KOFI_PAGE_URL || null,
+    amount: process.env.PAYMENT_AMOUNT || "1.00",
+    currency: process.env.PAYMENT_CURRENCY || "USD",
+    // Toss ID link (https://toss.me/yourid): off until TOSS_ID_URL is set
+    toss: /^https:\/\/toss\.me\/[^\s]+$/.test(toss) ? { url: toss, amountKrw: Number(process.env.TOSS_AMOUNT_KRW) || 1500 } : null,
+  };
+}
+
+// body: { email, password, name?, learnerId? }  learnerId = this browser's old anonymous progress
+authRouter.post("/signup", async (req, res, next) => {
+  const email = String(req.body?.email || "").trim().toLowerCase();
+  const password = String(req.body?.password || "");
+  const name = String(req.body?.name || "").trim().slice(0, 80) || null;
+  if (!EMAIL.test(email) || email.length > 254) return res.status(400).json({ error: "Enter a valid email address." });
+  if (password.length < 8) return res.status(400).json({ error: "Use a password of at least 8 characters." });
+  if (password.length > 200) return res.status(400).json({ error: "That password is too long." });
+  if (!signupLimit(req.ip)) return res.status(429).json({ error: "Too many sign-ups from this network. Try again later." });
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const hash = await hashPassword(password);
+    // pay codes are 1 in a billion; ON CONFLICT on email alone, so a code clash would be a plain error
+    const { rows: [user] } = await client.query(
+      `INSERT INTO users (email, name, password_hash, pay_code) VALUES ($1,$2,$3,$4)
+       ON CONFLICT (email) DO NOTHING RETURNING *`, [email, name, hash, newPayCode()]);
+    if (!user) { await client.query("ROLLBACK"); return res.status(409).json({ error: "An account with this email already exists. Sign in instead." }); }
+    // keep progress this browser made before signing up, if that learner isn't someone else's
+    const old = String(req.body?.learnerId || "");
+    let adopted = 0;
+    if (/^[0-9a-f-]{36}$/i.test(old)) ({ rowCount: adopted } = await client.query("UPDATE learners SET user_id = $1 WHERE id = $2 AND user_id IS NULL", [user.id, old]));
+    if (!adopted) await client.query("INSERT INTO learners (user_id) VALUES ($1)", [user.id]);
+    await client.query("COMMIT");
+    await claimPaymentsByEmail(user.id, email);
+    await startSession(req, res, user.id);
+    res.status(201).json({ ok: true });
+  } catch (e) { await client.query("ROLLBACK").catch(() => {}); next(e); }
+  finally { client.release(); }
+});
+
+authRouter.post("/login", async (req, res, next) => {
+  const email = String(req.body?.email || "").trim().toLowerCase();
+  const password = String(req.body?.password || "");
+  if (!loginLimit(`${req.ip}|${email}`)) return res.status(429).json({ error: "Too many attempts. Wait 15 minutes and try again." });
+  try {
+    const { rows: [u] } = await pool.query("SELECT id, password_hash FROM users WHERE email = $1", [email]);
+    const ok = await verifyPassword(password.slice(0, 200), u ? u.password_hash : DUMMY_HASH);
+    if (!u || !ok) return res.status(401).json({ error: "Email or password is incorrect." });
+    await claimPaymentsByEmail(u.id, email);
+    await startSession(req, res, u.id);
+    res.json({ ok: true });
+  } catch (e) { next(e); }
+});
+
+authRouter.post("/logout", async (req, res, next) => {
+  try {
+    if (req.sessionHash) await pool.query("DELETE FROM sessions WHERE token_hash = $1", [req.sessionHash]);
+    setSessionCookie(req, res, "", 0);
+    res.json({ ok: true });
+  } catch (e) { next(e); }
+});
+
+// body: { current, next } — also signs out every other device
+authRouter.post("/password", async (req, res, next) => {
+  if (!req.user) return res.status(401).json({ error: "Sign in first." });
+  const { current, next: nw } = req.body || {};
+  if (typeof nw !== "string" || nw.length < 8 || nw.length > 200) return res.status(400).json({ error: "Use a new password of at least 8 characters." });
+  if (!loginLimit(`${req.ip}|${req.user.email}`)) return res.status(429).json({ error: "Too many attempts. Wait 15 minutes and try again." });
+  try {
+    if (!(await verifyPassword(String(current || "").slice(0, 200), req.user.password_hash))) return res.status(401).json({ error: "Current password is incorrect." });
+    await pool.query("UPDATE users SET password_hash = $1 WHERE id = $2", [await hashPassword(nw), req.user.id]);
+    await pool.query("DELETE FROM sessions WHERE user_id = $1 AND token_hash <> $2", [req.user.id, req.sessionHash]);
+    res.json({ ok: true });
+  } catch (e) { next(e); }
+});
+
+// body: { transactionId } — for a payment made with a different email and no HH- code
+authRouter.post("/claim", async (req, res, next) => {
+  if (!req.user) return res.status(401).json({ error: "Sign in first." });
+  const tx = String(req.body?.transactionId || "").trim();
+  if (!/^[0-9a-f-]{20,64}$/i.test(tx)) return res.status(400).json({ error: "Paste the Ko-fi transaction ID from your receipt." });
+  if (!loginLimit(`claim|${req.user.id}`)) return res.status(429).json({ error: "Too many attempts. Try again later." });
+  try {
+    const { rows: [p] } = await pool.query("SELECT * FROM payments WHERE kofi_transaction_id = $1 AND user_id IS NULL", [tx]);
+    if (!p) return res.status(404).json({ error: "No unclaimed Ko-fi payment with that ID yet. Payments can take a minute to arrive." });
+    if (!qualifies(p)) return res.status(400).json({ error: `That payment is below ${paymentInfo().amount} ${paymentInfo().currency}.` });
+    await matchPayment(p.kofi_transaction_id, req.user.id);
+    res.json({ ok: true });
+  } catch (e) { next(e); }
+});
+
+// body: { senderName? } — "I've sent it" after a Toss transfer; you approve it from the command line
+authRouter.post("/transfer-sent", async (req, res, next) => {
+  if (!req.user) return res.status(401).json({ error: "Sign in first." });
+  if (!paymentInfo().toss) return res.status(404).json({ error: "Toss payments aren't open yet." });
+  if (req.user.paid_at) return res.json({ ok: true });
+  if (!loginLimit(`transfer|${req.user.id}`)) return res.status(429).json({ error: "Too many attempts. Try again later." });
+  try {
+    const name = String(req.body?.senderName || req.user.pay_code).trim().slice(0, 40);
+    await pool.query(`INSERT INTO transfer_claims (user_id, method, sender_name) VALUES ($1, 'toss', $2)
+      ON CONFLICT (user_id) WHERE status = 'pending' DO UPDATE SET sender_name = $2, created_at = now()`, [req.user.id, name]);
+    console.log(`Toss transfer reported by ${req.user.email} (sender name "${name}"). Check your Toss/Woori app, then: npm run admin -- approve ${req.user.email}`);
+    res.json({ ok: true });
+  } catch (e) { next(e); }
+});
+
+// ------------------------------------------------------------- payments
+export const qualifies = (p) =>
+  String(p.currency).toUpperCase() === paymentInfo().currency.toUpperCase() && Number(p.amount) + 1e-9 >= Number(paymentInfo().amount);
+
+export async function matchPayment(txId, userId) {
+  await pool.query("UPDATE payments SET user_id = $1, matched_at = now() WHERE kofi_transaction_id = $2", [userId, txId]);
+  await pool.query("UPDATE users SET paid_at = COALESCE(paid_at, now()) WHERE id = $1", [userId]);
+}
+
+async function claimPaymentsByEmail(userId, email) {
+  const { rows } = await pool.query("SELECT * FROM payments WHERE user_id IS NULL AND lower(email) = $1", [email]);
+  for (const p of rows) if (qualifies(p)) await matchPayment(p.kofi_transaction_id, userId);
+}
+
+// Ko-fi webhook: POST application/x-www-form-urlencoded, field `data` = JSON string.
+// Set the URL in Ko-fi > Settings > More > API to https://YOUR-SITE/api/kofi/webhook
+export const kofiWebhook = [express.urlencoded({ extended: false, limit: "50kb" }), async (req, res, next) => {
+  const want = process.env.KOFI_VERIFICATION_TOKEN || "";
+  let d;
+  try { d = JSON.parse(req.body?.data || ""); } catch { return res.status(400).end(); }
+  const got = String(d?.verification_token || "");
+  if (!want || got.length !== want.length || !crypto.timingSafeEqual(Buffer.from(got), Buffer.from(want))) return res.status(401).end();
+  if (!d.kofi_transaction_id) return res.status(400).end();
+  try {
+    const { verification_token, ...raw } = d;   // never store the secret
+    const { rowCount } = await pool.query(
+      `INSERT INTO payments (kofi_transaction_id, type, amount, currency, email, from_name, message, raw)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT DO NOTHING`,
+      [d.kofi_transaction_id, d.type, Number(d.amount) || 0, String(d.currency || ""), d.email || null, d.from_name || null, d.message || null, raw]);
+    if (rowCount) {
+      const p = { amount: d.amount, currency: d.currency };
+      const code = String(d.message || "").toUpperCase().match(/HH-[A-Z0-9]{6}/)?.[0];
+      let { rows: [u] } = code ? await pool.query("SELECT id FROM users WHERE pay_code = $1", [code]) : { rows: [] };
+      if (!u && d.email) ({ rows: [u] } = await pool.query("SELECT id FROM users WHERE email = $1", [String(d.email).toLowerCase()]));
+      if (u && qualifies(p)) await matchPayment(d.kofi_transaction_id, u.id);
+      console.log(`Ko-fi ${d.type} ${d.amount} ${d.currency}: ${u && qualifies(p) ? "unlocked an account" : "saved, not matched to an account yet"}`);
+    }
+    res.status(200).end();   // Ko-fi retries on anything but 200
+  } catch (e) { next(e); }
+}];
+
+// ---------------------------------------------------------------- gate
+// Pages anyone can open. Everything else needs a signed-in account with access.
+const OPEN = new Set(["/", "/index", "/index.html", "/account", "/account.html", "/favicon.svg", "/js/account.js", "/js/nav.js"]);
+export function gatePages(req, res, next) {
+  if (OPEN.has(req.path) || hasAccess(req)) return next();
+  const html = req.accepts(["html", "json"]) === "html" && !/\.(js|css|png|jpe?g|webp|svg|json|mp3)$/i.test(req.path);
+  if (html) return res.redirect(302, `/account.html?next=${encodeURIComponent(req.originalUrl)}`);
+  res.status(req.user ? 402 : 401).end();
+}
+export function gateApi(req, res, next) {
+  if (hasAccess(req)) return next();
+  res.status(req.user ? 402 : 401).json(req.user
+    ? { error: "payment_required", message: "Your account opens after the $1 contribution." }
+    : { error: "sign_in_required", message: "Sign in to use the app." });
+}

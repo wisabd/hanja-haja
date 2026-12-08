@@ -1,0 +1,162 @@
+import "dotenv/config";
+import express from "express";
+import { fileURLToPath } from "node:url";
+import { pool } from "../db/pool.js";
+import { buildDictionary, buildGrammar, buildQuestions, buildStats } from "./content.js";
+import { explain, NotConfiguredError } from "./explain.js";
+import { analyticsPages } from "./analytics.js";
+import { loadUser, authRouter, kofiWebhook, gateApi, gatePages, requireJson, paymentRequired } from "./auth.js";
+
+const app = express();
+if (process.env.TRUST_PROXY) app.set("trust proxy", Number(process.env.TRUST_PROXY) || process.env.TRUST_PROXY);
+app.disable("x-powered-by");
+app.use(express.json({ limit: "200kb" }));
+app.use(loadUser);   // req.user when a session cookie is valid
+
+// ------------------------------------------------------------ open API
+// Accounts, the Ko-fi webhook, the home page numbers and the health check work without signing in.
+app.post("/api/kofi/webhook", kofiWebhook);
+app.use("/api/auth", authRouter);
+app.get("/api/health", async (req, res) => {
+  try { await pool.query("SELECT 1"); res.json({ ok: true }); }
+  catch (e) { res.status(503).json({ ok: false, error: e.message }); }
+});
+
+// ------------------------------------------------------------- content API
+// Content only changes when you reseed, so build each payload once and keep it.
+// POST /api/admin/reload (or a restart) picks up a fresh seed.
+const cache = new Map();
+const cached = (name, build) => async (req, res, next) => {
+  try {
+    if (!cache.has(name)) cache.set(name, build().catch((e) => { cache.delete(name); throw e; }));
+    const data = await cache.get(name);
+    res.set("Cache-Control", "no-cache");
+    res.json(typeof data === "function" ? data(req) : data);
+  } catch (err) { next(err); }
+};
+const dict = () => { if (!cache.has("dict")) cache.set("dict", buildDictionary().catch((e) => { cache.delete("dict"); throw e; })); return cache.get("dict"); };
+
+app.get("/api/stats", cached("stats", buildStats));
+app.get("/api/grammar-summary", cached("grammarSummary", async () => {   // counts for the home page
+  const G = await buildGrammar();
+  return ["I", "II"].map((lv) => {
+    const L = G.filter((e) => e.lv === lv), cats = {};
+    L.forEach((e) => { cats[e.cat] = (cats[e.cat] || 0) + 1; });
+    return { lv, n: L.length, ex: L.reduce((s, e) => s + e.ex.length, 0), top: Object.entries(cats).sort((a, b) => b[1] - a[1]).slice(0, 5) };
+  });
+}));
+app.post("/api/admin/reload", (req, res) => {
+  if (req.ip !== "::1" && req.ip !== "127.0.0.1" && req.ip !== "::ffff:127.0.0.1") return res.status(403).end();
+  cache.clear(); res.json({ ok: true });
+});
+
+// Everything below needs a signed-in account that has paid (or REQUIRE_PAYMENT=false).
+app.use("/api", requireJson, gateApi);
+
+app.get("/api/roots", async (req, res, next) => { try { res.json((await dict()).roots); } catch (e) { next(e); } });
+app.get("/api/cards", async (req, res, next) => { try { res.json((await dict()).cards); } catch (e) { next(e); } });
+app.get("/api/hanja-index", async (req, res, next) => { try { res.json((await dict()).hanjaIndex); } catch (e) { next(e); } });
+app.get("/api/grammar", cached("grammar", buildGrammar));
+app.get("/api/questions", cached("questions", buildQuestions));
+
+// ------------------------------------------------------------ learner API
+// Each account has one learner row (GET /api/auth/me gives its id). Only its owner can use it.
+async function learner(req, res, next) {
+  if (req.params.id !== req.user?.learner_id) return res.status(403).json({ error: "not your learner id" });
+  try {
+    const { rowCount } = await pool.query("UPDATE learners SET last_seen = now() WHERE id = $1", [req.params.id]);
+    if (!rowCount) return res.status(404).json({ error: "unknown learner" });
+    next();
+  } catch (e) { next(e); }
+}
+
+app.get("/api/learners/:id/progress", learner, async (req, res, next) => {
+  try {
+    const [g, a] = await Promise.all([
+      pool.query("SELECT level, pattern FROM grammar_learned WHERE learner_id = $1", [req.params.id]),
+      pool.query("SELECT question_id, state FROM question_attempts WHERE learner_id = $1", [req.params.id]),
+    ]);
+    res.json({
+      grammar: Object.fromEntries(g.rows.map((r) => [`${r.level}|${r.pattern}`, 1])),
+      practice: Object.fromEntries(a.rows.map((r) => [r.question_id, r.state])),
+    });
+  } catch (e) { next(e); }
+});
+
+// body: { level, pattern, learned: true|false }
+app.put("/api/learners/:id/grammar", learner, async (req, res, next) => {
+  const { level, pattern, learned } = req.body || {};
+  if (!["I", "II"].includes(level) || typeof pattern !== "string") return res.status(400).json({ error: "level and pattern required" });
+  try {
+    if (learned) await pool.query("INSERT INTO grammar_learned (learner_id, level, pattern) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING", [req.params.id, level, pattern]);
+    else await pool.query("DELETE FROM grammar_learned WHERE learner_id = $1 AND level = $2 AND pattern = $3", [req.params.id, level, pattern]);
+    res.json({ ok: true });
+  } catch (e) { next(e); }
+});
+
+// body: the page's answer state for one question, e.g. { c: 2, t: 1733... } or { shown: true, g1: "...", self: "ok" }
+app.put("/api/learners/:id/practice/:qid", learner, async (req, res, next) => {
+  const state = req.body;
+  if (!state || typeof state !== "object" || Array.isArray(state)) return res.status(400).json({ error: "state object required" });
+  try {
+    const { rows: [q] } = await pool.query("SELECT answer, section FROM exam_questions WHERE id = $1", [req.params.qid]);
+    if (!q) return res.status(404).json({ error: "unknown question" });
+    const choice = Number.isInteger(state.c) ? state.c : null;
+    const correct = q.section === "W" ? (state.auto || state.self === "ok" ? true : state.self === "bad" ? false : null)
+      : choice && q.answer ? choice === q.answer : null;
+    await pool.query(`INSERT INTO question_attempts (learner_id, question_id, choice, correct, state) VALUES ($1,$2,$3,$4,$5)
+      ON CONFLICT (learner_id, question_id) DO UPDATE SET choice = $3, correct = $4, state = $5, updated_at = now()`,
+      [req.params.id, req.params.qid, choice, correct, state]);
+    res.json({ ok: true, correct });
+  } catch (e) { next(e); }
+});
+
+// body: { ids: ["35R5", ...] } — "Clear my answers for this selection", or a single "Try again"
+app.post("/api/learners/:id/practice/clear", learner, async (req, res, next) => {
+  const ids = req.body?.ids;
+  if (!Array.isArray(ids)) return res.status(400).json({ error: "ids array required" });
+  try {
+    await pool.query("DELETE FROM question_attempts WHERE learner_id = $1 AND question_id = ANY($2)", [req.params.id, ids]);
+    res.json({ ok: true });
+  } catch (e) { next(e); }
+});
+
+// ------------------------------------------------------ explain my mistake
+// body: { questionId: "96R3", chosen: 2 } → { explanation, grammar: [...], words: [...], cached }
+const pending = new Map();   // one Claude call per question+choice, even if two learners ask at once
+app.post("/api/explain", async (req, res, next) => {
+  const { questionId, chosen } = req.body || {};
+  if (typeof questionId !== "string" || ![1, 2, 3, 4].includes(chosen)) return res.status(400).json({ error: "questionId and chosen (1–4) required" });
+  const key = `${questionId}|${chosen}`;
+  try {
+    if (!pending.has(key)) pending.set(key, explain(questionId, chosen).finally(() => pending.delete(key)));
+    res.json(await pending.get(key));
+  } catch (err) {
+    if (err instanceof NotConfiguredError) return res.status(503).json({ error: "not_configured", message: err.message });
+    if (err.expose) return res.status(err.status).json({ error: err.status >= 500 ? "explain_failed" : err.message, message: err.message });
+    console.error("explain failed:", err);
+    res.status(502).json({ error: "explain_failed", message: "The explanation could not be generated right now. Try again in a moment." });
+  }
+});
+
+// ----------------------------------------------------------------- pages
+const publicDir = fileURLToPath(new URL("../public", import.meta.url));
+app.use(gatePages);                   // sends visitors without access to account.html
+app.use(analyticsPages(publicDir));   // adds the Umami script to pages when UMAMI_* is set in .env
+// "private": pages and pictures are for signed-in members, so shared caches must not keep them
+app.use(express.static(publicDir, { extensions: ["html"], maxAge: "1h", setHeaders: (res) => res.set("Cache-Control", "private, max-age=3600") }));
+
+app.use("/api", (req, res) => res.status(404).json({ error: "not found" }));
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(500).json({ error: "server error", detail: process.env.NODE_ENV === "production" ? undefined : err.message });
+});
+
+const port = Number(process.env.PORT) || 3000;
+app.listen(port, () => {
+  console.log(`Let's Learn Hanja is running at http://localhost:${port}`);
+  console.log(paymentRequired()
+    ? `Access: sign-in + ${process.env.PAYMENT_AMOUNT || "1.00"} ${process.env.PAYMENT_CURRENCY || "USD"} Ko-fi payment required${process.env.KOFI_VERIFICATION_TOKEN ? "" : " (KOFI_VERIFICATION_TOKEN not set: payments can't be confirmed automatically)"}`
+    : "Access: sign-in required, payment not required (REQUIRE_PAYMENT=false)");
+  console.log(process.env.UMAMI_WEBSITE_ID && process.env.UMAMI_SCRIPT_URL ? "Visitor analytics: on (Umami)" : "Visitor analytics: off (set UMAMI_WEBSITE_ID and UMAMI_SCRIPT_URL in .env to turn on)");
+});

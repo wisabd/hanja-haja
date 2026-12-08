@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>Account · 한자하자 Let's Learn Hanja</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FBF6EA;--ink:#2B2520;--soft:#5A4E42;--mute:#6B5E4F;--line:#EADFC8;--card:#FFFDF7;--red:#C8343B;--blue:#2C4E9A;--pine:#2F6B4F;--gold:#F2B33D;--sand:#F1E4C6;--field:#fff}
+:root[data-theme=dark]{--bg:#1A1714;--ink:#F3EBDD;--soft:#CFC3B0;--mute:#A99C89;--line:#3A332B;--card:#231F1A;--sand:#3A3122;--field:#1E1B17}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1A1714;--ink:#F3EBDD;--soft:#CFC3B0;--mute:#A99C89;--line:#3A332B;--card:#231F1A;--sand:#3A3122;--field:#1E1B17}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif}
+.top{border-bottom:1px solid var(--line)}
+.top nav{max-width:1240px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:24px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.logo b{font:900 20px "Noto Serif KR",serif}.logo span{font-weight:500;font-size:15px;color:var(--mute)}
+main{max-width:480px;margin:0 auto;padding:48px 20px 72px}
+h1{font:900 34px/1.2 "Noto Serif KR",serif;margin:0 0 6px}
+.sub{color:var(--soft);margin:0 0 24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px}
+.tabs{display:flex;gap:6px;background:var(--sand);padding:5px;border-radius:999px;margin-bottom:22px}
+.tabs button{flex:1;border:0;background:none;padding:10px;border-radius:999px;font:500 15px inherit;font-family:inherit;color:var(--soft);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--card);color:var(--ink);font-weight:700}
+label{display:block;font-size:14px;font-weight:500;margin:14px 0 6px}
+input{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;font:16px inherit;font-family:inherit;background:var(--field);color:var(--ink)}
+input:focus{outline:none;border-color:var(--blue)}
+.btn{display:block;width:100%;margin-top:20px;padding:14px;border:0;border-radius:999px;background:var(--red);color:#fff;font:700 16px inherit;font-family:inherit;text-align:center;text-decoration:none;cursor:pointer}
+.btn.dark{background:var(--ink);color:var(--bg)}.btn.out{background:none;border:1.5px solid var(--ink);color:var(--ink)}
+.btn[disabled]{opacity:.6;cursor:wait}
+.err{color:var(--red);font-size:14px;margin:12px 0 0;min-height:1em}
+.ok{color:var(--pine);font-size:14px;margin:12px 0 0}
+.hint{font-size:13px;color:var(--mute);margin:6px 0 0}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:s;position:relative;padding:0 0 18px 44px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--sand);display:grid;place-items:center;font-weight:700;font-size:14px}
+.code{display:flex;align-items:center;gap:10px;margin-top:8px}
+.code b{font:900 26px/1 "Noto Serif KR",serif;letter-spacing:.06em;padding:10px 14px;background:var(--sand);border-radius:12px}
+.code button{border:1.5px solid var(--line);background:none;border-radius:999px;padding:8px 14px;font:500 14px inherit;font-family:inherit;color:var(--ink);cursor:pointer}
+.wait{display:flex;align-items:center;gap:10px;color:var(--soft);font-size:14px;margin-top:14px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--gold);animation:p 1.4s infinite}
+@keyframes p{50%{opacity:.3}}
+details{margin-top:18px;font-size:14px;color:var(--soft)}summary{cursor:pointer}
+.links{display:grid;gap:10px;margin-top:18px}
+.links a{display:block;padding:14px 18px;border:1px solid var(--line);border-radius:14px;text-decoration:none;color:var(--ink);background:var(--card)}
+.links a span{color:var(--mute);font-size:14px}
+[hidden]{display:none!important}
+a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.dot{animation:none}}
+</style>
+</head>
+<body>
+<header class="top"><nav aria-label="Main">
+<a class="logo" href="index.html"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#2C4E9A"/><path d="M0 12A12 12 0 0 1 24 12A6 6 0 0 1 12 12A6 6 0 0 0 0 12Z" fill="#C8343B"/></svg><b>한자하자</b><span>Let's Learn Hanja</span></a>
+<div class="acts" id="acts"></div>
+</nav></header>
+
+<main>
+<!-- signed out -->
+<section id="vAuth" hidden>
+<h1 id="authTitle">Sign in</h1>
+<p class="sub" id="authSub">Welcome back. 다시 오신 것을 환영해요.</p>
+<div class="card">
+<div class="tabs" role="tablist"><button role="tab" id="tIn" aria-selected="true">Sign in 로그인</button><button role="tab" id="tUp" aria-selected="false">Create account 가입</button></div>
+<form id="fAuth" novalidate>
+<div id="nameRow" hidden><label for="name">Name <span class="hint">(optional)</span></label><input id="name" autocomplete="name" maxlength="80"></div>
+<label for="email">Email</label><input id="email" type="email" autocomplete="email" required>
+<label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required minlength="8">
+<p class="hint" id="pwHint" hidden>At least 8 characters.</p>
+<button class="btn" id="bAuth">Sign in</button>
+<p class="err" id="eAuth" role="alert"></p>
+</form>
+</div>
+</section>
+
+<!-- signed in, not paid -->
+<section id="vPay" hidden>
+<h1>One last step</h1>
+<p class="sub">Contribute <b id="amt">$1</b> once to open the whole app. 1달러로 모든 기능을 이용하세요.</p>
+<div class="card">
+<ol class="steps">
+<li><b>Copy your code</b><div class="code"><b id="code">HH-······</b><button type="button" id="copy">Copy</button></div></li>
+<li><b>Pay</b>
+<div class="tabs" id="methods" role="tablist" hidden style="margin:10px 0 4px"><button type="button" role="tab" id="mKofi" aria-selected="true">Card / PayPal</button><button type="button" role="tab" id="mToss" aria-selected="false">Toss 토스 (Korea)</button></div>
+<div id="payKofi">
+<p style="margin:6px 0 0">Pay <span id="amt2">$1</span> on Ko-fi and paste the code into the message box. You can tick "make this message private".</p>
+<a class="btn" id="kofi" href="#" target="_blank" rel="noopener">Open Ko-fi ↗</a>
+<p class="hint">Ko-fi handles the card or PayPal payment. Your card details never reach this site. This page unlocks by itself within a minute of the payment.</p>
+</div>
+<div id="payToss" hidden>
+<p style="margin:6px 0 0">Send <b id="krw">₩1,500</b> with Toss. When Toss asks for the sender name (보내는 분), type your code. 보내는 분 이름에 위 코드를 입력해 주세요.</p>
+<a class="btn" id="toss" href="#" target="_blank" rel="noopener" style="background:#0064FF">Open Toss ↗</a>
+<button type="button" class="btn out" id="sent">I've sent it 보냈어요</button>
+<p class="err" id="eSent" role="alert"></p>
+<p class="hint">Transfers are checked by hand, usually within a day. You can close this page; your account opens the next time you sign in.</p>
+</div>
+</li>
+</ol>
+<div class="wait" id="waiting"><span class="dot"></span><span id="waitText">Waiting for your payment…</span></div>
+<details><summary>Paid on Ko-fi without the code?</summary>
+<p>If you used the same email as this account, it unlocks by itself. Otherwise paste the transaction ID from your Ko-fi receipt email.</p>
+<form id="fClaim" novalidate><input id="tx" placeholder="Ko-fi transaction ID" autocomplete="off"><button class="btn out" id="bClaim">Unlock with this payment</button><p class="err" id="eClaim" role="alert"></p></form>
+</details>
+</div>
+</section>
+
+<!-- paid -->
+<section id="vDone" hidden>
+<h1 id="hello">Welcome</h1>
+<p class="sub">Thank you for supporting 한자하자. Everything is open. 감사합니다!</p>
+<div class="links">
+<a href="roots.html"><b>Roots 어근</b><br><span>Learn one Hanja, unlock a family of words</span></a>
+<a href="roots.html#/cards"><b>Words 단어</b><br><span>Picture flashcards for TOPIK I and II</span></a>
+<a href="grammar.html"><b>Grammar 문법</b><br><span>Patterns with example sentences</span></a>
+<a href="practice.html"><b>TOPIK I · II</b><br><span>Past-paper and practice questions</span></a>
+</div>
+<details><summary>Change password</summary>
+<form id="fPw" novalidate class="card" style="margin-top:12px">
+<label for="cur">Current password</label><input id="cur" type="password" autocomplete="current-password">
+<label for="new">New password</label><input id="new" type="password" autocomplete="new-password" minlength="8">
+<button class="btn dark" id="bPw">Change password</button>
+<p class="err" id="ePw" role="alert"></p>
+</form>
+</details>
+</section>
+</main>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const next = (() => { const n = new URLSearchParams(location.search).get("next") || ""; return /^\/(?!\/)/.test(n) ? n : ""; })();
+const post = (url, body) => fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+  .then(async (r) => ({ ok: r.ok, status: r.status, data: await r.json().catch(() => ({})) }));
+let mode = location.hash === "#signup" ? "up" : "in", poll;
+
+function setMode(m) {
+  mode = m;
+  const up = m === "up";
+  $("#tIn").setAttribute("aria-selected", !up); $("#tUp").setAttribute("aria-selected", up);
+  $("#nameRow").hidden = !up; $("#pwHint").hidden = !up;
+  $("#pw").autocomplete = up ? "new-password" : "current-password";
+  $("#bAuth").textContent = up ? "Create account" : "Sign in";
+  $("#authTitle").textContent = up ? "Create your account" : "Sign in";
+  $("#authSub").textContent = up ? "Then contribute $1 once to open everything." : "Welcome back. 다시 오신 것을 환영해요.";
+  $("#eAuth").textContent = "";
+}
+$("#tIn").onclick = () => setMode("in");
+$("#tUp").onclick = () => setMode("up");
+
+$("#fAuth").onsubmit = async (e) => {
+  e.preventDefault();
+  const b = $("#bAuth"); b.disabled = true; $("#eAuth").textContent = "";
+  const body = { email: $("#email").value, password: $("#pw").value };
+  if (mode === "up") { body.name = $("#name").value; try { body.learnerId = localStorage.getItem("hr-learner-id"); } catch (x) {} }
+  const r = await post(mode === "up" ? "/api/auth/signup" : "/api/auth/login", body).catch(() => ({ data: { error: "Can't reach the server. Try again." } }));
+  b.disabled = false;
+  if (!r.ok) { $("#eAuth").textContent = r.data.error || "Something went wrong. Try again."; return; }
+  $("#pw").value = "";
+  load();
+};
+
+$("#copy").onclick = () => navigator.clipboard?.writeText($("#code").textContent).then(() => { $("#copy").textContent = "Copied"; setTimeout(() => $("#copy").textContent = "Copy", 1500); });
+
+$("#fClaim").onsubmit = async (e) => {
+  e.preventDefault(); $("#eClaim").textContent = "";
+  const r = await post("/api/auth/claim", { transactionId: $("#tx").value });
+  if (!r.ok) { $("#eClaim").textContent = r.data.error || "Couldn't unlock with that ID."; return; }
+  load();
+};
+
+$("#fPw").onsubmit = async (e) => {
+  e.preventDefault(); const p = $("#ePw"); p.className = "err"; p.textContent = "";
+  const r = await post("/api/auth/password", { current: $("#cur").value, next: $("#new").value });
+  if (!r.ok) { p.textContent = r.data.error || "Couldn't change the password."; return; }
+  $("#cur").value = $("#new").value = ""; p.className = "ok"; p.textContent = "Password changed. Other devices were signed out.";
+};
+
+let method = "kofi";
+function setMethod(m) {
+  method = m;
+  $("#mKofi").setAttribute("aria-selected", m === "kofi"); $("#mToss").setAttribute("aria-selected", m === "toss");
+  $("#payKofi").hidden = m !== "kofi"; $("#payToss").hidden = m !== "toss";
+}
+$("#mKofi").onclick = () => setMethod("kofi");
+$("#mToss").onclick = () => setMethod("toss");
+$("#sent").onclick = async () => {
+  $("#eSent").textContent = "";
+  const r = await post("/api/auth/transfer-sent", {});
+  if (!r.ok) { $("#eSent").textContent = r.data.error || "Something went wrong. Try again."; return; }
+  load();
+};
+
+const money = (a, c) => c === "USD" ? `$${Number(a).toString()}` : `${a} ${c}`;
+
+async function load() {
+  const me = await fetch("/api/auth/me").then((r) => r.json()).catch(() => null);
+  if (!me) return;
+  const u = me.user;
+  $("#vAuth").hidden = !!u; $("#vPay").hidden = !(u && !u.hasAccess); $("#vDone").hidden = !(u && u.hasAccess);
+  clearTimeout(poll);
+  if (!u) { setMode(mode); return; }
+  if (u.hasAccess) {
+    if (next) { location.replace(next); return; }
+    $("#hello").textContent = u.name ? `Welcome, ${u.name}` : "Welcome";
+  } else {
+    const m = money(me.payment.amount, me.payment.currency);
+    $("#amt").textContent = $("#amt2").textContent = m;
+    $("#code").textContent = u.payCode;
+    const k = $("#kofi");
+    if (me.payment.pageUrl) { k.href = me.payment.pageUrl; k.removeAttribute("aria-disabled"); }
+    else { k.removeAttribute("href"); k.setAttribute("aria-disabled", "true"); k.textContent = "Ko-fi page not set up yet"; }
+    const t = me.payment.toss;
+    $("#methods").hidden = !t;
+    if (t) {
+      $("#toss").href = t.url; $("#krw").textContent = "₩" + t.amountKrw.toLocaleString("en-US");
+      if (u.transfer === "pending" && method === "kofi" && !load.once) setMethod("toss");
+    } else setMethod("kofi");
+    load.once = true;
+    $("#waitText").textContent = u.transfer === "pending" ? "Toss transfer reported. Waiting for it to be confirmed…"
+      : u.transfer === "rejected" ? "Your Toss transfer couldn't be found. Check the amount and sender name, then press “I've sent it” again."
+      : "Waiting for your payment…";
+    $("#sent").textContent = u.transfer === "pending" ? "Sent ✓ (press again if you re-sent)" : "I've sent it 보냈어요";
+    poll = setTimeout(load, 8000);
+  }
+  document.dispatchEvent(new Event("hh-auth"));
+}
+load();
+</script>
+<script src="js/nav.js"></script>
+</body>
+</html>

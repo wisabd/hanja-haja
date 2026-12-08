@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>TOPIK II 기출·모의 연습 · Let's Learn Hanja</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;900&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the app's warm paper and serif, applied to an exam room; red for wrong, pine for right.
+   IDEA: an OMR answer sheet beside the exam booklet — the question on the left page, your marks bubbled on the right.
+   PICTURE: the live question card with its four bubbles, and the answer-sheet grid that fills with red and jade as you work.
+   COLOUR/TYPE: paper #FBF6EA, ink #2B2520, taeguk red #C8343B (wrong), pine #2F6B4F (right), blue #2C4E9A; Noto Serif KR 900 heads, Noto Sans KR body.
+   LAYOUT: title + filter band; question card (wide) beside the answer sheet and score by type; stacks under 900px. */
+:root{--bg:#FBF6EA;--card:#FFFDF7;--ink:#2B2520;--mute:#6B5E4F;--line:#EADFC8;--seal:#C8343B;--jade:#2F6B4F;--wash:#F6EEDB;--jw:#DFF0E6;--sw:#F8E1DD;--blue:#2C4E9A;--sand:#F1E4C6}
+:root[data-theme=dark]{--bg:#1A1714;--card:#231F1A;--ink:#F3EBDD;--mute:#A99C89;--line:#3A332B;--wash:#2A251F;--jw:#1F3A2C;--sw:#3A2220;--sand:#3A3122}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1A1714;--card:#231F1A;--ink:#F3EBDD;--mute:#A99C89;--line:#3A332B;--wash:#2A251F;--jw:#1F3A2C;--sw:#3A2220;--sand:#3A3122}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,36px) max(4vw,16px)}
+button,select,input,textarea{font:inherit;color:inherit}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:6px 16px;cursor:pointer;min-height:42px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:focus-visible,select:focus-visible,.opt:focus-visible,.cell:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--seal);outline-offset:2px}
+.mute{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script src="js/learner.js"></script>
+<style>
+.xpl{margin-top:12px;border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:14px;background:var(--card);padding:14px 18px}
+.xpl h4{margin:0 0 6px;font:700 17px "Noto Serif KR",serif}.xpl p{margin:6px 0}.xpl ul{margin:6px 0;padding-left:20px}.xpl li{margin:3px 0}
+.xpl>.btn:only-child{margin:-4px 0}.xpl:has(>.btn:only-child){border:0;background:none;padding:0}
+.xrefs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:14px}.xrefs span{color:var(--mute);margin-right:4px}
+.xrefs a{padding:3px 10px;border-radius:999px;background:var(--wash);border:1px solid var(--line);color:var(--ink);text-decoration:none}.xrefs a:hover{border-color:var(--blue);color:var(--blue)}
+.xnote{font-size:12px;color:var(--mute);margin-top:10px!important}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between}
+h1{font:900 clamp(30px,4.4vw,46px)/1.05 "Noto Serif KR",serif;margin:0;text-wrap:balance}
+.lede{margin:8px 0 0;max-width:64ch;color:var(--mute)}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;margin-top:18px}
+.bar label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.bar select{min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:8px 10px;font-size:16px;max-width:100%}
+.grp{display:flex;flex-wrap:wrap;gap:6px}
+</style>
+<style>
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 94%,transparent);border-bottom:1px solid var(--line)}
+.top nav{max-width:1240px;margin:0 auto;padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.logo b{font:900 20px "Noto Serif KR",serif}.logo span{font-weight:500;font-size:15px;color:var(--mute)}
+.links{display:flex;flex-wrap:wrap;gap:4px;flex:1 1 auto}
+.links a{padding:8px 14px;border-radius:999px;color:var(--mute);text-decoration:none;font-size:15px}
+.links a[aria-current=page]{background:var(--sand);color:var(--ink);font-weight:500}
+.links a:hover{color:var(--seal)}
+</style>
+<header class="top"><nav aria-label="Main">
+<a class="logo" href="index.html"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#2C4E9A"/><path d="M0 12A12 12 0 0 1 24 12A6 6 0 0 1 12 12A6 6 0 0 0 0 12Z" fill="#C8343B"/></svg><b>한자하자</b><span>Let's Learn Hanja</span></a>
+<div class="links"><a href="index.html">Home</a><a href="roots.html">Roots 어근</a><a href="roots.html#/cards">Words 단어</a><a href="grammar.html">Grammar 문법</a><a href="practice.html" aria-current="page">TOPIK I · II</a><a href="index.html#pricing">Pricing</a></div>
+<div class="acts" id="acts"></div>
+</nav></header>
+<div class="band" style="max-width:1288px;margin:0 auto">
+<header>
+<div>
+<span style="display:inline-block;padding:6px 12px;border-radius:999px;background:#E3ECF8;color:#2C4E9A;font-size:14px;font-weight:700">TOPIK II · 기출 · 모의 연습</span>
+<h1 style="margin-top:14px">Practise TOPIK II papers</h1>
+<p class="lede" id="lede">Real past papers from eight tests, plus practice sets written for this app in the same format. Pick an answer or write one, then check it against the key.</p>
+</div>
+</header>
+<div class="bar">
+<div><div style="font-size:13px;color:var(--mute);margin-bottom:4px">Papers</div><div class="grp" id="fSrc" role="group" aria-label="Papers"><button class="chip" data-src="official">Past papers 기출</button><button class="chip" data-src="practice">Practice sets 모의</button></div></div>
+<label>Test<select id="fEx"></select></label>
+<div><div style="font-size:13px;color:var(--mute);margin-bottom:4px">Section</div><div class="grp" id="fSec" role="group" aria-label="Section"></div></div>
+<label>Question type<select id="fType"></select></label>
+<label>Show<select id="fShow"><option value="all">All questions</option><option value="new">Not tried yet</option><option value="wrong">Got wrong</option><option value="right">Got right</option></select></label>
+</div>
+</div>
+
+<style>
+main{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:20px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,2.6vw,30px)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
+.qno{font:900 40px/1 "Noto Serif KR",serif;color:var(--seal)}
+.tag{font-size:14px;color:var(--mute)}
+.type{display:inline-block;background:var(--sand);border:1px solid var(--line);border-radius:999px;padding:2px 12px;font-size:14px;margin-top:8px}
+.ins{font-weight:700;margin:16px 0 8px}
+.pic{margin:12px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px}
+.pic img{display:block;width:100%;height:auto;max-height:78vh;object-fit:contain}
+.pic figcaption{font-size:13px;color:#6B5E4F;margin-top:6px}
+.pass{background:var(--wash);border-radius:10px;padding:14px 16px;margin:8px 0 12px;white-space:pre-wrap}
+.stem{margin:8px 0 14px;white-space:pre-wrap}
+.note{font-size:14px;color:var(--mute);border-left:3px solid var(--line);padding:2px 0 2px 10px;margin:10px 0}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;min-height:48px;cursor:pointer;width:100%}
+.opt:hover{border-color:var(--ink)}
+.opt .b{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--ink);font-weight:700;font-family:"Noto Serif KR",serif}
+.opt.ok{border-color:var(--jade);background:var(--jw)}.opt.ok .b{background:var(--jade);border-color:var(--jade);color:#fff}
+.opt.bad{border-color:var(--seal);background:var(--sw)}.opt.bad .b{background:var(--seal);border-color:var(--seal);color:#fff}
+.opts.short{grid-template-columns:repeat(4,minmax(0,1fr))}.opts.short .opt{justify-content:center}
+.verdict{margin-top:14px;font-weight:700;min-height:1.6em}
+.verdict.ok{color:var(--jade)}.verdict.bad{color:var(--seal)}
+.wbox{display:grid;gap:10px}
+.wbox label{font-size:14px;color:var(--mute)}
+.wbox input,.wbox textarea{width:100%;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:10px 12px;font-size:16px}
+.wbox textarea{min-height:180px;resize:vertical;line-height:1.7}
+.count{font-size:14px;color:var(--mute)}.count b{color:var(--ink)}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:14px}
+.cmp>div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;white-space:pre-wrap}
+.cmp h4{margin:0 0 6px;font-size:14px;color:var(--mute);font-weight:500}
+.cmp .key{background:var(--jw);border-color:var(--jade)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center}
+.btn{border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:999px;padding:8px 18px;min-height:44px;cursor:pointer;font-weight:500}
+.btn.ghost{background:none;color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+.hint{font-size:13px;color:var(--mute);margin-left:auto}
+.prac{display:inline-block;margin-top:8px;margin-left:6px;padding:2px 10px;border-radius:999px;font-size:13px;background:#FFF1D6;color:#7A5200;border:1px solid #E8CF98}
+.audio{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.audio .btn{min-height:40px;padding:6px 16px}
+.script{background:var(--wash);border-radius:10px;padding:12px 16px;margin:6px 0 12px;white-space:pre-wrap;line-height:1.8}
+.why{margin-top:10px;border-left:4px solid var(--jade);background:var(--card);border:1px solid var(--line);border-left-width:4px;border-left-color:var(--jade);border-radius:12px;padding:10px 14px;font-size:15px}
+.why b{display:block;font-size:13px;color:var(--mute);font-weight:500;margin-bottom:2px}
+u{text-decoration-thickness:1.5px;text-underline-offset:3px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.cmp{grid-template-columns:minmax(0,1fr)}.hint{display:none}}
+</style>
+<div class="band" style="padding-top:0;max-width:1288px;margin:0 auto">
+<main>
+<section class="card" id="q" aria-live="polite"><p class="mute">Loading the question bank…</p></section>
+
+<style>
+aside{display:grid;gap:16px;position:sticky;top:12px}
+aside h2{font:700 20px/1.2 "Noto Serif KR",serif;margin:0 0 4px}
+.score{display:flex;gap:18px;align-items:baseline;flex-wrap:wrap}
+.score .big{font:900 40px/1 "Noto Serif KR",serif}
+.sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:5px;margin-top:10px;max-height:300px;overflow:auto;padding:2px}
+.cell{border:1px solid var(--line);background:var(--card);border-radius:8px;min-height:40px;cursor:pointer;font-size:13px;padding:0}
+.cell.ok{background:var(--jade);color:#fff;border-color:var(--jade)}.cell.bad{background:var(--seal);color:#fff;border-color:var(--seal)}
+.cell.self{background:var(--wash);border-color:var(--jade)}
+.cell[aria-current=true]{outline:2px solid var(--ink);outline-offset:1px}
+.types{display:grid;gap:8px;margin-top:8px}
+.trow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:14px}
+.trow .m{height:6px;border-radius:3px;background:var(--wash);grid-column:1/-1;overflow:hidden}
+.trow .m i{display:block;height:100%;background:var(--jade)}
+.reset{border:0;background:none;color:var(--seal);cursor:pointer;padding:6px 0;min-height:36px;font-size:14px}
+@media(max-width:900px){aside{position:static}}
+</style>
+<aside>
+<div class="card">
+<h2>Answer sheet</h2>
+<div class="score"><span class="big" id="pct">–</span><span class="mute" id="sc">No answers yet</span></div>
+<div class="sheet" id="sheet" role="group" aria-label="Questions in this set"></div>
+</div>
+<div class="card">
+<h2>Accuracy by question type</h2>
+<p class="mute" style="margin:0;font-size:14px">Multiple-choice questions you have answered in this selection.</p>
+<div class="types" id="types"></div>
+<button class="reset" id="reset">Clear my answers for this selection</button>
+</div>
+</aside>
+</main>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const B='①②③④',SEC={L:'Listening 듣기',W:'Writing 쓰기',R:'Reading 읽기'};
+let Q=[],list=[],idx=0,st={};
+try{st=JSON.parse(localStorage.getItem('hr-topik2-practice')||'{}')}catch(e){st={}}
+const save=()=>{try{localStorage.setItem('hr-topik2-practice',JSON.stringify(st))}catch(e){}};
+let f={src:'official',ex:'all',s:'R',type:'all',show:'all'};
+try{Object.assign(f,JSON.parse(localStorage.getItem('topik2-filter')||'{}'))}catch(e){}
+{const u=new URLSearchParams(location.search);for(const k of ['src','ex','s'])if(u.get(k))f[k]=u.get(k);if(u.get('src')||u.get('ex'))f.type='all';}
+const saveF=()=>{try{localStorage.setItem('topik2-filter',JSON.stringify(f))}catch(e){}};
+const ord=n=>n>900?'Practice set '+(n-900):n===83?'83rd':n+'th';
+const nm=n=>n>900?'Practice set '+(n-900):ord(n)+' TOPIK II';
+const rich=s=>esc(s).replace(/\[\[([\s\S]+?)\]\]/g,'<u>$1</u>');
+const inSrc=q=>(q.src||'official')===f.src;
+const norm=s=>String(s||'').replace(/[\s.,?!~'"’‘“”·]/g,'');
+const sync=id=>{if(!window.Learner)return;st[id]?Learner.setAnswer(id,st[id]):Learner.clearAnswers([id])};
+// merge answers saved in Postgres with this device's copy, and upload anything only this device has
+function syncAnswers(){if(!window.Learner)return;Learner.progress().then(p=>{if(!p)return;const keep=list[idx]&&list[idx].id;
+  for(const k of Object.keys(st))if(!p.practice[k])Learner.setAnswer(k,st[k]);
+  Object.assign(st,p.practice);save();build(keep)})}
+function status(q){const a=st[q.id];if(!a)return'';if(q.s!=='W')return a.c===q.a?'ok':'bad';return a.self==='ok'||a.auto?'ok':a.self==='bad'?'bad':'self'}
+
+function filters(){
+  if(!Q.some(q=>(q.src||'official')==='practice')){f.src='official';$('#fSrc').hidden=true}
+  $('#fSrc').querySelectorAll('[data-src]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.src===f.src));
+  const exs=[...new Set(Q.filter(inSrc).map(q=>q.ex))].sort((a,b)=>a-b);
+  $('#fEx').innerHTML=`<option value="all">All ${exs.length} ${f.src==='practice'?'practice sets':'tests'}</option>`+exs.map(e=>`<option value="${e}">${ord(e)}</option>`).join('');
+  if(f.ex!=='all'&&!exs.includes(+f.ex))f.ex='all';
+  $('#fEx').value=f.ex;
+  $('#fSec').innerHTML=['L','W','R'].map(s=>`<button class="chip" data-s="${s}" aria-pressed="${f.s===s}">${SEC[s]}</button>`).join('');
+  types();$('#fShow').value=f.show;
+}
+function types(){const ts=[...new Set(Q.filter(q=>q.s===f.s&&inSrc(q)).map(q=>q.b+'|'+q.t))].sort();
+  $('#fType').innerHTML='<option value="all">All types</option>'+ts.map(t=>{const[b,s]=t.split('|');return`<option value="${esc(t)}">${esc(b.replace(/^\d+\.\s*/,''))}${b.includes(s)||b.toLowerCase().includes(s.toLowerCase())?'':' – '+esc(s)}</option>`}).join('');
+  if(![...$('#fType').options].some(o=>o.value===f.type))f.type='all';$('#fType').value=f.type;}
+function build(keepId){
+  list=Q.filter(q=>q.s===f.s&&inSrc(q)&&(f.ex==='all'||q.ex==+f.ex)&&(f.type==='all'||q.b+'|'+q.t===f.type)&&(f.show==='all'||(f.show==='new'?!st[q.id]:status(q)===(f.show==='wrong'?'bad':'ok'))));
+  idx=Math.max(0,keepId?list.findIndex(q=>q.id===keepId):0);if(idx<0)idx=0;
+  render();sheet();stats();saveF();
+}
+$('#fEx').addEventListener('change',e=>{f.ex=e.target.value;build()});
+$('#fType').addEventListener('change',e=>{f.type=e.target.value;build()});
+$('#fShow').addEventListener('change',e=>{f.show=e.target.value;build()});
+$('#fSrc').addEventListener('click',e=>{const b=e.target.closest('[data-src]');if(!b)return;f.src=b.dataset.src;f.ex='all';f.type='all';filters();build()});
+$('#fSec').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;f.s=b.dataset.s;f.type='all';filters();build()});
+
+function render(){
+  const q=list[idx],el=$('#q');
+  if(!q){el.innerHTML='<p class="mute">No questions match this selection. Try another filter.</p>';return}
+  const a=st[q.id];
+  let h=`<div class="meta"><span class="qno">${q.n}</span><span class="tag">${nm(q.ex)} · ${SEC[q.s]} · ${idx+1} of ${list.length}</span></div>
+  <span class="type">${esc(q.b.replace(/^\d+\.\s*/,''))} · ${esc(q.t)}</span> <span class="tag">Topic: ${esc(q.tp)}</span>${q.src==='practice'?'<span class="prac" title="Written for this app in the TOPIK II format. It is not an official TOPIK question.">Practice question · not an official TOPIK item</span>':''}`;
+  if(q.h)h+=`<p class="ins">${esc(q.h.replace(/^\[[^\]]*\]\s*/,''))}</p>`;
+  if(q.s==='L'&&q.sc)h+=`<div class="audio"><button class="btn" id="say">▶ Listen</button><button class="btn ghost" id="tr" aria-expanded="${!!SHOW[q.id]}">${SHOW[q.id]?'Hide':'Show'} script</button><span class="tag" id="sayNote">Read aloud by your device's Korean voice. Try answering before you open the script.</span></div>${SHOW[q.id]||st[q.id]?`<div class="script">${esc(q.sc)}</div>`:''}`;
+  else if(q.s==='L')h+=`<p class="note">Play the audio for this test separately; it is not included here.</p>`;
+  if(q.ocr)h+=`<p class="note">This test was a scanned PDF, so its text was read automatically and may contain errors.${q.img?' The picture below is taken directly from the paper.':''}</p>`;
+  if(q.img)h+=`<figure class="pic"><img src="${esc(q.img)}" alt="Question ${q.n} as printed in the ${ord(q.ex)} test paper" loading="lazy"><figcaption>${q.src==='practice'?(q.s==='L'?'Pick the chart that matches what you hear':''):/L1-3/.test(q.img)?'Questions 1–3 as printed in the paper':'As printed in the paper'}</figcaption></figure>`;
+  if(q.p)h+=`<div class="pass">${rich(q.p)}</div>`;
+  if(q.st)h+=`<div class="stem">${rich(q.st)}</div>`;
+  if(q.s!=='W')h+=mc(q,a);else h+=wr(q,a);
+  h+=`<div class="row"><button class="btn ghost" id="prev" ${idx?'':'disabled'}>← Previous</button><button class="btn" id="next" ${idx<list.length-1?'':'disabled'}>Next →</button><span class="hint">Keys 1–4 to answer · ← → to move</span></div>`;
+  el.innerHTML=h;
+  $('#prev').onclick=()=>go(idx-1);$('#next').onclick=()=>go(idx+1);
+  el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>choose(q,+b.dataset.i));
+  const chk=$('#chk');if(chk)chk.onclick=()=>checkW(q);
+  el.querySelectorAll('[data-self]').forEach(b=>b.onclick=()=>{st[q.id]={...st[q.id],self:b.dataset.self};save();sync(q.id);render();sheet();stats()});
+  const ta=$('#w54');if(ta){const cnt=()=>{const n=ta.value.replace(/\n/g,'').length;$('#cnt').innerHTML=`<b>${n}</b> characters (target ${q.n===53?'200–300':'600–700'}, spaces included)`};ta.oninput=cnt;cnt()}
+  const tr=$('#retry');if(tr)tr.onclick=()=>{delete st[q.id];save();sync(q.id);render();sheet();stats()};
+  const sy=$('#say');if(sy)sy.onclick=()=>speak(q);
+  const tb=$('#tr');if(tb)tb.onclick=()=>{SHOW[q.id]=!SHOW[q.id];render()};
+  const xb=$('#explainBtn');if(xb)xb.onclick=()=>askExplain(q,+xb.dataset.c);
+}
+// ---- practice-set listening: the device's Korean text-to-speech reads the script, one voice per speaker
+const SHOW={};
+function speak(q){const S=window.speechSynthesis,n=$('#sayNote');
+  if(!S){n.textContent='This browser cannot read text aloud. Open the script instead.';return}
+  if(S.speaking){S.cancel();return}
+  const vs=S.getVoices().filter(v=>/^ko/i.test(v.lang));
+  if(!vs.length)n.textContent='No Korean voice is installed on this device, so the default voice is used. Add a Korean voice in your system settings for better audio.';
+  const pick=w=>vs.find(v=>w==='여자'?/female|여|yuna|sun-?hi|heami|jimin/i.test(v.name):/male|남|injoon|minsu/i.test(v.name)&&!/female/i.test(v.name));
+  for(const line of q.sc.split('\n')){const m=line.match(/^(남자|여자)\s*:\s*(.*)$/),who=m?m[1]:'',txt=(m?m[2]:line).replace(/\(.*?\)/g,'');
+    if(!txt.trim())continue;const u=new SpeechSynthesisUtterance(txt);u.lang='ko-KR';u.rate=.95;
+    const v=pick(who)||vs[who==='여자'?0:Math.min(1,vs.length-1)];if(v)u.voice=v;u.pitch=who==='남자'&&!pick('남자')?.8:1;S.speak(u)}}
+// ---- Explain my mistake: the server retrieves matching grammar, words and similar questions and asks Claude
+const EX={};   // per question+choice: {loading} | {data} | {err}
+function explainBox(q,c){const e=EX[q.id+'|'+c];
+  if(!e)return`<div class="xpl"><button class="btn ghost" id="explainBtn" data-c="${c}">✦ Explain my mistake</button></div>`;
+  if(e.loading)return`<div class="xpl"><p class="mute" role="status">Looking up the grammar and words in this question and writing an explanation…</p></div>`;
+  if(e.err)return`<div class="xpl"><p class="mute">${esc(e.err)}</p>${e.retry?`<button class="btn ghost" id="explainBtn" data-c="${c}">Try again</button>`:''}</div>`;
+  const d=e.data,lines=d.explanation.split(/\n+/).filter(Boolean);
+  let body='',ul=false;for(const l of lines){if(/^\s*[-•]\s+/.test(l)){if(!ul){body+='<ul>';ul=true}body+=`<li>${esc(l.replace(/^\s*[-•]\s+/,''))}</li>`}else{if(ul){body+='</ul>';ul=false}body+=`<p>${esc(l)}</p>`}}if(ul)body+='</ul>';
+  const g=d.grammar.length?`<div class="xrefs"><span>Grammar</span>${d.grammar.map(x=>`<a href="grammar.html?lv=${x.level}&p=${encodeURIComponent(x.pattern)}" title="${esc(x.meaning)}">${esc(x.pattern)}</a>`).join('')}</div>`:'';
+  const w=d.words.length?`<div class="xrefs"><span>Words</span>${d.words.slice(0,8).map(x=>`<a href="roots.html#/w/${encodeURIComponent(x.key)}" title="${esc(x.meaning)}">${esc(x.hangul)}</a>`).join('')}</div>`:'';
+  return`<div class="xpl"><h4>Why ${B[c-1]} is wrong</h4>${body}${g}${w}<p class="xnote">Explained by Claude from the official answer key and this app's grammar and word lists. Check anything that looks off.</p></div>`}
+async function askExplain(q,c){const k=q.id+'|'+c;EX[k]={loading:true};render();
+  try{const r=await fetch('/api/explain',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({questionId:q.id,chosen:c})});
+    const j=await r.json().catch(()=>({}));
+    if(r.ok)EX[k]={data:j};else if(j.error==='not_configured')EX[k]={err:'Explanations are switched off on this server. '+(j.message||'')};else EX[k]={err:j.message||j.error||'The explanation could not be generated.',retry:true};
+  }catch(e){EX[k]={err:'Could not reach the server.',retry:true}}
+  if(list[idx]&&list[idx].id===q.id)render()}
+function mc(q,a){
+  const has=q.o&&q.o.some(o=>o);
+  let h=`<div class="opts ${has?'':'short'}" role="group" aria-label="Choices">`;
+  for(let i=1;i<=4;i++){const cls=a?(i===q.a&&q.a?'ok':i===a.c?'bad':''):'';
+    h+=`<button class="opt ${cls}" data-i="${i}" ${a?'aria-disabled="true"':''}><span class="b">${B[i-1]}</span>${has?`<span>${esc(q.o[i-1])}</span>`:''}</button>`}
+  h+='</div>';
+  if(!has&&q.src!=='practice')h+=`<p class="note">${q.img?'The choices are in the picture above; pick the matching number.':'The choices could not be extracted; pick the number from the original paper.'}</p>`;
+  if(a){h+=!q.a?`<p class="verdict">No answer key for this question.</p>`:a.c===q.a?`<p class="verdict ok">Correct — ${B[q.a-1]}</p>`:`<p class="verdict bad">Not quite. You chose ${B[a.c-1]}; the answer is ${B[q.a-1]}.</p>`;
+    if(q.why)h+=`<div class="why"><b>Why ${B[q.a-1]} is right</b>${esc(q.why)}</div>`;
+    if(q.a&&a.c!==q.a)h+=explainBox(q,a.c);
+    h+=`<button class="btn ghost" id="retry" style="margin-top:6px">Try again</button>`}
+  return h;
+}
+function choose(q,i){if(st[q.id])return;st[q.id]={c:i,t:Date.now()};save();sync(q.id);render();sheet();stats()}
+function keys(q){// split "㉠ a / b\n㉡ c" into arrays
+  const out={};String(q.wa||'').split('\n').forEach(l=>{const m=l.match(/^(㉠|㉡)\s*(.*)$/);if(m)out[m[1]]=m[2].split('/').map(s=>s.trim()).filter(Boolean)});return out}
+function wr(q,a){
+  a=a||{};let h='<div class="wbox">';
+  if(q.n<=52){
+    h+=`<label for="g1">㉠</label><input id="g1" value="${esc(a.g1||'')}" placeholder="㉠에 들어갈 문장">
+        <label for="g2">㉡</label><input id="g2" value="${esc(a.g2||'')}" placeholder="㉡에 들어갈 문장">`;
+  }else{
+    h+=`<label for="w54">Your answer</label><textarea id="w54" placeholder="여기에 쓰십시오">${esc(a.txt||'')}</textarea><div class="count" id="cnt"></div>`;
+  }
+  const keyOk=q.n<=52?!!q.wa:!!q.m;
+  h+=`</div><div class="row"><button class="btn" id="chk" ${keyOk?'':'disabled'}>Compare with the model answer</button>${keyOk?'':'<span class="mute">No model answer was provided for this question.</span>'}</div>`;
+  if(a.shown){
+    if(q.n<=52){const k=keys(q);
+      ['㉠','㉡'].forEach((g,j)=>{const mine=j?a.g2:a.g1,acc=k[g]||[],hit=mine&&acc.some(x=>norm(x)&&norm(mine).includes(norm(x).replace(/\(.*?\)/g,'')));
+        h+=`<div class="cmp"><div><h4>Your ${g}</h4>${esc(mine||'—')}</div><div class="key"><h4>Accepted ${g} ${hit?'· your answer matches':''}</h4>${esc(acc.join('\n'))}</div></div>`});
+    }else h+=`<div class="cmp"><div><h4>Your answer (${(a.txt||'').replace(/\n/g,'').length} characters)</h4>${esc(a.txt||'—')}</div><div class="key"><h4>Model answer</h4>${esc(q.m)}</div></div>`;
+    if(q.why)h+=`<div class="why"><b>What a good answer does</b>${esc(q.why)}</div>`;
+    h+=a.auto?`<p class="verdict ok">Both blanks match an accepted answer.</p>`:`<div class="row"><span class="mute">How did you do?</span><button class="btn ghost" data-self="ok" aria-pressed="${a.self==='ok'}">I got it</button><button class="btn ghost" data-self="bad" aria-pressed="${a.self==='bad'}">Needs work</button></div>`;
+  }
+  return h;
+}
+function checkW(q){const a={shown:true,t:Date.now()};
+  if(q.n<=52){a.g1=$('#g1').value.trim();a.g2=$('#g2').value.trim();const k=keys(q);
+    const m=(v,g)=>v&&(k[g]||[]).some(x=>norm(v).includes(norm(x).replace(/\(.*?\)/g,'')));a.auto=m(a.g1,'㉠')&&m(a.g2,'㉡')}
+  else a.txt=$('#w54').value;
+  st[q.id]={...st[q.id],...a};save();sync(q.id);render();sheet();stats()}
+function go(i){if(i<0||i>=list.length)return;idx=i;render();sheet();$('#q').scrollIntoView({block:'nearest',behavior:'smooth'})}
+
+function sheet(){
+  $('#sheet').innerHTML=list.map((q,i)=>`<button class="cell ${status(q)}" data-i="${i}" aria-current="${i===idx}" title="${ord(q.ex)} Q${q.n} · ${esc(q.t)}">${f.ex==='all'?`<small style="display:block;font-size:10px;line-height:1;opacity:.8">${q.ex>900?'P'+(q.ex-900):q.ex}</small>`:''}${q.n}</button>`).join('');
+  const c=$('#sheet [aria-current=true]');if(c)c.scrollIntoView({block:'nearest'});
+}
+$('#sheet').addEventListener('click',e=>{const b=e.target.closest('.cell');if(b)go(+b.dataset.i)});
+function stats(){
+  const done=list.filter(q=>st[q.id]&&q.s!=='W'&&q.a),ok=done.filter(q=>st[q.id].c===q.a).length;
+  const wdone=list.filter(q=>q.s==='W'&&st[q.id]&&st[q.id].shown).length;
+  if(f.s==='W'){$('#pct').textContent=wdone?wdone+'/'+list.length:'–';$('#sc').textContent=wdone?'written and compared':'No answers yet';}
+  else{$('#pct').textContent=done.length?Math.round(ok/done.length*100)+'%':'–';$('#sc').textContent=done.length?`${ok} of ${done.length} correct · ${list.length-done.length} left`:'No answers yet';}
+  const g={};done.forEach(q=>{const k=q.b.replace(/^\d+\.\s*/,'');g[k]=g[k]||[0,0];g[k][1]++;if(st[q.id].c===q.a)g[k][0]++});
+  const rows=Object.entries(g).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]);
+  $('#types').innerHTML=rows.length?rows.map(([k,[o,n]])=>`<div class="trow"><span>${esc(k)}</span><b>${o}/${n}</b><span class="m"><i style="width:${o/n*100}%"></i></span></div>`).join(''):'<p class="mute" style="margin:0;font-size:14px">Answer a few questions to see where you are strongest; the weakest type is listed first.</p>';
+}
+$('#reset').addEventListener('click',()=>{const b=$('#reset');if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Click again to clear '+list.filter(q=>st[q.id]).length+' answers';return}
+  const gone=list.filter(q=>st[q.id]).map(q=>q.id);list.forEach(q=>delete st[q.id]);save();window.Learner&&gone.length&&Learner.clearAnswers(gone);b.dataset.c='';b.textContent='Clear my answers for this selection';build()});
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;const q=list[idx];if(!q)return;
+  if(e.key==='ArrowRight')go(idx+1);else if(e.key==='ArrowLeft')go(idx-1);else if(q.s!=='W'&&/^[1-4]$/.test(e.key))choose(q,+e.key)});
+
+fetch('/api/questions').then(r=>r.json()).then(d=>{Q=d;filters();build(new URLSearchParams(location.search).get('q')||undefined);syncAnswers()}).catch(()=>{$('#q').innerHTML='<p class="mute">The question bank could not load. Reload the page to try again.</p>'});
+}
+</script>
+<script src="js/nav.js"></script>
+</body>
+</html>

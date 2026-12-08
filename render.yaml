@@ -1,0 +1,42 @@
+# Render Blueprint for 한자하자 (Let's Learn Hanja). See README section 17.
+# Render reads this file when you choose New > Blueprint and pick this repository.
+# Secrets marked sync: false are typed into Render's dashboard, never committed here.
+services:
+  - type: web
+    name: hanja-haja
+    runtime: node
+    plan: starter            # $7/month, never sleeps. Use "free" to try it out (sleeps after 15 idle minutes).
+    region: singapore        # closest Render region to Pakistan and Korea; pick the same region in Neon
+    buildCommand: npm ci && npm run db:setup   # creates/updates tables and loads content (learner data is kept)
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: DATABASE_URL          # Neon connection string (postgresql://...?sslmode=require)
+        sync: false
+      - key: REQUIRE_PAYMENT
+        value: "true"
+      - key: PAYMENT_AMOUNT
+        value: "1.00"
+      - key: PAYMENT_CURRENCY
+        value: USD
+      - key: KOFI_PAGE_URL         # e.g. https://ko-fi.com/yourname
+        sync: false
+      - key: KOFI_VERIFICATION_TOKEN
+        sync: false
+      - key: TOSS_ID_URL           # optional, leave empty for Ko-fi only
+        sync: false
+      - key: TOSS_AMOUNT_KRW
+        value: "1500"
+      - key: ANTHROPIC_API_KEY     # optional, turns on "Explain my mistake"
+        sync: false
+      - key: UMAMI_WEBSITE_ID      # optional visitor analytics
+        sync: false
+      - key: UMAMI_SCRIPT_URL
+        sync: false

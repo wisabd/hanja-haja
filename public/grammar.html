@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>TOPIK 문법 · Let's Learn Hanja</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the app's warm paper and serif, as a grammar reference you study from, not skim.
+   IDEA: a grammar card file: one index card per pattern, the pattern stamped large, the example sentence beneath it.
+   PICTURE: the card grid itself, each card led by its pattern in serif with a Korean sentence and its translation.
+   COLOUR/TYPE: paper #FBF6EA, ink #2B2520, taeguk red #C8343B (TOPIK I accents), blue #2C4E9A (TOPIK II), pine #2F6B4F (learned); Noto Serif KR 900 heads, Noto Sans KR body.
+   LAYOUT: sticky nav; title + level switch + search; category chips; card grid; stacks to one column on phones. */
+:root{--bg:#FBF6EA;--card:#FFFDF7;--ink:#2B2520;--soft:#5A4E42;--mute:#6B5E4F;--line:#EADFC8;--red:#C8343B;--blue:#2C4E9A;--pine:#2F6B4F;--sand:#F1E4C6;--wash:#F6EEDB;--jw:#DFF0E6}
+:root[data-theme=dark]{--bg:#1A1714;--card:#231F1A;--ink:#F3EBDD;--soft:#CFC3B0;--mute:#A99C89;--line:#3A332B;--sand:#3A3122;--wash:#2A251F;--jw:#1F3A2C}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1A1714;--card:#231F1A;--ink:#F3EBDD;--soft:#CFC3B0;--mute:#A99C89;--line:#3A332B;--sand:#3A3122;--wash:#2A251F;--jw:#1F3A2C}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,36px) max(4vw,16px);max-width:1288px;margin:0 auto}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script src="js/learner.js"></script>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 94%,transparent);border-bottom:1px solid var(--line)}
+.top nav{max-width:1288px;margin:0 auto;padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.logo b{font:900 20px "Noto Serif KR",serif}.logo span{font-weight:500;font-size:15px;color:var(--mute)}
+.links{display:flex;flex-wrap:wrap;gap:4px;flex:1 1 auto}
+.links a{padding:8px 14px;border-radius:999px;color:var(--mute);text-decoration:none;font-size:15px}
+.links a[aria-current=page]{background:var(--sand);color:var(--ink);font-weight:500}
+.links a:hover{color:var(--red)}
+</style>
+<header class="top"><nav aria-label="Main">
+<a class="logo" href="index.html"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#2C4E9A"/><path d="M0 12A12 12 0 0 1 24 12A6 6 0 0 1 12 12A6 6 0 0 0 0 12Z" fill="#C8343B"/></svg><b>한자하자</b><span>Let's Learn Hanja</span></a>
+<div class="links"><a href="index.html">Home</a><a href="roots.html">Roots 어근</a><a href="roots.html#/cards">Words 단어</a><a href="grammar.html" aria-current="page">Grammar 문법</a><a href="practice.html">TOPIK I · II</a><a href="index.html#pricing">Pricing</a></div>
+<div class="acts" id="acts"></div>
+</nav></header>
+
+<style>
+h1{font:900 clamp(32px,4.4vw,50px)/1.1 "Noto Serif KR",serif;margin:14px 0 8px;text-wrap:balance}
+.lede{color:var(--soft);max-width:66ch;margin:0}
+.tag{display:inline-block;padding:6px 12px;border-radius:999px;background:#E3ECF8;color:var(--blue);font-size:14px;font-weight:700}
+.lv{display:inline-flex;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:4px;margin-top:20px;gap:4px}
+.lv button{border:0;background:none;border-radius:999px;padding:10px 20px;cursor:pointer;font-weight:700;min-height:44px}
+.lv button[aria-pressed=true][data-l=I]{background:var(--red);color:#fff}.lv button[aria-pressed=true][data-l=II]{background:var(--blue);color:#fff}
+.lv small{font-weight:400;opacity:.8;margin-left:4px}
+.tools{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:16px}
+.tools input[type=search]{flex:1 1 280px;min-height:46px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:10px 14px;font-size:16px}
+.tog{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--soft);cursor:pointer;min-height:44px}
+.tog input{width:20px;height:20px;accent-color:var(--pine)}
+.cats{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.cats button{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;cursor:pointer;min-height:40px;font-size:14px}
+.cats button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cats b{font-weight:400;color:var(--mute);margin-left:4px}.cats button[aria-pressed=true] b{color:inherit;opacity:.7}
+.stat{font-size:14px;color:var(--mute);margin-top:12px}
+</style>
+<div class="band">
+<span class="tag">TOPIK I · II · 문법</span>
+<h1>Grammar for TOPIK I and TOPIK II</h1>
+<p class="lede">Every pattern from your grammar sheets, with Korean example sentences and English translations. Hide the English to test yourself, and mark patterns as learned.</p>
+<div class="lv" role="group" aria-label="Level" id="lv"><button data-l="I" aria-pressed="true">TOPIK I <small id="nI"></small></button><button data-l="II" aria-pressed="false">TOPIK II <small id="nII"></small></button></div>
+<div class="tools">
+<input type="search" id="q" placeholder="Search a pattern, meaning or sentence, e.g. 는 바람에, because, 비가" aria-label="Search grammar">
+<label class="tog"><input type="checkbox" id="hideEn"> Hide English</label>
+<label class="tog"><input type="checkbox" id="showRom" checked> Romanisation</label>
+<label class="tog"><input type="checkbox" id="onlyNew"> Not learned yet</label>
+</div>
+<div class="cats" id="cats" role="group" aria-label="Category"></div>
+<p class="stat" id="stat"></p>
+</div>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:16px;align-items:start}
+.gc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 22px;display:flex;flex-direction:column;gap:10px;border-top:5px solid var(--red)}
+.gc.II{border-top-color:var(--blue)}
+.gc.done{background:color-mix(in srgb,var(--jw) 55%,var(--card))}
+.gc .head{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.gc h3{font:900 23px/1.3 "Noto Serif KR",serif;margin:0;overflow-wrap:anywhere}
+.gc .m{color:var(--soft);font-size:15px}
+.gc .c{font-size:12px;color:var(--mute)}
+.ex{border-left:3px solid var(--line);padding:2px 0 2px 12px;display:grid;gap:1px}
+.ex .ko{font-size:17px;font-weight:500}
+.ex .rom{font-size:13px;color:var(--mute)}
+.ex .en{font-size:15px;color:var(--soft);font-style:italic}
+.ex .w{font-size:12px;color:var(--mute);font-style:normal}
+body.hideEn .ex .en{filter:blur(6px);cursor:pointer;user-select:none}
+body.hideEn .ex .en.show{filter:none}
+body.noRom .ex .rom{display:none}
+.lrn{flex:none;border:1.5px solid var(--line);background:none;border-radius:999px;padding:4px 12px;font-size:13px;cursor:pointer;min-height:36px;white-space:nowrap}
+.lrn[aria-pressed=true]{background:var(--pine);border-color:var(--pine);color:#fff}
+details{font-size:14px;color:var(--soft)}
+summary{cursor:pointer;color:var(--blue);font-weight:500;min-height:32px;display:flex;align-items:center}
+.src{font-size:12px;color:var(--mute)}
+.more{display:block;margin:24px auto 0;border:1.5px solid var(--ink);background:none;border-radius:999px;padding:10px 24px;cursor:pointer;min-height:44px;font-weight:500}
+.empty{color:var(--mute);padding:30px 0}
+footer{border-top:1px solid var(--line);padding:24px;text-align:center;font-size:14px;color:var(--mute);margin-top:40px}
+</style>
+<div class="band" style="padding-top:0">
+<div class="grid" id="grid"><p class="empty">Loading the grammar list…</p></div>
+<button class="more" id="more" hidden>Show more</button>
+</div>
+<footer>© 한자하자 Let's Learn Hanja · Grammar from your TOPIK I and II grammar sheets and the TOPIK Essential 150 notes</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let G=[],lv='I',cat='all',q='',shown=60,learned={};
+try{learned=JSON.parse(localStorage.getItem('hr-grammar-learned')||'{}')}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('hr-grammar-view')||'{}');if(s.lv)lv=s.lv;if(s.hideEn)$('#hideEn').checked=true;if(s.rom===false)$('#showRom').checked=false}catch(e){}
+const save=()=>{try{localStorage.setItem('hr-grammar-learned',JSON.stringify(learned));localStorage.setItem('hr-grammar-view',JSON.stringify({lv,hideEn:$('#hideEn').checked,rom:$('#showRom').checked}))}catch(e){}};
+const id=e=>e.lv+'|'+e.p;
+const norm=s=>String(s).toLowerCase().replace(/\s+/g,'');
+function list(){const t=norm(q);return G.filter(e=>e.lv===lv&&(cat==='all'||e.cat===cat)&&(!$('#onlyNew').checked||!learned[id(e)])&&(!t||norm(e.p+' '+e.m+' '+e.ex.map(x=>x.ko+' '+x.en).join(' ')).includes(t)))}
+function cats(){const L=G.filter(e=>e.lv===lv),c={};L.forEach(e=>c[e.cat]=(c[e.cat]||0)+1);
+  const order=Object.keys(c).sort((a,b)=>c[b]-c[a]);
+  $('#cats').innerHTML=`<button data-c="all" aria-pressed="${cat==='all'}">All<b>${L.length}</b></button>`+order.map(k=>`<button data-c="${esc(k)}" aria-pressed="${cat===k}">${esc(k)}<b>${c[k]}</b></button>`).join('')}
+function card(e){const d=!!learned[id(e)];
+  return `<article class="gc ${e.lv}${d?' done':''}"><div class="head"><div><h3>${esc(e.p)}</h3><div class="c">${esc(e.cat)}</div></div><button class="lrn" data-id="${esc(id(e))}" aria-pressed="${d}">${d?'Learned ✓':'Mark learned'}</button></div>
+  <div class="m">${esc(e.m)}</div>
+  ${e.ex.map(x=>`<div class="ex"><span class="ko" lang="ko">${esc(x.ko)}</span>${x.rom?`<span class="rom">${esc(x.rom)}</span>`:''}<span class="en">${esc(x.en)}${x.w?' <span class="w">· example written for this app</span>':''}</span></div>`).join('')}
+  ${e.note?`<details><summary>Usage notes</summary><p style="margin:6px 0 0">${esc(e.note)}</p></details>`:''}
+  <div class="src">Source: ${esc(e.src.join(', '))}</div></article>`}
+function render(){const L=list();
+  $('#grid').innerHTML=L.length?L.slice(0,shown).map(card).join(''):'<p class="empty">No patterns match. Try another word or category.</p>';
+  $('#more').hidden=L.length<=shown;$('#more').textContent=`Show more (${L.length-shown} left)`;
+  const all=G.filter(e=>e.lv===lv),dn=all.filter(e=>learned[id(e)]).length;
+  $('#stat').textContent=`${L.length} pattern${L.length===1?'':'s'} shown · ${dn} of ${all.length} TOPIK ${lv} patterns learned`;}
+function setLv(v){lv=v;cat='all';shown=60;document.querySelectorAll('#lv button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===v));cats();render();save()}
+$('#lv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b)setLv(b.dataset.l)});
+$('#cats').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;cat=b.dataset.c;shown=60;cats();render()});
+$('#q').addEventListener('input',e=>{q=e.target.value;shown=60;render()});
+$('#more').addEventListener('click',()=>{shown+=60;render()});
+$('#onlyNew').addEventListener('change',()=>{shown=60;render()});
+$('#hideEn').addEventListener('change',e=>{document.body.classList.toggle('hideEn',e.target.checked);save()});
+$('#showRom').addEventListener('change',e=>{document.body.classList.toggle('noRom',!e.target.checked);save()});
+$('#grid').addEventListener('click',e=>{const b=e.target.closest('.lrn');if(b){const k=b.dataset.id;learned[k]?delete learned[k]:learned[k]=1;save();render();const[l,...p]=k.split('|');window.Learner&&Learner.setGrammar(l,p.join('|'),!!learned[k]);return}
+  const en=e.target.closest('.en');if(en&&document.body.classList.contains('hideEn'))en.classList.toggle('show')});
+document.body.classList.toggle('hideEn',$('#hideEn').checked);document.body.classList.toggle('noRom',!$('#showRom').checked);
+// merge progress saved in Postgres with this device's copy, and upload anything only this device has
+function syncLearned(){if(!window.Learner)return;Learner.progress().then(p=>{if(!p)return;
+  for(const k of Object.keys(learned))if(!p.grammar[k]){const[l,...r]=k.split('|');Learner.setGrammar(l,r.join('|'),true)}
+  Object.assign(learned,p.grammar);save();cats();render()})}
+const fromHash=()=>location.hash==='#topik-2'?'II':location.hash==='#topik-1'?'I':null;
+window.addEventListener('hashchange',()=>{const h=fromHash();if(h&&G.length)setLv(h)});
+// deep link from practice: grammar.html?lv=II&p=-는 바람에 opens that level and searches for the pattern
+const QS=new URLSearchParams(location.search);if(QS.get('p')){q=QS.get('p');$('#q').value=q}
+fetch('/api/grammar').then(r=>r.json()).then(d=>{G=d;lv=fromHash()||(['I','II'].includes(QS.get('lv'))?QS.get('lv'):lv);$('#nI').textContent=G.filter(e=>e.lv==='I').length;$('#nII').textContent=G.filter(e=>e.lv==='II').length;setLv(lv);syncLearned()})
+ .catch(()=>{$('#grid').innerHTML='<p class="empty">The grammar list could not load. Reload the page to try again.</p>'});
+}
+</script>
+<script src="js/nav.js"></script>
+</body>
+</html>
