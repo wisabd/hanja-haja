@@ -27,6 +27,7 @@ TOPIK vocabulary by Hanja root, TOPIK I and II grammar, and TOPIK II past-paper 
 9d. [See who visits the app with Umami (optional)](#9d-see-who-visits-the-app-with-umami-optional)
 9e. [Accounts and the $1 payment (Ko-fi, Toss, Raast)](#9e-accounts-and-the-1-payment-ko-fi-toss-raast)
 9f. [Email me to approve Toss / Raast payments (optional)](#9f-email-me-to-approve-toss--raast-payments-optional)
+9g. [Role-play conversations with an etiquette coach](#9g-role-play-conversations-with-an-etiquette-coach)
 10. [Every day after that](#10-every-day-after-that)
 11. [All the scripts](#11-all-the-scripts)
 12. [Changing the content (Excel → database)](#12-changing-the-content-excel--database)
@@ -471,6 +472,42 @@ Emails are sent with **Resend** (<https://resend.com>), free for up to 100 email
 
 The `npm run admin -- pending|approve|reject` commands keep working alongside the emails.
 
+## 9g. Role-play conversations with an etiquette coach
+
+**Role-play 역할극** (`roleplay.html`) lets a learner talk through real situations with a Korean character, from café orders (TOPIK 2) to declining a 회식, apologising to a 부장님 or giving an opinion in a meeting (TOPIK 4). 25 scenarios are in `server/roleplay/scenarios.json`: everyday, life in Korea (KIIP: 주민센터, bank, clinic, landlord, neighbours), university, workplace, elders, refusals and opinions. Each one says who the learner and the character are, the speech level the relationship needs, words to avoid (당신, 너, 싫어요, 수고하세요 to a boss …), target expressions and the etiquette skills it trains.
+
+**What happens on each message**
+
+1. **Pre-check** (`server/roleplay/korean.js`, no AI): rules flag likely slips: 당신/너/나 where a title or 저 is needed, 반말 endings in a polite scene, a missing -(으)시- when 팀장님/할머니 … is the subject, 줄게요 instead of 드릴게요, 수고하세요 or 미안해요 to a superior, and English mixed in.
+2. **Two Claude calls at the same time:**
+   - the **character** writes the next line in Korean, at the learner's level, and reacts to real slips with a little 눈치 (a pause, mild surprise) instead of correcting;
+   - the **coach** writes the **Culture & Nuance Note** under the learner's message: grammatical?, socially appropriate for this person?, up to 3 issues, what a Korean would say instead, grammar links, and a 1–5 눈치 score. If the coach call fails, the learner still sees the pre-check hints.
+3. **Level guard:** the character's line is checked against the app's TOPIK word lists (TOPIK I only for level 2 learners; words outside both lists count as hard). If too much of it is above the level, it is rewritten once in simpler Korean.
+4. **Memory:** every note is saved per account (`roleplay_turns`). The picker shows each learner's recurring slips, and the coach is told about them.
+
+Learners can also press **Help me say it** (English → one suitable Korean line), turn on **Read replies aloud** and **🎤 Speak** (the browser's own speech, free, works best in Chrome/Edge), and tap words under the character's lines to see the meaning and save them. **Finish & review** writes a wrap-up: goals met, what went well, what to practise (linked to the grammar page), two TOPIK II listening-style "what do they really mean?" questions, and the words from the chat to save into the **My words** flashcard deck (Words → Flashcards → My words).
+
+**Set it up:** it uses the same key as 9b. Add `ANTHROPIC_API_KEY` (Render: your service → Environment) and make sure the Console account has credit. Without a key, the page lists the scenarios and says role-play isn't switched on. The new tables are created automatically on start (`npm start`) or with `npm run db:schema`.
+
+**Cost and limits.** Each learner message is two Claude calls (three when the level guard rewrites the line), about 4,000–6,000 tokens in total. On Sonnet 5.5 that is roughly 1–2 US cents per message; a 10-message conversation with its wrap-up is roughly 15–25 cents (estimates; check your usage in the Console). Starting a conversation is free (the first line is written in the scenario). To protect your costs, each account gets `ROLEPLAY_DAILY_TURNS` messages per 24 hours (default 40) and `ROLEPLAY_MONTHLY_TURNS` per 30 days (default 400); "Help me say it" counts as a message. Settings in `.env`:
+
+```
+ROLEPLAY_MODEL=claude-sonnet-5-5        # the character (default: CLAUDE_MODEL)
+ROLEPLAY_CRITIC_MODEL=                  # the coach, hints and wrap-up (default: ROLEPLAY_MODEL)
+ROLEPLAY_DAILY_TURNS=40
+ROLEPLAY_MONTHLY_TURNS=400
+ROLEPLAY_SESSION_TURNS=30               # longest conversation
+# ROLEPLAY_LEVEL_GUARD=off              # never rewrite the character's lines
+```
+
+For much lower cost, set `ROLEPLAY_MODEL=claude-haiku-5-5` (about 20 times cheaper per token); keeping the coach on Sonnet (`ROLEPLAY_CRITIC_MODEL=claude-sonnet-5-5`) keeps the etiquette feedback sharp.
+
+**Try it without a key or credit:** run `node tools/mock-claude.js` in a second terminal and add `ANTHROPIC_BASE_URL=http://localhost:4010` and `ANTHROPIC_API_KEY=mock` to `.env`. The mock gives canned answers so you can click through the pages. Remove both lines to use the real API.
+
+**Add or change a scenario:** edit `server/roleplay/scenarios.json` (copy an existing one; `speech_level` is `haeyo`, `haeyo_hon`, `hapsyo` or `banmal`; `agent.higher: true` when the character is above the learner) and restart. Keep the `id` of existing scenarios: learners' history points at it.
+
+---
+
 ## 10. Every day after that
 
 You only need step 9. Open a terminal in the project folder and run:
@@ -611,7 +648,10 @@ hanja-roots-app/
 ├─ server/
 │  ├─ index.js           web server: API routes + serves public/
 │  ├─ content.js         builds the API responses from the database
+│  ├─ claude.js          the Claude API call and its error messages, shared by the AI features
 │  ├─ explain.js         "Explain my mistake": retrieval + Claude call + cache
+│  ├─ roleplay/          role-play (section 9g): scenarios.json, agent.js (character, coach, wrap-up),
+│  │                     korean.js (rule pre-check + TOPIK level guard), routes.js (/api/roleplay, /api/my-words)
 │  ├─ auth.js            accounts, sessions, Ko-fi webhook, the $1 access gate (section 9e)
 │  ├─ analytics.js       adds the Umami visitor script to pages (section 9d)
 │  └─ mail.js            owner emails with Approve / Reject buttons, via Resend (section 9f)
@@ -621,12 +661,14 @@ hanja-roots-app/
 │  ├─ roots.html, app.js, style.css   roots, words, search, flashcards
 │  ├─ grammar.html       grammar
 │  ├─ practice.html      TOPIK II practice
+│  ├─ roleplay.html      role-play conversations with the etiquette coach
 │  ├─ js/learner.js      saves progress to the database
 │  ├─ js/nav.js          Sign in / Sign out buttons in the top bar
 │  └─ assets/            cards/, scenes/ (TOPIK I), cards2/, scenes2/ (TOPIK II), questions/
 ├─ seed/                 content ready to load (made by tools/build_seed.py)
 ├─ tools/build_seed.py   Excel/JSON → seed/ and public/assets/
-└─ tools/admin.js        npm run admin (section 9e)
+├─ tools/admin.js        npm run admin (section 9e)
+└─ tools/mock-claude.js  fake Claude API for testing the AI features without a key (section 9g)
 ```
 
 ---
@@ -641,6 +683,7 @@ See `db/schema.sql` for every column.
 - **Progress:** `learners` (one per account, `user_id`), `grammar_learned`, `question_attempts`.
 - **Accounts:** `users` (email, scrypt password hash, `pay_code`, `paid_at`), `sessions` (hashed session tokens), `payments` (every Ko-fi payment the webhook reported, and which account it unlocked), `transfer_claims` (Toss and Raast transfers learners reported, whether you approved them, and the hashed secret of the email's Approve / Reject link).
 - **Explanations:** `explanations` (one saved AI explanation per question + wrong option, with the grammar and words it was given).
+- **Role-play:** `roleplay_sessions` (each conversation: scenario, learner level, messages with their notes, wrap-up, tokens used), `roleplay_turns` (every learner message with its Culture & Nuance Note and issue types: used for the daily limit and recurring slips), `saved_words` (the My words deck).
 
 Each account has one learner row, and its progress is saved in Postgres. Pages also keep a local copy, so they still work if the server is down. Progress a browser made before its owner signed up is moved into the new account.
 
@@ -679,6 +722,16 @@ GET  /api/grammar-summary                   grammar counts per level (home page)
 GET  /api/health                            { ok: true } when the database is reachable
 POST /api/explain                           { questionId: "96R3", chosen: 2 } → { explanation, grammar, words, cached }
                                             503 { error: "not_configured" } when no Anthropic key is set
+
+GET  /api/roleplay/scenarios               scenarios + this account's history, messages left, recurring slips
+POST /api/roleplay/sessions                 { scenarioId, level: 2|3|4 } → new conversation (opening line, no AI call)
+GET  /api/roleplay/sessions                 this account's last 30 conversations
+GET  /api/roleplay/sessions/:id             one conversation
+POST /api/roleplay/sessions/:id/turn        { text } → { learner: {text, note, flags}, agent: {text, en, words}, scene_done, left }
+POST /api/roleplay/sessions/:id/hint        { wish } → { korean, english, tip }
+POST /api/roleplay/sessions/:id/finish      → wrap-up in session.summary (a chat with no messages is deleted)
+                                            429 { error: "limit" } past the daily/monthly limit; 503 not_configured without a key
+GET  /api/my-words                          saved words; POST { keys: [...], source? } adds; DELETE /api/my-words/:key removes
 
 GET  /api/learners/:id/progress             → { grammar: {"I|이/가": 1}, practice: {"35R5": {...}} }
 PUT  /api/learners/:id/grammar              { level, pattern, learned }
