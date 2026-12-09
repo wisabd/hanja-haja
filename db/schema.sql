@@ -160,6 +160,7 @@ CREATE TABLE IF NOT EXISTS explanations (
   created_at   timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (question_id, chosen)
 );
+ALTER TABLE explanations ADD COLUMN IF NOT EXISTS retriever text;   -- keyword | vector | hybrid (README 9h)
 
 -- ------------------------------------------------------- accounts + $1 access
 -- Sign-in with email + password (scrypt hash, never the password itself).

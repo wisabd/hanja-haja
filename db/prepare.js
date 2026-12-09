@@ -29,6 +29,7 @@ try {
     run("./seed.js");
     await pool.query("INSERT INTO app_meta (key, value) VALUES ('seed_version', $1) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value", [version]);
   }
+  run("./vectors.js");   // pgvector embeddings for Explain my mistake (skips itself when pgvector is missing)
 } finally {
   await pool.end();
 }
