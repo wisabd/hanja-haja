@@ -19,7 +19,7 @@ async function insert(client, table, cols, rows, chunk = 500) {
 
 const [roots, words, parts, rootWords, phrases, vocab, grammar, official] = await Promise.all(
   ["roots", "words", "word_parts", "root_words", "phrases", "vocab", "grammar", "questions"].map(load));
-// practice sets written for this app (optional file; see tools/README or the main README)
+// practice sets written for this app (optional file; see docs/GUIDE.md section 9c)
 const questions = [...official.map((q) => ({ ...q, source: "official" })), ...(await loadIf("practice_questions"))];
 
 // ---- merge the TOPIK vocabulary lists (pictures, extra words) into the dictionary words

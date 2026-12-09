@@ -1,4 +1,4 @@
-# Render Blueprint for 한자하자 (Let's Learn Hanja). See README section 17.
+# Render Blueprint for 한자하자 (Let's Learn Hanja). See docs/GUIDE.md section 17.
 # Render reads this file when you choose New > Blueprint and pick this repository.
 # Secrets marked sync: false are typed into Render's dashboard, never committed here.
 services:
@@ -41,7 +41,7 @@ services:
         sync: false
       - key: RAAST_AMOUNT_PKR
         value: "300"
-      - key: RESEND_API_KEY        # optional (README 9f): email you each Toss/Raast claim with Approve / Reject buttons
+      - key: RESEND_API_KEY        # optional (docs/GUIDE.md 9f): email you each Toss/Raast claim with Approve / Reject buttons
         sync: false
       - key: ADMIN_EMAIL           # where those emails go; on Resend's free plan, the address you signed up to Resend with
         sync: false
@@ -55,10 +55,10 @@ services:
         value: "400"
       - key: FREE_EMAILS           # your own email: that account uses everything for free (register it first)
         sync: false
-      - key: ROLEPLAY_BETA         # free beta: all scenarios open; set off to go back to one free scenario + packs
-        value: "on"
-      - key: ROLEPLAY_FREE_MESSAGES  # free messages per account (set 5 when the beta ends)
-        value: "30"
+      - key: ROLEPLAY_BETA         # off = premium: one free scenario, then message packs. on = free beta, every scenario open
+        value: "off"
+      - key: ROLEPLAY_FREE_MESSAGES  # free messages per account (30 is the usual figure for a beta)
+        value: "5"
       - key: ROLEPLAY_PACK_MESSAGES
         value: "100"
       - key: ROLEPLAY_PACK_USD
