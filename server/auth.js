@@ -72,9 +72,15 @@ function limiter(max, windowMs) {
 const loginLimit = limiter(10, 15 * 60 * 1000);
 const signupLimit = limiter(20, 60 * 60 * 1000);
 
+// Accounts that use everything for free: no $1 payment, no role-play credits or message limits.
+// FREE_EMAILS = comma-separated account emails (the owner's own account). Emails aren't verified,
+// so only list an address whose account you have already created yourself.
+export const freeEmails = () => String(process.env.FREE_EMAILS || "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+export const isFreeAccount = (u) => !!u && freeEmails().includes(String(u.email).toLowerCase());
+
 export const publicUser = (u) => u && ({
   email: u.email, name: u.name, payCode: u.pay_code, paid: !!u.paid_at, paidAt: u.paid_at, transfer: u.transfer_status || null, transferMethod: u.transfer_method || null,
-  hasAccess: !paymentRequired() || !!u.paid_at, learnerId: u.learner_id,
+  hasAccess: !paymentRequired() || !!u.paid_at || isFreeAccount(u), free: isFreeAccount(u), learnerId: u.learner_id,
 });
 
 // ---------------------------------------------------------- middleware
@@ -95,7 +101,7 @@ export async function loadUser(req, res, next) {
   } catch (e) { next(e); }
 }
 
-export const hasAccess = (req) => !!req.user && (!paymentRequired() || !!req.user.paid_at);
+export const hasAccess = (req) => !!req.user && (!paymentRequired() || !!req.user.paid_at || isFreeAccount(req.user));
 
 // Blocks cross-site form posts: state-changing API calls must be JSON (browsers can't
 // send that cross-site without a CORS preflight, which this server never allows).

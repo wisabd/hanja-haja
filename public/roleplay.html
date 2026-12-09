@@ -118,6 +118,24 @@ body:not(.showEn) .agent .tr:not(.on){display:none}
 .hintbox input{border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg);width:100%}
 .rec{background:var(--red)!important;color:#fff!important}
 
+/* plan + buy */
+.rate{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);margin-top:2px}
+.rate button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:2px 10px;font-size:14px;cursor:pointer;min-height:30px}
+.rate button[aria-pressed="true"]{background:var(--jw);border-color:var(--pine)}
+.rate button.down[aria-pressed="true"]{background:var(--bad);border-color:var(--red)}
+.beta{display:inline-flex;gap:8px;align-items:center;font-size:13.5px;color:var(--soft);margin-top:10px}
+.beta b{background:#F3E6C4;color:#7A5A12;border-radius:999px;padding:1px 9px;font-size:12px;letter-spacing:.04em}
+.plan{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 16px;margin-top:14px;font-size:15px}
+.chip.free{background:var(--jw);color:var(--pine);border-color:transparent;font-weight:700}
+.chip.prem{background:#F3E6C4;color:#7A5A12;border-color:transparent;font-weight:700}
+.ov{position:fixed;inset:0;background:rgba(30,24,18,.45);z-index:20;display:grid;place-items:center;padding:16px}
+.buy{background:var(--card);border-radius:20px;max-width:520px;width:100%;max-height:90vh;overflow:auto;padding:22px 24px;display:grid;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.buy h2{margin:0}
+.price{font:900 34px "Noto Serif KR",serif}.price small{font:500 15px "Noto Sans KR",sans-serif;color:var(--mute)}
+.code{font:700 18px ui-monospace,monospace;background:var(--wash);border-radius:8px;padding:2px 10px}
+.buy input{border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--bg);width:100%}
+.ok{background:var(--jw);color:var(--pine);border-radius:12px;padding:10px 14px}
+
 /* wrap-up */
 .wrap{display:grid;gap:18px;max-width:900px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 22px}
@@ -160,7 +178,7 @@ const S = { level: Number(localStorage.getItem("hr-rp-level")) || 3, cat: "all",
 const api = async (method, url, body) => {
   const r = await fetch(url, { method, headers: body ? { "Content-Type": "application/json" } : {}, body: body ? JSON.stringify(body) : undefined });
   const d = await r.json().catch(() => ({}));
-  if (r.status === 401 || r.status === 402) { location.href = "account.html?next=" + encodeURIComponent(location.pathname + location.hash); throw new Error("sign in"); }
+  if (r.status === 401 || (r.status === 402 && d.error === "payment_required")) { location.href = "account.html?next=" + encodeURIComponent(location.pathname + location.hash); throw new Error("sign in"); }
   if (!r.ok) throw Object.assign(new Error(d.message || d.error || `HTTP ${r.status}`), { data: d, status: r.status });
   return d;
 };
@@ -174,28 +192,87 @@ const say = (text) => { if (!synth) return; synth.cancel(); const u = new Speech
 const canSay = () => !!synth;
 const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
 
+// ---------------------------------------------------------------- plan / premium
+const P = () => S.plan || {};
+const usable = (sc) => P().owner || (sc.free && P().freeLeft > 0) || P().credits > 0;
+function planBar() {
+  const p = P();
+  if (!p.pack) return "";
+  if (p.owner) return '<div class="plan"><b>Owner account:</b> everything is free for you, with no limits.</div>';
+  const pend = p.lastPurchase?.status === "pending";
+  return `<div class="plan"><span><span class="chip free">Free</span> ${p.freeLeft} of ${p.freeLimit} ${p.beta ? "free beta messages left, in any scenario" : "messages left in “Opening a bank account”"}</span>
+    <span><span class="chip prem">Premium</span> ${p.credits} message${p.credits === 1 ? "" : "s"}</span>
+    ${pend ? '<span class="muted">Payment waiting for approval</span>' : ""}
+    <button class="pill red" data-buy style="min-height:36px;padding:6px 14px">Get ${p.pack.messages} messages · $${esc(p.pack.usd)}</button></div>`;
+}
+const fmt = (n) => Number(n).toLocaleString("en-US");
+function openBuy(reason) {
+  const p = P(); if (!p.pack) return;
+  const m = p.methods || {};
+  const tabs = [["kofi", "Ko-fi (card / PayPal)"], ["toss", "Toss (Korea)"], ["raast", "Raast (Pakistan)"]].filter(([k]) => m[k]);
+  S.buyMethod = tabs.find(([k]) => k === S.buyMethod)?.[0] || tabs[0]?.[0];
+  const last = p.lastPurchase;
+  const how = {
+    kofi: () => `<ol><li>Open <a href="${esc(m.kofi.url)}" target="_blank" rel="noopener">our Ko-fi page</a> and send <b>$${esc(p.pack.usd)}</b>.</li><li>Write your code <span class="code">${esc(p.payCode)}</span> in the Ko-fi message.</li><li>Come back and press <b>I've sent it</b>.</li></ol>`,
+    toss: () => `<ol><li>Open <a href="${esc(m.toss.url)}" target="_blank" rel="noopener">our Toss link</a> and send <b>${fmt(p.pack.krw)} KRW</b>.</li><li>Use your code <span class="code">${esc(p.payCode)}</span> as the sender name (보내는 분).</li><li>Press <b>I've sent it</b>.</li></ol>`,
+    raast: () => `<ol><li>In your bank app, send <b>${fmt(p.pack.pkr)} PKR</b> by Raast to <b>${esc(m.raast.id)}</b> (${esc(m.raast.name)}).</li><li>Put your code <span class="code">${esc(p.payCode)}</span> in the note.</li><li>Press <b>I've sent it</b> and give the name on your bank account.</li></ol>`,
+  };
+  document.getElementById("buyOv")?.remove();
+  document.body.insertAdjacentHTML("beforeend", `<div class="ov" id="buyOv"><div class="buy" role="dialog" aria-modal="true" aria-labelledby="buyT">
+    <div class="row" style="justify-content:space-between"><h2 id="buyT">Role-play Premium</h2><button class="mini" data-close aria-label="Close">✕</button></div>
+    ${reason ? `<div class="notice" style="margin:0">${esc(reason)}</div>` : ""}
+    <div><span class="price">$${esc(p.pack.usd)}</span> <small>for ${p.pack.messages} messages · ${fmt(p.pack.pkr)} PKR · ${fmt(p.pack.krw)} KRW</small></div>
+    <div class="muted" style="font-size:14.5px">Use them in any of the ${S.data?.scenarios?.length || 25} scenarios, at your own pace. Each message you send (or “Help me say it”) uses one; the wrap-up is free. You have ${p.credits} now.</div>
+    ${last?.status === "pending" ? `<div class="ok">We have your note from ${new Date(last.created_at).toLocaleString()} (${esc(last.amount)}). Your messages are added as soon as the payment is confirmed, usually within a day.</div>` : ""}
+    ${last?.status === "rejected" ? '<div class="err">Your last payment could not be found. If you did send it, contact us and include your code.</div>' : ""}
+    ${tabs.length ? `<div class="seg" id="buyTabs">${tabs.map(([k, l]) => `<button data-m="${k}" aria-pressed="${k === S.buyMethod}">${l}</button>`).join("")}</div>
+      <div>${how[S.buyMethod]()}</div>
+      <label class="muted" style="font-size:14px">${S.buyMethod === "raast" ? "Name on your bank account" : S.buyMethod === "kofi" ? "Ko-fi name or transaction ID (optional)" : "Sender name (optional)"}<input id="buyName" maxlength="80"></label>
+      <button class="pill red" id="buySent">I've sent it</button><div id="buyMsg"></div>`
+      : '<div class="err">Payments aren\'t open yet. Please check back soon.</div>'}
+  </div></div>`);
+}
+async function sentIt() {
+  const btn = document.getElementById("buySent"); btn.disabled = true;
+  try {
+    const d = await api("POST", "/api/roleplay/purchase", { method: S.buyMethod, senderName: document.getElementById("buyName").value.trim() });
+    S.plan = d.plan; openBuy(); refreshPlan();
+  } catch (e) { document.getElementById("buyMsg").innerHTML = `<div class="err">${esc(e.message)}</div>`; btn.disabled = false; }
+}
+function refreshPlan() {
+  const pb = document.getElementById("planBar"); if (pb) pb.innerHTML = planBar();
+  const l = document.getElementById("left"); if (l && C) l.textContent = leftText();
+}
+function leftText() {
+  const p = P();
+  if (p.owner) return "Owner: unlimited";
+  if (!C) return "";
+  return C.session.scenario.free && p.freeLeft > 0 ? `${p.freeLeft} free ${p.beta ? "beta " : ""}message${p.freeLeft === 1 ? "" : "s"} left` : `${p.credits} message${p.credits === 1 ? "" : "s"} left`;
+}
+
 const themEn = (s) => /\d/.test(s.agent.role_en) ? s.agent.role_en : `${s.agent.role_en}, ${s.agent.age}`;
 
 // ------------------------------------------------------------------- picker
 async function picker() {
   view.innerHTML = '<p class="muted">Loading scenarios…</p>';
-  try { S.data = await api("GET", "/api/roleplay/scenarios"); } catch (e) { view.innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
+  try { S.data = await api("GET", "/api/roleplay/scenarios"); S.plan = S.data.plan; } catch (e) { view.innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
   drawPicker();
 }
 function drawPicker() {
   const d = S.data;
   const list = d.scenarios.filter((s) => S.cat === "all" || (S.cat === "kiip" ? s.kiip || s.cat === "kiip" : s.cat === S.cat))
-    .sort((a, b) => Math.abs(a.level - S.level) - Math.abs(b.level - S.level) || a.level - b.level);
+    .sort((a, b) => (b.free - a.free) || Math.abs(a.level - S.level) - Math.abs(b.level - S.level) || a.level - b.level);
   view.innerHTML = `
   <span class="tag">역할극 · Role-play with a coach</span>
   <h1>Practise real Korean conversations, and the manners that go with them</h1>
   <p class="lede">Pick a situation. A Korean character answers you at your level, and after each of your messages a coach adds a short <b>Culture &amp; Nuance Note</b>: is it grammatical, is it polite enough for <i>this</i> person, and what a Korean would say instead. Finish to see your goals, what to practise and the new words to save.</p>
+  ${S.plan?.beta ? '<div class="beta"><b>BETA</b> Conversations are saved to improve the app. Rate each note with 👍 or 👎 to help.</div>' : ""}
   ${d.enabled ? "" : '<div class="notice"><b>Role-play is not switched on yet.</b> The site owner needs to add an Anthropic API key. You can look through the scenarios meanwhile.</div>'}
   <div class="row" style="margin-top:20px">
     <span>My level:</span>
     <div class="seg" id="lvl">${[2, 3, 4].map((l) => `<button data-l="${l}" aria-pressed="${S.level === l}">TOPIK ${l}</button>`).join("")}</div>
-    <span class="muted">${d.left.today} of ${d.left.daily} messages left today</span>
   </div>
+  <div id="planBar">${planBar()}</div>
   ${d.slips.length ? `<div class="slips"><b>Your recurring slips</b> <span class="muted">(last 60 days)</span><ul>${d.slips.map((s) => `<li><b>${esc(ISSUE[s.type] || s.type)}</b> ×${s.n}${SLIP_TIP[s.type] ? ` · <span class="muted">${esc(SLIP_TIP[s.type])}</span>` : ""}</li>`).join("")}</ul></div>` : ""}
   <div class="cats" id="cats">${CATS.map(([k, l]) => `<button data-c="${k}" aria-pressed="${S.cat === k}">${l}</button>`).join("")}</div>
   <div class="grid">${list.map(card).join("")}</div>`;
@@ -204,12 +281,12 @@ function card(s) {
   const h = S.data.history[s.id];
   return `<article class="sc l${s.level}">
     <h3 lang="ko">${esc(s.title_ko)}</h3><div class="en">${esc(s.title)}</div>
-    <div class="chips"><span class="chip lv${s.level}">TOPIK ${s.level}</span><span class="chip">${esc(SPEECH_SHORT[s.speech_level] || s.speech_level)}</span>${s.kiip ? '<span class="chip kiip">KIIP</span>' : ""}</div>
+    <div class="chips"><span class="chip lv${s.level}">TOPIK ${s.level}</span><span class="chip">${esc(SPEECH_SHORT[s.speech_level] || s.speech_level)}</span>${s.free ? '<span class="chip free">Free</span>' : '<span class="chip prem">Premium</span>'}${s.kiip ? '<span class="chip kiip">KIIP</span>' : ""}</div>
     <p>${esc(s.setting)}</p>
     <div class="who">You: ${esc(s.user_role.en)} · Them: ${esc(themEn(s))}</div>
     <div class="go"><span class="muted" style="font-size:13px">${h && h.finished ? `Done ×${h.finished}${h.best ? ` · manners ${h.best}/5` : ""}` : ""}</span>
       ${h && h.active_id ? `<a class="pill" href="#/s/${h.active_id}">Continue</a>` : ""}
-      <button class="pill red" data-start="${esc(s.id)}" ${S.data.enabled ? "" : "disabled"}>Start</button></div>
+      <button class="pill ${usable(s) ? "red" : ""}" data-start="${esc(s.id)}" ${S.data.enabled ? "" : "disabled"}>${usable(s) ? "Start" : "🔒 Unlock"}</button></div>
   </article>`;
 }
 
@@ -217,7 +294,7 @@ function card(s) {
 let C = null;   // { session, left, busy, hint }
 async function openSession(id) {
   view.innerHTML = '<p class="muted">Loading the conversation…</p>';
-  try { const d = await api("GET", `/api/roleplay/sessions/${id}`); C = { session: d.session, left: d.left }; }
+  try { const d = await api("GET", `/api/roleplay/sessions/${id}`); C = { session: d.session, left: d.left }; S.plan = d.plan; }
   catch (e) { view.innerHTML = `<div class="err">${esc(e.message)}</div><a class="pill" href="#/">Back to scenarios</a>`; return; }
   if (C.session.status === "finished") return drawWrap();
   drawChat();
@@ -266,7 +343,7 @@ function drawChat() {
           ${Rec ? '<button class="pill ghost" id="mic" title="Speak Korean (browser speech recognition)">🎤 Speak</button>' : ""}
           <button class="pill ghost" id="hintBtn">Help me say it</button>
         </div>
-        <div class="row" style="gap:8px"><span class="muted" id="left" style="font-size:13px">${C.left.today} left today</span><button class="pill" id="finish">Finish &amp; review</button></div>
+        <div class="row" style="gap:8px">${S.plan?.beta ? '<span class="beta" style="margin:0" title="Conversations are saved to improve the app"><b>BETA</b> saved to improve the app</span>' : ""}<span class="muted" id="left" style="font-size:13px">${leftText()}</span><button class="pill" id="finish">Finish &amp; review</button></div>
       </div>
     </div>
   </section></div>`;
@@ -286,15 +363,21 @@ function msg(m) {
       ${m.hard_words?.length ? `<div class="hw">New: ${m.hard_words.map((h) => `<span lang="ko">${esc(h.word)}</span> = ${esc(h.meaning)}`).join(" · ")}</div>` : ""}
     </div>`;
   }
-  return `<div class="msg learner"><span class="who2">You</span><div class="bub" lang="ko">${esc(m.text)}</div>${noteCard(m.note)}</div>`;
+  return `<div class="msg learner"><span class="who2">You</span><div class="bub" lang="ko">${esc(m.text)}</div>${noteCard(m.note, m)}</div>`;
 }
-function noteCard(n) {
+function rateRow(m) {
+  if (!m?.turn_id) return "";
+  const f = m.feedback || 0;
+  return `<div class="rate" data-turn="${m.turn_id}"><span>Was this note helpful?</span>
+    <button class="up" data-rate="1" aria-pressed="${f === 1}" aria-label="Helpful">👍</button><button class="down" data-rate="-1" aria-pressed="${f === -1}" aria-label="Not helpful">👎</button></div>`;
+}
+function noteCard(n, m) {
   if (!n) return "";
   const fine = n.severity === "none" && !(n.issues || []).length;
   if (fine && S.notes === "issues") return "";
   const yn = (v, yes, no) => v === null || v === undefined ? "" : `<span class="${v ? "y" : "n"}">${v ? "✓" : "✗"} ${v ? yes : no}</span>`;
   const dots = n.nunchi ? `<span class="dots" title="눈치: how smooth this was socially (${n.nunchi}/5)">${"●".repeat(n.nunchi)}${"○".repeat(5 - n.nunchi)}</span>` : "";
-  if (fine) return `<div class="note good"><h5><span>Culture &amp; Nuance Note</span>${dots}</h5><div>✓ Natural and appropriate.${n.praise ? " " + esc(n.praise) : ""}</div></div>`;
+  if (fine) return `<div class="note good"><h5><span>Culture &amp; Nuance Note</span>${dots}</h5><div>✓ Natural and appropriate.${n.praise ? " " + esc(n.praise) : ""}</div>${rateRow(m)}</div>`;
   return `<div class="note ${n.severity === "major" ? "major" : ""}">
     <h5><span>${n.fallback ? "Quick check (the coach is unavailable right now)" : "Culture &amp; Nuance Note"}</span>${dots}</h5>
     <div class="yn">${yn(n.grammatical, "Grammatical", "Grammar to fix")}${yn(n.socially_appropriate, "Socially appropriate", "Not quite right for this person")}</div>
@@ -303,6 +386,7 @@ function noteCard(n) {
       <div class="tools" style="margin-top:4px">${canSay() ? `<button class="mini" data-say="${esc(n.natural_alternative)}">🔊</button>` : ""}<button class="mini" data-use="${esc(n.natural_alternative)}">Use this</button></div></div>` : ""}
     ${n.praise ? `<div class="y">${esc(n.praise)}</div>` : ""}
     ${(n.grammar_points || []).length ? `<div class="tools">${n.grammar_points.map((g) => `<a class="mini" href="grammar.html?p=${encodeURIComponent(g.replace(/^[-~\s]+/, ""))}" target="_blank" rel="noopener" lang="ko">문법 ${esc(g)}</a>`).join("")}</div>` : ""}
+    ${rateRow(m)}
   </div>`;
 }
 const scrollEnd = () => { const l = $("#log"); if (l) l.lastElementChild?.scrollIntoView({ block: "end" }); };
@@ -342,17 +426,18 @@ async function send() {
   txt.value = ""; scrollEnd();
   try {
     const d = await api("POST", `/api/roleplay/sessions/${C.session.id}/turn`, { text });
-    C.session.messages.push(d.learner, d.agent); C.left = d.left;
+    C.session.messages.push(d.learner, d.agent); C.left = d.left; S.plan = d.plan;
     $("#pend")?.remove(); $("#typing")?.remove();
     log.insertAdjacentHTML("beforeend", msg(d.learner) + msg(d.agent));
     if (d.scene_done) log.insertAdjacentHTML("beforeend", '<div class="done">Scene complete! Press <b>Finish &amp; review</b> to see how you did, or keep talking.</div>');
-    $("#left").textContent = `${d.left.today} left today`;
+    refreshPlan();
     const used = usedTargets();
     document.querySelectorAll("#tg li").forEach((li, i) => li.classList.toggle("ok", targetUsed(C.session.scenario.targets[i], used)));
     if (S.speak) say(d.agent.text);
     scrollEnd();
   } catch (e) {
-    $("#pend")?.remove(); $("#typing")?.remove(); txt.value = text; showErr(e);
+    $("#pend")?.remove(); $("#typing")?.remove(); txt.value = text;
+    if (e.status === 402) { openBuy(e.message); $("#cerr").innerHTML = `<div class="err">${esc(e.message)} <button class="mini" data-buy>Get messages</button></div>`; } else showErr(e);
   } finally { setBusy(false); txt.focus(); }
 }
 async function askHint() {
@@ -362,10 +447,10 @@ async function askHint() {
   setBusy(true);
   try {
     const d = await api("POST", `/api/roleplay/sessions/${C.session.id}/hint`, { wish: $("#wish").value.trim() });
-    C.left = d.left; $("#left").textContent = `${d.left.today} left today`;
+    C.left = d.left; S.plan = d.plan; refreshPlan();
     out.innerHTML = `<div class="alt"><div class="ko" lang="ko">${esc(d.korean)}</div><div class="muted" style="font-size:14px">${esc(d.english)}</div><div style="font-size:14px;margin-top:4px">${esc(d.tip)}</div>
       <div class="tools" style="margin-top:6px">${canSay() ? `<button class="mini" data-say="${esc(d.korean)}">🔊</button>` : ""}<button class="mini" data-use="${esc(d.korean)}">Use this</button></div></div>`;
-  } catch (e) { out.innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+  } catch (e) { out.innerHTML = `<div class="err">${esc(e.message)}</div>`; if (e.status === 402) openBuy(e.message); }
   finally { setBusy(false); }
 }
 async function finish() {
@@ -431,11 +516,31 @@ document.addEventListener("click", async (e) => {
   if (lv) { S.level = +lv.dataset.l; localStorage.setItem("hr-rp-level", S.level); drawPicker(); return; }
   const c = t.closest("#cats [data-c]");
   if (c) { S.cat = c.dataset.c; drawPicker(); return; }
+  if (t.closest("[data-buy]")) { openBuy(); return; }
+  const rb = t.closest(".rate [data-rate]");
+  if (rb) {
+    const row = rb.closest(".rate"), id = Number(row.dataset.turn);
+    const rating = rb.getAttribute("aria-pressed") === "true" ? 0 : Number(rb.dataset.rate);   // press again to clear
+    const msg = C?.session.messages.find((x) => x.turn_id === id);
+    try {
+      const d = await api("POST", `/api/roleplay/turns/${id}/feedback`, { rating });
+      if (msg) msg.feedback = d.feedback || 0;
+      row.querySelectorAll("[data-rate]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.rate) === d.feedback)));
+      row.querySelector("span").textContent = d.feedback ? "Thanks for the feedback!" : "Was this note helpful?";
+    } catch { row.querySelector("span").textContent = "Couldn't save that. Try again."; }
+    return;
+  }
+  if (t.closest("[data-close]") || t.id === "buyOv") { document.getElementById("buyOv")?.remove(); return; }
+  const bm = t.closest("#buyTabs [data-m]");
+  if (bm) { S.buyMethod = bm.dataset.m; openBuy(); return; }
+  if (t.id === "buySent") { sentIt(); return; }
   const st = t.closest("[data-start]");
   if (st) {
+    const sc = S.data?.scenarios.find((x) => x.id === st.dataset.start);
+    if (sc && S.plan && !usable(sc)) { openBuy(sc.free ? "You've used your free messages." : "This scenario is part of Role-play Premium."); return; }
     st.disabled = true;
-    try { const d = await api("POST", "/api/roleplay/sessions", { scenarioId: st.dataset.start, level: S.level }); C = { session: d.session, left: d.left }; history.pushState(null, "", `#/s/${d.session.id}`); drawChat(); if (S.speak) say(d.session.messages[0].text); }
-    catch (err) { st.disabled = false; alert(err.message); }
+    try { const d = await api("POST", "/api/roleplay/sessions", { scenarioId: st.dataset.start, level: S.level }); C = { session: d.session, left: d.left }; S.plan = d.plan || S.plan; history.pushState(null, "", `#/s/${d.session.id}`); drawChat(); if (S.speak) say(d.session.messages[0].text); }
+    catch (err) { st.disabled = false; if (err.status === 402) { S.plan = err.data?.plan || S.plan; openBuy(err.message); } else alert(err.message); }
     return;
   }
   const sy = t.closest("[data-say]");
@@ -473,6 +578,7 @@ function route() {
   else { C = null; picker(); }
 }
 window.addEventListener("hashchange", route);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.getElementById("buyOv")?.remove(); });
 api("GET", "/api/my-words").then((r) => { r.forEach((x) => S.mine.add(x.word_key)); }).catch(() => {}).finally(route);
 }
 </script>

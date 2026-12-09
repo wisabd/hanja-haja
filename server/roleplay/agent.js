@@ -191,7 +191,7 @@ async function runCritic(s, session, learnerText, flags, recurring) {
   }, { what: "roleplay critic" });
   const note = jsonOf(res);
   note.nunchi = Math.min(5, Math.max(1, Math.round(Number(note.nunchi) || 3)));
-  return { note, usage: res.usage };
+  return { note, usage: res.usage, model: res.model };
 }
 
 // When the critic fails, the learner still gets the rule-based hints
@@ -220,7 +220,7 @@ async function rewriteForLevel(s, level, out, words) {
     output_config: { effort: "low", format: { type: "json_schema", schema: REWRITE_SCHEMA } },
     messages: [{ role: "user", content: `Line: ${out.reply}\n\nThese words are probably above the learner's level; replace them with simpler everyday words or rephrase: ${words.join(", ")}` }],
   }, { what: "roleplay level rewrite" });
-  return { out: jsonOf(res), usage: res.usage };
+  return { out: jsonOf(res), usage: res.usage, model: res.model };
 }
 
 // ------------------------------------------------------------------ one turn
@@ -228,17 +228,18 @@ export async function takeTurn(session, learnerText, recurring = []) {
   const s = scenarioById.get(session.scenario_id);
   const flags = precheck(s, learnerText);
   const usage = { input_tokens: 0, output_tokens: 0 };
-  const add = (u) => { if (u) { usage.input_tokens += (u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0); usage.output_tokens += u.output_tokens || 0; } };
+  const calls = [];   // every Claude call of this turn, for the cost log
+  const add = (u, model, step) => { if (u) { calls.push({ step, model, usage: u }); usage.input_tokens += (u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0); usage.output_tokens += u.output_tokens || 0; } };
 
   const [persona, critic] = await Promise.allSettled([
     runPersona(s, session, learnerText, flags),
     runCritic(s, session, learnerText, flags, recurring),
   ]);
   if (persona.status === "rejected") throw persona.reason;   // no reply, no turn
-  add(persona.value.usage);
+  add(persona.value.usage, persona.value.model, "persona");
   let out = persona.value.out;
   let note;
-  if (critic.status === "fulfilled") { add(critic.value.usage); note = critic.value.note; }
+  if (critic.status === "fulfilled") { add(critic.value.usage, critic.value.model, "critic"); note = critic.value.note; }
   else { console.warn("critic failed, using pre-check only:", critic.reason?.message); note = fallbackNote(flags); }
 
   // level guard (reflection): at most one rewrite
@@ -249,7 +250,7 @@ export async function takeTurn(session, learnerText, recurring = []) {
   if (check.tooHard && process.env.ROLEPLAY_LEVEL_GUARD !== "off") {
     try {
       const r = await rewriteForLevel(s, session.learner_level, out, [...check.hard, ...check.unknown].slice(0, 8));
-      add(r.usage);
+      add(r.usage, r.model, "rewrite");
       const again = levelCheck(vocab, r.out.reply, session.learner_level, whitelist);
       if (again.coverage >= check.coverage) { out = { ...out, ...r.out }; check = again; rewritten = true; }
     } catch (e) { console.warn("level rewrite failed, keeping the original line:", e.message); }
@@ -263,8 +264,9 @@ export async function takeTurn(session, learnerText, recurring = []) {
     scene_done: !!out.scene_done,
     words: check.glossary,
     level: { coverage: Math.round(check.coverage * 100), rewritten },
-    note, flags, issueTypes, usage,
+    note, flags, issueTypes, usage, calls,
     model: persona.value.model,
+    criticModel: critic.status === "fulfilled" ? critic.value.model : null,
   };
 }
 
@@ -282,7 +284,7 @@ export async function hint(session, wish) {
     output_config: { effort: "low", format: { type: "json_schema", schema: HINT_SCHEMA } },
     messages: [{ role: "user", content: `<conversation_so_far>\n${transcript(session)}\n</conversation_so_far>\n\nWhat I want to say: ${wish || "(I don't know what to say next. Suggest a good next line.)"}` }],
   }, { what: "roleplay hint" });
-  return { ...jsonOf(res), usage: res.usage };
+  return { ...jsonOf(res), usage: res.usage, model: res.model };
 }
 
 // ------------------------------------------------------------------ wrap-up
