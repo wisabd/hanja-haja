@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<!-- Source of docs/architecture/architecture.png. Re-render: node docs/architecture/render.cjs -->
+<html lang="en"><head><meta charset="utf-8"><title>한자하자 architecture</title>
+<style>
+:root{--paper:#faf6ec;--card:#fffdf8;--ink:#2a241f;--mute:#6b625a;--line:#d9cfbf;--seal:#c8323c;--blue:#2f4f9a;--jade:#2e6b4f;--gold:#a87412;--violet:#6a4c93}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);font:14px/1.35 "Noto Sans","Helvetica Neue",Arial,"WenQuanYi Zen Hei",sans-serif;color:var(--ink)}
+#c{position:relative;width:1640px;height:1130px}
+.box{position:absolute;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px}
+.zone{position:absolute;border:2px solid var(--ink);border-radius:18px;background:rgba(255,255,255,.35)}
+.zone>.t{position:absolute;top:-13px;left:18px;background:var(--paper);padding:0 8px;font-weight:700;font-size:16px}
+h3{margin:0 0 4px;font-size:14.5px}
+.k{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+ul,ol{margin:2px 0 0;padding-left:17px}li{margin:1px 0;font-size:12.5px}
+.ai{border-left:5px solid var(--seal)}.acc{border-left:5px solid var(--blue)}.dat{border-left:5px solid var(--jade)}.ops{border-left:5px solid var(--gold)}
+.ext{background:#f3ede1;border-style:dashed}
+.pr{border:1.5px dashed var(--violet);color:var(--violet);background:#f6f1fb}
+code{font:11.5px ui-monospace,Menlo,monospace;background:#f1eadc;padding:0 3px;border-radius:3px}
+.lab{position:absolute;font-size:11.5px;color:var(--mute);background:var(--paper);padding:0 4px;white-space:nowrap}
+.legend{position:absolute;left:30px;top:24px;font-size:12.5px;color:var(--mute)}
+.legend span{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 4px -2px 12px}
+h1{position:absolute;left:30px;top:8px;font-size:22px;margin:0}
+svg{position:absolute;inset:0;pointer-events:none}
+</style></head><body><div id="c">
+<h1>한자하자 Let's Learn Hanja · architecture (main branch)</h1>
+<div class="legend" style="top:46px">Colour = concern: <span style="background:var(--seal)"></span>AI features <span style="background:var(--blue)"></span>accounts &amp; money <span style="background:var(--jade)"></span>data &amp; learning <span style="background:var(--gold)"></span>operations</div>
+
+<!-- Browser -->
+<div class="zone" style="left:20px;top:90px;width:270px;height:600px"><div class="t">Browser</div></div>
+<div class="box dat" style="left:36px;top:112px;width:238px;height:262px">
+  <h3>Static pages, plain JS</h3><div class="k">no framework, no build step</div>
+  <ul><li><code>index.html</code> home</li><li><code>roots.html</code> roots, words, search, picture flashcards</li><li><code>grammar.html</code> 324 patterns</li><li><code>practice.html</code> 832 past-paper + 832 practice Qs, ✦ Explain my mistake</li><li><code>roleplay.html</code> chat, notes, wrap-up</li><li><code>account.html</code> sign-in, payment</li></ul></div>
+<div class="box dat" style="left:36px;top:388px;width:238px;height:120px">
+  <h3>Browser APIs</h3><ul><li>Web Speech: Korean TTS for listening Qs and replies, mic input</li><li>localStorage mirror of progress</li></ul></div>
+<div class="box acc" style="left:36px;top:522px;width:238px;height:150px">
+  <h3>Session cookie</h3><ul><li><code>hh_session</code>: HttpOnly, SameSite, Secure in prod</li><li>server keeps only its SHA-256</li><li>same origin as the API, so no CORS and no token in JS</li></ul></div>
+
+<!-- Render -->
+<div class="zone" style="left:340px;top:90px;width:780px;height:850px"><div class="t">Render web service · Node 22 + Express · Singapore · <code>render.yaml</code></div></div>
+<div class="box acc" style="left:360px;top:115px;width:360px;height:120px">
+  <h3>Access gate · <code>server/auth.js</code></h3><ul><li>scrypt passwords, rate-limited sign-in/up</li><li><code>gatePages</code> / <code>gateApi</code>: signed in + paid (or <code>REQUIRE_PAYMENT=false</code>)</li><li><code>FREE_EMAILS</code> owner accounts skip every limit</li></ul></div>
+<div class="box dat" style="left:740px;top:115px;width:360px;height:120px">
+  <h3>Content &amp; progress API · <code>content.js</code></h3><ul><li>content JSON built once from Postgres, kept in memory</li><li>per-account grammar learned + answers (<code>/api/learners/:id</code>)</li></ul></div>
+
+<div class="box ai" style="left:360px;top:252px;width:360px;height:196px">
+  <h3>✦ Explain my mistake (RAG) · <code>explain.js</code></h3>
+  <ol><li><b>Retrieve</b> from Postgres by keyword: grammar patterns whose surface forms occur in the question/options, TOPIK words in it, 1–2 past Qs of the same type with answers</li><li><b>Generate</b>: one Claude call with that context + the question picture</li><li><b>Cache</b> in <code>explanations</code> per question + wrong option; concurrent identical requests share one call</li></ol></div>
+
+<div class="box ai" style="left:740px;top:252px;width:360px;height:282px">
+  <h3>Role-play orchestrator · <code>roleplay/agent.js</code></h3><div class="k">plain API calls, no agent framework</div>
+  <ol><li><b>Rule pre-check</b> (<code>korean.js</code>, deterministic): 당신/너, 반말 endings, missing -(으)시-, forbidden phrases</li><li><b>Persona ∥ Critic</b> in parallel, both JSON-schema outputs: the character's next line (reacts to slips with 눈치) and the Culture &amp; Nuance Note</li><li><b>Level guard</b>: reply checked against TOPIK word lists; ≤1 rewrite if too hard</li><li><b>Memory</b>: issue types saved per account; recurring slips fed back to the critic</li><li>Wrap-up: goals, focus points, TOPIK "true intent" quiz, words to save</li></ol>
+  <div style="font-size:12px;color:var(--mute);margin-top:3px">Critic fails → learner still gets the rule-based note</div></div>
+
+<div class="box ai" style="left:360px;top:465px;width:360px;height:177px">
+  <h3>One Claude client · <code>server/claude.js</code></h3><ul><li>shared by both AI features; model via env (Sonnet 5.5 default, Haiku 5.5 option)</li><li>prompt caching on system prompts, server-side fallback</li><li>API errors → one actionable sentence (no key, no credit, rate limit)</li><li><code>ANTHROPIC_BASE_URL</code> → <code>tools/mock-claude.js</code> for tests</li></ul></div>
+
+<div class="box acc" style="left:740px;top:551px;width:360px;height:150px">
+  <h3>Role-play billing &amp; telemetry</h3><ul><li><b>Premium</b> (<code>ROLEPLAY_BETA=off</code>): bank scenario free for 5 messages, then $3 / 100 messages</li><li>daily + monthly caps per account (cost guard)</li><li>every turn logged: tokens, <code>cost_usd</code>, <code>latency_ms</code>, models, 👍/👎 → CSV/JSON export for evals</li></ul></div>
+
+<div class="box acc" style="left:360px;top:656px;width:360px;height:158px">
+  <h3>Payments &amp; owner email · <code>auth.js</code>, <code>mail.js</code></h3><ul><li>Ko-fi webhook, verified by token, matched by HH- code or email</li><li>Toss (KR) / Raast (PK) transfers: learner claims, owner approves</li><li>Resend email with single-use, 14-day Approve / Reject links</li></ul></div>
+
+<div class="box ops" style="left:360px;top:828px;width:360px;height:100px">
+  <h3>Start-up · <code>db/prepare.js</code></h3><ul><li>apply <code>schema.sql</code> (idempotent), reseed content only when the <code>seed/</code> hash changed</li><li>learner data is never touched</li></ul></div>
+<div class="box ops" style="left:740px;top:718px;width:360px;height:76px">
+  <h3>Analytics · <code>analytics.js</code></h3><ul><li>adds the Umami script to pages only when <code>UMAMI_*</code> is set</li></ul></div>
+<div class="box ops" style="left:740px;top:808px;width:360px;height:92px">
+  <h3>Admin CLI · <code>tools/admin.js</code></h3><ul><li>grant, approve, reset password, <code>rp-stats</code>, <code>rp-export</code></li></ul></div>
+
+<!-- Neon -->
+<div class="zone" style="left:1170px;top:90px;width:450px;height:560px"><div class="t">Neon Postgres · Singapore</div></div>
+<div class="box dat" style="left:1188px;top:115px;width:414px;height:112px"><h3>Content (read-only, from <code>seed/</code>)</h3><div style="font-size:12.5px"><code>roots</code> 1,202 · <code>words</code> 4,333 · <code>word_parts</code> · <code>root_words</code> · <code>phrases</code> · <code>grammar_patterns</code> 324 + <code>grammar_examples</code> · <code>exam_questions</code> 1,664</div></div>
+<div class="box acc" style="left:1188px;top:240px;width:414px;height:86px"><h3>Accounts &amp; money</h3><div style="font-size:12.5px"><code>users</code> · <code>sessions</code> (token hashes) · <code>payments</code> · <code>transfer_claims</code> · <code>roleplay_purchases</code></div></div>
+<div class="box dat" style="left:1188px;top:339px;width:414px;height:70px"><h3>Learning progress</h3><div style="font-size:12.5px"><code>learners</code> · <code>grammar_learned</code> · <code>question_attempts</code> · <code>saved_words</code></div></div>
+<div class="box ai" style="left:1188px;top:422px;width:414px;height:96px"><h3>AI outputs &amp; eval data</h3><div style="font-size:12.5px"><code>explanations</code> (cache) · <code>roleplay_sessions</code> · <code>roleplay_turns</code> (note JSON, issue types, tokens, cost, latency, feedback)</div></div>
+<div class="box pr" style="left:1188px;top:532px;width:414px;height:100px"><h3>Open PR #7, not on main</h3><div style="font-size:12.5px">pgvector + hybrid keyword/vector retrieval for Explain my mistake. Embeddings precomputed offline (multilingual-e5-small) so the web server never loads the model. Recall@5: keyword 0.76, vector 0.60, hybrid 0.82.</div></div>
+
+<!-- External -->
+<div class="box ext" style="left:1188px;top:690px;width:414px;height:96px"><h3>Anthropic Claude API</h3><div style="font-size:12.5px">Messages API, structured JSON outputs, prompt caching. Key only on the server (<code>ANTHROPIC_API_KEY</code>).</div></div>
+<div class="box ext" style="left:1188px;top:800px;width:200px;height:74px"><h3>Ko-fi</h3><div style="font-size:12px">card / PayPal checkout → webhook</div></div>
+<div class="box ext" style="left:1402px;top:800px;width:200px;height:74px"><h3>Resend</h3><div style="font-size:12px">email API → owner's inbox</div></div>
+<div class="box ext" style="left:36px;top:720px;width:238px;height:64px"><h3>Umami</h3><div style="font-size:12px">visitor stats (cloud or self-hosted)</div></div>
+
+<!-- Build & deploy -->
+<div class="zone" style="left:20px;top:970px;width:1600px;height:140px"><div class="t">Build &amp; deploy (offline, not at request time)</div></div>
+<div class="box ops" style="left:40px;top:995px;width:300px;height:96px"><h3>Excel source workbooks</h3><div style="font-size:12.5px">dictionary.xlsx (roots, words), TOPIK I/II vocab + picture sheets, grammar, past papers</div></div>
+<div class="box ops" style="left:400px;top:995px;width:300px;height:96px"><h3><code>tools/build_seed.py</code></h3><div style="font-size:12.5px">Python + openpyxl → <code>seed/*.json</code> + card / question images in <code>public/assets</code></div></div>
+<div class="box ops" style="left:760px;top:995px;width:300px;height:96px"><h3>GitHub (private repo)</h3><div style="font-size:12.5px">seed JSON is committed, so a deploy is just <code>git push</code></div></div>
+<div class="box ops" style="left:1120px;top:995px;width:480px;height:96px"><h3>Render auto-deploy</h3><div style="font-size:12.5px"><code>npm ci</code> → <code>npm start</code> (prepare DB, then serve). Health check <code>/api/health</code>. Secrets typed into Render, never committed.</div></div>
+
+<svg viewBox="0 0 1640 1130"><defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2a241f"/></marker></defs>
+<g stroke="#2a241f" stroke-width="2" fill="none" marker-end="url(#a)">
+ <path d="M290,300 L338,300"/><path d="M338,330 L292,330"/>
+ <path d="M1120,300 L1168,300"/><path d="M1168,330 L1122,330"/>
+ <path d="M1122,738 L1186,738"/>
+ <path d="M155,692 L155,718"/>
+ <path d="M1186,837 L1124,837"/>
+ <path d="M1122,905 L1502,905 L1502,878"/>
+ <path d="M340,1043 L398,1043"/><path d="M700,1043 L758,1043"/><path d="M1060,1043 L1118,1043"/>
+ <path d="M1360,993 L1360,960 L1000,960 L1000,943"/>
+</g></svg>
+<div class="lab" style="left:293px;top:280px">HTTPS</div><div class="lab" style="left:293px;top:336px">JSON</div>
+<div class="lab" style="left:1124px;top:280px">pg pool</div><div class="lab" style="left:1124px;top:336px">SSL</div>
+<div class="lab" style="left:1126px;top:718px">Claude calls</div>
+<div class="lab" style="left:1128px;top:818px">webhook</div><div class="lab" style="left:1300px;top:909px">owner email (Resend API)</div>
+<div class="lab" style="left:1180px;top:944px">auto-deploy on push</div>
+</div></body></html>
