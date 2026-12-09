@@ -24,7 +24,20 @@ function answer(body) {
       scene_done: n % 5 === 0,
     };
   }
+  if (req.includes("verdict")) {   // the eval's correction judge (eval/roleplay-critic/run.js)
+    const sug = (said.match(/<suggested_correction>([\s\S]*?)<\/suggested_correction>/) || [])[1] || "";
+    const good = sug.length > 4 && !/당신|\b너\b|싫어요/.test(sug);
+    return { fixes_errors: good, keeps_meaning: true, right_register: good, introduces_errors: false, naturalness: good ? 4 : 2, verdict: good ? "acceptable" : "unacceptable", reason: "(mock judge)" };
+  }
   if (req.includes("socially_appropriate")) {
+    // flag the canned words, plus whatever the rule pre-check marked as likely
+    const pre = [...said.matchAll(/- \[likely\] (\w+): "([^"]+)"/g)].map((m) => ({ type: m[1] === "forbidden" ? "directness" : m[1], quote: m[2] }));
+    if (pre.length && !/당신|싫어요|못 가요/.test(said)) return {
+      grammatical: true, socially_appropriate: false, severity: "minor",
+      issues: pre.slice(0, 3).map((p) => ({ ...p, explanation: `(mock) "${p.quote}" doesn't fit this relationship.` })),
+      natural_alternative: "죄송하지만 다시 한번 말씀해 주시겠어요?", alternative_en: "(mock) Sorry, could you say that again?",
+      praise: "", targets_used: [], grammar_points: [], nunchi: 3,
+    };
     const rude = /당신|싫어요|못 가요/.test(said);
     return {
       grammatical: true,
@@ -80,8 +93,8 @@ http.createServer((req, res) => {
       res.end(JSON.stringify({
         id: "msg_mock_" + Date.now(), type: "message", role: "assistant", model: body.model,
         content: [{ type: "text", text }], stop_reason: "end_turn", stop_sequence: null,
-        usage: { input_tokens: 1500, output_tokens: 200, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 },
+        usage: { input_tokens: 1500, output_tokens: /haiku/.test(body.model) ? 150 : 250, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 },
       }));
-    }, 300);
+    }, /haiku/.test(body.model) ? 150 : /opus/.test(body.model) ? 500 : 300);
   });
 }).listen(PORT, () => console.log(`Mock Claude API on http://localhost:${PORT} (set ANTHROPIC_BASE_URL to this)`));

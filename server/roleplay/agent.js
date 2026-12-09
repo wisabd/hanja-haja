@@ -178,9 +178,10 @@ function transcript(session, upto = 8) {
   return session.messages.slice(-upto).map((m) => `${m.role === "agent" ? s.agent.name : "Learner"}: ${m.text}`).join("\n");
 }
 
-async function runCritic(s, session, learnerText, flags, recurring) {
+// Exported for the offline eval (eval/roleplay-critic/run.js), which passes its own model
+export async function runCritic(s, session, learnerText, flags, recurring, { model = CRITIC_MODEL } = {}) {
   const res = await callClaude({
-    model: CRITIC_MODEL,
+    model,
     max_tokens: 6000,
     system: [{ type: "text", text: criticSystem(s, session.learner_level, recurring), cache_control: { type: "ephemeral" } }],
     output_config: { effort: process.env.ROLEPLAY_CRITIC_EFFORT || "medium", format: { type: "json_schema", schema: CRITIC_SCHEMA } },

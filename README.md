@@ -28,6 +28,7 @@ TOPIK vocabulary by Hanja root, TOPIK I and II grammar, and TOPIK II past-paper 
 9e. [Accounts and the $1 payment (Ko-fi, Toss, Raast)](#9e-accounts-and-the-1-payment-ko-fi-toss-raast)
 9f. [Email me to approve Toss / Raast payments (optional)](#9f-email-me-to-approve-toss--raast-payments-optional)
 9g. [Role-play conversations with an etiquette coach](#9g-role-play-conversations-with-an-etiquette-coach)
+9h. [Evaluate the coach: Haiku vs Sonnet](#9h-evaluate-the-coach-haiku-vs-sonnet)
 10. [Every day after that](#10-every-day-after-that)
 11. [All the scripts](#11-all-the-scripts)
 12. [Changing the content (Excel → database)](#12-changing-the-content-excel--database)
@@ -557,6 +558,18 @@ ROLEPLAY_PACK_PKR=850
 
 ---
 
+## 9h. Evaluate the coach: Haiku vs Sonnet
+
+`eval/roleplay-critic/` measures how accurate the role-play coach's notes are and what they cost, with Claude Haiku 5.5 and Claude Sonnet 5.5, against the rule-based pre-check as a baseline. It has 97 learner messages with reference labels and corrections (`cases.json`), a spreadsheet round-trip so a Korean teacher can review the labels, and a script that scores error detection, issue categories, corrections (with an LLM judge), cost and latency.
+
+```bash
+npm run eval:review -- export review.xlsx      # labels → spreadsheet for the reviewer
+npm run eval:review -- import review.xlsx      # reviewed spreadsheet → cases.json
+ANTHROPIC_API_KEY=sk-ant-... npm run eval:critic   # about $2 to $4, a few minutes
+```
+
+Details, metrics and results: [eval/roleplay-critic/README.md](eval/roleplay-critic/README.md).
+
 ## 10. Every day after that
 
 You only need step 9. Open a terminal in the project folder and run:
@@ -584,6 +597,8 @@ Run each one in the project folder, in a terminal, with `npm run <name>` (or `np
 | `npm start` | Starts the website and API on `PORT` (default 3000) | Every time you want to use the app |
 | `npm run dev` | Same as `start`, but restarts when you save a file in the code | While you're changing the code |
 | `npm run admin -- <command>` | Account admin: `grant`, `revoke`, `password`, `unmatched`, `link`, `pending`, `approve`, `reject` (section 9e) | When a payment needs a hand, or someone forgot their password |
+| `npm run eval:critic` | Scores the role-play coach with Haiku 5.5 and Sonnet 5.5 against the labelled eval set (section 9h). Needs `ANTHROPIC_API_KEY` with credit. | When you change the coach's prompt or model |
+| `npm run eval:review -- export\|import <file>.xlsx` | Exports the eval labels to a spreadsheet for a Korean teacher, and reads the reviewed sheet back (needs Python + openpyxl; on Windows run `py eval\roleplay-critic\review_xlsx.py …`) | When labels are reviewed |
 
 And one Python script, run from the project folder:
 

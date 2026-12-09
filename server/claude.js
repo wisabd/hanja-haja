@@ -9,6 +9,7 @@ export const MODEL = process.env.CLAUDE_MODEL || "claude-sonnet-5-5";
 
 let client = null;
 const getClient = () => (client ||= new Anthropic());
+const noFallback = new Set();   // models that rejected the fallback parameter once: don't send it again
 
 export class NotConfiguredError extends Error {}
 
@@ -16,10 +17,11 @@ export async function callClaude(params, { what = "request" } = {}) {
   const model = params.model || MODEL;
   let res;
   try {
-    try {
+    if (noFallback.has(model)) res = await getClient().messages.create(params);
+    else try {
       res = await getClient().beta.messages.create({ ...params, betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" });
     } catch (err) {
-      if (err instanceof Anthropic.BadRequestError && /fallback/i.test(err.message)) res = await getClient().messages.create(params);
+      if (err instanceof Anthropic.BadRequestError && /fallback/i.test(err.message)) { noFallback.add(model); res = await getClient().messages.create(params); }
       else throw err;
     }
   } catch (err) {

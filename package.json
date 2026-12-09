@@ -12,7 +12,9 @@
     "db:setup": "node db/migrate.js && node db/seed.js",
     "admin": "node tools/admin.js",
     "start:server": "node server/index.js",
-    "db:prepare": "node db/prepare.js"
+    "db:prepare": "node db/prepare.js",
+    "eval:critic": "node eval/roleplay-critic/run.js",
+    "eval:review": "python3 eval/roleplay-critic/review_xlsx.py"
   },
   "engines": {
     "node": "22.x"
