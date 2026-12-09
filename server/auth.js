@@ -5,7 +5,8 @@ import crypto from "node:crypto";
 import { promisify } from "node:util";
 import express from "express";
 import { pool } from "../db/pool.js";
-import { notifyOwner, transferClaimMail, kofiMail, mailEnabled, linkDays, confirmPage, messagePage } from "./mail.js";
+import { notifyOwner, transferClaimMail, kofiMail, signupMail, mailEnabled, linkDays, confirmPage, messagePage } from "./mail.js";
+import { logActivity } from "./research.js";
 
 const scrypt = promisify(crypto.scrypt);
 const COOKIE = "hh_session";
@@ -13,7 +14,8 @@ const SESSION_DAYS = 30;
 const SCRYPT = { N: 16384, r: 8, p: 1 };
 const KEYLEN = 64;
 
-export const paymentRequired = () => String(process.env.REQUIRE_PAYMENT ?? "true").toLowerCase() !== "false";
+// The app is free by default: an account is all a learner needs. REQUIRE_PAYMENT=true brings back the $1 step.
+export const paymentRequired = () => /^(true|on|1|yes)$/i.test(String(process.env.REQUIRE_PAYMENT ?? "false").trim());
 
 // ------------------------------------------------------------- passwords
 export async function hashPassword(pw) {
@@ -148,9 +150,11 @@ authRouter.post("/signup", async (req, res, next) => {
     await client.query("BEGIN");
     const hash = await hashPassword(password);
     // pay codes are 1 in a billion; ON CONFLICT on email alone, so a code clash would be a plain error
+    const country = req.get("cf-ipcountry") || req.get("x-country") || null;   // only when a proxy in front adds it
     const { rows: [user] } = await client.query(
-      `INSERT INTO users (email, name, password_hash, pay_code) VALUES ($1,$2,$3,$4)
-       ON CONFLICT (email) DO NOTHING RETURNING *`, [email, name, hash, newPayCode()]);
+      `INSERT INTO users (email, name, password_hash, pay_code, signup_ip, signup_agent, signup_country, signup_lang) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+       ON CONFLICT (email) DO NOTHING RETURNING *`,
+      [email, name, hash, newPayCode(), req.ip || null, (req.get("user-agent") || "").slice(0, 300) || null, country, (req.get("accept-language") || "").slice(0, 100) || null]);
     if (!user) { await client.query("ROLLBACK"); return res.status(409).json({ error: "An account with this email already exists. Sign in instead." }); }
     // keep progress this browser made before signing up, if that learner isn't someone else's
     const old = String(req.body?.learnerId || "");
@@ -161,6 +165,13 @@ authRouter.post("/signup", async (req, res, next) => {
     await claimPaymentsByEmail(user.id, email);
     await startSession(req, res, user.id);
     res.status(201).json({ ok: true });
+    logActivity(user.id, "signup", { detail: { keptProgress: !!adopted } });
+    if (mailEnabled() && process.env.NOTIFY_SIGNUPS !== "false") {
+      const { rows: [{ n }] } = await pool.query("SELECT count(*)::int AS n FROM users");
+      const m = signupMail({ ...user, keptProgress: !!adopted, total: n });
+      notifyOwner(m.subject, m.html, m.text);
+    }
+    console.log(`New sign-up: ${email}${name ? ` (${name})` : ""}`);
   } catch (e) { await client.query("ROLLBACK").catch(() => {}); next(e); }
   finally { client.release(); }
 });
@@ -176,6 +187,7 @@ authRouter.post("/login", async (req, res, next) => {
     await claimPaymentsByEmail(u.id, email);
     await startSession(req, res, u.id);
     res.json({ ok: true });
+    logActivity(u.id, "login");
   } catch (e) { next(e); }
 });
 
@@ -357,6 +369,6 @@ export function gatePages(req, res, next) {
 export function gateApi(req, res, next) {
   if (hasAccess(req)) return next();
   res.status(req.user ? 402 : 401).json(req.user
-    ? { error: "payment_required", message: "Your account opens after the $1 contribution." }
+    ? { error: "payment_required", message: `Your account opens after the ${paymentInfo().currency === "USD" ? "$" + paymentInfo().amount : paymentInfo().amount + " " + paymentInfo().currency} contribution.` }
     : { error: "sign_in_required", message: "Sign in to use the app." });
 }

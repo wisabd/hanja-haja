@@ -4,6 +4,7 @@
 //   on accounts that don't accept the parameter.
 // - Turns API errors into a sentence the learner (or the owner) can act on.
 import Anthropic from "@anthropic-ai/sdk";
+import { logAiCall } from "./research.js";
 
 export const MODEL = process.env.CLAUDE_MODEL || "claude-sonnet-5-5";
 
@@ -14,6 +15,7 @@ export class NotConfiguredError extends Error {}
 
 export async function callClaude(params, { what = "request" } = {}) {
   const model = params.model || MODEL;
+  const t0 = performance.now();
   let res;
   try {
     try {
@@ -23,6 +25,7 @@ export async function callClaude(params, { what = "request" } = {}) {
       else throw err;
     }
   } catch (err) {
+    logAiCall({ feature: what, model, latencyMs: performance.now() - t0, error: err.message || String(err) });
     console.error(`${what} failed (${err.constructor?.name}${err.status ? " " + err.status : ""}):`, err.message);
     if (err instanceof Anthropic.CredentialsError || (err instanceof Error && /api ?key|apiKey|authToken/i.test(err.message) && !err.status))
       throw new NotConfiguredError("Add ANTHROPIC_API_KEY to .env (or Render → Environment) and restart the server to turn this on.");
@@ -38,6 +41,7 @@ export async function callClaude(params, { what = "request" } = {}) {
     if (reason) throw Object.assign(new Error(reason), { expose: true, status: 502, retry: !(err instanceof Anthropic.AuthenticationError) });
     throw err;
   }
+  logAiCall({ feature: what, model: res.model || model, usage: res.usage, latencyMs: performance.now() - t0, error: res.stop_reason === "refusal" ? "refusal" : null });
   if (res.stop_reason === "refusal") throw Object.assign(new Error("Claude declined this request."), { expose: true, status: 502 });
   return res;
 }

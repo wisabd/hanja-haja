@@ -28,6 +28,7 @@ TOPIK vocabulary by Hanja root, TOPIK I and II grammar, and TOPIK II past-paper 
 9e. [Accounts and the $1 payment (Ko-fi, Toss, Raast)](#9e-accounts-and-the-1-payment-ko-fi-toss-raast)
 9f. [Email me to approve Toss / Raast payments (optional)](#9f-email-me-to-approve-toss--raast-payments-optional)
 9g. [Role-play conversations with an etiquette coach](#9g-role-play-conversations-with-an-etiquette-coach)
+9h. [Free for everyone: sign-up emails, research log and usage dashboard](#9h-free-for-everyone-sign-up-emails-research-log-and-usage-dashboard)
 10. [Every day after that](#10-every-day-after-that)
 11. [All the scripts](#11-all-the-scripts)
 12. [Changing the content (Excel → database)](#12-changing-the-content-excel--database)
@@ -350,6 +351,8 @@ Only choose this if you'd rather keep the data on your own computer or server. Y
 
 ## 9e. Accounts and the $1 payment (Ko-fi, Toss, Raast)
 
+> **Off by default since the app went free (see 9h).** Everything below only applies when you set `REQUIRE_PAYMENT=true`.
+
 Learners create an account (email + password) and pay **$1 once**: through Ko-fi (card or PayPal, unlocks automatically), or, if you turn them on, by sending ₩1,500 with Toss (for people in Korea) or Rs 300 by Raast (for people in Pakistan), both confirmed by you. Until the payment is confirmed, every page except the home page and `account.html` sends them to `account.html`, and the API answers `401` (not signed in) or `402` (not paid yet).
 
 How it stays safe:
@@ -489,13 +492,13 @@ Learners can also press **Help me say it** (English → one suitable Korean line
 
 **Set it up:** it uses the same key as 9b. Add `ANTHROPIC_API_KEY` (Render: your service → Environment) and make sure the Console account has credit. Without a key, the page lists the scenarios and says role-play isn't switched on. The new tables are created automatically on start (`npm start`) or with `npm run db:schema`.
 
-**Cost and limits.** Each learner message is two Claude calls (three when the level guard rewrites the line), about 4,000–6,000 tokens in total. On Sonnet 5.5 that is roughly 1–2 US cents per message; a 10-message conversation with its wrap-up is roughly 15–25 cents (estimates; check your usage in the Console). Starting a conversation is free (the first line is written in the scenario). To protect your costs, each account gets `ROLEPLAY_DAILY_TURNS` messages per 24 hours (default 40) and `ROLEPLAY_MONTHLY_TURNS` per 30 days (default 400); "Help me say it" counts as a message. Settings in `.env`:
+**Cost and limits.** Each learner message is two Claude calls (three when the level guard rewrites the line), about 4,000–6,000 tokens in total. On Sonnet 5.5 that is roughly 1–2 US cents per message; a 10-message conversation with its wrap-up is roughly 15–25 cents (estimates; check your usage in the Console). Starting a conversation is free (the first line is written in the scenario). To protect your costs, each account gets `ROLEPLAY_DAILY_TURNS` messages per 24 hours (default 100; 0 = no limit) and `ROLEPLAY_MONTHLY_TURNS` per 30 days (default 1500; 0 = no limit); "Help me say it" counts as a message. Settings in `.env`:
 
 ```
 ROLEPLAY_MODEL=claude-sonnet-5-5        # the character (default: CLAUDE_MODEL)
 ROLEPLAY_CRITIC_MODEL=                  # the coach, hints and wrap-up (default: ROLEPLAY_MODEL)
-ROLEPLAY_DAILY_TURNS=40
-ROLEPLAY_MONTHLY_TURNS=400
+ROLEPLAY_DAILY_TURNS=100
+ROLEPLAY_MONTHLY_TURNS=1500
 ROLEPLAY_SESSION_TURNS=30               # longest conversation
 # ROLEPLAY_LEVEL_GUARD=off              # never rewrite the character's lines
 ```
@@ -556,6 +559,32 @@ ROLEPLAY_PACK_PKR=850
 **Add or change a scenario:** edit `server/roleplay/scenarios.json` (copy an existing one; `speech_level` is `haeyo`, `haeyo_hon`, `hapsyo` or `banmal`; `agent.higher: true` when the character is above the learner) and restart. Keep the `id` of existing scenarios: learners' history points at it.
 
 ---
+
+## 9h. Free for everyone: sign-up emails, research log and usage dashboard
+
+The app is **free**: a learner creates an account and everything opens, role-play included. No payment step, no message packs.
+
+**Turning payments back on later** (nothing was deleted):
+
+```
+REQUIRE_PAYMENT=true      # the $1 step before the app opens (9e)
+ROLEPLAY_PAID=on          # role-play free messages + $3 packs (9g)
+```
+
+**Safety cap for your Anthropic bill.** Each account can still send at most `ROLEPLAY_DAILY_TURNS` role-play messages per 24 hours (default 100) and `ROLEPLAY_MONTHLY_TURNS` per 30 days (default 1500). At about 1–2 US cents per message, one very busy learner costs at most $1–2 a day. Set either to `0` for no limit.
+
+**An email for every sign-up.** With `RESEND_API_KEY` and `ADMIN_EMAIL` set (9f), you get an email the moment someone creates an account: email, name, time (in `ADMIN_TIMEZONE`), language, IP address, browser, whether they kept earlier progress, and the account count. `NOTIFY_SIGNUPS=false` stops them.
+
+**Everything is saved for research** (`RESEARCH_LOG=off` turns it off). The sign-up form tells learners that their progress, answers and conversations are saved and used to improve the app.
+
+| Table | What it keeps |
+|---|---|
+| `ai_calls` | Every Claude API call: account, feature (`explain`, `roleplay persona`, `roleplay critic`, …), model, tokens in/out/cache, estimated cost, latency, error |
+| `activity_log` | Every page a signed-in learner opens (also in-page views like a root page), every answer, grammar tick, explanation request (with `cached`), role-play action, sign-up and sign-in, with the request body (never passwords) |
+| `roleplay_sessions`, `roleplay_turns` | Every role-play conversation and message with the coach's note, cost, latency and 👍/👎 (9g) |
+| `question_attempts`, `grammar_learned`, `saved_words` | Each learner's current progress |
+
+**Usage dashboard: `/admin/usage`.** Sign in with your own account (the one in `FREE_EMAILS`) and open `https://YOUR-SITE/admin/usage`. It shows accounts, Claude calls, cost, tokens, median and p90 latency, cost per role-play message, the explanation cache-hit rate and 👍/👎; a per-day table (sign-ups, active learners, calls, tokens, cost, latency); a per-feature-and-model table; the latest 50 calls; and every account with its last activity, answers, role-play messages and AI cost. Pick 24 h, 7, 30, 90 days or a year. CSV downloads: Claude calls, learner activity, accounts, role-play turns. Anyone else gets "Not found".
 
 ## 10. Every day after that
 

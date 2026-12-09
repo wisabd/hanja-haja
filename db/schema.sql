@@ -301,3 +301,45 @@ ALTER TABLE roleplay_turns ADD COLUMN IF NOT EXISTS latency_ms         int;     
 ALTER TABLE roleplay_turns ADD COLUMN IF NOT EXISTS feedback           smallint CHECK (feedback IN (-1, 1));
 ALTER TABLE roleplay_turns ADD COLUMN IF NOT EXISTS feedback_comment   text;
 ALTER TABLE roleplay_turns ADD COLUMN IF NOT EXISTS feedback_at        timestamptz;
+
+-- ------------------------------------------------- research log: every Claude call and every learner action
+-- Kept for evaluation and research (see README 9h). Owner dashboard: /admin/usage.
+-- One row per Claude API call (Explain my mistake, every step of a role-play message), with what it cost and how long it took.
+CREATE TABLE IF NOT EXISTS ai_calls (
+  id                 bigserial PRIMARY KEY,
+  user_id            uuid REFERENCES users(id) ON DELETE SET NULL,
+  feature            text NOT NULL,                  -- e.g. 'explain', 'roleplay persona', 'roleplay critic'
+  model              text,                           -- the model that answered
+  ok                 boolean NOT NULL DEFAULT true,
+  error              text,
+  input_tokens       int NOT NULL DEFAULT 0,
+  output_tokens      int NOT NULL DEFAULT 0,
+  cache_read_tokens  int NOT NULL DEFAULT 0,
+  cache_write_tokens int NOT NULL DEFAULT 0,
+  cost_usd           numeric(10,6) NOT NULL DEFAULT 0, -- estimate from list prices (server/roleplay/telemetry.js)
+  latency_ms         int NOT NULL,
+  created_at         timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS ai_calls_created_idx ON ai_calls (created_at);
+
+-- Everything a signed-in learner does: pages opened, answers given, explanations asked, role-play actions, sign-up / sign-in.
+-- detail holds the request body for learning actions (never passwords). question_attempts keeps only the latest
+-- answer per question; this keeps every one.
+CREATE TABLE IF NOT EXISTS activity_log (
+  id          bigserial PRIMARY KEY,
+  user_id     uuid REFERENCES users(id) ON DELETE CASCADE,
+  kind        text NOT NULL,                         -- 'page', 'api', 'signup', 'login'
+  method      text,
+  path        text,
+  status      smallint,
+  latency_ms  int,
+  detail      jsonb,
+  created_at  timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS activity_log_user_idx ON activity_log (user_id, created_at);
+CREATE INDEX IF NOT EXISTS activity_log_created_idx ON activity_log (created_at);
+-- Where a sign-up came from (shown in the owner's sign-up email and the dashboard)
+ALTER TABLE users ADD COLUMN IF NOT EXISTS signup_ip      text;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS signup_agent   text;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS signup_country text;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS signup_lang    text;

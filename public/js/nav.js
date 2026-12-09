@@ -1,4 +1,6 @@
-// Top-right of every page: "Sign in / Join for $1", or the account link and "Sign out".
+// Top-right of every page: "Sign in / Join free", or the account link and "Sign out".
+// Also shows [data-paid] blocks and hides [data-free] ones when the server asks for the $1 payment (REQUIRE_PAYMENT=true),
+// and logs in-page views (roots.html#/r/...) for signed-in learners, which the server can't see on its own.
 (() => {
   const box = document.getElementById("acts");
   if (!box) return;
@@ -12,13 +14,23 @@
     document.head.appendChild(st);
   }
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const draw = () => fetch("/api/auth/me").then((r) => r.json()).then(({ user }) => {
-    if (!user) { box.innerHTML = '<a class="o" href="account.html">Sign in</a><a class="r" href="account.html#signup">Join for $1</a>'; return; }
-    box.innerHTML = (user.hasAccess ? `<a class="o" href="account.html" title="${esc(user.email)}">${esc(user.name || "Account")}</a>` : '<a class="r" href="account.html">Finish: contribute $1</a>')
+  let signedIn = false;
+  const draw = () => fetch("/api/auth/me").then((r) => r.json()).then(({ user, paymentRequired, payment }) => {
+    const price = payment && payment.currency === "USD" ? `$${Number(payment.amount)}` : payment ? `${payment.amount} ${payment.currency}` : "$1";
+    document.querySelectorAll("[data-paid]").forEach((e) => { e.hidden = !paymentRequired; });
+    document.querySelectorAll("[data-free]").forEach((e) => { e.hidden = !!paymentRequired; });
+    signedIn = !!user;
+    if (!user) { box.innerHTML = `<a class="o" href="account.html">Sign in</a><a class="r" href="account.html#signup">${paymentRequired ? `Join for ${price}` : "Join free"}</a>`; return; }
+    box.innerHTML = (user.hasAccess ? `<a class="o" href="account.html" title="${esc(user.email)}">${esc(user.name || "Account")}</a>` : `<a class="r" href="account.html">Finish: contribute ${price}</a>`)
       + '<button class="o" type="button" id="signout">Sign out</button>';
     document.getElementById("signout").onclick = () =>
       fetch("/api/auth/logout", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).finally(() => { location.href = "index.html"; });
   }).catch(() => {});
   draw();
-  document.addEventListener("hh-auth", draw);   // account.html fires this after sign-in
+  document.addEventListener("hh-auth", draw);
+  // in-page navigation (hash routes) for the research log
+  addEventListener("hashchange", () => {
+    if (!signedIn) return;
+    fetch("/api/events", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "view", page: location.pathname, hash: location.hash.slice(0, 200) }) }).catch(() => {});
+  });   // account.html fires this after sign-in
 })();

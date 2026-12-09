@@ -69,6 +69,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset
 <label for="email">Email</label><input id="email" type="email" autocomplete="email" required>
 <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required minlength="8">
 <p class="hint" id="pwHint" hidden>At least 8 characters.</p>
+<p class="hint" id="dataNote" hidden>Your progress, answers and role-play conversations are saved with your account and used to improve the app.</p>
 <button class="btn" id="bAuth">Sign in</button>
 <p class="err" id="eAuth" role="alert"></p>
 </form>
@@ -119,7 +120,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset
 <!-- paid -->
 <section id="vDone" hidden>
 <h1 id="hello">Welcome</h1>
-<p class="sub">Thank you for supporting 한자하자. Everything is open. 감사합니다!</p>
+<p class="sub">Everything is open. Enjoy learning! 즐겁게 공부하세요!</p>
 <div class="links">
 <a href="roots.html"><b>Roots 어근</b><br><span>Learn one Hanja, unlock a family of words</span></a>
 <a href="roots.html#/cards"><b>Words 단어</b><br><span>Picture flashcards for TOPIK I and II</span></a>
@@ -142,7 +143,7 @@ const $ = (s) => document.querySelector(s);
 const next = (() => { const n = new URLSearchParams(location.search).get("next") || ""; return /^\/(?!\/)/.test(n) ? n : ""; })();
 const post = (url, body) => fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
   .then(async (r) => ({ ok: r.ok, status: r.status, data: await r.json().catch(() => ({})) }));
-let mode = location.hash === "#signup" ? "up" : "in", poll;
+let mode = location.hash === "#signup" ? "up" : "in", poll, paidMode = false;
 
 function setMode(m) {
   mode = m;
@@ -152,7 +153,8 @@ function setMode(m) {
   $("#pw").autocomplete = up ? "new-password" : "current-password";
   $("#bAuth").textContent = up ? "Create account" : "Sign in";
   $("#authTitle").textContent = up ? "Create your account" : "Sign in";
-  $("#authSub").textContent = up ? "Then contribute $1 once to open everything." : "Welcome back. 다시 오신 것을 환영해요.";
+  $("#authSub").textContent = up ? (paidMode ? "Then contribute $1 once to open everything." : "It's free. Create an account and everything is open. 무료예요!") : "Welcome back. 다시 오신 것을 환영해요.";
+  $("#dataNote").hidden = !up;
   $("#eAuth").textContent = "";
 }
 $("#tIn").onclick = () => setMode("in");
@@ -209,7 +211,7 @@ const money = (a, c) => c === "USD" ? `$${Number(a).toString()}` : `${a} ${c}`;
 async function load() {
   const me = await fetch("/api/auth/me").then((r) => r.json()).catch(() => null);
   if (!me) return;
-  const u = me.user;
+  const u = me.user; paidMode = !!me.paymentRequired;
   $("#vAuth").hidden = !!u; $("#vPay").hidden = !(u && !u.hasAccess); $("#vDone").hidden = !(u && u.hasAccess);
   clearTimeout(poll);
   if (!u) { setMode(mode); return; }

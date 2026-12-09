@@ -194,7 +194,7 @@ const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
 
 // ---------------------------------------------------------------- plan / premium
 const P = () => S.plan || {};
-const usable = (sc) => P().owner || (sc.free && P().freeLeft > 0) || P().credits > 0;
+const usable = (sc) => P().allFree || P().owner || (sc.free && P().freeLeft > 0) || P().credits > 0;
 function planBar() {
   const p = P();
   if (!p.pack) return "";
@@ -247,6 +247,7 @@ function leftText() {
   const p = P();
   if (p.owner) return "Owner: unlimited";
   if (!C) return "";
+  if (p.allFree) return C.left && C.left.daily && C.left.today < 20 ? `${C.left.today} message${C.left.today === 1 ? "" : "s"} left today` : "";
   return C.session.scenario.free && p.freeLeft > 0 ? `${p.freeLeft} free ${p.beta ? "beta " : ""}message${p.freeLeft === 1 ? "" : "s"} left` : `${p.credits} message${p.credits === 1 ? "" : "s"} left`;
 }
 
@@ -281,7 +282,7 @@ function card(s) {
   const h = S.data.history[s.id];
   return `<article class="sc l${s.level}">
     <h3 lang="ko">${esc(s.title_ko)}</h3><div class="en">${esc(s.title)}</div>
-    <div class="chips"><span class="chip lv${s.level}">TOPIK ${s.level}</span><span class="chip">${esc(SPEECH_SHORT[s.speech_level] || s.speech_level)}</span>${s.free ? '<span class="chip free">Free</span>' : '<span class="chip prem">Premium</span>'}${s.kiip ? '<span class="chip kiip">KIIP</span>' : ""}</div>
+    <div class="chips"><span class="chip lv${s.level}">TOPIK ${s.level}</span><span class="chip">${esc(SPEECH_SHORT[s.speech_level] || s.speech_level)}</span>${P().allFree ? "" : s.free ? '<span class="chip free">Free</span>' : '<span class="chip prem">Premium</span>'}${s.kiip ? '<span class="chip kiip">KIIP</span>' : ""}</div>
     <p>${esc(s.setting)}</p>
     <div class="who">You: ${esc(s.user_role.en)} · Them: ${esc(themEn(s))}</div>
     <div class="go"><span class="muted" style="font-size:13px">${h && h.finished ? `Done ×${h.finished}${h.best ? ` · manners ${h.best}/5` : ""}` : ""}</span>

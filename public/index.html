@@ -42,7 +42,7 @@ a:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 <header class="top"><nav aria-label="Main">
 <a class="logo" href="index.html"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#2C4E9A"/><path d="M0 12A12 12 0 0 1 24 12A6 6 0 0 1 12 12A6 6 0 0 0 0 12Z" fill="#C8343B"/></svg><b>한자하자</b><span>Let's Learn Hanja</span></a>
 <div class="links"><a href="index.html" aria-current="page">Home</a><a href="roots.html">Roots 어근</a><a href="roots.html#/cards">Words 단어</a><a href="grammar.html">Grammar 문법</a><a href="practice.html">TOPIK I · II</a><a href="roleplay.html">Role-play 역할극</a><a href="#pricing">Pricing</a></div>
-<div class="acts" id="acts"><a class="pill out" href="account.html">Sign in</a><a class="pill red" href="account.html#signup">Join for $1</a></div>
+<div class="acts" id="acts"><a class="pill out" href="account.html">Sign in</a><a class="pill red" href="account.html#signup">Join free</a></div>
 </nav></header>
 
 <style>
@@ -60,7 +60,7 @@ h1{font:900 clamp(36px,4.6vw,58px)/1.15 "Noto Serif KR",serif;margin:18px 0 16px
 <span class="tag">TOPIK I &amp; II · learn by Hanja root</span>
 <h1>Learn one root,<br>unlock a family of words.</h1>
 <p class="lede">Learn 學 once and you can read 학교, 학생, 대학교 and 과학. Over 3,000 TOPIK words, grouped by the Hanja they share, with picture flashcards and example sentences.</p>
-<div class="ctas"><a class="pill red" href="account.html#signup">Join for $1 →</a><a class="pill dark" href="roots.html">Browse the roots</a></div>
+<div class="ctas"><a class="pill red" href="account.html#signup"><span data-free>Join free →</span><span data-paid hidden>Join for $1 →</span></a><a class="pill dark" href="roots.html">Browse the roots</a></div>
 <div class="nums"><div><b style="color:var(--red)" id="nWords">3,253</b><span>TOPIK words</span></div><div><b style="color:var(--blue)" id="nRoots">1,202</b><span>Hanja roots</span></div><div><b style="color:var(--pine)" id="nPics">1,671</b><span>picture flashcards</span></div><div><b style="color:#B07A12" id="nQs">832</b><span>past-paper questions</span></div><div><b style="color:var(--ink)" id="gTotal">324</b><span>grammar patterns</span></div></div>
 </div>
 <div class="scene">
@@ -201,10 +201,19 @@ h1{font:900 clamp(36px,4.6vw,58px)/1.15 "Noto Serif KR",serif;margin:18px 0 16px
 footer{border-top:1px solid var(--line);padding:24px;text-align:center;font-size:14px;color:var(--mute)}
 </style>
 <section class="wrap" id="pricing" style="padding-bottom:72px">
+<div data-free>
+<h2 style="text-align:center;margin-bottom:8px">Free, everything</h2>
+<p style="text-align:center;color:var(--soft);margin:0 0 24px">Create an account and start learning. No payment, no subscription. 무료로 모든 기능을 이용하세요.</p>
+<div class="price" style="max-width:420px">
+<div class="plan full"><h3>Full access</h3><div class="p" style="color:var(--gold)">Free</div><p>All 1,202 roots and full word families<br>TOPIK I &amp; II picture flashcards<br>Grammar for TOPIK I &amp; II<br>Past-paper and practice questions<br>Role-play conversations with an etiquette coach<br>Progress saved to your account</p><a href="account.html#signup" style="background:var(--red);color:#fff">Create your free account</a></div>
+</div>
+</div>
+<div data-paid hidden>
 <h2 style="text-align:center;margin-bottom:8px">One dollar, everything</h2>
 <p style="text-align:center;color:var(--soft);margin:0 0 24px">Create an account and contribute $1 once. That's it: no subscription.</p>
 <div class="price" style="max-width:420px">
 <div class="plan full"><h3>Full access</h3><div class="p" style="color:var(--gold)">$1 <span style="font:500 16px 'Noto Sans KR',sans-serif;color:#E2D8C6">one time</span></div><p>All 1,202 roots and full word families<br>TOPIK I &amp; II picture flashcards<br>Grammar for TOPIK I &amp; II<br>Past-paper and practice questions<br>Progress saved to your account</p><a href="account.html#signup" style="background:var(--red);color:#fff">Create your account</a><p style="font-size:13px;color:#C9BEA9;text-align:center">Paid safely through Ko-fi. Your card details never reach this site.</p></div>
+</div>
 </div>
 </section>
 <footer>© 한자하자 Let's Learn Hanja</footer>

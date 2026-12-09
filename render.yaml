@@ -21,8 +21,14 @@ services:
         value: "1"
       - key: DATABASE_URL          # Neon connection string (postgresql://...?sslmode=require)
         sync: false
-      - key: REQUIRE_PAYMENT
+      - key: REQUIRE_PAYMENT       # the app is free; "true" brings back the $1 step (README 9e, 9h)
+        value: "false"
+      - key: ROLEPLAY_PAID         # "on" brings back role-play free-message limits and $3 packs
+        value: "off"
+      - key: NOTIFY_SIGNUPS        # email ADMIN_EMAIL about every new account (needs RESEND_API_KEY)
         value: "true"
+      - key: RESEARCH_LOG          # save every Claude call and learner action for research; dashboard at /admin/usage
+        value: "on"
       - key: PAYMENT_AMOUNT
         value: "1.00"
       - key: PAYMENT_CURRENCY
@@ -49,10 +55,10 @@ services:
         value: Asia/Karachi
       - key: ANTHROPIC_API_KEY     # optional, turns on "Explain my mistake" and Role-play (needs Console credit)
         sync: false
-      - key: ROLEPLAY_DAILY_TURNS  # role-play messages per account per 24 hours
-        value: "40"
+      - key: ROLEPLAY_DAILY_TURNS  # safety cap: role-play messages per account per 24 hours (0 = no limit)
+        value: "100"
       - key: ROLEPLAY_MONTHLY_TURNS
-        value: "400"
+        value: "1500"
       - key: FREE_EMAILS           # your own email: that account uses everything for free (register it first)
         sync: false
       - key: ROLEPLAY_BETA         # free beta: all scenarios open; set off to go back to one free scenario + packs
