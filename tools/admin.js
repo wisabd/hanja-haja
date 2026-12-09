@@ -11,10 +11,14 @@
 //   npm run admin -- rp-approve someone@example.com  payment found: add the pack's messages
 //   npm run admin -- rp-reject  someone@example.com  no such payment arrived
 //   npm run admin -- rp-credits someone@example.com 50   add (or with -50 remove) role-play messages by hand
+//   npm run admin -- rp-stats [days]                 role-play beta numbers: learners, messages, cost, speed, 👍/👎
+//   npm run admin -- rp-export csv|json [days]       write the role-play log to roleplay-log-<date>.csv / .json
 import crypto from "node:crypto";
 import { pool } from "../db/pool.js";
 import { hashPassword, decideTransfer } from "../server/auth.js";
 import { decidePurchase } from "../server/roleplay/billing.js";
+import { exportRows, toCsv, betaStats } from "../server/roleplay/telemetry.js";
+import fs from "node:fs";
 
 const [cmd, a, b] = process.argv.slice(2);
 const user = async (email) => {
@@ -60,6 +64,22 @@ try {
     if (!Number.isFinite(n)) throw new Error("Give a number of messages, e.g. rp-credits someone@example.com 50");
     const { rows: [r] } = await pool.query("UPDATE users SET roleplay_credits = GREATEST(0, roleplay_credits + $1) WHERE id = $2 RETURNING roleplay_credits", [n, u.id]);
     console.log(`${u.email} now has ${r.roleplay_credits} role-play messages.`);
-  } else console.log("Commands: grant <email> | revoke <email> | password <email> | unmatched | link <transaction_id> <email> | pending | approve <email> | reject <email> | rp-pending | rp-approve <email> | rp-reject <email> | rp-credits <email> <n>");
+  } else if (cmd === "rp-stats") {
+    const days = Number(a) > 0 ? Number(a) : null;
+    const st = await betaStats({ days });
+    const rate = st.thumbs_up + st.thumbs_down ? Math.round(100 * st.thumbs_up / (st.thumbs_up + st.thumbs_down)) + "% helpful" : "no ratings yet";
+    console.log(`Role-play ${days ? `last ${days} days` : "so far"}:
+  learners ${st.learners}, conversations ${st.conversations}, messages ${st.messages}, hints ${st.hints}, wrap-ups ${st.wrapups}
+  cost about $${st.cost_usd.toFixed(2)} (${st.cost_per_message ? `$${st.cost_per_message.toFixed(4)} per message` : "n/a per message"}), tokens in ${st.input_tokens}, out ${st.output_tokens}
+  reply time median ${st.latency_p50 ?? "-"} ms, 90% under ${st.latency_p90 ?? "-"} ms; coach failed ${st.coach_failures} times
+  notes rated 👍 ${st.thumbs_up} / 👎 ${st.thumbs_down} (${rate})`);
+  } else if (cmd === "rp-export") {
+    const format = a === "json" ? "json" : "csv";
+    const days = Number(b) > 0 ? Number(b) : null;
+    const rows = await exportRows({ days });
+    const file = `roleplay-log-${new Date().toISOString().slice(0, 10)}.${format}`;
+    fs.writeFileSync(file, format === "json" ? JSON.stringify(rows, null, 2) : toCsv(rows));
+    console.log(`Wrote ${rows.length} rows to ${file}`);
+  } else console.log("Commands: grant <email> | revoke <email> | password <email> | unmatched | link <transaction_id> <email> | pending | approve <email> | reject <email> | rp-pending | rp-approve <email> | rp-reject <email> | rp-credits <email> <n> | rp-stats [days] | rp-export csv|json [days]");
 } catch (e) { console.error(e.message); process.exitCode = 1; }
 finally { await pool.end(); }

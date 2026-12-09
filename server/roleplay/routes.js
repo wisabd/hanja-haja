@@ -6,7 +6,8 @@ import { _test as explainInternals } from "../explain.js";
 import { SCENARIOS, scenarioById, speechLabel, takeTurn, hint, wrapUp, PERSONA_MODEL } from "./agent.js";
 import { getVocab, levelCheck } from "./korean.js";
 import { isFreeAccount } from "../auth.js";
-import { planFor, canUse, charge, refund, PremiumRequired, purchaseRouter, FREE_SCENARIO } from "./billing.js";
+import { planFor, canUse, charge, refund, PremiumRequired, purchaseRouter, isFreeScenario } from "./billing.js";
+import { logColumns, exportRows, toCsv, betaStats } from "./telemetry.js";
 
 export const roleplayRouter = express.Router();
 roleplayRouter.use(purchaseRouter);   // POST /api/roleplay/purchase
@@ -33,7 +34,7 @@ async function recurringSlips(userId) {
 }
 
 const publicScenario = (s) => ({
-  id: s.id, cat: s.cat, level: s.level, kiip: !!s.kiip, free: s.id === FREE_SCENARIO, title: s.title, title_ko: s.title_ko, setting: s.setting, task: s.task,
+  id: s.id, cat: s.cat, level: s.level, kiip: !!s.kiip, free: isFreeScenario(s.id), title: s.title, title_ko: s.title_ko, setting: s.setting, task: s.task,
   user_role: s.user_role, agent: { name: s.agent.name, role_ko: s.agent.role_ko, role_en: s.agent.role_en, age: s.agent.age, higher: !!s.agent.higher },
   relationship: s.relationship, speech_level: s.speech_level, speech_label: speechLabel(s.speech_level),
   forbidden: s.forbidden, targets: s.targets, etiquette: s.etiquette,
@@ -88,7 +89,7 @@ roleplayRouter.post("/sessions", async (req, res, next) => {
   if (!s || ![2, 3, 4].includes(level)) return res.status(400).json({ error: "scenarioId and level (2, 3 or 4) required" });
   try {
     if (!(await canUse(req.user, s.id)))
-      return res.status(402).json({ error: "premium_required", message: s.id === FREE_SCENARIO ? "You've used your free messages. Get a message pack to keep practising." : "This scenario is part of Role-play Premium. Get a message pack to start.", plan: await planFor(req.user) });
+      return res.status(402).json({ error: "premium_required", message: isFreeScenario(s.id) ? "You've used your free messages. Get a message pack to keep practising." : "This scenario is part of Role-play Premium. Get a message pack to start.", plan: await planFor(req.user) });
     const vocab = await getVocab();
     const words = levelCheck(vocab, s.opening, level, [s.agent.name]).glossary;
     const first = { role: "agent", text: s.opening, en: s.opening_en, words, at: new Date().toISOString() };
@@ -113,6 +114,52 @@ async function guarded(req, res, fn) {
   try { await fn(); } finally { busy.delete(req.params.id); }
 }
 
+// Logs one step (message, hint or wrap-up) with its cost and latency; returns the row id
+async function insertTurn(sessionId, userId, kind, cols) {
+  const keys = Object.keys(cols);
+  const { rows: [t] } = await pool.query(
+    `INSERT INTO roleplay_turns (session_id, user_id, kind, ${keys.join(", ")}) VALUES ($1, $2, $3, ${keys.map((_, i) => `$${i + 4}`).join(", ")}) RETURNING id`,
+    [sessionId, userId, kind, ...keys.map((k) => cols[k])]);
+  return Number(t.id);
+}
+
+// ---- the beta log, for the owner (FREE_EMAILS accounts) only: ?format=csv|json&days=30
+roleplayRouter.get("/export", async (req, res, next) => {
+  if (!isFreeAccount(req.user)) return res.status(403).json({ error: "owner only" });
+  try {
+    const days = Number(req.query.days) > 0 ? Math.floor(Number(req.query.days)) : null;
+    if (req.query.format === "stats") return res.json(await betaStats({ days }));
+    const rows = await exportRows({ days });
+    const name = `roleplay-log-${new Date().toISOString().slice(0, 10)}`;
+    if (req.query.format === "json") {
+      res.setHeader("Content-Disposition", `attachment; filename="${name}.json"`);
+      return res.json(rows);
+    }
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    res.setHeader("Content-Disposition", `attachment; filename="${name}.csv"`);
+    res.send(toCsv(rows));
+  } catch (e) { next(e); }
+});
+
+// ---- 👍/👎 on a Culture & Nuance Note: { rating: 1 | -1 | 0 (clear), comment? }
+roleplayRouter.post("/turns/:id/feedback", async (req, res, next) => {
+  const id = Number(req.params.id);
+  const rating = Number(req.body?.rating);
+  if (!Number.isInteger(id) || ![1, -1, 0].includes(rating)) return res.status(400).json({ error: "rating 1, -1 or 0 required" });
+  const comment = typeof req.body?.comment === "string" ? req.body.comment.trim().slice(0, 500) || null : null;
+  try {
+    const { rows: [t] } = await pool.query(`UPDATE roleplay_turns SET feedback = $3::smallint,
+        feedback_comment = CASE WHEN $3::smallint IS NULL THEN NULL ELSE COALESCE($4, feedback_comment) END, feedback_at = now()
+      WHERE id = $1 AND user_id = $2 AND kind = 'turn' RETURNING id, session_id, feedback`, [id, req.user.id, rating || null, comment]);
+    if (!t) return res.status(404).json({ error: "message not found" });
+    // keep the saved conversation in step, so the thumbs show when it's reopened
+    await pool.query(`UPDATE roleplay_sessions SET messages = (SELECT jsonb_agg(CASE WHEN (m->>'turn_id')::bigint = $2
+        THEN m || jsonb_build_object('feedback', $3::int) ELSE m END ORDER BY i) FROM jsonb_array_elements(messages) WITH ORDINALITY AS x(m, i))
+      WHERE id = $1`, [t.session_id, id, t.feedback]);
+    res.json({ ok: true, feedback: t.feedback });
+  } catch (e) { next(e); }
+});
+
 // ---- one learner message → character reply + Culture & Nuance Note
 roleplayRouter.post("/sessions/:id/turn", (req, res) => guarded(req, res, async () => {
   const text = typeof req.body?.text === "string" ? req.body.text.trim() : "";
@@ -131,17 +178,18 @@ roleplayRouter.post("/sessions/:id/turn", (req, res) => guarded(req, res, async 
     const recurring = (await recurringSlips(req.user.id)).map((r) => r.type);
     const paidWith = await charge(req.user, row.scenario_id);
     let t;
+    const started = Date.now();
     try { t = await takeTurn(row, text, recurring); }
     catch (e) { await refund(req.user, paidWith); throw e; }
+    const log = logColumns({ calls: t.calls, latencyMs: Date.now() - started, agentText: t.reply, model: t.model, criticModel: t.criticModel });
+    const turnId = await insertTurn(row.id, req.user.id, "turn", { learner_text: text, note: JSON.stringify(t.note), flags: JSON.stringify(t.flags), issue_types: t.issueTypes, paid_with: paidWith, ...log });
     const now = new Date().toISOString();
-    const learnerMsg = { role: "learner", text, note: t.note, flags: t.flags, at: now };
+    const learnerMsg = { role: "learner", text, note: t.note, flags: t.flags, at: now, turn_id: turnId };
     const agentMsg = { role: "agent", text: t.reply, en: t.reply_en, words: t.words, hard_words: t.hard_words, level: t.level, at: now };
     const done = t.scene_done;
     await pool.query(`UPDATE roleplay_sessions SET messages = messages || $2::jsonb, input_tokens = input_tokens + $3,
         output_tokens = output_tokens + $4, model = $5, updated_at = now() WHERE id = $1`,
       [row.id, JSON.stringify([learnerMsg, agentMsg]), t.usage.input_tokens, t.usage.output_tokens, t.model]);
-    await pool.query("INSERT INTO roleplay_turns (session_id, user_id, kind, learner_text, note, flags, issue_types, paid_with) VALUES ($1,$2,'turn',$3,$4,$5,$6,$7)",
-      [row.id, req.user.id, text, JSON.stringify(t.note), JSON.stringify(t.flags), t.issueTypes, paidWith]);
     res.json({ learner: learnerMsg, agent: agentMsg, scene_done: done, left: await usageLeft(req.user.id, req.user), plan: await planFor(req.user) });
   } catch (err) { sendError(res, err, "roleplay turn"); }
 }));
@@ -156,9 +204,11 @@ roleplayRouter.post("/sessions/:id/hint", (req, res) => guarded(req, res, async 
     if (left.today <= 0 || left.month <= 0) return res.status(429).json({ error: "limit", message: "You've used today's role-play messages. Come back tomorrow!", left });
     const paidWith = await charge(req.user, row.scenario_id);
     let h;
+    const started = Date.now();
     try { h = await hint(row, wish); }
     catch (e) { await refund(req.user, paidWith); throw e; }
-    await pool.query("INSERT INTO roleplay_turns (session_id, user_id, kind, learner_text, paid_with) VALUES ($1,$2,'hint',$3,$4)", [row.id, req.user.id, wish, paidWith]);
+    await insertTurn(row.id, req.user.id, "hint", { learner_text: wish, paid_with: paidWith,
+      ...logColumns({ calls: [{ model: h.model, usage: h.usage }], latencyMs: Date.now() - started, agentText: h.korean, model: h.model }) });
     await pool.query("UPDATE roleplay_sessions SET input_tokens = input_tokens + $2, output_tokens = output_tokens + $3 WHERE id = $1",
       [row.id, h.usage?.input_tokens || 0, h.usage?.output_tokens || 0]);
     res.json({ korean: h.korean, english: h.english, tip: h.tip, left: await usageLeft(req.user.id, req.user), plan: await planFor(req.user) });
@@ -193,7 +243,9 @@ roleplayRouter.post("/sessions/:id/finish", (req, res) => guarded(req, res, asyn
       return res.json({ deleted: true });
     }
     const notes = learnerTurns.map((m) => ({ learner_text: m.text, note: m.note }));
+    const started = Date.now();
     const w = await wrapUp(row, notes);
+    const finishLog = logColumns({ calls: [{ model: w.model, usage: w.usage }], latencyMs: Date.now() - started, model: w.model });
     const summary = w.out;
     summary.focus = await Promise.all((summary.focus || []).slice(0, 3).map(async (f) => ({ ...f, grammar: await grammarLink(f.grammar_point).catch(() => null) })));
     // every TOPIK word the character used, for "save to My words"
@@ -205,7 +257,7 @@ roleplayRouter.post("/sessions/:id/finish", (req, res) => guarded(req, res, asyn
     const { rows: [done] } = await pool.query(`UPDATE roleplay_sessions SET status = 'finished', summary = $2, finished_at = now(), updated_at = now(),
         input_tokens = input_tokens + $3, output_tokens = output_tokens + $4 WHERE id = $1 RETURNING *`,
       [row.id, JSON.stringify(summary), w.usage?.input_tokens || 0, w.usage?.output_tokens || 0]);
-    await pool.query("INSERT INTO roleplay_turns (session_id, user_id, kind) VALUES ($1,$2,'finish')", [row.id, req.user.id]);
+    await insertTurn(row.id, req.user.id, "finish", finishLog);
     res.json({ session: sessionOut(done) });
   } catch (err) { sendError(res, err, "roleplay wrap-up"); }
 }));

@@ -4,6 +4,8 @@
 // - every other message uses a prepaid credit. Learners buy packs of ROLEPLAY_PACK_MESSAGES (default 100) by
 //   Ko-fi, Toss or Raast, press "I've sent it", and the owner approves from the email (or the admin command);
 // - accounts in FREE_EMAILS (the owner) use everything for free, without limits.
+// Beta (ROLEPLAY_BETA, on by default): every scenario is open and the free messages (default 30) count in any
+// scenario. Messages after that still use prepaid credits. Set ROLEPLAY_BETA=off to go back to one free scenario.
 import crypto from "node:crypto";
 import express from "express";
 import { pool } from "../../db/pool.js";
@@ -12,7 +14,9 @@ import { mailEnabled, notifyOwner, roleplayPurchaseMail, linkDays, confirmPage, 
 
 const sha256 = (s) => crypto.createHash("sha256").update(s).digest("hex");
 export const FREE_SCENARIO = process.env.ROLEPLAY_FREE_SCENARIO || "kiip-bank-account";
-export const FREE_MESSAGES = Number(process.env.ROLEPLAY_FREE_MESSAGES ?? 5);
+export const BETA = !/^(off|false|0|no)$/i.test(process.env.ROLEPLAY_BETA || "on");
+export const FREE_MESSAGES = Number(process.env.ROLEPLAY_FREE_MESSAGES || (BETA ? 30 : 5));
+export const isFreeScenario = (id) => BETA || id === FREE_SCENARIO;
 const METHOD_LABEL = { kofi: "Ko-fi", toss: "Toss", raast: "Raast" };
 
 export function pack() {
@@ -47,8 +51,8 @@ export async function planFor(user) {
     pool.query("SELECT method, messages, amount, status, created_at, decided_at FROM roleplay_purchases WHERE user_id = $1 ORDER BY id DESC LIMIT 1", [user.id]),
   ]);
   return {
-    owner: isFreeAccount(user),
-    freeScenario: FREE_SCENARIO, freeLimit: FREE_MESSAGES, freeLeft: Math.max(0, FREE_MESSAGES - used),
+    owner: isFreeAccount(user), beta: BETA,
+    freeScenario: BETA ? null : FREE_SCENARIO, freeLimit: FREE_MESSAGES, freeLeft: Math.max(0, FREE_MESSAGES - used),
     credits: u?.roleplay_credits ?? 0,
     pack: pack(), methods: methods(), payCode: user.pay_code,
     lastPurchase: last || null,
@@ -58,7 +62,7 @@ export async function planFor(user) {
 // May this account start the scenario? (starting is free, but there's no point opening a chat it can't use)
 export async function canUse(user, scenarioId) {
   if (isFreeAccount(user)) return true;
-  if (scenarioId === FREE_SCENARIO && (await freeUsed(user.id)) < FREE_MESSAGES) return true;
+  if (isFreeScenario(scenarioId) && (await freeUsed(user.id)) < FREE_MESSAGES) return true;
   const { rows: [u] } = await pool.query("SELECT roleplay_credits FROM users WHERE id = $1", [user.id]);
   return (u?.roleplay_credits ?? 0) > 0;
 }
@@ -68,11 +72,11 @@ export class PremiumRequired extends Error {}
 // Takes one message from the free allowance or the prepaid credits. Returns how it was paid; throws PremiumRequired.
 export async function charge(user, scenarioId) {
   if (isFreeAccount(user)) return "owner";
-  if (scenarioId === FREE_SCENARIO && (await freeUsed(user.id)) < FREE_MESSAGES) return "free";
+  if (isFreeScenario(scenarioId) && (await freeUsed(user.id)) < FREE_MESSAGES) return "free";
   const { rowCount } = await pool.query("UPDATE users SET roleplay_credits = roleplay_credits - 1 WHERE id = $1 AND roleplay_credits > 0", [user.id]);
   if (rowCount) return "credit";
-  throw new PremiumRequired(scenarioId === FREE_SCENARIO
-    ? `You've used your ${FREE_MESSAGES} free messages. Get a message pack to keep practising.`
+  throw new PremiumRequired(isFreeScenario(scenarioId)
+    ? `You've used your ${FREE_MESSAGES} free ${BETA ? "beta " : ""}messages. Get a message pack to keep practising.`
     : "This scenario is part of Role-play Premium. Get a message pack to start.");
 }
 // Gives the message back when Claude couldn't answer

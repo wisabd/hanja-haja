@@ -285,3 +285,19 @@ CREATE TABLE IF NOT EXISTS roleplay_purchases (
   link_expires_at timestamptz
 );
 CREATE UNIQUE INDEX IF NOT EXISTS roleplay_purchases_one_pending ON roleplay_purchases (user_id) WHERE status = 'pending';
+
+-- ------------------------------------------------- role-play beta log
+-- Every message is logged with what it cost and how long it took, and learners can rate each
+-- Culture & Nuance Note 👍/👎 (feedback 1 / -1). Export with `npm run admin -- rp-export`.
+ALTER TABLE roleplay_turns ADD COLUMN IF NOT EXISTS agent_text         text;          -- the character's reply (or the hint's Korean line)
+ALTER TABLE roleplay_turns ADD COLUMN IF NOT EXISTS model              text;          -- model that wrote the reply
+ALTER TABLE roleplay_turns ADD COLUMN IF NOT EXISTS critic_model       text;          -- model that wrote the note (null when the coach failed)
+ALTER TABLE roleplay_turns ADD COLUMN IF NOT EXISTS input_tokens       int NOT NULL DEFAULT 0;
+ALTER TABLE roleplay_turns ADD COLUMN IF NOT EXISTS output_tokens      int NOT NULL DEFAULT 0;
+ALTER TABLE roleplay_turns ADD COLUMN IF NOT EXISTS cache_read_tokens  int NOT NULL DEFAULT 0;
+ALTER TABLE roleplay_turns ADD COLUMN IF NOT EXISTS cache_write_tokens int NOT NULL DEFAULT 0;
+ALTER TABLE roleplay_turns ADD COLUMN IF NOT EXISTS cost_usd           numeric(10,6) NOT NULL DEFAULT 0;   -- estimate from list prices
+ALTER TABLE roleplay_turns ADD COLUMN IF NOT EXISTS latency_ms         int;           -- time the learner waited
+ALTER TABLE roleplay_turns ADD COLUMN IF NOT EXISTS feedback           smallint CHECK (feedback IN (-1, 1));
+ALTER TABLE roleplay_turns ADD COLUMN IF NOT EXISTS feedback_comment   text;
+ALTER TABLE roleplay_turns ADD COLUMN IF NOT EXISTS feedback_at        timestamptz;

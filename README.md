@@ -504,7 +504,26 @@ For much lower cost, set `ROLEPLAY_MODEL=claude-haiku-5-5` (about 20 times cheap
 
 **Try it without a key or credit:** run `node tools/mock-claude.js` in a second terminal and add `ANTHROPIC_BASE_URL=http://localhost:4010` and `ANTHROPIC_API_KEY=mock` to `.env`. The mock gives canned answers so you can click through the pages. Remove both lines to use the real API.
 
-### Premium role-play (pay as you use)
+### Free beta (on now)
+
+While `ROLEPLAY_BETA` is on (the default), role-play is a **free beta**: **every scenario is open** and each account gets **30 free messages** (`ROLEPLAY_FREE_MESSAGES`) to use in any of them. After that, the message packs below still work. The page shows a **BETA** label: "Conversations are saved to improve the app".
+
+**What is logged.** Every message, "Help me say it" and wrap-up is saved in `roleplay_turns` with: the learner's text, the character's reply, the Culture & Nuance Note, the models used, input / output / cache tokens, the **estimated cost** in US dollars (from the list prices in `server/roleplay/telemetry.js`; override with `ROLEPLAY_PRICES` if they change) and the **response time** in milliseconds. Under each note learners can press **👍 / 👎** ("Was this note helpful?"; press again to clear). That rating is saved with the message, so you can build an evaluation set from real notes.
+
+**See and export the numbers:**
+
+```
+npm run admin -- rp-stats              # learners, messages, cost, cost per message, reply time (median / 90%), 👍 / 👎
+npm run admin -- rp-stats 7            # last 7 days only
+npm run admin -- rp-export csv         # writes roleplay-log-<date>.csv (opens in Excel; Korean shows correctly)
+npm run admin -- rp-export json 30     # the last 30 days as JSON
+```
+
+On Render the files land in the service Shell's folder, so it's easier to download them in the browser while signed in with your `FREE_EMAILS` account: `/api/roleplay/export?format=csv` (or `format=json`, `format=stats`, and `&days=30`). Other accounts get 403. Learners appear only as a short code (part of a hash of their account id), never by email or name.
+
+**End the beta:** set `ROLEPLAY_BETA=off` and `ROLEPLAY_FREE_MESSAGES=5` in Render → Environment. Role-play then goes back to the premium rules below. The logging and 👍 / 👎 stay on.
+
+### Premium role-play (pay as you use, when the beta is off)
 
 Role-play is a **premium** feature. Every signed-in account gets **one free TOPIK II scenario**, "Opening a bank account 은행에서 통장 만들기" (`kiip-bank-account`), with **5 free messages** in total. The other scenarios, and more messages, need a **message pack: 100 messages for $3** (about 850 PKR / 4,000 KRW). The picker shows a Free / Premium chip on each scenario, how many free and paid messages are left, and a 🔒 Unlock button that opens the buy panel.
 
@@ -525,8 +544,9 @@ Settings in `.env` (Render: Environment):
 
 ```
 FREE_EMAILS=you@example.com           # accounts that use everything for free
+ROLEPLAY_BETA=on                      # off: only ROLEPLAY_FREE_SCENARIO is free
 ROLEPLAY_FREE_SCENARIO=kiip-bank-account
-ROLEPLAY_FREE_MESSAGES=5
+ROLEPLAY_FREE_MESSAGES=30             # default 30 in the beta, 5 when the beta is off
 ROLEPLAY_PACK_MESSAGES=100
 ROLEPLAY_PACK_USD=3.00
 ROLEPLAY_PACK_KRW=4000
@@ -679,7 +699,7 @@ hanja-roots-app/
 │  ├─ content.js         builds the API responses from the database
 │  ├─ claude.js          the Claude API call and its error messages, shared by the AI features
 │  ├─ explain.js         "Explain my mistake": retrieval + Claude call + cache
-│  ├─ roleplay/          role-play (section 9g): scenarios.json, agent.js (character, coach, wrap-up),
+│  ├─ roleplay/          role-play (section 9g): scenarios.json, agent.js (character, coach, wrap-up), billing.js (free beta, packs), telemetry.js (cost log, export),
 │  │                     korean.js (rule pre-check + TOPIK level guard), routes.js (/api/roleplay, /api/my-words)
 │  ├─ auth.js            accounts, sessions, Ko-fi webhook, the $1 access gate (section 9e)
 │  ├─ analytics.js       adds the Umami visitor script to pages (section 9d)
@@ -712,7 +732,7 @@ See `db/schema.sql` for every column.
 - **Progress:** `learners` (one per account, `user_id`), `grammar_learned`, `question_attempts`.
 - **Accounts:** `users` (email, scrypt password hash, `pay_code`, `paid_at`), `sessions` (hashed session tokens), `payments` (every Ko-fi payment the webhook reported, and which account it unlocked), `transfer_claims` (Toss and Raast transfers learners reported, whether you approved them, and the hashed secret of the email's Approve / Reject link).
 - **Explanations:** `explanations` (one saved AI explanation per question + wrong option, with the grammar and words it was given).
-- **Role-play:** `roleplay_sessions` (each conversation: scenario, learner level, messages with their notes, wrap-up, tokens used), `roleplay_turns` (every learner message with its Culture & Nuance Note and issue types: used for the daily limit and recurring slips), `saved_words` (the My words deck), `users.roleplay_credits` (paid messages left), `roleplay_turns.paid_with` (`free`, `credit` or `owner`), `roleplay_purchases` (message packs learners reported, your decision, and the hashed secret of the email's link).
+- **Role-play:** `roleplay_sessions` (each conversation: scenario, learner level, messages with their notes, wrap-up, tokens used), `roleplay_turns` (every learner message with its Culture & Nuance Note and issue types: used for the daily limit and recurring slips), `saved_words` (the My words deck), `users.roleplay_credits` (paid messages left), `roleplay_turns.paid_with` (`free`, `credit` or `owner`) and the beta log columns (`agent_text`, `model`, `critic_model`, tokens, `cost_usd`, `latency_ms`, `feedback`, `feedback_comment`), `roleplay_purchases` (message packs learners reported, your decision, and the hashed secret of the email's link).
 
 Each account has one learner row, and its progress is saved in Postgres. Pages also keep a local copy, so they still work if the server is down. Progress a browser made before its owner signed up is moved into the new account.
 
@@ -761,6 +781,8 @@ POST /api/roleplay/sessions/:id/hint        { wish } → { korean, english, tip 
 POST /api/roleplay/sessions/:id/finish      → wrap-up in session.summary (a chat with no messages is deleted)
                                             429 { error: "limit" } past the daily/monthly limit; 503 not_configured without a key
                                             402 { error: "premium_required", plan } for a premium scenario or when free/paid messages run out
+POST /api/roleplay/turns/:id/feedback     { rating: 1 | -1 | 0, comment? }  👍 / 👎 on a Culture & Nuance Note (0 clears)
+GET  /api/roleplay/export?format=csv|json|stats&days=N   the beta log, FREE_EMAILS accounts only (403 otherwise)
 POST /api/roleplay/purchase                 { method: "kofi"|"toss"|"raast", senderName? } "I've sent it" for a message pack; emails the owner
 GET  /admin/roleplay/:token?do=approve|reject   confirm page from the owner's pack email (changes nothing)
 POST /admin/roleplay/:token                 form field do=approve|reject: adds the pack's messages on approve; link works once

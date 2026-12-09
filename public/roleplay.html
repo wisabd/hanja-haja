@@ -119,6 +119,12 @@ body:not(.showEn) .agent .tr:not(.on){display:none}
 .rec{background:var(--red)!important;color:#fff!important}
 
 /* plan + buy */
+.rate{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);margin-top:2px}
+.rate button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:2px 10px;font-size:14px;cursor:pointer;min-height:30px}
+.rate button[aria-pressed="true"]{background:var(--jw);border-color:var(--pine)}
+.rate button.down[aria-pressed="true"]{background:var(--bad);border-color:var(--red)}
+.beta{display:inline-flex;gap:8px;align-items:center;font-size:13.5px;color:var(--soft);margin-top:10px}
+.beta b{background:#F3E6C4;color:#7A5A12;border-radius:999px;padding:1px 9px;font-size:12px;letter-spacing:.04em}
 .plan{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 16px;margin-top:14px;font-size:15px}
 .chip.free{background:var(--jw);color:var(--pine);border-color:transparent;font-weight:700}
 .chip.prem{background:#F3E6C4;color:#7A5A12;border-color:transparent;font-weight:700}
@@ -194,7 +200,7 @@ function planBar() {
   if (!p.pack) return "";
   if (p.owner) return '<div class="plan"><b>Owner account:</b> everything is free for you, with no limits.</div>';
   const pend = p.lastPurchase?.status === "pending";
-  return `<div class="plan"><span><span class="chip free">Free</span> ${p.freeLeft} of ${p.freeLimit} messages left in “Opening a bank account”</span>
+  return `<div class="plan"><span><span class="chip free">Free</span> ${p.freeLeft} of ${p.freeLimit} ${p.beta ? "free beta messages left, in any scenario" : "messages left in “Opening a bank account”"}</span>
     <span><span class="chip prem">Premium</span> ${p.credits} message${p.credits === 1 ? "" : "s"}</span>
     ${pend ? '<span class="muted">Payment waiting for approval</span>' : ""}
     <button class="pill red" data-buy style="min-height:36px;padding:6px 14px">Get ${p.pack.messages} messages · $${esc(p.pack.usd)}</button></div>`;
@@ -241,7 +247,7 @@ function leftText() {
   const p = P();
   if (p.owner) return "Owner: unlimited";
   if (!C) return "";
-  return C.session.scenario.free && p.freeLeft > 0 ? `${p.freeLeft} free message${p.freeLeft === 1 ? "" : "s"} left` : `${p.credits} message${p.credits === 1 ? "" : "s"} left`;
+  return C.session.scenario.free && p.freeLeft > 0 ? `${p.freeLeft} free ${p.beta ? "beta " : ""}message${p.freeLeft === 1 ? "" : "s"} left` : `${p.credits} message${p.credits === 1 ? "" : "s"} left`;
 }
 
 const themEn = (s) => /\d/.test(s.agent.role_en) ? s.agent.role_en : `${s.agent.role_en}, ${s.agent.age}`;
@@ -260,6 +266,7 @@ function drawPicker() {
   <span class="tag">역할극 · Role-play with a coach</span>
   <h1>Practise real Korean conversations, and the manners that go with them</h1>
   <p class="lede">Pick a situation. A Korean character answers you at your level, and after each of your messages a coach adds a short <b>Culture &amp; Nuance Note</b>: is it grammatical, is it polite enough for <i>this</i> person, and what a Korean would say instead. Finish to see your goals, what to practise and the new words to save.</p>
+  ${S.plan?.beta ? '<div class="beta"><b>BETA</b> Conversations are saved to improve the app. Rate each note with 👍 or 👎 to help.</div>' : ""}
   ${d.enabled ? "" : '<div class="notice"><b>Role-play is not switched on yet.</b> The site owner needs to add an Anthropic API key. You can look through the scenarios meanwhile.</div>'}
   <div class="row" style="margin-top:20px">
     <span>My level:</span>
@@ -336,7 +343,7 @@ function drawChat() {
           ${Rec ? '<button class="pill ghost" id="mic" title="Speak Korean (browser speech recognition)">🎤 Speak</button>' : ""}
           <button class="pill ghost" id="hintBtn">Help me say it</button>
         </div>
-        <div class="row" style="gap:8px"><span class="muted" id="left" style="font-size:13px">${leftText()}</span><button class="pill" id="finish">Finish &amp; review</button></div>
+        <div class="row" style="gap:8px">${S.plan?.beta ? '<span class="beta" style="margin:0" title="Conversations are saved to improve the app"><b>BETA</b> saved to improve the app</span>' : ""}<span class="muted" id="left" style="font-size:13px">${leftText()}</span><button class="pill" id="finish">Finish &amp; review</button></div>
       </div>
     </div>
   </section></div>`;
@@ -356,15 +363,21 @@ function msg(m) {
       ${m.hard_words?.length ? `<div class="hw">New: ${m.hard_words.map((h) => `<span lang="ko">${esc(h.word)}</span> = ${esc(h.meaning)}`).join(" · ")}</div>` : ""}
     </div>`;
   }
-  return `<div class="msg learner"><span class="who2">You</span><div class="bub" lang="ko">${esc(m.text)}</div>${noteCard(m.note)}</div>`;
+  return `<div class="msg learner"><span class="who2">You</span><div class="bub" lang="ko">${esc(m.text)}</div>${noteCard(m.note, m)}</div>`;
 }
-function noteCard(n) {
+function rateRow(m) {
+  if (!m?.turn_id) return "";
+  const f = m.feedback || 0;
+  return `<div class="rate" data-turn="${m.turn_id}"><span>Was this note helpful?</span>
+    <button class="up" data-rate="1" aria-pressed="${f === 1}" aria-label="Helpful">👍</button><button class="down" data-rate="-1" aria-pressed="${f === -1}" aria-label="Not helpful">👎</button></div>`;
+}
+function noteCard(n, m) {
   if (!n) return "";
   const fine = n.severity === "none" && !(n.issues || []).length;
   if (fine && S.notes === "issues") return "";
   const yn = (v, yes, no) => v === null || v === undefined ? "" : `<span class="${v ? "y" : "n"}">${v ? "✓" : "✗"} ${v ? yes : no}</span>`;
   const dots = n.nunchi ? `<span class="dots" title="눈치: how smooth this was socially (${n.nunchi}/5)">${"●".repeat(n.nunchi)}${"○".repeat(5 - n.nunchi)}</span>` : "";
-  if (fine) return `<div class="note good"><h5><span>Culture &amp; Nuance Note</span>${dots}</h5><div>✓ Natural and appropriate.${n.praise ? " " + esc(n.praise) : ""}</div></div>`;
+  if (fine) return `<div class="note good"><h5><span>Culture &amp; Nuance Note</span>${dots}</h5><div>✓ Natural and appropriate.${n.praise ? " " + esc(n.praise) : ""}</div>${rateRow(m)}</div>`;
   return `<div class="note ${n.severity === "major" ? "major" : ""}">
     <h5><span>${n.fallback ? "Quick check (the coach is unavailable right now)" : "Culture &amp; Nuance Note"}</span>${dots}</h5>
     <div class="yn">${yn(n.grammatical, "Grammatical", "Grammar to fix")}${yn(n.socially_appropriate, "Socially appropriate", "Not quite right for this person")}</div>
@@ -373,6 +386,7 @@ function noteCard(n) {
       <div class="tools" style="margin-top:4px">${canSay() ? `<button class="mini" data-say="${esc(n.natural_alternative)}">🔊</button>` : ""}<button class="mini" data-use="${esc(n.natural_alternative)}">Use this</button></div></div>` : ""}
     ${n.praise ? `<div class="y">${esc(n.praise)}</div>` : ""}
     ${(n.grammar_points || []).length ? `<div class="tools">${n.grammar_points.map((g) => `<a class="mini" href="grammar.html?p=${encodeURIComponent(g.replace(/^[-~\s]+/, ""))}" target="_blank" rel="noopener" lang="ko">문법 ${esc(g)}</a>`).join("")}</div>` : ""}
+    ${rateRow(m)}
   </div>`;
 }
 const scrollEnd = () => { const l = $("#log"); if (l) l.lastElementChild?.scrollIntoView({ block: "end" }); };
@@ -503,6 +517,19 @@ document.addEventListener("click", async (e) => {
   const c = t.closest("#cats [data-c]");
   if (c) { S.cat = c.dataset.c; drawPicker(); return; }
   if (t.closest("[data-buy]")) { openBuy(); return; }
+  const rb = t.closest(".rate [data-rate]");
+  if (rb) {
+    const row = rb.closest(".rate"), id = Number(row.dataset.turn);
+    const rating = rb.getAttribute("aria-pressed") === "true" ? 0 : Number(rb.dataset.rate);   // press again to clear
+    const msg = C?.session.messages.find((x) => x.turn_id === id);
+    try {
+      const d = await api("POST", `/api/roleplay/turns/${id}/feedback`, { rating });
+      if (msg) msg.feedback = d.feedback || 0;
+      row.querySelectorAll("[data-rate]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.rate) === d.feedback)));
+      row.querySelector("span").textContent = d.feedback ? "Thanks for the feedback!" : "Was this note helpful?";
+    } catch { row.querySelector("span").textContent = "Couldn't save that. Try again."; }
+    return;
+  }
   if (t.closest("[data-close]") || t.id === "buyOv") { document.getElementById("buyOv")?.remove(); return; }
   const bm = t.closest("#buyTabs [data-m]");
   if (bm) { S.buyMethod = bm.dataset.m; openBuy(); return; }

@@ -55,8 +55,10 @@ services:
         value: "400"
       - key: FREE_EMAILS           # your own email: that account uses everything for free (register it first)
         sync: false
-      - key: ROLEPLAY_FREE_MESSAGES
-        value: "5"
+      - key: ROLEPLAY_BETA         # free beta: all scenarios open; set off to go back to one free scenario + packs
+        value: "on"
+      - key: ROLEPLAY_FREE_MESSAGES  # free messages per account (set 5 when the beta ends)
+        value: "30"
       - key: ROLEPLAY_PACK_MESSAGES
         value: "100"
       - key: ROLEPLAY_PACK_USD
