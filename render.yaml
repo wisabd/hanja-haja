@@ -49,6 +49,8 @@ services:
         value: Asia/Karachi
       - key: ANTHROPIC_API_KEY     # optional, turns on "Explain my mistake" and Role-play (needs Console credit)
         sync: false
+      - key: RETRIEVER             # Explain my mistake grammar retrieval: hybrid (keyword + pgvector, README 9h), keyword or vector
+        value: hybrid
       - key: ROLEPLAY_DAILY_TURNS  # role-play messages per account per 24 hours
         value: "40"
       - key: ROLEPLAY_MONTHLY_TURNS

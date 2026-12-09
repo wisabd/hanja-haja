@@ -28,6 +28,7 @@ TOPIK vocabulary by Hanja root, TOPIK I and II grammar, and TOPIK II past-paper 
 9e. [Accounts and the $1 payment (Ko-fi, Toss, Raast)](#9e-accounts-and-the-1-payment-ko-fi-toss-raast)
 9f. [Email me to approve Toss / Raast payments (optional)](#9f-email-me-to-approve-toss--raast-payments-optional)
 9g. [Role-play conversations with an etiquette coach](#9g-role-play-conversations-with-an-etiquette-coach)
+9h. [Retrieval for "Explain my mistake": keyword vs pgvector vs hybrid](#9h-retrieval-for-explain-my-mistake-keyword-vs-pgvector-vs-hybrid)
 10. [Every day after that](#10-every-day-after-that)
 11. [All the scripts](#11-all-the-scripts)
 12. [Changing the content (Excel → database)](#12-changing-the-content-excel--database)
@@ -233,7 +234,7 @@ To stop the app, click in the terminal and press **Ctrl + C**.
 
 On the practice page, when you pick a wrong answer, an **✦ Explain my mistake** button appears. Clicking it:
 
-1. finds the grammar patterns and TOPIK words from this app's own lists that appear in the question and its options, plus 1–2 similar past questions of the same type (all from Postgres, no extra database needed);
+1. finds the grammar patterns and TOPIK words from this app's own lists that fit the question and its options, plus 1–2 similar past questions of the same type, all from Postgres. Grammar is found by keyword matching plus pgvector similarity (section 9h); without pgvector it uses keyword matching only;
 2. sends the question, the official answer, your choice, that material and the question's picture (if it has one) to Claude;
 3. shows a short explanation of why your answer is wrong, with links to the grammar cards and words it used;
 4. saves the explanation in the `explanations` table, so the same question + wrong option is never paid for twice.
@@ -557,6 +558,91 @@ ROLEPLAY_PACK_PKR=850
 
 ---
 
+## 9h. Retrieval for "Explain my mistake": keyword vs pgvector vs hybrid
+
+Before Claude explains a wrong answer, the app picks the 5 grammar patterns (out of 324) most likely to matter for that question and puts them in the prompt. If the right pattern isn't in those 5, the explanation can't cite it. This section measures three ways of picking them and explains which one the app uses.
+
+**TL;DR.** Hybrid retrieval (keyword + pgvector, fused with reciprocal rank fusion) puts the relevant grammar in the top 5 for **82%** of the labelled cases, against **76%** for the original keyword retriever and **60%** for vectors alone. It finds *all* the relevant patterns in the top 5 for **65%** of the cases instead of **53%**. On free-text questions in English it gets **71%** hit@5 where keyword gets **10%**. It costs nothing to run: the embedding model runs locally ahead of time, and a request is one SQL query of about 1 ms.
+
+### The three retrievers
+
+| Retriever | How it ranks grammar patterns |
+|---|---|
+| `keyword` (the original) | Expands each pattern into the surface forms that appear in real sentences (`-(으)ㄴ/는 바람에` → `는 바람에`, `바람에` …; `-(으)ㄹ 뻔하다` → `뻔했`, `뻔해` …) and scores patterns whose forms appear in the question, weighting the chosen and the correct option ×3. |
+| `vector` | Each pattern is embedded as `pattern: meaning (category). 예: two example sentences`. Each option of each question is embedded on its own. A pattern's score is its best cosine similarity to the learner's choice, the correct option or the underlined expression. Stored in **pgvector**, ranked in SQL with `<=>`. |
+| `hybrid` (default) | Reciprocal rank fusion of the two lists: score = Σ 1 / (60 + rank). k = 60 is the usual default and was **not** tuned on this eval. |
+
+### Results
+
+Eval set 1 covers every TOPIK II reading grammar question that has text: Q1–4 of 7 past papers plus the 8 practice sets, so 60 questions. Each of the 3 wrong options counts as the learner's choice, which gives **180 queries**. The relevant patterns are those of the correct answer, the chosen option and the underlined expression, when there is one. This set runs the exact code path the app runs.
+
+| Retriever | Recall@5 | All relevant in top 5 | Answer's pattern in top 5 | Recall@10 | MRR@10 | Latency p50 / p95 |
+|---|---|---|---|---|---|---|
+| keyword | 0.76 | 0.53 | 0.81 | 0.84 | 0.89 | 0.11 / 0.21 ms |
+| vector | 0.60 | 0.31 | 0.67 | 0.72 | 0.76 | 0.92 / 1.42 ms |
+| **hybrid** | **0.82** | **0.65** | **0.88** | **0.88** | **0.91** | 1.06 / 1.99 ms |
+
+95% paired bootstrap confidence intervals for hybrid minus keyword, resampling whole questions: Recall@5 +0.022 to +0.104, all-in-top-5 +0.033 to +0.211, and MRR@10 −0.012 to +0.064. Hybrid's gain on recall is significant. MRR is about the same for both, because keyword already ranks its first hit well. The gain is in also finding the second and third pattern. Latency is measured on a local Postgres 16 with pgvector 0.6 and excludes the network.
+
+| Recall@5 by slice | keyword | vector | hybrid |
+|---|---|---|---|
+| Official past papers (OCR'd scans) | 0.73 | 0.53 | 0.74 |
+| Practice sets (clean text) | 0.78 | 0.67 | 0.88 |
+| Fill in the blank | 0.78 | 0.59 | 0.85 |
+| Similar meaning (underlined) | 0.73 | 0.62 | 0.79 |
+
+On the scanned past papers hybrid is only level with keyword. OCR noise in short options (`eK 탓에`, `& 적이 있다`) hurts the option embeddings as much as the string match.
+
+Eval set 2 has **42 free-text learner questions** in English and Korean, such as "how do I say I almost missed the bus?" or "something bad happened because of an unexpected event". The app doesn't take free text yet, so this set shows what each retriever could do if it did:
+
+| Retriever | Hit@5 | MRR@10 |
+|---|---|---|
+| keyword | 0.10 | 0.08 |
+| vector | 0.64 | 0.46 |
+| hybrid | 0.71 | 0.48 |
+
+Full per-query output, including the queries where the retrievers disagree, is in [`eval/retrieval/results.md`](eval/retrieval/results.md) and `results.json`.
+
+### What the eval showed
+
+- **Keyword is a strong baseline for exam questions.** The grammar is literally in the options, so string matching after conjugation expansion is hard to beat alone. Vectors alone lost by 16 points.
+- **The two fail differently, so fusing them helps.** Keyword misses conjugated forms its expansion rules don't produce: `가기로 했다` doesn't match `-기로 하다`, and `준비해 놓았다` doesn't match `-아/어 놓다`. Vectors catch those but drift to near-neighbours, such as the particle `도` for `-아도`. RRF keeps keyword's top hits and fills the remaining slots with vector hits. Out of 180 queries, hybrid is better than keyword on 30 and worse on 10.
+- **Error analysis found a bug that affected every retriever.** Some patterns are in the list twice, once as a TOPIK I card and once as a TOPIK II card (`-(으)면서`, `-(으)ㄴ 것 같다`), so one pattern could take two of the five prompt slots. The top 5 now drops repeats. Hybrid went from 0.81 to 0.82 and keyword stayed at 0.76; the tables above include the fix.
+- **What you embed matters more than which model.** The sweep is in `eval/retrieval/variants.js` (float32, in memory):
+
+  | multilingual-e5-small, vector Recall@5 | option text only | whole sentence with option filled in |
+  |---|---|---|
+  | pattern + meaning | 0.38 | 0.12 |
+  | pattern + meaning + 2 examples | **0.60** | 0.26 |
+
+  Embedding the whole sentence was the obvious choice and the worst one. The sentence's topic (rain, school, the bus) swamps the grammar, so it matches patterns whose examples share the topic. The Korean fine-tune `dragonkue/multilingual-e5-small-ko-v2` was 0.55 alone and 0.81 in hybrid. That's no better than the base model on exam questions (0.83 in the same in-memory sweep), though it was better on English free text (0.71 vs 0.64). The app keeps the base model, which is the official conversion under the MIT licence.
+
+### Why this embedding setup (cost ≈ $0)
+
+- **Anthropic has no embeddings API**, so the embeddings come from **`multilingual-e5-small`** (int8 ONNX, 118 MB, 384 dimensions). It runs locally through **transformers.js**, so there are no API keys and nothing to pay. It handles Korean and English in one vector space, which the learner-question set needs. Hosted options like Voyage are cheap, but they would add a key, a network call per request and a vendor for a corpus of 324 documents.
+- **The web server never loads the model.** Loaded, it takes about 500 MB of RAM, which is all of a Render Starter instance. The queries are also a closed set, because a learner can only choose one of the 4 options of a known question. So `npm run embed` computes every vector once: 324 grammar patterns and 5,777 option texts, in about 13 s on a laptop CPU. They are stored as int8 with one scale per vector, which makes a 3.4 MB file in `seed/embeddings/`, and `npm start` loads them into pgvector. At request time the search is a single SQL query.
+- **No ANN index.** The search is an exact scan of 324 × 3 cosine distances, about 1 ms. An HNSW index would only matter at around 100k rows.
+- **It degrades gracefully.** A Postgres without pgvector, such as a local install, gets keyword retrieval with a one-line warning. Neon has pgvector built in.
+
+### Use it
+
+```
+RETRIEVER=hybrid          # default; or keyword, or vector
+```
+
+- `npm start` (or `npm run db:setup`) runs `db/vectors.js`. It creates the `vector` extension and the `grammar_vectors` and `question_vectors` tables, and loads `seed/embeddings/*.json` when the file changed. Each saved explanation records the retriever that built its prompt (`explanations.retriever`).
+- After you change `grammar.json` or the questions, run `npm run embed` (needs the dev dependencies, so a plain `npm install`; the first run downloads the model from Hugging Face), then `npm start`.
+- To re-run the eval, use `npm run eval:retrieval`. It needs the database with vectors loaded. It writes `eval/retrieval/results.md` and `results.json`.
+
+### Limits, honestly
+
+- **The labels are mine, not an expert's.** I (Claude) labelled the grammar pattern of every option from the question text and the practice-set rationales, then checked them against the app's grammar list. A Korean teacher should review `eval/retrieval/grammar_questions.json` and `learner_queries.json`. The numbers are only as good as those labels.
+- **It's small:** 60 questions (180 queries) and 42 free-text queries, so differences of a few points are within noise. The bootstrap intervals above say which ones aren't. The keyword rules were written earlier, with some of these question types in mind, which if anything favours keyword.
+- **Retrieval quality is not answer quality.** This measures whether the right grammar reaches the prompt. Whether Claude's explanation gets better as a result is the next eval: an LLM-as-judge or teacher rating of explanations built from keyword vs hybrid context.
+- Vocabulary and similar-question retrieval are unchanged. Words are matched by exact form, which is already the right tool for them.
+
+---
+
 ## 10. Every day after that
 
 You only need step 9. Open a terminal in the project folder and run:
@@ -580,7 +666,10 @@ Run each one in the project folder, in a terminal, with `npm run <name>` (or `np
 | `npm install` | Downloads the packages the app needs into `node_modules/` | Once, and again if `package.json` changes (it did in the version with "Explain my mistake") |
 | `npm run db:schema` | Creates any missing tables from `db/schema.sql`. Never deletes data; safe to run again. | Done by `db:setup`. Run it alone after you change `schema.sql`, or after updating to a new version of the app (it adds new tables such as `explanations`) |
 | `npm run db:seed` | Replaces all content (roots, words, grammar, questions) with what's in `seed/`. **Keeps** learners' progress. Runs in one transaction, so if anything fails nothing is changed. | Done by `db:setup`. Run it alone after you rebuild `seed/` (step 12) |
-| `npm run db:setup` | `db:schema` then `db:seed` | First install, or to reset the content |
+| `npm run db:setup` | `db:schema`, `db:seed`, then `db:vectors` | First install, or to reset the content |
+| `npm run db:vectors` | Loads `seed/embeddings/` into pgvector for Explain my mistake (section 9h); skips itself if the database has no pgvector | Done by `db:setup` and `npm start` |
+| `npm run embed` | Recomputes the grammar and question embeddings with a local model (section 9h) | After changing grammar or questions |
+| `npm run eval:retrieval` | Runs the retrieval eval and writes `eval/retrieval/results.md` (section 9h) | After changing retrieval |
 | `npm start` | Starts the website and API on `PORT` (default 3000) | Every time you want to use the app |
 | `npm run dev` | Same as `start`, but restarts when you save a file in the code | While you're changing the code |
 | `npm run admin -- <command>` | Account admin: `grant`, `revoke`, `password`, `unmatched`, `link`, `pending`, `approve`, `reject` (section 9e) | When a payment needs a hand, or someone forgot their password |
@@ -699,6 +788,7 @@ hanja-roots-app/
 │  ├─ content.js         builds the API responses from the database
 │  ├─ claude.js          the Claude API call and its error messages, shared by the AI features
 │  ├─ explain.js         "Explain my mistake": retrieval + Claude call + cache
+│  ├─ retrieval/         pgvector + hybrid grammar retrieval (section 9h): texts.js (what gets embedded), vector.js (SQL search, RRF), embedder.js (local model)
 │  ├─ roleplay/          role-play (section 9g): scenarios.json, agent.js (character, coach, wrap-up), billing.js (free beta, packs), telemetry.js (cost log, export),
 │  │                     korean.js (rule pre-check + TOPIK level guard), routes.js (/api/roleplay, /api/my-words)
 │  ├─ auth.js            accounts, sessions, Ko-fi webhook, the $1 access gate (section 9e)
@@ -717,7 +807,10 @@ hanja-roots-app/
 ├─ seed/                 content ready to load (made by tools/build_seed.py)
 ├─ tools/build_seed.py   Excel/JSON → seed/ and public/assets/
 ├─ tools/admin.js        npm run admin (section 9e)
-└─ tools/mock-claude.js  fake Claude API for testing the AI features without a key (section 9g)
+├─ tools/mock-claude.js  fake Claude API for testing the AI features without a key (section 9g)
+├─ tools/embed.js        npm run embed: writes seed/embeddings/ (section 9h)
+├─ db/vectors.js         loads the embeddings into pgvector (section 9h)
+└─ eval/retrieval/       retrieval eval: labelled sets, run.js, variants.js, results (section 9h)
 ```
 
 ---
@@ -731,7 +824,7 @@ See `db/schema.sql` for every column.
 - **Practice:** `exam_questions` (832 official questions with the official answer key and model answers for writing, plus practice-set questions with `source = 'practice'`, a listening `script` and a short `rationale`).
 - **Progress:** `learners` (one per account, `user_id`), `grammar_learned`, `question_attempts`.
 - **Accounts:** `users` (email, scrypt password hash, `pay_code`, `paid_at`), `sessions` (hashed session tokens), `payments` (every Ko-fi payment the webhook reported, and which account it unlocked), `transfer_claims` (Toss and Raast transfers learners reported, whether you approved them, and the hashed secret of the email's Approve / Reject link).
-- **Explanations:** `explanations` (one saved AI explanation per question + wrong option, with the grammar and words it was given).
+- **Explanations:** `explanations` (one saved AI explanation per question + wrong option, with the grammar and words it was given and the `retriever` that chose them), `grammar_vectors` and `question_vectors` (pgvector embeddings, section 9h; only when the database has pgvector).
 - **Role-play:** `roleplay_sessions` (each conversation: scenario, learner level, messages with their notes, wrap-up, tokens used), `roleplay_turns` (every learner message with its Culture & Nuance Note and issue types: used for the daily limit and recurring slips), `saved_words` (the My words deck), `users.roleplay_credits` (paid messages left), `roleplay_turns.paid_with` (`free`, `credit` or `owner`) and the beta log columns (`agent_text`, `model`, `critic_model`, tokens, `cost_usd`, `latency_ms`, `feedback`, `feedback_comment`), `roleplay_purchases` (message packs learners reported, your decision, and the hashed secret of the email's link).
 
 Each account has one learner row, and its progress is saved in Postgres. Pages also keep a local copy, so they still work if the server is down. Progress a browser made before its owner signed up is moved into the new account.

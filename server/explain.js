@@ -1,8 +1,10 @@
 // "Explain my mistake": retrieval-augmented explanation of a wrong TOPIK answer.
 //
 // 1. Load the question and the learner's wrong choice.
-// 2. Retrieve context from Postgres-backed content (no vector database needed):
-//    - grammar patterns whose forms appear in the question or its options,
+// 2. Retrieve context from Postgres-backed content:
+//    - grammar patterns: keyword match of their forms in the question (RETRIEVER=keyword), pgvector
+//      similarity to the chosen and correct options (vector), or both fused (hybrid, the default;
+//      see server/retrieval/ and README 9h for the eval that picked it),
 //    - TOPIK vocabulary that appears in the question or its options,
 //    - 1–2 other past-paper questions of the same type, with their answers.
 // 3. Ask Claude for a short explanation grounded in that context.
@@ -11,6 +13,7 @@ import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { pool } from "../db/pool.js";
 import { MODEL, NotConfiguredError, callClaude, textOf } from "./claude.js";
+import { RETRIEVER, vectorsReady, vectorRankGrammar, rrf } from "./retrieval/vector.js";
 
 export { MODEL, NotConfiguredError };
 const PUBLIC = fileURLToPath(new URL("../public/", import.meta.url));
@@ -67,14 +70,14 @@ async function getIndex() {
   return index;
 }
 
-function retrieve(idx, q, chosen) {
+// Every grammar pattern whose surface form appears in the question, best first (keyword retriever).
+function keywordRankGrammar(idx, q, chosen) {
   const opts = q.options || [];
   const focus = [opts[chosen - 1], opts[q.answer - 1]].filter(Boolean).join(" ");
-  const all = [q.passage, q.stem, ...opts].filter(Boolean).join(" ");   // not the instruction: 고르십시오 etc. is the same everywhere
+  const all = [q.passage, q.stem, ...opts].filter(Boolean).join(" ");
   const squash = (s) => s.replace(/\s+/g, "");
   const allS = squash(all), focusS = squash(focus);
-
-  const grammar = idx.grammar.map((g) => {
+  return idx.grammar.map((g) => {
     let score = 0;
     for (const k of g.keys) {
       const ks = squash(k);
@@ -82,7 +85,28 @@ function retrieve(idx, q, chosen) {
       else if (allS.includes(ks)) score += ks.length;
     }
     return { g, score };
-  }).filter((x) => x.score > 0).sort((a, b) => b.score - a.score).slice(0, 5).map((x) => x.g);
+  }).filter((x) => x.score > 0).sort((a, b) => b.score - a.score).map((x) => x.g);
+}
+
+// Grammar patterns for this question and choice, best first, by the configured retriever.
+async function rankGrammar(idx, q, chosen, mode = RETRIEVER) {
+  if (mode !== "keyword" && !(await vectorsReady())) mode = "keyword";
+  const keyword = mode === "vector" ? [] : keywordRankGrammar(idx, q, chosen);
+  const vector = mode === "keyword" ? [] : await vectorRankGrammar(q.id, [chosen, q.answer, 5]);
+  const ranked = mode === "keyword" ? keyword : mode === "vector" ? vector : rrf([keyword, vector]);
+  // Some patterns are listed twice (a TOPIK I and a TOPIK II card, e.g. -(으)면서): keep the first,
+  // so the same pattern doesn't take two of the prompt's five slots.
+  const seen = new Set();
+  return { grammar: ranked.filter((g) => !seen.has(g.pattern) && seen.add(g.pattern)), retriever: mode };
+}
+
+async function retrieve(idx, q, chosen, mode) {
+  const opts = q.options || [];
+  const focus = [opts[chosen - 1], opts[q.answer - 1]].filter(Boolean).join(" ");
+  const all = [q.passage, q.stem, ...opts].filter(Boolean).join(" ");   // not the instruction: 고르십시오 etc. is the same everywhere
+
+  const ranked = await rankGrammar(idx, q, chosen, mode);
+  const grammar = ranked.grammar.slice(0, 5);
 
   const words = idx.words.map((w) => {
     const ks = w.stem;   // words are matched within the spaced text, so they can't straddle two words
@@ -95,7 +119,7 @@ function retrieve(idx, q, chosen) {
     .sort((a, b) => (b.qtype === q.qtype) - (a.qtype === q.qtype) || b.exam_no - a.exam_no)
     .slice(0, 2);
 
-  return { grammar, words, similar };
+  return { grammar, words, similar, retriever: ranked.retriever };
 }
 
 // ---------------------------------------------------------------- prompt
@@ -161,7 +185,7 @@ export async function explain(questionId, chosen) {
   if (q.section === "W" || !q.answer) throw Object.assign(new Error("only multiple-choice questions with an answer key can be explained"), { expose: true, status: 400 });
   if (chosen === q.answer) throw Object.assign(new Error("that is the correct answer"), { expose: true, status: 400 });
 
-  const ctx = retrieve(await getIndex(), q, chosen);
+  const ctx = await retrieve(await getIndex(), q, chosen);
   const content = [];
   if (q.image) {
     try {
@@ -184,11 +208,11 @@ export async function explain(questionId, chosen) {
 
   const grammar = ctx.grammar.map((g) => ({ level: g.level, pattern: g.pattern, meaning: g.meaning }));
   const words = ctx.words.map((w) => ({ key: w.key, hangul: w.hangul, meaning: w.meaning }));
-  await pool.query(`INSERT INTO explanations (question_id, chosen, model, explanation, grammar, words, input_tokens, output_tokens)
-    VALUES ($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT (question_id, chosen) DO NOTHING`,
-    [questionId, chosen, res.model, text, JSON.stringify(grammar), JSON.stringify(words), res.usage?.input_tokens ?? null, res.usage?.output_tokens ?? null]);
+  await pool.query(`INSERT INTO explanations (question_id, chosen, model, explanation, grammar, words, input_tokens, output_tokens, retriever)
+    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT (question_id, chosen) DO NOTHING`,
+    [questionId, chosen, res.model, text, JSON.stringify(grammar), JSON.stringify(words), res.usage?.input_tokens ?? null, res.usage?.output_tokens ?? null, ctx.retriever]);
   return { explanation: text, grammar, words, model: res.model, cached: false };
 }
 
 // exported for the retrieval check script
-export const _test = { patternKeys, retrieve, getIndex, buildPrompt };
+export const _test = { patternKeys, retrieve, rankGrammar, keywordRankGrammar, getIndex, buildPrompt };
