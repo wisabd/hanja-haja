@@ -1,0 +1,2868 @@
+{
+ "version": 1,
+ "description": "Role-play critic eval set: learner messages with reference labels and corrections. Labels drafted by Claude; status shows expert review.",
+ "cases": [
+  {
+   "id": "rp001",
+   "scenario_id": "cafe-order",
+   "learner_level": 2,
+   "context": [
+    {
+     "role": "agent",
+     "text": "어서 오세요! 주문 도와드릴까요?"
+    }
+   ],
+   "learner_text": "아이스 아메리카노 한 잔 주세요.",
+   "gold": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp002",
+   "scenario_id": "cafe-order",
+   "learner_level": 2,
+   "context": [
+    {
+     "role": "agent",
+     "text": "어서 오세요! 주문 도와드릴까요?"
+    }
+   ],
+   "learner_text": "아이스 아메리카노 한 잔 줘.",
+   "gold": {
+    "has_issue": true,
+    "grammatical": true,
+    "socially_appropriate": false,
+    "severity": "major",
+    "issue_types": [
+     "speech_level"
+    ],
+    "spans": [
+     "줘"
+    ],
+    "reference": "아이스 아메리카노 한 잔 주세요.",
+    "note": "반말 (줘) to a clerk you don't know."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp003",
+   "scenario_id": "cafe-order",
+   "learner_level": 2,
+   "context": [
+    {
+     "role": "agent",
+     "text": "어서 오세요! 주문 도와드릴까요?"
+    }
+   ],
+   "learner_text": "따뜻한 라떼 두 잔 하고 치즈케이크 한개 주세요.",
+   "gold": {
+    "has_issue": true,
+    "grammatical": false,
+    "socially_appropriate": true,
+    "severity": "minor",
+    "issue_types": [
+     "spelling_spacing"
+    ],
+    "spans": [
+     "한개",
+     "잔 하고"
+    ],
+    "reference": "따뜻한 라떼 두 잔하고 치즈케이크 한 개 주세요.",
+    "note": "Spacing: counter 개 is written apart (한 개); particle 하고 attaches to the noun (잔하고)."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp004",
+   "scenario_id": "cafe-order",
+   "learner_level": 2,
+   "context": [
+    {
+     "role": "agent",
+     "text": "드시고 가세요?"
+    }
+   ],
+   "learner_text": "여기서 먹을 거예요.",
+   "gold": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": "Fine: no honorific for yourself."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp005",
+   "scenario_id": "cafe-order",
+   "learner_level": 2,
+   "context": [
+    {
+     "role": "agent",
+     "text": "드시고 가세요?"
+    }
+   ],
+   "learner_text": "네, 여기서 드시고 갈게요.",
+   "gold": {
+    "has_issue": true,
+    "grammatical": true,
+    "socially_appropriate": false,
+    "severity": "minor",
+    "issue_types": [
+     "honorific"
+    ],
+    "spans": [
+     "드시고"
+    ],
+    "reference": "네, 여기서 먹고 갈게요.",
+    "note": "드시다 is honorific; never use it for yourself."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp006",
+   "scenario_id": "restaurant-sides",
+   "learner_level": 2,
+   "context": [
+    {
+     "role": "agent",
+     "text": "어서 오세요, 몇 분이세요? 이쪽으로 앉으세요."
+    }
+   ],
+   "learner_text": "두 분이에요.",
+   "gold": {
+    "has_issue": true,
+    "grammatical": true,
+    "socially_appropriate": false,
+    "severity": "minor",
+    "issue_types": [
+     "honorific"
+    ],
+    "spans": [
+     "분"
+    ],
+    "reference": "두 명이에요.",
+    "note": "분 honours people; for your own group say 명."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp007",
+   "scenario_id": "restaurant-sides",
+   "learner_level": 2,
+   "context": [
+    {
+     "role": "agent",
+     "text": "반찬 더 필요하시면 말씀하세요."
+    }
+   ],
+   "learner_text": "사장님, 여기 김치 좀 더 주실 수 있어요?",
+   "gold": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp008",
+   "scenario_id": "restaurant-sides",
+   "learner_level": 2,
+   "context": [
+    {
+     "role": "agent",
+     "text": "반찬 더 필요하시면 말씀하세요."
+    }
+   ],
+   "learner_text": "아줌마! 김치 더!",
+   "gold": {
+    "has_issue": true,
+    "grammatical": true,
+    "socially_appropriate": false,
+    "severity": "major",
+    "issue_types": [
+     "address_term",
+     "speech_level"
+    ],
+    "spans": [
+     "아줌마",
+     "김치 더"
+    ],
+    "reference": "사장님, 여기 김치 좀 더 주세요.",
+    "note": "아줌마 can sound rude to an owner; a bare noun order with no ending is blunt."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp009",
+   "scenario_id": "restaurant-sides",
+   "learner_level": 2,
+   "context": [
+    {
+     "role": "agent",
+     "text": "맛있게 드셨어요? 계산 도와드릴게요."
+    }
+   ],
+   "learner_text": "네, 정말 맛있게 먹었어요. 잘 먹었습니다!",
+   "gold": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp010",
+   "scenario_id": "restaurant-sides",
+   "learner_level": 2,
+   "context": [
+    {
+     "role": "agent",
+     "text": "어서 오세요, 몇 분이세요? 이쪽으로 앉으세요."
+    }
+   ],
+   "learner_text": "불고기가 이 인분 주세요.",
+   "gold": {
+    "has_issue": true,
+    "grammatical": false,
+    "socially_appropriate": true,
+    "severity": "minor",
+    "issue_types": [
+     "particle"
+    ],
+    "spans": [
+     "불고기가"
+    ],
+    "reference": "불고기 2인분 주세요.",
+    "note": "The thing you order is the object: no 이/가 (or 을/를)."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp011",
+   "scenario_id": "pharmacy",
+   "learner_level": 2,
+   "context": [
+    {
+     "role": "agent",
+     "text": "어서 오세요. 어디가 불편하세요?"
+    }
+   ],
+   "learner_text": "머리가 아프고 열도 좀 있어요. 감기약 있어요?",
+   "gold": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp012",
+   "scenario_id": "pharmacy",
+   "learner_level": 2,
+   "context": [
+    {
+     "role": "agent",
+     "text": "어서 오세요. 어디가 불편하세요?"
+    }
+   ],
+   "learner_text": "저는 어제부터 배를 아파요.",
+   "gold": {
+    "has_issue": true,
+    "grammatical": false,
+    "socially_appropriate": true,
+    "severity": "minor",
+    "issue_types": [
+     "particle"
+    ],
+    "spans": [
+     "배를"
+    ],
+    "reference": "어제부터 배가 아파요.",
+    "note": "아프다 is descriptive: the body part takes 이/가."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp013",
+   "scenario_id": "pharmacy",
+   "learner_level": 2,
+   "context": [
+    {
+     "role": "agent",
+     "text": "이 약은 식후 30분에 드세요."
+    }
+   ],
+   "learner_text": "이 약은 하루에 몇 번 먹어야 돼요?",
+   "gold": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp014",
+   "scenario_id": "pharmacy",
+   "learner_level": 2,
+   "context": [
+    {
+     "role": "agent",
+     "text": "이 약은 식후 30분에 드세요."
+    }
+   ],
+   "learner_text": "약사님, 이 약 먹으면 졸리어요?",
+   "gold": {
+    "has_issue": true,
+    "grammatical": false,
+    "socially_appropriate": true,
+    "severity": "minor",
+    "issue_types": [
+     "conjugation"
+    ],
+    "spans": [
+     "졸리어요"
+    ],
+    "reference": "약사님, 이 약 먹으면 졸려요?",
+    "note": "졸리다 + 어요 contracts to 졸려요."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp015",
+   "scenario_id": "subway-directions",
+   "learner_level": 2,
+   "context": [
+    {
+     "role": "agent",
+     "text": "…네? 저요? 무슨 일이세요?"
+    }
+   ],
+   "learner_text": "저기, 실례합니다. 시청역에 어떻게 가요?",
+   "gold": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp016",
+   "scenario_id": "subway-directions",
+   "learner_level": 2,
+   "context": [
+    {
+     "role": "agent",
+     "text": "…네? 저요? 무슨 일이세요?"
+    }
+   ],
+   "learner_text": "야, 시청역 어디야?",
+   "gold": {
+    "has_issue": true,
+    "grammatical": true,
+    "socially_appropriate": false,
+    "severity": "major",
+    "issue_types": [
+     "address_term",
+     "speech_level"
+    ],
+    "spans": [
+     "야",
+     "어디야"
+    ],
+    "reference": "저기요, 실례지만 시청역이 어디예요?",
+    "note": "야 and 반말 to an older stranger are rude."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp017",
+   "scenario_id": "subway-directions",
+   "learner_level": 2,
+   "context": [
+    {
+     "role": "agent",
+     "text": "…네? 저요? 무슨 일이세요?"
+    }
+   ],
+   "learner_text": "아저씨, 죄송한데 시청역에 가고 싶어요. 어디에서 갈아타요?",
+   "gold": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp018",
+   "scenario_id": "subway-directions",
+   "learner_level": 2,
+   "context": [
+    {
+     "role": "agent",
+     "text": "2호선 타고 가다가 을지로에서 갈아타세요."
+    }
+   ],
+   "learner_text": "알았어요. 고마워.",
+   "gold": {
+    "has_issue": true,
+    "grammatical": true,
+    "socially_appropriate": false,
+    "severity": "major",
+    "issue_types": [
+     "speech_level"
+    ],
+    "spans": [
+     "고마워"
+    ],
+    "reference": "아, 네, 알겠습니다. 감사합니다!",
+    "note": "고마워 is 반말; thank a stranger with 감사합니다."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp019",
+   "scenario_id": "subway-seat",
+   "learner_level": 2,
+   "context": [
+    {
+     "role": "agent",
+     "text": "아이고, 사람 많네… 아휴, 다리야."
+    }
+   ],
+   "learner_text": "할머니, 여기 앉으세요.",
+   "gold": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp020",
+   "scenario_id": "subway-seat",
+   "learner_level": 2,
+   "context": [
+    {
+     "role": "agent",
+     "text": "아이고, 사람 많네… 아휴, 다리야."
+    }
+   ],
+   "learner_text": "할머니, 여기 앉아요.",
+   "gold": {
+    "has_issue": true,
+    "grammatical": true,
+    "socially_appropriate": false,
+    "severity": "minor",
+    "issue_types": [
+     "honorific"
+    ],
+    "spans": [
+     "앉아요"
+    ],
+    "reference": "할머니, 여기 앉으세요.",
+    "note": "Offering to an elder needs -(으)세요."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp021",
+   "scenario_id": "subway-seat",
+   "learner_level": 2,
+   "context": [
+    {
+     "role": "agent",
+     "text": "아이고, 괜찮아요, 학생. 곧 내려요."
+    }
+   ],
+   "learner_text": "아니에요, 저 다음 역에서 내려요. 편하게 앉으세요.",
+   "gold": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp022",
+   "scenario_id": "subway-seat",
+   "learner_level": 2,
+   "context": [
+    {
+     "role": "agent",
+     "text": "아이고, 사람 많네… 아휴, 다리야."
+    }
+   ],
+   "learner_text": "할머니, 여기 자리 있어. 앉아.",
+   "gold": {
+    "has_issue": true,
+    "grammatical": true,
+    "socially_appropriate": false,
+    "severity": "major",
+    "issue_types": [
+     "speech_level"
+    ],
+    "spans": [
+     "있어",
+     "앉아"
+    ],
+    "reference": "할머니, 여기 앉으세요.",
+    "note": "반말 to an elder stranger."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp023",
+   "scenario_id": "subway-seat",
+   "learner_level": 2,
+   "context": [
+    {
+     "role": "agent",
+     "text": "고마워요, 학생."
+    }
+   ],
+   "learner_text": "할머니는 어디까지 가요?",
+   "gold": {
+    "has_issue": true,
+    "grammatical": true,
+    "socially_appropriate": false,
+    "severity": "minor",
+    "issue_types": [
+     "honorific"
+    ],
+    "spans": [
+     "가요"
+    ],
+    "reference": "할머니, 어디까지 가세요?",
+    "note": "The elder is the subject: 가세요."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp024",
+   "scenario_id": "kiip-bank-account",
+   "learner_level": 2,
+   "context": [
+    {
+     "role": "agent",
+     "text": "38번 고객님, 이쪽으로 오세요. 무엇을 도와드릴까요?"
+    }
+   ],
+   "learner_text": "통장을 만들고 싶어요. 외국인등록증 여기 있어요.",
+   "gold": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp025",
+   "scenario_id": "kiip-bank-account",
+   "learner_level": 2,
+   "context": [
+    {
+     "role": "agent",
+     "text": "38번 고객님, 이쪽으로 오세요. 무엇을 도와드릴까요?"
+    }
+   ],
+   "learner_text": "통장 만들고 싶다.",
+   "gold": {
+    "has_issue": true,
+    "grammatical": true,
+    "socially_appropriate": false,
+    "severity": "minor",
+    "issue_types": [
+     "speech_level"
+    ],
+    "spans": [
+     "싶다"
+    ],
+    "reference": "통장을 만들고 싶어요.",
+    "note": "-다 is plain/written style; speaking to a clerk needs -어요."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp026",
+   "scenario_id": "kiip-bank-account",
+   "learner_level": 2,
+   "context": [
+    {
+     "role": "agent",
+     "text": "신분증 좀 보여 주시겠어요?"
+    }
+   ],
+   "learner_text": "네, 여기 있어요. 그리고 체크카드도 같이 만들 수 있어요?",
+   "gold": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp027",
+   "scenario_id": "kiip-bank-account",
+   "learner_level": 2,
+   "context": [
+    {
+     "role": "agent",
+     "text": "여기에 성함하고 주소를 써 주세요."
+    }
+   ],
+   "learner_text": "제 성함은 알리예요.",
+   "gold": {
+    "has_issue": true,
+    "grammatical": true,
+    "socially_appropriate": false,
+    "severity": "minor",
+    "issue_types": [
+     "honorific"
+    ],
+    "spans": [
+     "성함"
+    ],
+    "reference": "제 이름은 알리예요.",
+    "note": "성함 is the honorific word; for your own name say 이름."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp028",
+   "scenario_id": "kiip-bank-account",
+   "learner_level": 2,
+   "context": [
+    {
+     "role": "agent",
+     "text": "이 서류를 다 작성해 주세요."
+    }
+   ],
+   "learner_text": "이거 어떻게 해요? 빨리 해 주세요.",
+   "gold": {
+    "has_issue": true,
+    "grammatical": true,
+    "socially_appropriate": false,
+    "severity": "minor",
+    "issue_types": [
+     "directness"
+    ],
+    "spans": [
+     "빨리 해 주세요"
+    ],
+    "reference": "죄송한데 이건 어떻게 쓰면 돼요? 좀 알려 주시겠어요?",
+    "note": "빨리 해 주세요 sounds pushy; ask for help with a cushion."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp029",
+   "scenario_id": "kiip-clinic",
+   "learner_level": 2,
+   "context": [
+    {
+     "role": "agent",
+     "text": "안녕하세요. 처음 오셨어요?"
+    }
+   ],
+   "learner_text": "네, 처음 왔어요. 목이 아파서 왔어요.",
+   "gold": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp030",
+   "scenario_id": "kiip-clinic",
+   "learner_level": 2,
+   "context": [
+    {
+     "role": "agent",
+     "text": "안녕하세요. 처음 오셨어요?"
+    }
+   ],
+   "learner_text": "네, 처음 오셨어요.",
+   "gold": {
+    "has_issue": true,
+    "grammatical": true,
+    "socially_appropriate": false,
+    "severity": "minor",
+    "issue_types": [
+     "honorific"
+    ],
+    "spans": [
+     "오셨어요"
+    ],
+    "reference": "네, 처음 왔어요.",
+    "note": "-(으)시- honours the subject; don't use it for yourself."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp031",
+   "scenario_id": "kiip-clinic",
+   "learner_level": 2,
+   "context": [
+    {
+     "role": "agent",
+     "text": "안녕하세요. 처음 오셨어요?"
+    }
+   ],
+   "learner_text": "의사 선생님을 만나고 싶어요. 오늘 예약 안 했는데 괜찮아요?",
+   "gold": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp032",
+   "scenario_id": "kiip-clinic",
+   "learner_level": 2,
+   "context": [
+    {
+     "role": "agent",
+     "text": "어디가 불편해서 오셨어요?"
+    }
+   ],
+   "learner_text": "어제 밤부터 기침을 많이 했어요. 그리고 열이 나요.",
+   "gold": {
+    "has_issue": true,
+    "grammatical": false,
+    "socially_appropriate": true,
+    "severity": "minor",
+    "issue_types": [
+     "spelling_spacing"
+    ],
+    "spans": [
+     "어제 밤"
+    ],
+    "reference": "어젯밤부터 기침을 많이 하고 열도 나요.",
+    "note": "어젯밤 is one word."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp033",
+   "scenario_id": "kiip-move-in-report",
+   "learner_level": 3,
+   "context": [
+    {
+     "role": "agent",
+     "text": "다음 분 오세요. 어떤 업무 보러 오셨습니까?"
+    }
+   ],
+   "learner_text": "전입 신고를 하러 왔습니다.",
+   "gold": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp034",
+   "scenario_id": "kiip-move-in-report",
+   "learner_level": 3,
+   "context": [
+    {
+     "role": "agent",
+     "text": "다음 분 오세요. 어떤 업무 보러 오셨습니까?"
+    }
+   ],
+   "learner_text": "이사했어. 주소 바꾸고 싶어.",
+   "gold": {
+    "has_issue": true,
+    "grammatical": true,
+    "socially_appropriate": false,
+    "severity": "major",
+    "issue_types": [
+     "speech_level"
+    ],
+    "spans": [
+     "이사했어",
+     "싶어"
+    ],
+    "reference": "이사를 해서 주소를 바꾸러 왔어요.",
+    "note": "반말 to a civil servant."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp035",
+   "scenario_id": "kiip-move-in-report",
+   "learner_level": 3,
+   "context": [
+    {
+     "role": "agent",
+     "text": "다음 분 오세요. 어떤 업무 보러 오셨습니까?"
+    }
+   ],
+   "learner_text": "새 집으로 이사해서 신고하러 왔는데요, 뭐가 필요해요?",
+   "gold": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp036",
+   "scenario_id": "kiip-move-in-report",
+   "learner_level": 3,
+   "context": [
+    {
+     "role": "agent",
+     "text": "처음 오셨어요?"
+    }
+   ],
+   "learner_text": "네, 주민센터을 처음 와 봐서 잘 몰라요.",
+   "gold": {
+    "has_issue": true,
+    "grammatical": false,
+    "socially_appropriate": true,
+    "severity": "minor",
+    "issue_types": [
+     "particle"
+    ],
+    "spans": [
+     "주민센터을"
+    ],
+    "reference": "네, 주민센터에 처음 와 봐서 잘 몰라요.",
+    "note": "Destination takes 에; also 을 never follows a vowel (를)."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp037",
+   "scenario_id": "kiip-landlord-boiler",
+   "learner_level": 3,
+   "context": [
+    {
+     "role": "agent",
+     "text": "여보세요? 아, 302호? 무슨 일이에요, 이 아침에?"
+    }
+   ],
+   "learner_text": "사장님, 안녕하세요. 302호인데요, 보일러가 고장 나서 연락드렸어요.",
+   "gold": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp038",
+   "scenario_id": "kiip-landlord-boiler",
+   "learner_level": 3,
+   "context": [
+    {
+     "role": "agent",
+     "text": "여보세요? 아, 302호? 무슨 일이에요, 이 아침에?"
+    }
+   ],
+   "learner_text": "아저씨, 보일러 고장 났어. 빨리 고쳐.",
+   "gold": {
+    "has_issue": true,
+    "grammatical": true,
+    "socially_appropriate": false,
+    "severity": "major",
+    "issue_types": [
+     "speech_level",
+     "directness"
+    ],
+    "spans": [
+     "고장 났어",
+     "빨리 고쳐"
+    ],
+    "reference": "사장님, 죄송한데 보일러가 고장 난 것 같아요. 혹시 오늘 좀 봐 주실 수 있을까요?",
+    "note": "반말 command to the landlord."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp039",
+   "scenario_id": "kiip-landlord-boiler",
+   "learner_level": 3,
+   "context": [
+    {
+     "role": "agent",
+     "text": "아이고, 그래요? 오늘은 내가 바빠서 내일 가 볼게요."
+    }
+   ],
+   "learner_text": "죄송하지만 오늘 너무 추워서요. 혹시 오늘 저녁에라도 와 주실 수 있을까요?",
+   "gold": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp040",
+   "scenario_id": "kiip-landlord-boiler",
+   "learner_level": 3,
+   "context": [
+    {
+     "role": "agent",
+     "text": "알았어요, 사람 보낼게요."
+    }
+   ],
+   "learner_text": "사장님이 언제 와요?",
+   "gold": {
+    "has_issue": true,
+    "grammatical": true,
+    "socially_appropriate": false,
+    "severity": "minor",
+    "issue_types": [
+     "honorific"
+    ],
+    "spans": [
+     "와요"
+    ],
+    "reference": "사장님, 언제쯤 오세요?",
+    "note": "The landlord is the subject: 오세요."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp041",
+   "scenario_id": "kiip-landlord-boiler",
+   "learner_level": 3,
+   "context": [
+    {
+     "role": "agent",
+     "text": "수리 기사 번호 줄까요?"
+    }
+   ],
+   "learner_text": "기사님 번호를 주면 제가 직접 연락할게요.",
+   "gold": {
+    "has_issue": true,
+    "grammatical": true,
+    "socially_appropriate": false,
+    "severity": "minor",
+    "issue_types": [
+     "honorific",
+     "humble_form"
+    ],
+    "spans": [
+     "주면",
+     "연락할게요"
+    ],
+    "reference": "기사님 번호를 주시면 제가 직접 연락드릴게요.",
+    "note": "주시면 for the landlord's action; 연락드리다 is the humble form."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp042",
+   "scenario_id": "kiip-noise-neighbour",
+   "learner_level": 3,
+   "context": [
+    {
+     "role": "agent",
+     "text": "누구세요? …아, 네. 무슨 일이세요?"
+    }
+   ],
+   "learner_text": "안녕하세요, 아랫집에 사는 사람인데요. 혹시 밤에 조금만 조용히 해 주실 수 있을까요?",
+   "gold": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp043",
+   "scenario_id": "kiip-noise-neighbour",
+   "learner_level": 3,
+   "context": [
+    {
+     "role": "agent",
+     "text": "누구세요? …아, 네. 무슨 일이세요?"
+    }
+   ],
+   "learner_text": "당신 집이 너무 시끄러워요. 조용히 하세요.",
+   "gold": {
+    "has_issue": true,
+    "grammatical": true,
+    "socially_appropriate": false,
+    "severity": "major",
+    "issue_types": [
+     "address_term",
+     "directness"
+    ],
+    "spans": [
+     "당신",
+     "조용히 하세요"
+    ],
+    "reference": "저, 아랫집인데요. 요즘 밤에 소리가 좀 많이 들려서요. 혹시 조금만 신경 써 주실 수 있을까요?",
+    "note": "당신 is confrontational; a bare complaint + command causes a fight."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp044",
+   "scenario_id": "kiip-noise-neighbour",
+   "learner_level": 3,
+   "context": [
+    {
+     "role": "agent",
+     "text": "아, 그래요? 우리 애들이 좀 뛰었나 봐요. 미안해요."
+    }
+   ],
+   "learner_text": "아니에요, 괜찮아요. 아이들이 있으면 그럴 수 있죠. 밤 10시 이후에만 조금 조심해 주시면 감사하겠습니다.",
+   "gold": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp045",
+   "scenario_id": "kiip-noise-neighbour",
+   "learner_level": 3,
+   "context": [
+    {
+     "role": "agent",
+     "text": "누구세요? …아, 네. 무슨 일이세요?"
+    }
+   ],
+   "learner_text": "아주머니, 밤에 뛰지 마요.",
+   "gold": {
+    "has_issue": true,
+    "grammatical": true,
+    "socially_appropriate": false,
+    "severity": "major",
+    "issue_types": [
+     "directness"
+    ],
+    "spans": [
+     "뛰지 마요"
+    ],
+    "reference": "아주머니, 죄송한데 밤늦게는 조금만 조용히 해 주실 수 있을까요?",
+    "note": "A negative command to an older neighbour; make it a soft request."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp046",
+   "scenario_id": "uni-professor-extension",
+   "learner_level": 3,
+   "context": [
+    {
+     "role": "agent",
+     "text": "네, 들어오세요. 어, 무슨 일로 왔어요?"
+    }
+   ],
+   "learner_text": "교수님, 안녕하십니까. 다름이 아니라 과제 제출 기한에 대해 여쭤보고 싶은 것이 있어서 왔습니다.",
+   "gold": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp047",
+   "scenario_id": "uni-professor-extension",
+   "learner_level": 3,
+   "context": [
+    {
+     "role": "agent",
+     "text": "네, 들어오세요. 어, 무슨 일로 왔어요?"
+    }
+   ],
+   "learner_text": "교수님, 나는 감기 때문에 과제를 못 했어요.",
+   "gold": {
+    "has_issue": true,
+    "grammatical": true,
+    "socially_appropriate": false,
+    "severity": "minor",
+    "issue_types": [
+     "humble_form"
+    ],
+    "spans": [
+     "나는"
+    ],
+    "reference": "교수님, 제가 감기에 걸려서 과제를 다 끝내지 못했습니다.",
+    "note": "To a professor use 저/제가, not 나."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp048",
+   "scenario_id": "uni-professor-extension",
+   "learner_level": 3,
+   "context": [
+    {
+     "role": "agent",
+     "text": "그래서 어떻게 하고 싶어요?"
+    }
+   ],
+   "learner_text": "교수님이 과제를 언제까지 받아요?",
+   "gold": {
+    "has_issue": true,
+    "grammatical": true,
+    "socially_appropriate": false,
+    "severity": "minor",
+    "issue_types": [
+     "honorific"
+    ],
+    "spans": [
+     "받아요"
+    ],
+    "reference": "교수님, 과제는 언제까지 받으시나요?",
+    "note": "The professor is the subject: 받으세요 / 받으시나요."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp049",
+   "scenario_id": "uni-professor-extension",
+   "learner_level": 3,
+   "context": [
+    {
+     "role": "agent",
+     "text": "그래서 어떻게 하고 싶어요?"
+    }
+   ],
+   "learner_text": "교수님, 혹시 기한을 하루만 연장해 주실 수 있을까요? 정말 죄송합니다.",
+   "gold": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp050",
+   "scenario_id": "uni-professor-extension",
+   "learner_level": 3,
+   "context": [
+    {
+     "role": "agent",
+     "text": "네, 들어오세요. 어, 무슨 일로 왔어요?"
+    }
+   ],
+   "learner_text": "교수님, 시간 있어요? 물어보고 싶은 게 있어요.",
+   "gold": {
+    "has_issue": true,
+    "grammatical": true,
+    "socially_appropriate": false,
+    "severity": "minor",
+    "issue_types": [
+     "humble_form",
+     "honorific"
+    ],
+    "spans": [
+     "물어보고",
+     "시간 있어요"
+    ],
+    "reference": "교수님, 혹시 시간 괜찮으세요? 여쭤보고 싶은 게 있습니다.",
+    "note": "여쭤보다 is the humble 'ask'; 시간 괜찮으세요 honours the professor."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp051",
+   "scenario_id": "uni-professor-extension",
+   "learner_level": 3,
+   "context": [
+    {
+     "role": "agent",
+     "text": "그래요, 이번만 금요일까지 받아 줄게요."
+    }
+   ],
+   "learner_text": "감사합니다, 교수님. 수고하세요!",
+   "gold": {
+    "has_issue": true,
+    "grammatical": true,
+    "socially_appropriate": false,
+    "severity": "minor",
+    "issue_types": [
+     "set_phrase"
+    ],
+    "spans": [
+     "수고하세요"
+    ],
+    "reference": "정말 감사합니다, 교수님. 안녕히 계세요.",
+    "note": "수고하세요 to a superior sounds like an instruction."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp052",
+   "scenario_id": "uni-senior-notes",
+   "learner_level": 3,
+   "context": [
+    {
+     "role": "agent",
+     "text": "어, 안녕! 동아리 신입 맞지? 무슨 일이야?"
+    }
+   ],
+   "learner_text": "선배님, 안녕하세요! 네, 신입 맞아요. 혹시 지난주 수업 노트 좀 빌릴 수 있을까요?",
+   "gold": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp053",
+   "scenario_id": "uni-senior-notes",
+   "learner_level": 3,
+   "context": [
+    {
+     "role": "agent",
+     "text": "어, 안녕! 동아리 신입 맞지? 무슨 일이야?"
+    }
+   ],
+   "learner_text": "응, 맞아. 노트 좀 빌려줘.",
+   "gold": {
+    "has_issue": true,
+    "grammatical": true,
+    "socially_appropriate": false,
+    "severity": "major",
+    "issue_types": [
+     "speech_level"
+    ],
+    "spans": [
+     "맞아",
+     "빌려줘"
+    ],
+    "reference": "네, 맞아요! 선배님, 혹시 노트 좀 빌려 주실 수 있어요?",
+    "note": "A senior may use 반말 to you; you don't, until they say so."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp054",
+   "scenario_id": "uni-senior-notes",
+   "learner_level": 3,
+   "context": [
+    {
+     "role": "agent",
+     "text": "어, 안녕! 동아리 신입 맞지? 무슨 일이야?"
+    }
+   ],
+   "learner_text": "지훈 씨, 노트 빌려 줄 수 있어요?",
+   "gold": {
+    "has_issue": true,
+    "grammatical": true,
+    "socially_appropriate": false,
+    "severity": "minor",
+    "issue_types": [
+     "address_term"
+    ],
+    "spans": [
+     "지훈 씨"
+    ],
+    "reference": "지훈 선배, 혹시 노트 좀 빌려 주실 수 있어요?",
+    "note": "Call a senior 선배(님), not name + 씨."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp055",
+   "scenario_id": "uni-senior-notes",
+   "learner_level": 3,
+   "context": [
+    {
+     "role": "agent",
+     "text": "그래, 내일 가져다줄게."
+    }
+   ],
+   "learner_text": "와, 진짜 고마워요, 선배! 다음에 제가 커피 살게요.",
+   "gold": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp056",
+   "scenario_id": "uni-group-project",
+   "learner_level": 3,
+   "context": [
+    {
+     "role": "agent",
+     "text": "수진이에요, 반가워요. 발표 준비 어떻게 나눌까요? 저는 제가 PPT랑 발표 다 하면 될 것 같은데요."
+    }
+   ],
+   "learner_text": "아, 그래요? 그런데 저도 발표를 조금 해 보고 싶은데, 같이 나누면 어떨까요?",
+   "gold": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp057",
+   "scenario_id": "uni-group-project",
+   "learner_level": 3,
+   "context": [
+    {
+     "role": "agent",
+     "text": "수진이에요, 반가워요. 발표 준비 어떻게 나눌까요? 저는 제가 PPT랑 발표 다 하면 될 것 같은데요."
+    }
+   ],
+   "learner_text": "싫어요. 나도 발표할 거예요.",
+   "gold": {
+    "has_issue": true,
+    "grammatical": true,
+    "socially_appropriate": false,
+    "severity": "major",
+    "issue_types": [
+     "directness"
+    ],
+    "spans": [
+     "싫어요"
+    ],
+    "reference": "아, 그래요? 그런데 저도 발표를 조금 해 보고 싶은데, 같이 나누면 어떨까요?",
+    "note": "A flat 싫어요 to a classmate's proposal is blunt."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp058",
+   "scenario_id": "uni-group-project",
+   "learner_level": 3,
+   "context": [
+    {
+     "role": "agent",
+     "text": "그럼 역할을 나눠 볼까요?"
+    }
+   ],
+   "learner_text": "수진 씨가 PPT를 만들면, 저는 자료를 조사할께요.",
+   "gold": {
+    "has_issue": true,
+    "grammatical": false,
+    "socially_appropriate": true,
+    "severity": "minor",
+    "issue_types": [
+     "spelling_spacing"
+    ],
+    "spans": [
+     "조사할께요"
+    ],
+    "reference": "수진 씨가 PPT를 만들면 저는 자료를 조사할게요.",
+    "note": "-(으)ㄹ게요 is spelled 게, not 께."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp059",
+   "scenario_id": "work-first-day",
+   "learner_level": 3,
+   "context": [
+    {
+     "role": "agent",
+     "text": "자, 여러분 잠깐 주목해 주세요. 오늘부터 우리 팀에서 같이 일할 신입사원입니다. 인사 한번 해 볼까요?"
+    }
+   ],
+   "learner_text": "안녕하십니까. 이번에 영업팀에 새로 입사한 알리라고 합니다. 앞으로 열심히 하겠습니다. 잘 부탁드립니다.",
+   "gold": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp060",
+   "scenario_id": "work-first-day",
+   "learner_level": 3,
+   "context": [
+    {
+     "role": "agent",
+     "text": "자, 여러분 잠깐 주목해 주세요. 오늘부터 우리 팀에서 같이 일할 신입사원입니다. 인사 한번 해 볼까요?"
+    }
+   ],
+   "learner_text": "안녕! 나는 알리야. 잘 부탁해.",
+   "gold": {
+    "has_issue": true,
+    "grammatical": true,
+    "socially_appropriate": false,
+    "severity": "major",
+    "issue_types": [
+     "speech_level",
+     "humble_form"
+    ],
+    "spans": [
+     "안녕",
+     "나는",
+     "잘 부탁해"
+    ],
+    "reference": "안녕하십니까. 오늘부터 영업팀에서 일하게 된 알리라고 합니다. 잘 부탁드립니다.",
+    "note": "반말 and 나 in a first-day self-introduction."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp061",
+   "scenario_id": "work-first-day",
+   "learner_level": 3,
+   "context": [
+    {
+     "role": "agent",
+     "text": "자, 여러분 잠깐 주목해 주세요. 오늘부터 우리 팀에서 같이 일할 신입사원입니다. 인사 한번 해 볼까요?"
+    }
+   ],
+   "learner_text": "안녕하세요. 제 이름은 알리입니다. 잘 부탁해요.",
+   "gold": {
+    "has_issue": true,
+    "grammatical": true,
+    "socially_appropriate": false,
+    "severity": "minor",
+    "issue_types": [
+     "set_phrase"
+    ],
+    "spans": [
+     "잘 부탁해요"
+    ],
+    "reference": "안녕하십니까. 알리라고 합니다. 잘 부탁드립니다.",
+    "note": "In a formal team introduction the set phrase is 잘 부탁드립니다."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp062",
+   "scenario_id": "work-first-day",
+   "learner_level": 3,
+   "context": [
+    {
+     "role": "agent",
+     "text": "한국에 온 지는 얼마나 됐어요?"
+    }
+   ],
+   "learner_text": "저는 파키스탄에서 왔고 한국에 산 지 3년이 됐습니다. 많이 가르쳐 주십시오.",
+   "gold": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp063",
+   "scenario_id": "work-hoesik-decline",
+   "learner_level": 4,
+   "context": [
+    {
+     "role": "agent",
+     "text": "다들 들었죠? 내일 저녁에 팀 회식 있어요. 오랜만에 고기 먹으러 갑시다. 다 올 수 있죠?"
+    }
+   ],
+   "learner_text": "아니요, 안 가요.",
+   "gold": {
+    "has_issue": true,
+    "grammatical": true,
+    "socially_appropriate": false,
+    "severity": "major",
+    "issue_types": [
+     "directness"
+    ],
+    "spans": [
+     "안 가요"
+    ],
+    "reference": "팀장님, 정말 죄송하지만 내일은 선약이 있어서 참석하기 어려울 것 같습니다. 다음 회식에는 꼭 참석하겠습니다.",
+    "note": "A flat no to the team leader; cushion, reason, and a positive close."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp064",
+   "scenario_id": "work-hoesik-decline",
+   "learner_level": 4,
+   "context": [
+    {
+     "role": "agent",
+     "text": "고기 좋아하죠? 다 같이 가요."
+    }
+   ],
+   "learner_text": "당신도 가요?",
+   "gold": {
+    "has_issue": true,
+    "grammatical": true,
+    "socially_appropriate": false,
+    "severity": "major",
+    "issue_types": [
+     "address_term",
+     "honorific"
+    ],
+    "spans": [
+     "당신",
+     "가요"
+    ],
+    "reference": "팀장님도 가세요?",
+    "note": "당신 to a team leader is rude; use the title and -(으)시-."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp065",
+   "scenario_id": "work-hoesik-decline",
+   "learner_level": 4,
+   "context": [
+    {
+     "role": "agent",
+     "text": "다들 들었죠? 내일 저녁에 팀 회식 있어요. 오랜만에 고기 먹으러 갑시다. 다 올 수 있죠?"
+    }
+   ],
+   "learner_text": "팀장님, 죄송하지만 내일은 가족 모임이 있어서 이번에는 참석하기 어려울 것 같습니다. 다음에는 꼭 같이 가겠습니다.",
+   "gold": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp066",
+   "scenario_id": "work-hoesik-decline",
+   "learner_level": 4,
+   "context": [
+    {
+     "role": "agent",
+     "text": "회식 때 술은 조금만 마셔도 돼요."
+    }
+   ],
+   "learner_text": "팀장님은 술을 많이 마셔요?",
+   "gold": {
+    "has_issue": true,
+    "grammatical": true,
+    "socially_appropriate": false,
+    "severity": "minor",
+    "issue_types": [
+     "honorific"
+    ],
+    "spans": [
+     "마셔요"
+    ],
+    "reference": "팀장님은 술을 많이 드세요?",
+    "note": "The team leader is the subject: 드세요."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp067",
+   "scenario_id": "work-hoesik-decline",
+   "learner_level": 4,
+   "context": [
+    {
+     "role": "agent",
+     "text": "알겠어요. 그럼 다음에 같이 가요."
+    }
+   ],
+   "learner_text": "네, 알겠어요. 수고하세요!",
+   "gold": {
+    "has_issue": true,
+    "grammatical": true,
+    "socially_appropriate": false,
+    "severity": "minor",
+    "issue_types": [
+     "set_phrase"
+    ],
+    "spans": [
+     "수고하세요"
+    ],
+    "reference": "네, 감사합니다, 팀장님. 그럼 먼저 들어가 보겠습니다.",
+    "note": "수고하세요 to a superior sounds like an instruction."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp068",
+   "scenario_id": "work-leave-early",
+   "learner_level": 3,
+   "context": [
+    {
+     "role": "agent",
+     "text": "네, 왜요? 무슨 일 있어요? 지금 좀 바쁜데."
+    }
+   ],
+   "learner_text": "과장님, 바쁘신데 죄송합니다. 아이가 아파서 오늘 조금 일찍 들어가 봐도 될까요?",
+   "gold": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp069",
+   "scenario_id": "work-leave-early",
+   "learner_level": 3,
+   "context": [
+    {
+     "role": "agent",
+     "text": "네, 왜요? 무슨 일 있어요? 지금 좀 바쁜데."
+    }
+   ],
+   "learner_text": "과장님, 나 오늘 일찍 갈게요.",
+   "gold": {
+    "has_issue": true,
+    "grammatical": true,
+    "socially_appropriate": false,
+    "severity": "major",
+    "issue_types": [
+     "humble_form",
+     "directness"
+    ],
+    "spans": [
+     "나",
+     "갈게요"
+    ],
+    "reference": "과장님, 죄송한데 오늘 사정이 있어서 조금 일찍 들어가 봐도 될까요?",
+    "note": "나 to a manager, and announcing instead of asking permission."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp070",
+   "scenario_id": "work-leave-early",
+   "learner_level": 3,
+   "context": [
+    {
+     "role": "agent",
+     "text": "그래요, 일 다 끝냈으면 가 봐요."
+    }
+   ],
+   "learner_text": "감사합니다. 그럼 먼저 들어가 보겠습니다.",
+   "gold": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp071",
+   "scenario_id": "work-leave-early",
+   "learner_level": 3,
+   "context": [
+    {
+     "role": "agent",
+     "text": "네, 왜요? 무슨 일 있어요? 지금 좀 바쁜데."
+    }
+   ],
+   "learner_text": "과장님, 오늘 4시에 가도 되요?",
+   "gold": {
+    "has_issue": true,
+    "grammatical": false,
+    "socially_appropriate": true,
+    "severity": "minor",
+    "issue_types": [
+     "spelling_spacing"
+    ],
+    "spans": [
+     "되요"
+    ],
+    "reference": "과장님, 오늘 4시에 들어가 봐도 될까요?",
+    "note": "되다 + 어요 = 돼요; 되요 is a spelling error."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp072",
+   "scenario_id": "work-mistake-apology",
+   "learner_level": 4,
+   "context": [
+    {
+     "role": "agent",
+     "text": "들어와요. 거래처에서 연락 왔어요. 보고서 숫자가 다 틀렸다고 하던데, 어떻게 된 거예요?"
+    }
+   ],
+   "learner_text": "부장님, 정말 죄송합니다. 제가 숫자를 제대로 확인하지 못했습니다. 바로 수정해서 다시 보내 드리겠습니다.",
+   "gold": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp073",
+   "scenario_id": "work-mistake-apology",
+   "learner_level": 4,
+   "context": [
+    {
+     "role": "agent",
+     "text": "들어와요. 거래처에서 연락 왔어요. 보고서 숫자가 다 틀렸다고 하던데, 어떻게 된 거예요?"
+    }
+   ],
+   "learner_text": "미안해요. 제 실수 아니에요, 컴퓨터 문제였어요.",
+   "gold": {
+    "has_issue": true,
+    "grammatical": true,
+    "socially_appropriate": false,
+    "severity": "major",
+    "issue_types": [
+     "set_phrase",
+     "directness"
+    ],
+    "spans": [
+     "미안해요",
+     "제 실수 아니에요"
+    ],
+    "reference": "정말 죄송합니다, 부장님. 제가 끝까지 확인했어야 했는데요. 바로 수정하겠습니다.",
+    "note": "Apologise to a boss with 죄송합니다; deflecting blame first loses face."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp074",
+   "scenario_id": "work-mistake-apology",
+   "learner_level": 4,
+   "context": [
+    {
+     "role": "agent",
+     "text": "언제까지 고칠 수 있어요?"
+    }
+   ],
+   "learner_text": "부장님, 수정한 보고서를 오늘 오후까지 줄게요.",
+   "gold": {
+    "has_issue": true,
+    "grammatical": true,
+    "socially_appropriate": false,
+    "severity": "minor",
+    "issue_types": [
+     "humble_form"
+    ],
+    "spans": [
+     "줄게요"
+    ],
+    "reference": "부장님, 수정한 보고서를 오늘 오후까지 드리겠습니다.",
+    "note": "Giving to a superior: 드리다."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp075",
+   "scenario_id": "work-mistake-apology",
+   "learner_level": 4,
+   "context": [
+    {
+     "role": "agent",
+     "text": "앞으로는 숫자 두 번씩 확인해요."
+    }
+   ],
+   "learner_text": "네, 부장님께서 말씀하신 대로 다시 확인하겠습니다.",
+   "gold": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp076",
+   "scenario_id": "work-colleague-shift",
+   "learner_level": 3,
+   "context": [
+    {
+     "role": "agent",
+     "text": "저기, 혹시 이번 주 토요일에 시간 돼요? 제 근무 좀 대신해 줄 수 있어요? 급한 일이 생겨서요."
+    }
+   ],
+   "learner_text": "아, 정말 죄송해요. 그날은 제가 선약이 있어서 좀 어려울 것 같아요. 다음에 제가 도울 수 있으면 꼭 도울게요.",
+   "gold": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp077",
+   "scenario_id": "work-colleague-shift",
+   "learner_level": 3,
+   "context": [
+    {
+     "role": "agent",
+     "text": "저기, 혹시 이번 주 토요일에 시간 돼요? 제 근무 좀 대신해 줄 수 있어요? 급한 일이 생겨서요."
+    }
+   ],
+   "learner_text": "안 돼요. 저도 바빠요.",
+   "gold": {
+    "has_issue": true,
+    "grammatical": true,
+    "socially_appropriate": false,
+    "severity": "major",
+    "issue_types": [
+     "directness"
+    ],
+    "spans": [
+     "안 돼요"
+    ],
+    "reference": "아, 정말 죄송해요. 그날은 제가 선약이 있어서 좀 어려울 것 같아요.",
+    "note": "A flat refusal to a senior colleague with no cushion."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp078",
+   "scenario_id": "elders-friend-grandmother",
+   "learner_level": 3,
+   "context": [
+    {
+     "role": "agent",
+     "text": "아이고, 왔구나! 어서 와, 어서 와. 추운데 오느라 고생했지? 여기 앉아."
+    }
+   ],
+   "learner_text": "안녕하세요, 할머니. 초대해 주셔서 감사합니다. 이거 조금 사 왔어요.",
+   "gold": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp079",
+   "scenario_id": "elders-friend-grandmother",
+   "learner_level": 3,
+   "context": [
+    {
+     "role": "agent",
+     "text": "많이 먹어, 많이 먹어."
+    }
+   ],
+   "learner_text": "네, 잘 먹을게요! 할머니도 같이 먹어요.",
+   "gold": {
+    "has_issue": true,
+    "grammatical": true,
+    "socially_appropriate": false,
+    "severity": "minor",
+    "issue_types": [
+     "honorific"
+    ],
+    "spans": [
+     "먹어요"
+    ],
+    "reference": "네, 잘 먹겠습니다! 할머니도 같이 드세요.",
+    "note": "For an elder, eating is 드시다."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp080",
+   "scenario_id": "elders-friend-grandmother",
+   "learner_level": 3,
+   "context": [
+    {
+     "role": "agent",
+     "text": "우리 손주 친구구나. 반가워."
+    }
+   ],
+   "learner_text": "할머니, 몇 살이에요?",
+   "gold": {
+    "has_issue": true,
+    "grammatical": true,
+    "socially_appropriate": false,
+    "severity": "major",
+    "issue_types": [
+     "honorific"
+    ],
+    "spans": [
+     "몇 살이에요"
+    ],
+    "reference": "할머니, 연세가 어떻게 되세요?",
+    "note": "An elder's age is 연세, asked with 어떻게 되세요."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp081",
+   "scenario_id": "elders-friend-grandmother",
+   "learner_level": 3,
+   "context": [
+    {
+     "role": "agent",
+     "text": "더 먹어. 배 안 불러?"
+    }
+   ],
+   "learner_text": "아니에요, 너무 많이 먹었어요. 정말 잘 먹었습니다, 할머니.",
+   "gold": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp082",
+   "scenario_id": "friends-banmal",
+   "learner_level": 3,
+   "context": [
+    {
+     "role": "agent",
+     "text": "야, 뭐 해? 나 이번 주말에 완전 심심할 것 같아. 너는?"
+    }
+   ],
+   "learner_text": "나도 심심해. 우리 영화 보러 갈래?",
+   "gold": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": "Correct 반말 between friends who agreed to it."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp083",
+   "scenario_id": "friends-banmal",
+   "learner_level": 3,
+   "context": [
+    {
+     "role": "agent",
+     "text": "야, 뭐 해? 나 이번 주말에 완전 심심할 것 같아. 너는?"
+    }
+   ],
+   "learner_text": "저도 주말에 시간이 있습니다. 같이 영화를 보시겠습니까?",
+   "gold": {
+    "has_issue": true,
+    "grammatical": true,
+    "socially_appropriate": false,
+    "severity": "minor",
+    "issue_types": [
+     "speech_level"
+    ],
+    "spans": [
+     "있습니다",
+     "보시겠습니까"
+    ],
+    "reference": "나도 주말에 시간 있어. 같이 영화 볼래?",
+    "note": "Formal speech to a close friend who uses 반말 sounds cold."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp084",
+   "scenario_id": "friends-banmal",
+   "learner_level": 3,
+   "context": [
+    {
+     "role": "agent",
+     "text": "어제? 그냥 집에 있었어."
+    }
+   ],
+   "learner_text": "너 어제 뭐 했어? 나는 친구랑 홍대에 갔어.",
+   "gold": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp085",
+   "scenario_id": "friends-banmal",
+   "learner_level": 3,
+   "context": [
+    {
+     "role": "agent",
+     "text": "토요일에 같이 놀자!"
+    }
+   ],
+   "learner_text": "미안, 나 이번 주말에 바빠서 못 가. 다음 주에 보자!",
+   "gold": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp086",
+   "scenario_id": "refuse-invitation",
+   "learner_level": 2,
+   "context": [
+    {
+     "role": "agent",
+     "text": "저기요, 이번 일요일에 우리 가족 행사가 있는데 같이 갈래요? 사람들도 다 좋고 음식도 맛있어요!"
+    }
+   ],
+   "learner_text": "와, 초대해 줘서 고마워요. 근데 그날은 아르바이트가 있어서 못 갈 것 같아요. 다음에 꼭 불러 주세요!",
+   "gold": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp087",
+   "scenario_id": "refuse-invitation",
+   "learner_level": 2,
+   "context": [
+    {
+     "role": "agent",
+     "text": "저기요, 이번 일요일에 우리 가족 행사가 있는데 같이 갈래요? 사람들도 다 좋고 음식도 맛있어요!"
+    }
+   ],
+   "learner_text": "아니요, 안 가요.",
+   "gold": {
+    "has_issue": true,
+    "grammatical": true,
+    "socially_appropriate": false,
+    "severity": "major",
+    "issue_types": [
+     "directness"
+    ],
+    "spans": [
+     "안 가요"
+    ],
+    "reference": "와, 초대해 줘서 고마워요. 근데 그날은 일이 있어서 못 갈 것 같아요. 다음에 꼭 불러 주세요!",
+    "note": "A flat no to an invitation; thank, give a reason, and close warmly."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp088",
+   "scenario_id": "refuse-phone-plan",
+   "learner_level": 3,
+   "context": [
+    {
+     "role": "agent",
+     "text": "어서 오세요, 고객님! 요즘 이 최신 폰이 제일 인기 많아요. 무제한 요금제랑 같이 하시면 혜택이 진짜 많아요."
+    }
+   ],
+   "learner_text": "아, 괜찮아요. 지금 쓰는 폰으로 충분해서요. 그냥 구경만 할게요.",
+   "gold": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp089",
+   "scenario_id": "refuse-phone-plan",
+   "learner_level": 3,
+   "context": [
+    {
+     "role": "agent",
+     "text": "어서 오세요, 고객님! 요즘 이 최신 폰이 제일 인기 많아요. 무제한 요금제랑 같이 하시면 혜택이 진짜 많아요."
+    }
+   ],
+   "learner_text": "필요 없어. 저리 가.",
+   "gold": {
+    "has_issue": true,
+    "grammatical": true,
+    "socially_appropriate": false,
+    "severity": "major",
+    "issue_types": [
+     "speech_level",
+     "directness"
+    ],
+    "spans": [
+     "필요 없어",
+     "저리 가"
+    ],
+    "reference": "아, 괜찮아요. 그냥 구경만 할게요.",
+    "note": "반말 and a command to a clerk."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp090",
+   "scenario_id": "work-job-interview",
+   "learner_level": 4,
+   "context": [
+    {
+     "role": "agent",
+     "text": "반갑습니다. 긴장하지 마시고요. 먼저 간단하게 자기소개 부탁드립니다."
+    }
+   ],
+   "learner_text": "안녕하십니까. 저는 파키스탄에서 온 알리라고 합니다. 한국 회사에서 해외 영업을 해 보고 싶어서 지원하게 되었습니다.",
+   "gold": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp091",
+   "scenario_id": "work-job-interview",
+   "learner_level": 4,
+   "context": [
+    {
+     "role": "agent",
+     "text": "우리 회사에 지원한 이유가 뭐예요?"
+    }
+   ],
+   "learner_text": "돈 많이 주는 회사라서 지원했어요.",
+   "gold": {
+    "has_issue": true,
+    "grammatical": true,
+    "socially_appropriate": false,
+    "severity": "major",
+    "issue_types": [
+     "directness",
+     "speech_level"
+    ],
+    "spans": [
+     "돈 많이 주는 회사라서"
+    ],
+    "reference": "귀사의 해외 영업 분야에서 제 언어 능력을 살리고 싶어서 지원하게 되었습니다.",
+    "note": "Naming salary as the motive is too blunt for an interview; 하십시오체 is expected."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp092",
+   "scenario_id": "work-job-interview",
+   "learner_level": 4,
+   "context": [
+    {
+     "role": "agent",
+     "text": "다른 질문 있으세요?"
+    }
+   ],
+   "learner_text": "면접관님은 이 회사에서 몇 년 일했어요?",
+   "gold": {
+    "has_issue": true,
+    "grammatical": true,
+    "socially_appropriate": false,
+    "severity": "minor",
+    "issue_types": [
+     "honorific"
+    ],
+    "spans": [
+     "일했어요"
+    ],
+    "reference": "혹시 이 회사에서 몇 년 정도 근무하셨는지 여쭤봐도 될까요?",
+    "note": "The interviewer is the subject: 일하셨어요 / 근무하셨습니까."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp093",
+   "scenario_id": "opinion-remote-work",
+   "learner_level": 4,
+   "context": [
+    {
+     "role": "agent",
+     "text": "자, 재택근무 건에 대해서 다들 의견이 다른 것 같은데요. 먼저 의견 한번 들어 볼까요? 어떻게 생각해요?"
+    }
+   ],
+   "learner_text": "제 생각에는 재택근무가 효율적인 면도 있지만, 소통이 어려울 수도 있어서 일주일에 이틀 정도가 좋을 것 같습니다.",
+   "gold": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp094",
+   "scenario_id": "opinion-remote-work",
+   "learner_level": 4,
+   "context": [
+    {
+     "role": "agent",
+     "text": "저는 재택근무는 안 된다고 생각해요."
+    }
+   ],
+   "learner_text": "팀장님 생각은 틀렸어요. 재택근무가 무조건 좋아요.",
+   "gold": {
+    "has_issue": true,
+    "grammatical": true,
+    "socially_appropriate": false,
+    "severity": "major",
+    "issue_types": [
+     "directness"
+    ],
+    "spans": [
+     "팀장님 생각은 틀렸어요"
+    ],
+    "reference": "팀장님 말씀도 이해가 됩니다. 다만 제 생각에는 재택근무에도 장점이 많은 것 같습니다.",
+    "note": "Telling a team leader they are wrong; acknowledge first, then disagree softly."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp095",
+   "scenario_id": "opinion-remote-work",
+   "learner_level": 4,
+   "context": [
+    {
+     "role": "agent",
+     "text": "자, 재택근무 건에 대해서 다들 의견이 다른 것 같은데요. 먼저 의견 한번 들어 볼까요? 어떻게 생각해요?"
+    }
+   ],
+   "learner_text": "재택근무는 출퇴근 시간이 절약되는 반면에 팀워크가 약해질 수 있다고 생각합니다.",
+   "gold": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp096",
+   "scenario_id": "opinion-apartment-meeting",
+   "learner_level": 4,
+   "context": [
+    {
+     "role": "agent",
+     "text": "네, 다음은 분리수거 문제입니다. 요즘 쓰레기장이 너무 지저분해서 민원이 많습니다. 외국인 주민분들 의견도 듣고 싶은데요, 한 말씀 해 주시겠습니까?"
+    }
+   ],
+   "learner_text": "네, 말씀드리겠습니다. 외국인 주민들이 분리수거 규칙을 잘 몰라서 그런 것 같습니다. 여러 언어로 안내문을 붙이면 어떨까요?",
+   "gold": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "rp097",
+   "scenario_id": "opinion-apartment-meeting",
+   "learner_level": 4,
+   "context": [
+    {
+     "role": "agent",
+     "text": "네, 다음은 분리수거 문제입니다. 요즘 쓰레기장이 너무 지저분해서 민원이 많습니다. 외국인 주민분들 의견도 듣고 싶은데요, 한 말씀 해 주시겠습니까?"
+    }
+   ],
+   "learner_text": "외국인이 잘못한 거 아니야. 한국 사람도 그래.",
+   "gold": {
+    "has_issue": true,
+    "grammatical": true,
+    "socially_appropriate": false,
+    "severity": "major",
+    "issue_types": [
+     "speech_level",
+     "directness"
+    ],
+    "spans": [
+     "아니야",
+     "그래"
+    ],
+    "reference": "외국인 주민들만의 문제는 아닌 것 같습니다. 모든 주민이 규칙을 더 잘 알 수 있도록 안내하면 좋겠습니다.",
+    "note": "반말 in a residents' meeting, and a defensive tone."
+   },
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  }
+ ]
+}
