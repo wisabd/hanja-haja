@@ -5,8 +5,11 @@ import { NotConfiguredError } from "../claude.js";
 import { _test as explainInternals } from "../explain.js";
 import { SCENARIOS, scenarioById, speechLabel, takeTurn, hint, wrapUp, PERSONA_MODEL } from "./agent.js";
 import { getVocab, levelCheck } from "./korean.js";
+import { isFreeAccount } from "../auth.js";
+import { planFor, canUse, charge, refund, PremiumRequired, purchaseRouter, FREE_SCENARIO } from "./billing.js";
 
 export const roleplayRouter = express.Router();
+roleplayRouter.use(purchaseRouter);   // POST /api/roleplay/purchase
 
 // Cost guard: each learner message is 2–3 Claude calls. Limits count learner messages and "Help me say it".
 const DAILY = Number(process.env.ROLEPLAY_DAILY_TURNS) || 40;
@@ -14,7 +17,8 @@ const MONTHLY = Number(process.env.ROLEPLAY_MONTHLY_TURNS) || 400;
 const MAX_TURNS = Number(process.env.ROLEPLAY_SESSION_TURNS) || 30;
 const MAX_CHARS = 400;
 
-async function usageLeft(userId) {
+async function usageLeft(userId, user) {
+  if (isFreeAccount(user)) return { today: 9999, month: 9999, daily: null, monthly: null, unlimited: true };
   const { rows: [r] } = await pool.query(`SELECT
       count(*) FILTER (WHERE created_at > now() - interval '24 hours')::int AS day,
       count(*) FILTER (WHERE created_at > now() - interval '30 days')::int AS month
@@ -29,7 +33,7 @@ async function recurringSlips(userId) {
 }
 
 const publicScenario = (s) => ({
-  id: s.id, cat: s.cat, level: s.level, kiip: !!s.kiip, title: s.title, title_ko: s.title_ko, setting: s.setting, task: s.task,
+  id: s.id, cat: s.cat, level: s.level, kiip: !!s.kiip, free: s.id === FREE_SCENARIO, title: s.title, title_ko: s.title_ko, setting: s.setting, task: s.task,
   user_role: s.user_role, agent: { name: s.agent.name, role_ko: s.agent.role_ko, role_en: s.agent.role_en, age: s.agent.age, higher: !!s.agent.higher },
   relationship: s.relationship, speech_level: s.speech_level, speech_label: speechLabel(s.speech_level),
   forbidden: s.forbidden, targets: s.targets, etiquette: s.etiquette,
@@ -49,6 +53,7 @@ async function loadSession(req, res) {
 }
 
 function sendError(res, err, what) {
+  if (err instanceof PremiumRequired) return res.status(402).json({ error: "premium_required", message: err.message });
   if (err instanceof NotConfiguredError) return res.status(503).json({ error: "not_configured", message: "Role-play is switched off on this server: it needs an Anthropic API key (ANTHROPIC_API_KEY)." });
   if (err.expose) return res.status(err.status || 502).json({ error: "ai_failed", message: err.message });
   console.error(`${what} failed:`, err);
@@ -58,18 +63,19 @@ function sendError(res, err, what) {
 // ---- list scenarios + this learner's history, limits and recurring slips
 roleplayRouter.get("/scenarios", async (req, res, next) => {
   try {
-    const [{ rows: done }, left, slips] = await Promise.all([
+    const [{ rows: done }, left, slips, plan] = await Promise.all([
       pool.query(`SELECT scenario_id, count(*) FILTER (WHERE status = 'finished')::int AS finished,
           max((summary->>'etiquette_score')::int) AS best, max(updated_at) AS last,
           (array_agg(id ORDER BY updated_at DESC) FILTER (WHERE status = 'active'))[1] AS active_id
         FROM roleplay_sessions WHERE user_id = $1 GROUP BY scenario_id`, [req.user.id]),
-      usageLeft(req.user.id),
+      usageLeft(req.user.id, req.user),
       recurringSlips(req.user.id),
+      planFor(req.user),
     ]);
     res.json({
       scenarios: SCENARIOS.map(publicScenario),
       history: Object.fromEntries(done.map((r) => [r.scenario_id, r])),
-      left, slips, enabled: !!(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN),
+      left, slips, plan, enabled: !!(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN),
     });
   } catch (e) { next(e); }
 });
@@ -81,20 +87,22 @@ roleplayRouter.post("/sessions", async (req, res, next) => {
   const s = scenarioById.get(scenarioId);
   if (!s || ![2, 3, 4].includes(level)) return res.status(400).json({ error: "scenarioId and level (2, 3 or 4) required" });
   try {
+    if (!(await canUse(req.user, s.id)))
+      return res.status(402).json({ error: "premium_required", message: s.id === FREE_SCENARIO ? "You've used your free messages. Get a message pack to keep practising." : "This scenario is part of Role-play Premium. Get a message pack to start.", plan: await planFor(req.user) });
     const vocab = await getVocab();
     const words = levelCheck(vocab, s.opening, level, [s.agent.name]).glossary;
     const first = { role: "agent", text: s.opening, en: s.opening_en, words, at: new Date().toISOString() };
     const { rows: [row] } = await pool.query(
       "INSERT INTO roleplay_sessions (user_id, scenario_id, learner_level, messages, model) VALUES ($1,$2,$3,$4,$5) RETURNING *",
       [req.user.id, s.id, level, JSON.stringify([first]), PERSONA_MODEL]);
-    res.json({ session: sessionOut(row), left: await usageLeft(req.user.id) });
+    res.json({ session: sessionOut(row), left: await usageLeft(req.user.id, req.user), plan: await planFor(req.user) });
   } catch (e) { next(e); }
 });
 
 roleplayRouter.get("/sessions/:id", async (req, res, next) => {
   try {
     const row = await loadSession(req, res);
-    if (row) res.json({ session: sessionOut(row), left: await usageLeft(req.user.id) });
+    if (row) res.json({ session: sessionOut(row), left: await usageLeft(req.user.id, req.user), plan: await planFor(req.user) });
   } catch (e) { next(e); }
 });
 
@@ -116,12 +124,15 @@ roleplayRouter.post("/sessions/:id/turn", (req, res) => guarded(req, res, async 
     if (row.status !== "active") return res.status(409).json({ error: "finished", message: "This conversation has ended. Start it again from the list." });
     if (row.messages.filter((m) => m.role === "learner").length >= MAX_TURNS)
       return res.status(409).json({ error: "session_full", message: "This conversation is long enough. Press “Finish & review” to see your wrap-up." });
-    const left = await usageLeft(req.user.id);
+    const left = await usageLeft(req.user.id, req.user);
     if (left.today <= 0 || left.month <= 0)
       return res.status(429).json({ error: "limit", message: left.today <= 0 ? `You've used today's ${DAILY} role-play messages. Come back tomorrow!` : `You've used this month's ${MONTHLY} role-play messages.`, left });
 
     const recurring = (await recurringSlips(req.user.id)).map((r) => r.type);
-    const t = await takeTurn(row, text, recurring);
+    const paidWith = await charge(req.user, row.scenario_id);
+    let t;
+    try { t = await takeTurn(row, text, recurring); }
+    catch (e) { await refund(req.user, paidWith); throw e; }
     const now = new Date().toISOString();
     const learnerMsg = { role: "learner", text, note: t.note, flags: t.flags, at: now };
     const agentMsg = { role: "agent", text: t.reply, en: t.reply_en, words: t.words, hard_words: t.hard_words, level: t.level, at: now };
@@ -129,9 +140,9 @@ roleplayRouter.post("/sessions/:id/turn", (req, res) => guarded(req, res, async 
     await pool.query(`UPDATE roleplay_sessions SET messages = messages || $2::jsonb, input_tokens = input_tokens + $3,
         output_tokens = output_tokens + $4, model = $5, updated_at = now() WHERE id = $1`,
       [row.id, JSON.stringify([learnerMsg, agentMsg]), t.usage.input_tokens, t.usage.output_tokens, t.model]);
-    await pool.query("INSERT INTO roleplay_turns (session_id, user_id, kind, learner_text, note, flags, issue_types) VALUES ($1,$2,'turn',$3,$4,$5,$6)",
-      [row.id, req.user.id, text, JSON.stringify(t.note), JSON.stringify(t.flags), t.issueTypes]);
-    res.json({ learner: learnerMsg, agent: agentMsg, scene_done: done, left: await usageLeft(req.user.id) });
+    await pool.query("INSERT INTO roleplay_turns (session_id, user_id, kind, learner_text, note, flags, issue_types, paid_with) VALUES ($1,$2,'turn',$3,$4,$5,$6,$7)",
+      [row.id, req.user.id, text, JSON.stringify(t.note), JSON.stringify(t.flags), t.issueTypes, paidWith]);
+    res.json({ learner: learnerMsg, agent: agentMsg, scene_done: done, left: await usageLeft(req.user.id, req.user), plan: await planFor(req.user) });
   } catch (err) { sendError(res, err, "roleplay turn"); }
 }));
 
@@ -141,13 +152,16 @@ roleplayRouter.post("/sessions/:id/hint", (req, res) => guarded(req, res, async 
   try {
     const row = await loadSession(req, res);
     if (!row) return;
-    const left = await usageLeft(req.user.id);
+    const left = await usageLeft(req.user.id, req.user);
     if (left.today <= 0 || left.month <= 0) return res.status(429).json({ error: "limit", message: "You've used today's role-play messages. Come back tomorrow!", left });
-    const h = await hint(row, wish);
-    await pool.query("INSERT INTO roleplay_turns (session_id, user_id, kind, learner_text) VALUES ($1,$2,'hint',$3)", [row.id, req.user.id, wish]);
+    const paidWith = await charge(req.user, row.scenario_id);
+    let h;
+    try { h = await hint(row, wish); }
+    catch (e) { await refund(req.user, paidWith); throw e; }
+    await pool.query("INSERT INTO roleplay_turns (session_id, user_id, kind, learner_text, paid_with) VALUES ($1,$2,'hint',$3,$4)", [row.id, req.user.id, wish, paidWith]);
     await pool.query("UPDATE roleplay_sessions SET input_tokens = input_tokens + $2, output_tokens = output_tokens + $3 WHERE id = $1",
       [row.id, h.usage?.input_tokens || 0, h.usage?.output_tokens || 0]);
-    res.json({ korean: h.korean, english: h.english, tip: h.tip, left: await usageLeft(req.user.id) });
+    res.json({ korean: h.korean, english: h.english, tip: h.tip, left: await usageLeft(req.user.id, req.user), plan: await planFor(req.user) });
   } catch (err) { sendError(res, err, "roleplay hint"); }
 }));
 

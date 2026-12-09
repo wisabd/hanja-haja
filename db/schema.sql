@@ -263,3 +263,25 @@ CREATE TABLE IF NOT EXISTS saved_words (
   saved_at   timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (learner_id, word_key)
 );
+
+-- ------------------------------------------------- role-play: free tier + message packs
+-- Role-play is premium: one free scenario (ROLEPLAY_FREE_SCENARIO) with ROLEPLAY_FREE_MESSAGES messages per
+-- account; everything else uses prepaid messages. roleplay_credits = messages left from approved packs.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS roleplay_credits int NOT NULL DEFAULT 0;
+-- which learner messages were free (counted against the free allowance) and which used a paid credit
+ALTER TABLE roleplay_turns ADD COLUMN IF NOT EXISTS paid_with text NOT NULL DEFAULT 'free' CHECK (paid_with IN ('free','credit','owner'));
+-- "I've sent it" for a message pack (Ko-fi, Toss or Raast). You approve it from the owner email or `npm run admin -- rp-approve`.
+CREATE TABLE IF NOT EXISTS roleplay_purchases (
+  id              serial PRIMARY KEY,
+  user_id         uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  method          text NOT NULL CHECK (method IN ('kofi','toss','raast')),
+  messages        int  NOT NULL,                     -- messages this pack adds
+  amount          text NOT NULL,                     -- what the learner was asked to send, e.g. '3.00 USD'
+  sender_name     text,                              -- name / reference the learner gave
+  status          text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','approved','rejected')),
+  created_at      timestamptz NOT NULL DEFAULT now(),
+  decided_at      timestamptz,
+  link_token_hash text UNIQUE,                       -- SHA-256 of the email link's secret
+  link_expires_at timestamptz
+);
+CREATE UNIQUE INDEX IF NOT EXISTS roleplay_purchases_one_pending ON roleplay_purchases (user_id) WHERE status = 'pending';

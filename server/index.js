@@ -5,6 +5,7 @@ import { pool } from "../db/pool.js";
 import { buildDictionary, buildGrammar, buildQuestions, buildStats } from "./content.js";
 import { explain, NotConfiguredError } from "./explain.js";
 import { roleplayRouter, myWordsRouter } from "./roleplay/routes.js";
+import { roleplayAdminLinks } from "./roleplay/billing.js";
 import { analyticsPages } from "./analytics.js";
 import { mailEnabled, appUrl } from "./mail.js";
 import { loadUser, authRouter, adminLinkRouter, kofiWebhook, gateApi, gatePages, requireJson, paymentRequired } from "./auth.js";
@@ -19,6 +20,7 @@ app.use(loadUser);   // req.user when a session cookie is valid
 // Accounts, the Ko-fi webhook, the home page numbers and the health check work without signing in.
 app.post("/api/kofi/webhook", kofiWebhook);
 app.use("/api/auth", authRouter);
+app.use("/admin/roleplay", roleplayAdminLinks);   // Approve / Reject links for role-play message packs
 app.use("/admin", adminLinkRouter);   // Approve / Reject links in the owner's payment emails (secret link, no sign-in)
 app.get("/api/health", async (req, res) => {
   try { await pool.query("SELECT 1"); res.json({ ok: true }); }

@@ -49,6 +49,21 @@ The links work once and expire in ${linkDays()} days. If the learner presses "I'
   return { subject, html, text };
 }
 
+// Role-play message pack: c = { method, amount, messages, email, name, payCode, senderName, createdAt, token }
+export function roleplayPurchaseMail(c) {
+  const base = `${appUrl()}/admin/roleplay/${c.token}`;
+  const rows = [["What", `Role-play: ${c.messages} messages`], ["Method", c.method], ["Amount", c.amount], ["HH- code", c.payCode],
+    ["Sender name / reference", c.senderName || "(not given)"], ["Account email", c.email], ["Learner name", c.name || "(not given)"], ["Sent at", when(c.createdAt)]];
+  const subject = `Check role-play payment: ${c.method} ${c.amount} (${c.payCode})`;
+  const html = `<div style="font-family:Arial,sans-serif;color:#2b2118;max-width:560px">
+<p>A learner says they paid for a role-play message pack. Check your ${esc(c.method)} account for this payment.</p>
+${table(rows)}
+<p style="margin-top:20px">${button(`${base}?do=approve`, `✓ I received it: add ${c.messages} messages`, "#2f7d4f")}${button(`${base}?do=reject`, "✗ Not received: reject", "#a33b2b")}</p>
+<p style="font-size:13px;color:#6b5d4f">Each button opens a page where you press once more to confirm. The links work once and expire in ${linkDays()} days.</p></div>`;
+  const text = `A learner says they paid for a role-play pack.\n\n${rows.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\nApprove: ${base}?do=approve\nReject: ${base}?do=reject\n`;
+  return { subject, html, text };
+}
+
 // p: { amount, currency, email, fromName, message, unlocked, accountEmail }
 export function kofiMail(p) {
   const rows = [["Amount", `${p.amount} ${p.currency}`], ["Ko-fi payer", `${p.fromName || ""} ${p.email ? `<${p.email}>` : ""}`.trim() || "(unknown)"],
@@ -69,11 +84,12 @@ const page = (title, body) => `<!doctype html><html lang="en"><head><meta charse
 td{padding:6px 10px 6px 0;vertical-align:top}td:first-child{color:#6b5d4f}button{font-size:17px;padding:12px 22px;border:0;border-radius:8px;color:#fff;cursor:pointer;margin:6px 8px 0 0}
 .ok{background:#2f7d4f}.no{background:#a33b2b}a{color:#7a4b1d}</style></head><body><main>${body}</main></body></html>`;
 
-export function confirmPage(c, action) {
-  const rows = [["Method", c.method], ["Amount", c.amount], ["HH- code", c.payCode], ["Sender name", c.senderName || "(not given)"],
+// opts.what: what approving does, e.g. "add 100 role-play messages for this learner" (default: open the app)
+export function confirmPage(c, action, opts = {}) {
+  const rows = [["Method", c.method], ["Amount", c.amount], ...(c.pack ? [["Pack", c.pack]] : []), ["HH- code", c.payCode], ["Sender name", c.senderName || "(not given)"],
     ["Account email", c.email], ["Sent at", when(c.createdAt)]];
   const btn = (a, label, cls) => `<form method="post" style="display:inline"><input type="hidden" name="do" value="${a}"><button class="${cls}" type="submit">${esc(label)}</button></form>`;
-  const ask = action === "reject" ? "Reject this payment? The learner sees a note to contact you." : action === "approve" ? "Approve this payment and open the app for this learner?" : "Did this payment arrive?";
+  const ask = action === "reject" ? "Reject this payment? The learner sees a note to contact you." : action === "approve" ? `Approve this payment and ${opts.what || "open the app for this learner"}?` : "Did this payment arrive?";
   return page("Confirm payment", `<h2>${esc(ask)}</h2><table>${rows.map(([k, v]) => `<tr><td>${esc(k)}</td><td><b>${esc(v)}</b></td></tr>`).join("")}</table>
 <p>${action !== "reject" ? btn("approve", "✓ Yes, I received it", "ok") : ""}${action !== "approve" ? btn("reject", "✗ Not received: reject", "no") : ""}</p>
 <p style="font-size:14px">${action === "approve" ? `<a href="?do=reject">I didn't receive it</a>` : action === "reject" ? `<a href="?do=approve">Actually, I did receive it</a>` : ""}</p>`);

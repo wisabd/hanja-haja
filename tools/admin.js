@@ -7,9 +7,14 @@
 //   npm run admin -- pending                         Toss/Raast transfers learners say they sent
 //   npm run admin -- approve someone@example.com     you found the transfer: open the app for them
 //   npm run admin -- reject  someone@example.com     no such transfer arrived
+//   npm run admin -- rp-pending                      role-play message packs learners say they paid for
+//   npm run admin -- rp-approve someone@example.com  payment found: add the pack's messages
+//   npm run admin -- rp-reject  someone@example.com  no such payment arrived
+//   npm run admin -- rp-credits someone@example.com 50   add (or with -50 remove) role-play messages by hand
 import crypto from "node:crypto";
 import { pool } from "../db/pool.js";
 import { hashPassword, decideTransfer } from "../server/auth.js";
+import { decidePurchase } from "../server/roleplay/billing.js";
 
 const [cmd, a, b] = process.argv.slice(2);
 const user = async (email) => {
@@ -42,6 +47,19 @@ try {
     const u = await user(a);
     const rowCount = await decideTransfer(u.id, cmd === "approve");
     console.log(cmd === "approve" ? `Opened the app for ${u.email}.` : rowCount ? `Rejected the transfer claim from ${u.email}. They see a note to contact you.` : `${u.email} has no pending transfer.`);
-  } else console.log("Commands: grant <email> | revoke <email> | password <email> | unmatched | link <transaction_id> <email> | pending | approve <email> | reject <email>");
+  } else if (cmd === "rp-pending") {
+    const { rows } = await pool.query(`SELECT u.email, u.pay_code, r.method, r.amount, r.messages, r.sender_name, r.created_at FROM roleplay_purchases r
+      JOIN users u ON u.id = r.user_id WHERE r.status = 'pending' ORDER BY r.created_at`);
+    if (!rows.length) console.log("No role-play payments waiting."); else console.table(rows);
+  } else if (cmd === "rp-approve" || cmd === "rp-reject") {
+    const u = await user(a);
+    const c = await decidePurchase(u.id, cmd === "rp-approve");
+    console.log(!c ? `${u.email} has no pending role-play payment.` : cmd === "rp-approve" ? `Added ${c.messages} role-play messages for ${u.email}.` : `Rejected the role-play payment from ${u.email}.`);
+  } else if (cmd === "rp-credits") {
+    const u = await user(a); const n = parseInt(b, 10);
+    if (!Number.isFinite(n)) throw new Error("Give a number of messages, e.g. rp-credits someone@example.com 50");
+    const { rows: [r] } = await pool.query("UPDATE users SET roleplay_credits = GREATEST(0, roleplay_credits + $1) WHERE id = $2 RETURNING roleplay_credits", [n, u.id]);
+    console.log(`${u.email} now has ${r.roleplay_credits} role-play messages.`);
+  } else console.log("Commands: grant <email> | revoke <email> | password <email> | unmatched | link <transaction_id> <email> | pending | approve <email> | reject <email> | rp-pending | rp-approve <email> | rp-reject <email> | rp-credits <email> <n>");
 } catch (e) { console.error(e.message); process.exitCode = 1; }
 finally { await pool.end(); }

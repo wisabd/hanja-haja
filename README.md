@@ -504,6 +504,35 @@ For much lower cost, set `ROLEPLAY_MODEL=claude-haiku-5-5` (about 20 times cheap
 
 **Try it without a key or credit:** run `node tools/mock-claude.js` in a second terminal and add `ANTHROPIC_BASE_URL=http://localhost:4010` and `ANTHROPIC_API_KEY=mock` to `.env`. The mock gives canned answers so you can click through the pages. Remove both lines to use the real API.
 
+### Premium role-play (pay as you use)
+
+Role-play is a **premium** feature. Every signed-in account gets **one free TOPIK II scenario**, "Opening a bank account 은행에서 통장 만들기" (`kiip-bank-account`), with **5 free messages** in total. The other scenarios, and more messages, need a **message pack: 100 messages for $3** (about 850 PKR / 4,000 KRW). The picker shows a Free / Premium chip on each scenario, how many free and paid messages are left, and a 🔒 Unlock button that opens the buy panel.
+
+**How a learner buys a pack:** in the buy panel they pick Ko-fi, Toss or Raast (only the methods you switched on in 9e show), pay the amount with their `HH-` code in the message / sender name, and press **I've sent it**. The app emails you (9f must be on: `RESEND_API_KEY` + `ADMIN_EMAIL`) with **Approve** / **Reject** buttons. Approve adds the messages at once. All pack payments, Ko-fi included, are approved by hand. Without email, use the admin commands:
+
+```
+npm run admin -- rp-pending               # pack claims waiting for you
+npm run admin -- rp-approve learner@example.com
+npm run admin -- rp-reject  learner@example.com
+npm run admin -- rp-credits learner@example.com 50    # add (or with -50 remove) messages by hand
+```
+
+A message is only charged when the reply arrives: if the Claude call fails, the message is given back. "Help me say it" counts as a message. Free messages are used first, only in the free scenario. The daily and monthly limits above still apply to paid messages.
+
+**Your own account uses everything for free.** Put your email in `FREE_EMAILS` (comma-separated for more than one). Those accounts skip the $1 payment, have every scenario and have no message limits. Sign-up does not verify email addresses, so **create your account with that email yourself first**, before you set it, so nobody else can register it.
+
+Settings in `.env` (Render: Environment):
+
+```
+FREE_EMAILS=you@example.com           # accounts that use everything for free
+ROLEPLAY_FREE_SCENARIO=kiip-bank-account
+ROLEPLAY_FREE_MESSAGES=5
+ROLEPLAY_PACK_MESSAGES=100
+ROLEPLAY_PACK_USD=3.00
+ROLEPLAY_PACK_KRW=4000
+ROLEPLAY_PACK_PKR=850
+```
+
 **Add or change a scenario:** edit `server/roleplay/scenarios.json` (copy an existing one; `speech_level` is `haeyo`, `haeyo_hon`, `hapsyo` or `banmal`; `agent.higher: true` when the character is above the learner) and restart. Keep the `id` of existing scenarios: learners' history points at it.
 
 ---
@@ -683,7 +712,7 @@ See `db/schema.sql` for every column.
 - **Progress:** `learners` (one per account, `user_id`), `grammar_learned`, `question_attempts`.
 - **Accounts:** `users` (email, scrypt password hash, `pay_code`, `paid_at`), `sessions` (hashed session tokens), `payments` (every Ko-fi payment the webhook reported, and which account it unlocked), `transfer_claims` (Toss and Raast transfers learners reported, whether you approved them, and the hashed secret of the email's Approve / Reject link).
 - **Explanations:** `explanations` (one saved AI explanation per question + wrong option, with the grammar and words it was given).
-- **Role-play:** `roleplay_sessions` (each conversation: scenario, learner level, messages with their notes, wrap-up, tokens used), `roleplay_turns` (every learner message with its Culture & Nuance Note and issue types: used for the daily limit and recurring slips), `saved_words` (the My words deck).
+- **Role-play:** `roleplay_sessions` (each conversation: scenario, learner level, messages with their notes, wrap-up, tokens used), `roleplay_turns` (every learner message with its Culture & Nuance Note and issue types: used for the daily limit and recurring slips), `saved_words` (the My words deck), `users.roleplay_credits` (paid messages left), `roleplay_turns.paid_with` (`free`, `credit` or `owner`), `roleplay_purchases` (message packs learners reported, your decision, and the hashed secret of the email's link).
 
 Each account has one learner row, and its progress is saved in Postgres. Pages also keep a local copy, so they still work if the server is down. Progress a browser made before its owner signed up is moved into the new account.
 
@@ -723,7 +752,7 @@ GET  /api/health                            { ok: true } when the database is re
 POST /api/explain                           { questionId: "96R3", chosen: 2 } → { explanation, grammar, words, cached }
                                             503 { error: "not_configured" } when no Anthropic key is set
 
-GET  /api/roleplay/scenarios               scenarios + this account's history, messages left, recurring slips
+GET  /api/roleplay/scenarios               scenarios (each with free: true|false) + history, messages left, recurring slips, plan
 POST /api/roleplay/sessions                 { scenarioId, level: 2|3|4 } → new conversation (opening line, no AI call)
 GET  /api/roleplay/sessions                 this account's last 30 conversations
 GET  /api/roleplay/sessions/:id             one conversation
@@ -731,6 +760,10 @@ POST /api/roleplay/sessions/:id/turn        { text } → { learner: {text, note,
 POST /api/roleplay/sessions/:id/hint        { wish } → { korean, english, tip }
 POST /api/roleplay/sessions/:id/finish      → wrap-up in session.summary (a chat with no messages is deleted)
                                             429 { error: "limit" } past the daily/monthly limit; 503 not_configured without a key
+                                            402 { error: "premium_required", plan } for a premium scenario or when free/paid messages run out
+POST /api/roleplay/purchase                 { method: "kofi"|"toss"|"raast", senderName? } "I've sent it" for a message pack; emails the owner
+GET  /admin/roleplay/:token?do=approve|reject   confirm page from the owner's pack email (changes nothing)
+POST /admin/roleplay/:token                 form field do=approve|reject: adds the pack's messages on approve; link works once
 GET  /api/my-words                          saved words; POST { keys: [...], source? } adds; DELETE /api/my-words/:key removes
 
 GET  /api/learners/:id/progress             → { grammar: {"I|이/가": 1}, practice: {"35R5": {...}} }
