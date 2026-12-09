@@ -47,8 +47,12 @@ services:
         sync: false
       - key: ADMIN_TIMEZONE
         value: Asia/Karachi
-      - key: ANTHROPIC_API_KEY     # optional, turns on "Explain my mistake"
+      - key: ANTHROPIC_API_KEY     # optional, turns on "Explain my mistake" and Role-play (needs Console credit)
         sync: false
+      - key: ROLEPLAY_DAILY_TURNS  # role-play messages per account per 24 hours
+        value: "40"
+      - key: ROLEPLAY_MONTHLY_TURNS
+        value: "400"
       - key: UMAMI_WEBSITE_ID      # optional visitor analytics
         sync: false
       - key: UMAMI_SCRIPT_URL

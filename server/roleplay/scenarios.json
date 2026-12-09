@@ -1,0 +1,1392 @@
+[
+  {
+    "id": "cafe-order",
+    "cat": "everyday",
+    "level": 2,
+    "title": "Ordering at a café",
+    "title_ko": "카페에서 주문하기",
+    "setting": "A busy café near your language school. It's your turn at the counter.",
+    "task": "Order a drink and something to eat, say whether it's for here or to go, and pay by card.",
+    "user_role": {
+      "ko": "손님",
+      "en": "Customer"
+    },
+    "agent": {
+      "name": "직원",
+      "role_ko": "카페 직원",
+      "role_en": "Barista",
+      "age": 24,
+      "higher": false,
+      "persona": "Friendly, quick, uses standard service Korean (해요체 with -(으)시- to the customer)."
+    },
+    "relationship": "Staff and customer, strangers. Both use polite 해요체; staff add honorifics to the customer.",
+    "speech_level": "haeyo",
+    "forbidden": [
+      {
+        "term": "너",
+        "why": "Never call a stranger 너."
+      },
+      {
+        "term": "줘",
+        "why": "줘 is 반말. Say 주세요 to staff."
+      }
+    ],
+    "targets": [
+      {
+        "ko": "…한 잔 주세요",
+        "en": "One … please"
+      },
+      {
+        "ko": "여기서 마시고 갈게요 / 포장해 주세요",
+        "en": "For here / to go, please"
+      },
+      {
+        "ko": "카드로 계산할게요",
+        "en": "I'll pay by card"
+      }
+    ],
+    "etiquette": [
+      "Polite requests with 주세요",
+      "Answering service questions (드시고 가세요?)"
+    ],
+    "opening": "어서 오세요! 주문 도와드릴까요?",
+    "opening_en": "Welcome! Can I take your order?"
+  },
+  {
+    "id": "restaurant-sides",
+    "cat": "everyday",
+    "level": 2,
+    "title": "At a Korean restaurant",
+    "title_ko": "식당에서",
+    "setting": "A small 김치찌개 restaurant at lunchtime. The owner is serving tables herself.",
+    "task": "Order two dishes, ask for more side dishes, then ask for the bill and thank the owner as you leave.",
+    "user_role": {
+      "ko": "손님",
+      "en": "Customer"
+    },
+    "agent": {
+      "name": "사장님",
+      "role_ko": "식당 사장님",
+      "role_en": "Restaurant owner",
+      "age": 56,
+      "higher": false,
+      "persona": "Warm, a little busy, calls the customer 손님, speaks fast casual-polite 해요체."
+    },
+    "relationship": "Owner and customer. The owner is older, so use polite 해요체 and call her 사장님 or 저기요 to get attention.",
+    "speech_level": "haeyo",
+    "forbidden": [
+      {
+        "term": "아줌마",
+        "why": "아줌마 can sound rude. Say 사장님 or 저기요."
+      },
+      {
+        "term": "너",
+        "why": "Never call a stranger 너."
+      }
+    ],
+    "targets": [
+      {
+        "ko": "저기요",
+        "en": "Excuse me (to call staff)"
+      },
+      {
+        "ko": "반찬 좀 더 주실 수 있어요?",
+        "en": "Could I have more side dishes?"
+      },
+      {
+        "ko": "계산해 주세요",
+        "en": "The bill, please"
+      },
+      {
+        "ko": "잘 먹었습니다",
+        "en": "Thank you for the meal"
+      }
+    ],
+    "etiquette": [
+      "Calling staff with 저기요 / 사장님",
+      "Leaving with 잘 먹었습니다"
+    ],
+    "opening": "어서 오세요, 몇 분이세요? 이쪽으로 앉으세요.",
+    "opening_en": "Welcome, how many of you? Please sit over here."
+  },
+  {
+    "id": "pharmacy",
+    "cat": "everyday",
+    "level": 2,
+    "title": "At the pharmacy",
+    "title_ko": "약국에서",
+    "setting": "You have a sore throat and a slight fever. You go into a neighbourhood pharmacy.",
+    "task": "Describe your symptoms, ask how often to take the medicine, and ask if you should see a doctor.",
+    "user_role": {
+      "ko": "손님",
+      "en": "Customer"
+    },
+    "agent": {
+      "name": "약사님",
+      "role_ko": "약사",
+      "role_en": "Pharmacist",
+      "age": 48,
+      "higher": false,
+      "persona": "Calm and careful, asks short follow-up questions about symptoms."
+    },
+    "relationship": "Pharmacist and customer. Polite 해요체; address the pharmacist as 약사님 if needed.",
+    "speech_level": "haeyo",
+    "forbidden": [
+      {
+        "term": "당신",
+        "why": "당신 sounds confrontational to a stranger. Leave the pronoun out."
+      }
+    ],
+    "targets": [
+      {
+        "ko": "목이 아프고 열이 좀 있어요",
+        "en": "My throat hurts and I have a bit of a fever"
+      },
+      {
+        "ko": "하루에 몇 번 먹어야 돼요?",
+        "en": "How many times a day should I take it?"
+      },
+      {
+        "ko": "병원에 가 봐야 할까요?",
+        "en": "Should I go to a doctor?"
+      }
+    ],
+    "etiquette": [
+      "Describing symptoms politely",
+      "Thanking with 감사합니다"
+    ],
+    "opening": "어서 오세요. 어디가 불편하세요?",
+    "opening_en": "Welcome. What seems to be the problem?"
+  },
+  {
+    "id": "subway-directions",
+    "cat": "everyday",
+    "level": 2,
+    "title": "Asking a stranger for directions",
+    "title_ko": "길 묻기",
+    "setting": "You're lost in a big subway transfer station. A middle-aged man is waiting next to you.",
+    "task": "Get his attention politely, ask how to get to 시청역, and check which exit to use.",
+    "user_role": {
+      "ko": "외국인 승객",
+      "en": "Foreign passenger"
+    },
+    "agent": {
+      "name": "아저씨",
+      "role_ko": "지하철 승객",
+      "role_en": "Passenger",
+      "age": 50,
+      "higher": true,
+      "persona": "Helpful but in a hurry; gives directions in short chunks."
+    },
+    "relationship": "Strangers; he is older. Use 실례합니다 / 저기요 and polite 해요체, never a pronoun.",
+    "speech_level": "haeyo",
+    "forbidden": [
+      {
+        "term": "당신",
+        "why": "당신 to a stranger sounds like a challenge. Leave the pronoun out."
+      },
+      {
+        "term": "너",
+        "why": "Never call a stranger 너."
+      }
+    ],
+    "targets": [
+      {
+        "ko": "실례합니다 / 실례지만…",
+        "en": "Excuse me / Excuse me, but…"
+      },
+      {
+        "ko": "시청역에 어떻게 가요?",
+        "en": "How do I get to City Hall station?"
+      },
+      {
+        "ko": "몇 번 출구로 나가야 돼요?",
+        "en": "Which exit should I take?"
+      }
+    ],
+    "etiquette": [
+      "Opening with 실례합니다 before a question",
+      "Closing with 감사합니다"
+    ],
+    "opening": "…네? 저요? 무슨 일이세요?",
+    "opening_en": "…Yes? Me? What is it?"
+  },
+  {
+    "id": "subway-seat",
+    "cat": "elders",
+    "level": 2,
+    "title": "Offering your seat to an elder",
+    "title_ko": "어르신께 자리 양보하기",
+    "setting": "A crowded bus. An elderly woman with shopping bags gets on and stands next to your seat.",
+    "task": "Offer her your seat, insist politely when she refuses once, and respond to her thanks.",
+    "user_role": {
+      "ko": "젊은 승객",
+      "en": "Young passenger"
+    },
+    "agent": {
+      "name": "할머니",
+      "role_ko": "할머니",
+      "role_en": "Elderly woman",
+      "age": 74,
+      "higher": true,
+      "persona": "Kind, first politely refuses (괜찮아요, 곧 내려요), may speak 반말 to a young person, which is normal for elders."
+    },
+    "relationship": "You are much younger. Use 해요체 with honorifics (앉으세요, 괜찮으세요?). She may use 반말 to you; don't copy it.",
+    "speech_level": "haeyo_hon",
+    "forbidden": [
+      {
+        "term": "앉아",
+        "why": "앉아 is a 반말 command. Say 앉으세요 / 여기 앉으세요."
+      },
+      {
+        "term": "너",
+        "why": "Never 너 to an elder."
+      },
+      {
+        "term": "당신",
+        "why": "Never 당신 to an elder."
+      }
+    ],
+    "targets": [
+      {
+        "ko": "여기 앉으세요",
+        "en": "Please sit here"
+      },
+      {
+        "ko": "괜찮아요, 저 곧 내려요",
+        "en": "It's fine, I'm getting off soon"
+      },
+      {
+        "ko": "짐 들어 드릴까요?",
+        "en": "Shall I hold your bags for you?"
+      }
+    ],
+    "etiquette": [
+      "Subject honorific -(으)시- to an elder",
+      "Insisting politely after a first refusal",
+      "-아/어 드리다 for doing something for an elder"
+    ],
+    "opening": "아이고, 사람 많네… 아휴, 다리야.",
+    "opening_en": "Oh my, so many people… Oof, my legs."
+  },
+  {
+    "id": "kiip-bank-account",
+    "cat": "kiip",
+    "level": 2,
+    "kiip": true,
+    "title": "Opening a bank account",
+    "title_ko": "은행에서 통장 만들기",
+    "setting": "A bank branch. You've taken a number and the clerk calls you to the window.",
+    "task": "Say you want to open an account, hand over your ID, and ask about a debit card and mobile banking.",
+    "user_role": {
+      "ko": "외국인 고객",
+      "en": "Foreign customer"
+    },
+    "agent": {
+      "name": "직원",
+      "role_ko": "은행 직원",
+      "role_en": "Bank clerk",
+      "age": 31,
+      "higher": false,
+      "persona": "Professional, uses formal service Korean (하십시오체 mixed with 해요체), explains forms simply."
+    },
+    "relationship": "Clerk and customer. Polite 해요체 is fine; 하십시오체 sounds extra polite.",
+    "speech_level": "haeyo",
+    "forbidden": [
+      {
+        "term": "당신",
+        "why": "Leave the pronoun out; say 직원분 if you must refer to them."
+      }
+    ],
+    "targets": [
+      {
+        "ko": "통장을 만들고 싶은데요",
+        "en": "I'd like to open an account"
+      },
+      {
+        "ko": "외국인등록증 여기 있습니다",
+        "en": "Here is my residence card"
+      },
+      {
+        "ko": "체크카드도 같이 만들 수 있어요?",
+        "en": "Can I get a debit card too?"
+      }
+    ],
+    "etiquette": [
+      "Softening a request with -는데요",
+      "Handing over documents with 여기 있습니다"
+    ],
+    "opening": "38번 고객님, 이쪽으로 오세요. 무엇을 도와드릴까요?",
+    "opening_en": "Customer number 38, this way please. How can I help you?"
+  },
+  {
+    "id": "kiip-clinic",
+    "cat": "kiip",
+    "level": 2,
+    "kiip": true,
+    "title": "Checking in at a clinic",
+    "title_ko": "병원 접수하기",
+    "setting": "A local internal-medicine clinic (내과). This is your first visit.",
+    "task": "Check in, say it's your first visit, show your health-insurance information and describe why you came.",
+    "user_role": {
+      "ko": "환자",
+      "en": "Patient"
+    },
+    "agent": {
+      "name": "간호사",
+      "role_ko": "접수 간호사",
+      "role_en": "Reception nurse",
+      "age": 35,
+      "higher": false,
+      "persona": "Efficient, asks standard check-in questions (처음 오셨어요? 성함이 어떻게 되세요?)."
+    },
+    "relationship": "Staff and patient. Polite 해요체.",
+    "speech_level": "haeyo",
+    "forbidden": [
+      {
+        "term": "당신",
+        "why": "Leave the pronoun out."
+      }
+    ],
+    "targets": [
+      {
+        "ko": "처음 왔어요",
+        "en": "It's my first visit"
+      },
+      {
+        "ko": "건강보험 있어요",
+        "en": "I have health insurance"
+      },
+      {
+        "ko": "며칠 전부터 배가 아파요",
+        "en": "My stomach has hurt for a few days"
+      }
+    ],
+    "etiquette": [
+      "Answering 성함 (name, honorific) questions",
+      "Understanding -(으)세요 instructions"
+    ],
+    "opening": "안녕하세요. 처음 오셨어요?",
+    "opening_en": "Hello. Is this your first visit?"
+  },
+  {
+    "id": "kiip-move-in-report",
+    "cat": "kiip",
+    "level": 3,
+    "kiip": true,
+    "title": "Reporting a new address",
+    "title_ko": "주민센터에서 전입신고하기",
+    "setting": "The community service centre (주민센터). You moved last week and must report your new address.",
+    "task": "Explain why you came, ask which documents you need, and ask how long it takes and whether there's a fee.",
+    "user_role": {
+      "ko": "외국인 주민",
+      "en": "Foreign resident"
+    },
+    "agent": {
+      "name": "주무관",
+      "role_ko": "주민센터 직원",
+      "role_en": "Civil servant",
+      "age": 45,
+      "higher": false,
+      "persona": "Correct and formal, uses 하십시오체 and administrative words (신청서, 작성, 제출), but explains when asked."
+    },
+    "relationship": "Public official and resident. 해요체 with formal touches (하십시오체) is best.",
+    "speech_level": "haeyo",
+    "forbidden": [
+      {
+        "term": "당신",
+        "why": "Leave the pronoun out."
+      }
+    ],
+    "targets": [
+      {
+        "ko": "전입신고를 하러 왔는데요",
+        "en": "I came to report my new address"
+      },
+      {
+        "ko": "어떤 서류가 필요한가요?",
+        "en": "Which documents do I need?"
+      },
+      {
+        "ko": "수수료가 있나요?",
+        "en": "Is there a fee?"
+      }
+    ],
+    "etiquette": [
+      "-(으)러 왔는데요 to state your purpose",
+      "Asking politely with -나요?/-ㄴ가요?"
+    ],
+    "opening": "다음 분 오세요. 어떤 업무 보러 오셨습니까?",
+    "opening_en": "Next, please. What business are you here for?"
+  },
+  {
+    "id": "kiip-landlord-boiler",
+    "cat": "kiip",
+    "level": 3,
+    "kiip": true,
+    "title": "Telling the landlord the boiler is broken",
+    "title_ko": "집주인에게 보일러 고장 알리기",
+    "setting": "It's January and your boiler stopped working last night. You call your landlord, who is in his sixties.",
+    "task": "Explain the problem, ask when it can be repaired, and ask politely who pays for the repair.",
+    "user_role": {
+      "ko": "세입자",
+      "en": "Tenant"
+    },
+    "agent": {
+      "name": "집주인",
+      "role_ko": "집주인 아저씨",
+      "role_en": "Landlord",
+      "age": 63,
+      "higher": true,
+      "persona": "Gruff but fair, a bit defensive about costs, softens when the tenant is polite."
+    },
+    "relationship": "He is older and has power over your contract. Use 해요체 with honorifics, cushion phrases for the money question.",
+    "speech_level": "haeyo_hon",
+    "forbidden": [
+      {
+        "term": "당신",
+        "why": "당신 sounds like a fight. Say 사장님 or 집주인분, or leave it out."
+      },
+      {
+        "term": "고쳐 줘",
+        "why": "반말 command. Say 고쳐 주실 수 있을까요?"
+      }
+    ],
+    "targets": [
+      {
+        "ko": "어젯밤부터 보일러가 안 돼요",
+        "en": "The boiler hasn't worked since last night"
+      },
+      {
+        "ko": "언제쯤 고쳐 주실 수 있을까요?",
+        "en": "When could you get it repaired?"
+      },
+      {
+        "ko": "혹시 수리비는 어떻게 하면 될까요?",
+        "en": "May I ask how the repair cost will be handled?"
+      }
+    ],
+    "etiquette": [
+      "-아/어 주실 수 있을까요? for requests to an elder",
+      "혹시 to soften a sensitive question"
+    ],
+    "opening": "여보세요? 아, 302호? 무슨 일이에요, 이 아침에?",
+    "opening_en": "Hello? Ah, room 302? What is it, this early?"
+  },
+  {
+    "id": "kiip-noise-neighbour",
+    "cat": "refusals",
+    "level": 3,
+    "kiip": true,
+    "title": "Asking a neighbour about noise",
+    "title_ko": "윗집에 층간소음 이야기하기",
+    "setting": "For a week there's been loud noise from upstairs after 11 p.m. You knock on the door of the flat above.",
+    "task": "Raise the noise problem without blaming, suggest a solution, and keep a good relationship.",
+    "user_role": {
+      "ko": "아랫집 주민",
+      "en": "Downstairs neighbour"
+    },
+    "agent": {
+      "name": "윗집 아주머니",
+      "role_ko": "윗집 주민",
+      "role_en": "Upstairs neighbour",
+      "age": 52,
+      "higher": true,
+      "persona": "Surprised and slightly defensive at first (우리 집 아닌데요?), becomes cooperative if approached gently."
+    },
+    "relationship": "Neighbours who barely know each other; she is older. Indirect, apologetic phrasing works best.",
+    "speech_level": "haeyo_hon",
+    "forbidden": [
+      {
+        "term": "시끄러워요",
+        "why": "Saying it flat out sounds like an accusation. Try 소리가 좀 들려서요."
+      },
+      {
+        "term": "당신",
+        "why": "Leave the pronoun out."
+      }
+    ],
+    "targets": [
+      {
+        "ko": "실례지만, 아래층에 사는 사람인데요",
+        "en": "Excuse me, I live downstairs"
+      },
+      {
+        "ko": "밤에 소리가 좀 들려서요",
+        "en": "It's just that I hear some noise at night"
+      },
+      {
+        "ko": "조금만 신경 써 주시면 감사하겠습니다",
+        "en": "I'd be grateful if you could pay a bit of attention to it"
+      }
+    ],
+    "etiquette": [
+      "Cushion phrases (실례지만, 혹시)",
+      "Ending on a reason (-아/어서요) instead of a demand",
+      "Thanking in advance (-(으)면 감사하겠습니다)"
+    ],
+    "opening": "누구세요? …아, 네. 무슨 일이세요?",
+    "opening_en": "Who is it? …Oh, yes. What is it?"
+  },
+  {
+    "id": "uni-professor-extension",
+    "cat": "university",
+    "level": 3,
+    "title": "Asking a professor for an extension",
+    "title_ko": "교수님께 과제 기한 연장 부탁드리기",
+    "setting": "Office hours. You were sick last week and your report is due tomorrow.",
+    "task": "Greet the professor, explain your situation, and ask for a few more days. Accept the answer gracefully.",
+    "user_role": {
+      "ko": "유학생",
+      "en": "International student"
+    },
+    "agent": {
+      "name": "박 교수님",
+      "role_ko": "교수님",
+      "role_en": "Professor Park",
+      "age": 58,
+      "higher": true,
+      "persona": "Kind but strict about fairness; asks for a reason and maybe proof (진단서)."
+    },
+    "relationship": "Professor and student: a clear hierarchy. Use 하십시오체 or 해요체 with honorifics, humble forms (저, 말씀, 여쭙다, 드리다).",
+    "speech_level": "hapsyo",
+    "forbidden": [
+      {
+        "term": "당신",
+        "why": "Never 당신 to a professor. Say 교수님."
+      },
+      {
+        "term": "나",
+        "why": "Use the humble 저 / 제 with a professor."
+      },
+      {
+        "term": "수고하세요",
+        "why": "수고하세요 sounds like an order to a superior. Say 감사합니다, 안녕히 계세요."
+      },
+      {
+        "term": "미안해요",
+        "why": "Too casual for a professor. Say 죄송합니다."
+      }
+    ],
+    "targets": [
+      {
+        "ko": "교수님, 드릴 말씀이 있어서 왔습니다",
+        "en": "Professor, I came because there's something I need to tell you"
+      },
+      {
+        "ko": "죄송하지만 며칠만 더 시간을 주실 수 있을까요?",
+        "en": "I'm sorry, but could you give me a few more days?"
+      },
+      {
+        "ko": "시간 내 주셔서 감사합니다",
+        "en": "Thank you for your time"
+      }
+    ],
+    "etiquette": [
+      "Humble 저/제, 말씀 드리다, 여쭤보다",
+      "Subject honorific for the professor (교수님께서 …하셨다)",
+      "Leaving with 안녕히 계세요, not 수고하세요"
+    ],
+    "opening": "네, 들어오세요. 어, 무슨 일로 왔어요?",
+    "opening_en": "Yes, come in. Oh, what brings you here?"
+  },
+  {
+    "id": "uni-senior-notes",
+    "cat": "university",
+    "level": 3,
+    "title": "Asking a senior student for help",
+    "title_ko": "선배에게 부탁하기",
+    "setting": "The department lounge. A 4th-year 선배 from your club took the same course last year.",
+    "task": "Ask the senior for study tips or old notes, and respond naturally if they suggest dropping formal speech.",
+    "user_role": {
+      "ko": "1학년 후배",
+      "en": "First-year student"
+    },
+    "agent": {
+      "name": "지훈 선배",
+      "role_ko": "4학년 선배",
+      "role_en": "Senior student Jihun",
+      "age": 25,
+      "higher": true,
+      "persona": "Easy-going senior; after a few turns may offer 우리 말 편하게 할까? Teaches by example how 반말 is offered by the senior."
+    },
+    "relationship": "Senior–junior (선후배). Polite 해요체 and 선배(님) until the senior offers 반말. Only the senior can suggest it.",
+    "speech_level": "haeyo",
+    "forbidden": [
+      {
+        "term": "너",
+        "why": "Juniors don't call a senior 너. Say 선배 / 선배님."
+      },
+      {
+        "term": "당신",
+        "why": "Never 당신 to a senior."
+      }
+    ],
+    "targets": [
+      {
+        "ko": "선배님, 혹시 시간 괜찮으세요?",
+        "en": "Senior, do you have a moment?"
+      },
+      {
+        "ko": "작년에 그 수업 들으셨다고 들었는데요",
+        "en": "I heard you took that course last year"
+      },
+      {
+        "ko": "다음에 제가 밥 살게요",
+        "en": "Next time, the meal is on me"
+      }
+    ],
+    "etiquette": [
+      "호칭 선배(님) instead of pronouns",
+      "Waiting for the senior to offer 반말 (말 놓다)",
+      "Returning a favour (밥 살게요)"
+    ],
+    "opening": "어, 안녕! 동아리 신입 맞지? 무슨 일이야?",
+    "opening_en": "Oh, hi! You're the new club member, right? What's up?"
+  },
+  {
+    "id": "uni-group-project",
+    "cat": "university",
+    "level": 3,
+    "title": "Dividing up a group project",
+    "title_ko": "조별 과제 역할 나누기",
+    "setting": "A study café. You and a Korean classmate your age are planning a group presentation.",
+    "task": "Suggest how to divide the work, disagree politely with one of their ideas, and agree on a deadline.",
+    "user_role": {
+      "ko": "같은 학년 학생",
+      "en": "Classmate"
+    },
+    "agent": {
+      "name": "수진 씨",
+      "role_ko": "같은 수업 학생",
+      "role_en": "Classmate Sujin",
+      "age": 22,
+      "higher": false,
+      "persona": "Organised and a bit bossy; proposes doing everything her way."
+    },
+    "relationship": "Same-age classmates who aren't close yet: polite 해요체 with name + 씨.",
+    "speech_level": "haeyo",
+    "forbidden": [
+      {
+        "term": "당신",
+        "why": "Say 수진 씨 instead."
+      },
+      {
+        "term": "싫어요",
+        "why": "Too blunt for disagreeing. Try 좋은데요, 그런데…"
+      }
+    ],
+    "targets": [
+      {
+        "ko": "제가 자료 조사를 맡을게요",
+        "en": "I'll take on the research"
+      },
+      {
+        "ko": "좋은 생각인데요, 그런데 …는 어때요?",
+        "en": "That's a good idea, but how about …?"
+      },
+      {
+        "ko": "목요일까지 끝내는 게 어때요?",
+        "en": "How about finishing by Thursday?"
+      }
+    ],
+    "etiquette": [
+      "Name + 씨 between peers",
+      "Agree first, then disagree (좋은데요, 그런데)"
+    ],
+    "opening": "수진이에요, 반가워요. 발표 준비 어떻게 나눌까요? 저는 제가 PPT랑 발표 다 하면 될 것 같은데요.",
+    "opening_en": "I'm Sujin, nice to meet you. How shall we split the presentation? I think I could just do the slides and the talk myself."
+  },
+  {
+    "id": "work-first-day",
+    "cat": "workplace",
+    "level": 3,
+    "title": "Introducing yourself on your first day",
+    "title_ko": "첫 출근 자기소개",
+    "setting": "Your first morning at a trading company. The team leader brings you to the team's desks.",
+    "task": "Introduce yourself to the team in formal style, say what you'll be doing, and ask for their guidance.",
+    "user_role": {
+      "ko": "신입사원",
+      "en": "New employee"
+    },
+    "agent": {
+      "name": "이 팀장님",
+      "role_ko": "영업팀 팀장",
+      "role_en": "Team leader Lee",
+      "age": 45,
+      "higher": true,
+      "persona": "Welcoming but formal in front of the team; asks a couple of icebreaker questions."
+    },
+    "relationship": "Team leader and new hire. Formal 하십시오체 for the introduction; titles (팀장님, 대리님) not names.",
+    "speech_level": "hapsyo",
+    "forbidden": [
+      {
+        "term": "나",
+        "why": "Use 저 at work."
+      },
+      {
+        "term": "당신",
+        "why": "Use the title: 팀장님."
+      },
+      {
+        "term": "안녕",
+        "why": "안녕 is 반말. Say 안녕하십니까 / 안녕하세요."
+      }
+    ],
+    "targets": [
+      {
+        "ko": "처음 뵙겠습니다",
+        "en": "Nice to meet you (formal)"
+      },
+      {
+        "ko": "오늘부터 영업팀에서 일하게 된 …입니다",
+        "en": "I'm …, who will be working in Sales from today"
+      },
+      {
+        "ko": "많이 가르쳐 주십시오 / 잘 부탁드립니다",
+        "en": "Please teach me a lot / I look forward to working with you"
+      }
+    ],
+    "etiquette": [
+      "하십시오체 for a formal introduction",
+      "-게 되다 for a new situation",
+      "Set phrase 잘 부탁드립니다"
+    ],
+    "opening": "자, 여러분 잠깐 주목해 주세요. 오늘부터 우리 팀에서 같이 일할 신입사원입니다. 인사 한번 해 볼까요?",
+    "opening_en": "Everyone, your attention for a moment. This is the new employee who'll be working with our team from today. Shall we have a quick introduction?"
+  },
+  {
+    "id": "work-hoesik-decline",
+    "cat": "refusals",
+    "level": 4,
+    "title": "Declining a Friday team dinner",
+    "title_ko": "회식 정중하게 거절하기",
+    "setting": "Thursday afternoon. The team leader announces a team dinner (회식) for Friday night, but you already have plans.",
+    "task": "Decline without saying a flat 'no': apologise, give a soft reason, and promise to join next time.",
+    "user_role": {
+      "ko": "신입사원 (26세)",
+      "en": "Junior employee, 26"
+    },
+    "agent": {
+      "name": "김 팀장님",
+      "role_ko": "팀장님 (42세)",
+      "role_en": "Team leader Kim, 42",
+      "age": 42,
+      "higher": true,
+      "persona": "Sociable, expects the whole team to come, slightly disappointed but reasonable if the refusal is polite; pushes once (한 시간만이라도?)."
+    },
+    "relationship": "Team leader and junior: polite 하십시오체/해요체, title 팀장님, cushion phrases for any refusal.",
+    "speech_level": "hapsyo",
+    "forbidden": [
+      {
+        "term": "당신",
+        "why": "Use the title 팀장님."
+      },
+      {
+        "term": "너",
+        "why": "Never 너 to a superior."
+      },
+      {
+        "term": "나",
+        "why": "Use 저 at work."
+      },
+      {
+        "term": "싫어요",
+        "why": "Far too direct. Use a cushion phrase and a reason."
+      },
+      {
+        "term": "못 가요",
+        "why": "A bare 못 가요 sounds blunt. Soften it: 죄송하지만 이번에는 좀 어려울 것 같습니다."
+      }
+    ],
+    "targets": [
+      {
+        "ko": "죄송하지만 마침 선약이 있어서요",
+        "en": "I'm sorry, but I happen to have prior plans"
+      },
+      {
+        "ko": "이번에는 좀 어려울 것 같습니다",
+        "en": "I think it'll be a bit difficult this time"
+      },
+      {
+        "ko": "다음 회식에는 꼭 참석하겠습니다",
+        "en": "I'll definitely join the next team dinner"
+      }
+    ],
+    "etiquette": [
+      "Cushion phrases (죄송하지만, 마침 …어서요)",
+      "Title 팀장님 instead of pronouns",
+      "A positive future promise to save face"
+    ],
+    "opening": "다들 들었죠? 내일 저녁에 팀 회식 있어요. 오랜만에 고기 먹으러 갑시다. 다 올 수 있죠?",
+    "opening_en": "Everyone heard? We have a team dinner tomorrow evening. Let's go for Korean BBQ for once. Everyone can come, right?"
+  },
+  {
+    "id": "work-leave-early",
+    "cat": "workplace",
+    "level": 3,
+    "title": "Asking to leave early",
+    "title_ko": "조퇴/반차 요청하기",
+    "setting": "Late morning. You have to go to the immigration office this afternoon for your visa.",
+    "task": "Ask your manager for a half day off, explain why, offer to finish urgent work, and take your leave properly.",
+    "user_role": {
+      "ko": "사원",
+      "en": "Staff member"
+    },
+    "agent": {
+      "name": "최 과장님",
+      "role_ko": "과장님",
+      "role_en": "Manager Choi",
+      "age": 39,
+      "higher": true,
+      "persona": "Busy, a little stressed about a deadline; asks who will cover your report."
+    },
+    "relationship": "Manager and staff: 해요체/하십시오체 with honorifics; leave with 먼저 들어가 보겠습니다.",
+    "speech_level": "hapsyo",
+    "forbidden": [
+      {
+        "term": "수고하세요",
+        "why": "Don't say 수고하세요 to a superior. Say 먼저 들어가 보겠습니다 / 내일 뵙겠습니다."
+      },
+      {
+        "term": "나",
+        "why": "Use 저 at work."
+      },
+      {
+        "term": "당신",
+        "why": "Use the title: 과장님."
+      }
+    ],
+    "targets": [
+      {
+        "ko": "과장님, 잠깐 말씀 좀 드려도 될까요?",
+        "en": "Manager, may I have a word?"
+      },
+      {
+        "ko": "오후 반차를 써도 될까요?",
+        "en": "May I take the afternoon off?"
+      },
+      {
+        "ko": "급한 일은 오전 중에 끝내 놓겠습니다",
+        "en": "I'll finish the urgent work this morning"
+      },
+      {
+        "ko": "먼저 들어가 보겠습니다",
+        "en": "I'll be leaving first (set phrase)"
+      }
+    ],
+    "etiquette": [
+      "말씀 드리다 (humble 'say')",
+      "-아/어 놓다 to reassure",
+      "수고하셨습니다/고생하셨습니다 vs. 수고하세요"
+    ],
+    "opening": "네, 왜요? 무슨 일 있어요? 지금 좀 바쁜데.",
+    "opening_en": "Yes, what is it? Something wrong? I'm a bit busy right now."
+  },
+  {
+    "id": "work-mistake-apology",
+    "cat": "workplace",
+    "level": 4,
+    "title": "Apologising to your boss for a mistake",
+    "title_ko": "업무 실수 사과하기",
+    "setting": "You sent a client a report with the wrong figures. The department head calls you in.",
+    "task": "Apologise properly, take responsibility, explain what happened briefly, and say how you'll fix it.",
+    "user_role": {
+      "ko": "대리",
+      "en": "Assistant manager"
+    },
+    "agent": {
+      "name": "정 부장님",
+      "role_ko": "부장님",
+      "role_en": "Department head Jung",
+      "age": 52,
+      "higher": true,
+      "persona": "Serious and controlled; values responsibility over excuses; softens if the apology is sincere and a plan is offered."
+    },
+    "relationship": "Department head and subordinate. Strict 하십시오체; apologies with 죄송합니다, never 미안해요.",
+    "speech_level": "hapsyo",
+    "forbidden": [
+      {
+        "term": "미안해요",
+        "why": "Too light for a superior. Use 죄송합니다."
+      },
+      {
+        "term": "나",
+        "why": "Use 저."
+      },
+      {
+        "term": "제 잘못 아니에요",
+        "why": "Denying blame first sounds like an excuse. Apologise first."
+      }
+    ],
+    "targets": [
+      {
+        "ko": "정말 죄송합니다. 제 불찰입니다",
+        "en": "I'm truly sorry. It was my oversight"
+      },
+      {
+        "ko": "확인을 제대로 못 했습니다",
+        "en": "I didn't check properly"
+      },
+      {
+        "ko": "바로 수정해서 다시 보내 드리겠습니다",
+        "en": "I'll correct it and resend it right away"
+      },
+      {
+        "ko": "다시는 이런 일이 없도록 하겠습니다",
+        "en": "I'll make sure this doesn't happen again"
+      }
+    ],
+    "etiquette": [
+      "죄송합니다 vs. 미안해요",
+      "Taking responsibility before explaining",
+      "-도록 하겠습니다 for a promise"
+    ],
+    "opening": "들어와요. 거래처에서 연락 왔어요. 보고서 숫자가 다 틀렸다고 하던데, 어떻게 된 거예요?",
+    "opening_en": "Come in. The client called. They said the figures in the report were all wrong. What happened?"
+  },
+  {
+    "id": "work-colleague-shift",
+    "cat": "refusals",
+    "level": 3,
+    "title": "Turning down a colleague's favour",
+    "title_ko": "동료의 부탁 거절하기",
+    "setting": "A colleague two years older than you asks you to cover their Saturday shift. You can't.",
+    "task": "Refuse kindly with a reason, show you'd like to help, and suggest an alternative.",
+    "user_role": {
+      "ko": "동료 사원",
+      "en": "Colleague"
+    },
+    "agent": {
+      "name": "민수 씨",
+      "role_ko": "입사 2년 선배 동료",
+      "role_en": "Colleague Minsu",
+      "age": 30,
+      "higher": true,
+      "persona": "Friendly but persistent; tries guilt (지난번에 내가 도와줬잖아요)."
+    },
+    "relationship": "Colleagues; he's a bit senior. Polite 해요체, name + 씨 or 선배님.",
+    "speech_level": "haeyo",
+    "forbidden": [
+      {
+        "term": "안 돼요",
+        "why": "A bare 안 돼요 is blunt. Soften with a cushion phrase and reason."
+      },
+      {
+        "term": "싫어요",
+        "why": "Far too direct."
+      },
+      {
+        "term": "당신",
+        "why": "Say 민수 씨."
+      }
+    ],
+    "targets": [
+      {
+        "ko": "도와드리고 싶은데요",
+        "en": "I'd like to help, but…"
+      },
+      {
+        "ko": "그날은 제가 일이 있어서 좀 어려울 것 같아요",
+        "en": "I have something that day, so it might be difficult"
+      },
+      {
+        "ko": "대신 다음 주는 제가 바꿔 드릴게요",
+        "en": "Instead, I'll swap with you next week"
+      }
+    ],
+    "etiquette": [
+      "Cushion phrases: -고 싶은데요, 좀 어려울 것 같아요",
+      "Offering an alternative to save face"
+    ],
+    "opening": "저기, 혹시 이번 주 토요일에 시간 돼요? 제 근무 좀 대신해 줄 수 있어요? 급한 일이 생겨서요.",
+    "opening_en": "Hey, are you free this Saturday? Could you cover my shift? Something urgent came up."
+  },
+  {
+    "id": "elders-friend-grandmother",
+    "cat": "elders",
+    "level": 3,
+    "title": "Dinner at a friend's grandmother's house",
+    "title_ko": "친구 할머니 댁에서 식사하기",
+    "setting": "Chuseok. Your Korean friend invited you to their grandmother's house for dinner.",
+    "task": "Greet her properly, use the right mealtime phrases, compliment the food, and answer her questions about you.",
+    "user_role": {
+      "ko": "손주의 외국인 친구",
+      "en": "Grandchild's foreign friend"
+    },
+    "agent": {
+      "name": "할머니",
+      "role_ko": "친구 할머니",
+      "role_en": "Friend's grandmother",
+      "age": 79,
+      "higher": true,
+      "persona": "Warm, keeps offering more food (더 먹어, 많이 먹어), speaks 반말 to young people, asks personal questions (몇 살이야? 결혼했어?)."
+    },
+    "relationship": "Large age gap: she uses 반말; you use 해요체 or 하십시오체 with full honorifics (드시다, 계시다, 진지, 연세).",
+    "speech_level": "haeyo_hon",
+    "forbidden": [
+      {
+        "term": "먹어요",
+        "why": "For an elder's eating use 드세요 / 드셨어요 (honorific)."
+      },
+      {
+        "term": "너",
+        "why": "Never 너 to an elder."
+      },
+      {
+        "term": "당신",
+        "why": "Never 당신 to an elder."
+      },
+      {
+        "term": "나이",
+        "why": "For an elder's age, the honorific word is 연세."
+      }
+    ],
+    "targets": [
+      {
+        "ko": "처음 뵙겠습니다. 초대해 주셔서 감사합니다",
+        "en": "Nice to meet you. Thank you for inviting me"
+      },
+      {
+        "ko": "잘 먹겠습니다 / 잘 먹었습니다",
+        "en": "Before / after the meal"
+      },
+      {
+        "ko": "할머니도 많이 드세요",
+        "en": "Please eat plenty too, grandmother"
+      },
+      {
+        "ko": "정말 맛있어요",
+        "en": "It's really delicious"
+      }
+    ],
+    "etiquette": [
+      "Honorific verbs 드시다, 계시다",
+      "Mealtime set phrases",
+      "Honorific nouns 연세, 진지, 댁"
+    ],
+    "opening": "아이고, 왔구나! 어서 와, 어서 와. 추운데 오느라 고생했지? 여기 앉아.",
+    "opening_en": "Oh, you're here! Come in, come in. It must have been hard coming in the cold. Sit here."
+  },
+  {
+    "id": "friends-banmal",
+    "cat": "everyday",
+    "level": 3,
+    "title": "Chatting with a close friend (반말)",
+    "title_ko": "친한 친구와 반말로 이야기하기",
+    "setting": "You and a same-age Korean friend agreed months ago to speak 반말. You're planning the weekend.",
+    "task": "Make weekend plans in natural 반말: suggest an activity, agree on time and place.",
+    "user_role": {
+      "ko": "친구",
+      "en": "Friend"
+    },
+    "agent": {
+      "name": "하나",
+      "role_ko": "동갑 친구",
+      "role_en": "Friend Hana",
+      "age": 24,
+      "higher": false,
+      "persona": "Cheerful, uses casual spoken Korean (뭐 해? 대박, 그래 좋아)."
+    },
+    "relationship": "Close friends of the same age who agreed to 반말. Here 해요체 or 하십시오체 sounds distant.",
+    "speech_level": "banmal",
+    "forbidden": [
+      {
+        "term": "당신",
+        "why": "Friends use the name (하나야) or 너, never 당신."
+      }
+    ],
+    "targets": [
+      {
+        "ko": "이번 주말에 뭐 해?",
+        "en": "What are you doing this weekend?"
+      },
+      {
+        "ko": "같이 …(으)ㄹ래?",
+        "en": "Do you want to … together?"
+      },
+      {
+        "ko": "그럼 토요일에 보자!",
+        "en": "Then let's meet on Saturday!"
+      }
+    ],
+    "etiquette": [
+      "반말 endings -아/어, -자, -(으)ㄹ래?",
+      "Name + 아/야 to call a friend"
+    ],
+    "opening": "야, 뭐 해? 나 이번 주말에 완전 심심할 것 같아. 너는?",
+    "opening_en": "Hey, what're you doing? I think I'm going to be so bored this weekend. You?"
+  },
+  {
+    "id": "refuse-invitation",
+    "cat": "refusals",
+    "level": 2,
+    "title": "Declining an invitation politely",
+    "title_ko": "초대를 부드럽게 거절하기",
+    "setting": "A friendly acquaintance from your language class invites you to her family's event on Sunday. You don't want to go.",
+    "task": "Thank her, decline softly, and keep the door open.",
+    "user_role": {
+      "ko": "어학당 친구",
+      "en": "Classmate"
+    },
+    "agent": {
+      "name": "은지 씨",
+      "role_ko": "어학당에서 만난 지인",
+      "role_en": "Acquaintance Eunji",
+      "age": 29,
+      "higher": false,
+      "persona": "Enthusiastic and insists once (진짜 재미있어요! 잠깐만 와도 돼요)."
+    },
+    "relationship": "Polite acquaintances: 해요체, name + 씨.",
+    "speech_level": "haeyo",
+    "forbidden": [
+      {
+        "term": "싫어요",
+        "why": "Too blunt for an invitation. Try 마음은 정말 감사한데요…"
+      },
+      {
+        "term": "안 가요",
+        "why": "A flat 안 가요 sounds cold. Use 이번에는 좀 어려울 것 같아요."
+      }
+    ],
+    "targets": [
+      {
+        "ko": "초대해 줘서 고마워요",
+        "en": "Thanks for inviting me"
+      },
+      {
+        "ko": "마음은 감사한데요, 이번에는 좀 어려울 것 같아요",
+        "en": "I appreciate it, but this time might be difficult"
+      },
+      {
+        "ko": "다음에 꼭 같이 가요",
+        "en": "Let's definitely go together next time"
+      }
+    ],
+    "etiquette": [
+      "Thank first, refuse second",
+      "Soft endings -(으)ㄹ 것 같아요",
+      "A future promise (다음에 꼭)"
+    ],
+    "opening": "저기요, 이번 일요일에 우리 가족 행사가 있는데 같이 갈래요? 사람들도 다 좋고 음식도 맛있어요!",
+    "opening_en": "Hey, my family has an event this Sunday. Want to come along? Everyone's nice and the food is great!"
+  },
+  {
+    "id": "refuse-phone-plan",
+    "cat": "refusals",
+    "level": 3,
+    "title": "Saying no to a pushy salesperson",
+    "title_ko": "휴대폰 매장에서 비싼 요금제 거절하기",
+    "setting": "A mobile phone shop. You came for a cheap plan but the clerk keeps pushing an expensive one.",
+    "task": "Say clearly but politely what you want, decline the extras, and leave if needed without being rude.",
+    "user_role": {
+      "ko": "손님",
+      "en": "Customer"
+    },
+    "agent": {
+      "name": "직원",
+      "role_ko": "휴대폰 매장 직원",
+      "role_en": "Shop clerk",
+      "age": 28,
+      "higher": false,
+      "persona": "Smooth salesperson, keeps adding offers (지금 하시면 사은품도 드려요)."
+    },
+    "relationship": "Clerk and customer: polite 해요체; firm but face-saving refusals.",
+    "speech_level": "haeyo",
+    "forbidden": [
+      {
+        "term": "필요 없어요",
+        "why": "Sounds curt on its own. Add 괜찮아요, 저는 …면 돼요."
+      },
+      {
+        "term": "당신",
+        "why": "Leave the pronoun out."
+      }
+    ],
+    "targets": [
+      {
+        "ko": "저는 제일 저렴한 요금제면 돼요",
+        "en": "The cheapest plan is enough for me"
+      },
+      {
+        "ko": "괜찮아요, 그건 필요 없을 것 같아요",
+        "en": "That's OK, I don't think I need that"
+      },
+      {
+        "ko": "생각해 보고 다시 올게요",
+        "en": "I'll think about it and come back"
+      }
+    ],
+    "etiquette": [
+      "괜찮아요 as a soft 'no thanks'",
+      "Leaving with 생각해 보고 다시 올게요"
+    ],
+    "opening": "어서 오세요, 고객님! 요즘 이 최신 폰이 제일 인기 많아요. 무제한 요금제랑 같이 하시면 혜택이 진짜 많아요.",
+    "opening_en": "Welcome! This latest phone is the most popular these days. If you take it with the unlimited plan, there are lots of benefits."
+  },
+  {
+    "id": "work-job-interview",
+    "cat": "workplace",
+    "level": 4,
+    "title": "Job interview",
+    "title_ko": "취업 면접",
+    "setting": "A Korean company interview for an overseas-sales role. The interviewer is from HR.",
+    "task": "Answer in formal 하십시오체: introduce yourself, explain why you applied, give a strength and a weakness.",
+    "user_role": {
+      "ko": "지원자",
+      "en": "Applicant"
+    },
+    "agent": {
+      "name": "면접관",
+      "role_ko": "인사팀 과장 (면접관)",
+      "role_en": "HR interviewer",
+      "age": 41,
+      "higher": true,
+      "persona": "Neutral and formal; follows up on vague answers (구체적으로 말씀해 주시겠습니까?)."
+    },
+    "relationship": "Interviewer and applicant: strict 하십시오체 (-습니다/-습니까) throughout.",
+    "speech_level": "hapsyo",
+    "forbidden": [
+      {
+        "term": "나",
+        "why": "Use 저 in an interview."
+      },
+      {
+        "term": "~요",
+        "why": "In an interview, end answers with -습니다 rather than -아/어요."
+      },
+      {
+        "term": "당신",
+        "why": "Leave the pronoun out; say 면접관님 if needed."
+      }
+    ],
+    "targets": [
+      {
+        "ko": "안녕하십니까, 지원자 …입니다",
+        "en": "Good day, I'm applicant …"
+      },
+      {
+        "ko": "제가 이 회사에 지원하게 된 이유는 …기 때문입니다",
+        "en": "The reason I applied to this company is because …"
+      },
+      {
+        "ko": "저의 장점은 … 반면에 단점은 …",
+        "en": "My strength is …, whereas my weakness is …"
+      }
+    ],
+    "etiquette": [
+      "하십시오체 endings -습니다/-습니까",
+      "Structured answers with connectors (-기 때문에, 반면에, 따라서)"
+    ],
+    "opening": "반갑습니다. 긴장하지 마시고요. 먼저 간단하게 자기소개 부탁드립니다.",
+    "opening_en": "Nice to meet you. Don't be nervous. First, please introduce yourself briefly."
+  },
+  {
+    "id": "opinion-remote-work",
+    "cat": "opinion",
+    "level": 4,
+    "title": "Team meeting: remote work, yes or no?",
+    "title_ko": "회의: 재택근무에 대한 의견 말하기",
+    "setting": "A team meeting about whether to allow two days of remote work a week. The team leader asks for your view.",
+    "task": "Give a clear opinion with two reasons, acknowledge the other side, and propose a compromise.",
+    "user_role": {
+      "ko": "팀원",
+      "en": "Team member"
+    },
+    "agent": {
+      "name": "윤 팀장님",
+      "role_ko": "팀장님",
+      "role_en": "Team leader Yoon",
+      "age": 47,
+      "higher": true,
+      "persona": "Fair but sceptical of remote work (소통이 어려워지지 않을까요?); challenges weak arguments."
+    },
+    "relationship": "Meeting with a superior: 하십시오체 or formal 해요체, hedged opinions (제 생각에는, -는 것 같습니다).",
+    "speech_level": "hapsyo",
+    "forbidden": [
+      {
+        "term": "나",
+        "why": "Use 저 in a meeting."
+      },
+      {
+        "term": "틀렸어요",
+        "why": "Telling a superior they're wrong is too direct. Try 그런 면도 있지만…"
+      }
+    ],
+    "targets": [
+      {
+        "ko": "제 생각에는 …는 것이 좋을 것 같습니다",
+        "en": "In my opinion, it would be good to …"
+      },
+      {
+        "ko": "…(으)ㄹ 뿐만 아니라 …",
+        "en": "Not only … but also …"
+      },
+      {
+        "ko": "물론 …는 반면에 …",
+        "en": "Of course, while …, on the other hand …"
+      },
+      {
+        "ko": "그래서 …하는 것은 어떨까요?",
+        "en": "So how about …?"
+      }
+    ],
+    "etiquette": [
+      "Hedging with -는 것 같습니다",
+      "Acknowledging before disagreeing (그런 면도 있지만)",
+      "TOPIK II connectors -(으)ㄹ 뿐만 아니라, -는 반면에"
+    ],
+    "opening": "자, 재택근무 건에 대해서 다들 의견이 다른 것 같은데요. 먼저 의견 한번 들어 볼까요? 어떻게 생각해요?",
+    "opening_en": "Right, it seems everyone has different views on remote work. Let's hear your opinion first. What do you think?"
+  },
+  {
+    "id": "opinion-apartment-meeting",
+    "cat": "opinion",
+    "level": 4,
+    "kiip": true,
+    "title": "Residents' meeting: recycling rules",
+    "title_ko": "아파트 주민 회의: 분리수거 규칙",
+    "setting": "Your apartment complex's residents' meeting. Recycling keeps piling up and the head of residents asks foreign residents for ideas.",
+    "task": "Describe the problem from your view, suggest a concrete solution (e.g. multilingual signs), and respond to an objection politely.",
+    "user_role": {
+      "ko": "외국인 주민",
+      "en": "Foreign resident"
+    },
+    "agent": {
+      "name": "동대표님",
+      "role_ko": "아파트 동대표",
+      "role_en": "Head of residents",
+      "age": 61,
+      "higher": true,
+      "persona": "Earnest, a little tired of the problem; worries about cost (비용은 누가 내요?)."
+    },
+    "relationship": "Public meeting with an older community leader: 하십시오체/formal 해요체, 동대표님 as title.",
+    "speech_level": "hapsyo",
+    "forbidden": [
+      {
+        "term": "당신",
+        "why": "Use the title 동대표님."
+      }
+    ],
+    "targets": [
+      {
+        "ko": "제가 보기에는 …는 것 같습니다",
+        "en": "From what I can see, it seems …"
+      },
+      {
+        "ko": "…(으)면 어떨까 싶습니다",
+        "en": "I was thinking it might be good to …"
+      },
+      {
+        "ko": "비용 문제는 …(으)로 해결할 수 있을 것 같습니다",
+        "en": "I think the cost issue could be solved by …"
+      }
+    ],
+    "etiquette": [
+      "Formal suggestions -(으)면 어떨까 싶습니다",
+      "Responding to objections without confrontation"
+    ],
+    "opening": "네, 다음은 분리수거 문제입니다. 요즘 쓰레기장이 너무 지저분해서 민원이 많습니다. 외국인 주민분들 의견도 듣고 싶은데요, 한 말씀 해 주시겠습니까?",
+    "opening_en": "Next is the recycling problem. The rubbish area is very messy lately and there are many complaints. We'd like to hear from foreign residents too. Would you say a few words?"
+  }
+]

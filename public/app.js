@@ -56,6 +56,8 @@ async function load() {
   D.cardList = cards;
   D.cards = new Map(cards.map((c) => [c.id, c]));
   D.hanjaIndex = hanjaIndex;
+  // "My words": words saved from role-play conversations (empty if not signed in)
+  D.mine = await fetch("/api/my-words").then((r) => (r.ok ? r.json() : [])).catch(() => []);
   for (const c of cards) {
     c._cho = choseong(c.hangul);
     c._mean = (c.meaning || "").toLowerCase();
@@ -203,6 +205,7 @@ function buildDeck(params) {
     list = [...keys].map((k) => D.cards.get(k)).filter(Boolean);
   } else if (name === "I") list = D.cardList.filter((c) => c.level === "I");
   else if (name === "II") list = D.cardList.filter((c) => c.level === "II");
+  else if (name === "mine") list = D.mine.map((m) => D.cards.get(m.word_key)).filter(Boolean);
   else list = D.cardList.filter((c) => c.level === "I");
   Object.assign(deck, { key, list, i: 0, flipped: false });
 }
@@ -214,10 +217,12 @@ function cardsPage(params) {
   const picker = root
     ? `<span>Deck: ${rootChip(resolve(root)?.id || root)} <a class="muted" href="#/cards">all decks</a></span>`
     : `<select id="deck">
-        ${[["I", "TOPIK I"], ["II", "TOPIK II"]].map(([v, l]) =>
+        ${[["I", "TOPIK I"], ["II", "TOPIK II"], ["mine", `My words (${D.mine.length})`]].map(([v, l]) =>
           `<option value="${v}" ${deck.key === v ? "selected" : ""}>${l}</option>`).join("")}
       </select>`;
-  if (!c) return `<div class="deckbar">${picker}</div><p class="muted">This deck is empty.</p>`;
+  if (!c) return `<div class="deckbar">${picker}</div><p class="muted">${deck.key === "mine"
+    ? 'No saved words yet. Save words from a <a href="roleplay.html">role-play conversation</a> and they appear here.'
+    : "This deck is empty."}</p>`;
 
   const back = `<div class="back">
       <div class="word-big">${esc(c.hangul)} <span class="hj" style="font-size:.55em">${esc(c.hanja || "")}</span></div>

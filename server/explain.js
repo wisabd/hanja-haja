@@ -7,19 +7,15 @@
 //    - 1–2 other past-paper questions of the same type, with their answers.
 // 3. Ask Claude for a short explanation grounded in that context.
 // 4. Cache the result in the `explanations` table, keyed by question + chosen option.
-import Anthropic from "@anthropic-ai/sdk";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { pool } from "../db/pool.js";
+import { MODEL, NotConfiguredError, callClaude, textOf } from "./claude.js";
 
-export const MODEL = process.env.CLAUDE_MODEL || "claude-sonnet-5-5";
+export { MODEL, NotConfiguredError };
 const PUBLIC = fileURLToPath(new URL("../public/", import.meta.url));
 const CIRCLED = "①②③④";
 
-let client = null;
-const getClient = () => (client ||= new Anthropic());   // reads ANTHROPIC_API_KEY (or an `ant auth login` profile)
-
-export class NotConfiguredError extends Error {}
 
 // ------------------------------------------------------------- retrieval
 const HANGUL = /[가-힣]/;
@@ -182,35 +178,8 @@ export async function explain(questionId, chosen) {
     output_config: { effort: "medium" },
     messages: [{ role: "user", content }],
   };
-  let res;
-  try {
-    try {
-      // if a safety classifier declines, retry on Anthropic's recommended model
-      res = await getClient().beta.messages.create({ ...params, betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" });
-    } catch (err) {
-      // some accounts/models don't accept server-side fallbacks: send the plain request instead
-      if (err instanceof Anthropic.BadRequestError && /fallback/i.test(err.message)) res = await getClient().messages.create(params);
-      else throw err;
-    }
-  } catch (err) {
-    console.error(`explain failed (${err.constructor?.name}${err.status ? " " + err.status : ""}):`, err.message);
-    if (err instanceof Anthropic.CredentialsError)
-      throw new NotConfiguredError("Add ANTHROPIC_API_KEY to .env and restart the server to turn on explanations.");
-    // turn API errors into a reason the learner (or you) can act on
-    const msg = String(err.message || "");
-    let reason = null;
-    if (err instanceof Anthropic.AuthenticationError) reason = "The Anthropic API key in .env was rejected. Create a new key, paste it into .env and restart the server.";
-    else if (err instanceof Anthropic.PermissionDeniedError) reason = "This API key isn't allowed to use the model. Check the key's workspace in the Console, or set CLAUDE_MODEL in .env.";
-    else if (err instanceof Anthropic.NotFoundError) reason = `The model "${MODEL}" isn't available to this account. Set CLAUDE_MODEL in .env (for example claude-opus-5-5) and restart.`;
-    else if (/credit balance/i.test(msg)) reason = "The Anthropic account has no credit left. Add credit under Billing at platform.claude.com, then try again.";
-    else if (err instanceof Anthropic.RateLimitError) reason = "Too many requests right now (rate limit). Wait a minute and try again.";
-    else if (err instanceof Anthropic.BadRequestError) reason = `Claude rejected the request: ${msg.slice(0, 300)}`;
-    else if (err instanceof Anthropic.APIConnectionError) reason = "The server couldn't reach the Anthropic API. Check the computer's internet connection, firewall or proxy.";
-    if (reason) throw Object.assign(new Error(reason), { expose: true, status: 502, retry: !(err instanceof Anthropic.AuthenticationError) });
-    throw err;
-  }
-  if (res.stop_reason === "refusal") throw Object.assign(new Error("Claude could not explain this question."), { expose: true, status: 502 });
-  const text = res.content.filter((b) => b.type === "text").map((b) => b.text).join("\n").trim();
+  const res = await callClaude(params, { what: "explain" });
+  const text = textOf(res);
   if (!text) throw Object.assign(new Error("empty explanation"), { expose: true, status: 502 });
 
   const grammar = ctx.grammar.map((g) => ({ level: g.level, pattern: g.pattern, meaning: g.meaning }));

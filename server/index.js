@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { pool } from "../db/pool.js";
 import { buildDictionary, buildGrammar, buildQuestions, buildStats } from "./content.js";
 import { explain, NotConfiguredError } from "./explain.js";
+import { roleplayRouter, myWordsRouter } from "./roleplay/routes.js";
 import { analyticsPages } from "./analytics.js";
 import { mailEnabled, appUrl } from "./mail.js";
 import { loadUser, authRouter, adminLinkRouter, kofiWebhook, gateApi, gatePages, requireJson, paymentRequired } from "./auth.js";
@@ -141,6 +142,10 @@ app.post("/api/explain", async (req, res, next) => {
   }
 });
 
+// ------------------------------------------------------ role-play conversations
+app.use("/api/roleplay", roleplayRouter);
+app.use("/api/my-words", myWordsRouter);   // "My words" flashcard deck
+
 // ----------------------------------------------------------------- pages
 const publicDir = fileURLToPath(new URL("../public", import.meta.url));
 app.use(gatePages);                   // sends visitors without access to account.html
@@ -161,5 +166,8 @@ app.listen(port, () => {
     ? `Access: sign-in + ${process.env.PAYMENT_AMOUNT || "1.00"} ${process.env.PAYMENT_CURRENCY || "USD"} Ko-fi payment required${process.env.KOFI_VERIFICATION_TOKEN ? "" : " (KOFI_VERIFICATION_TOKEN not set: payments can't be confirmed automatically)"}`
     : "Access: sign-in required, payment not required (REQUIRE_PAYMENT=false)");
   console.log(mailEnabled() ? `Owner emails: on (to ${process.env.ADMIN_EMAIL}, links point to ${appUrl()})` : "Owner emails: off (set RESEND_API_KEY and ADMIN_EMAIL to get an email with Approve / Reject buttons for each Toss/Raast payment)");
+  console.log(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN
+    ? `AI features (Explain my mistake, Role-play): on, model ${process.env.ROLEPLAY_MODEL || process.env.CLAUDE_MODEL || "claude-sonnet-5-5"}`
+    : "AI features (Explain my mistake, Role-play): off (set ANTHROPIC_API_KEY to turn on)");
   console.log(process.env.UMAMI_WEBSITE_ID && process.env.UMAMI_SCRIPT_URL ? "Visitor analytics: on (Umami)" : "Visitor analytics: off (set UMAMI_WEBSITE_ID and UMAMI_SCRIPT_URL in .env to turn on)");
 });

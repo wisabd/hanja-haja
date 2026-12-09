@@ -219,3 +219,47 @@ CREATE UNIQUE INDEX IF NOT EXISTS transfer_claims_one_pending ON transfer_claims
 -- A link works while the claim is still pending and not past link_expires_at, so each one works once.
 ALTER TABLE transfer_claims ADD COLUMN IF NOT EXISTS link_token_hash text UNIQUE;
 ALTER TABLE transfer_claims ADD COLUMN IF NOT EXISTS link_expires_at timestamptz;
+
+-- ------------------------------------------------------ role-play conversations
+-- One row per conversation with an AI character. messages = the chat as the learner saw it:
+-- [{ role: "agent"|"learner", text, en?, words?, note?, flags?, at }]. summary = the wrap-up card.
+CREATE TABLE IF NOT EXISTS roleplay_sessions (
+  id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id       uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  scenario_id   text NOT NULL,                      -- server/roleplay/scenarios.json id
+  learner_level smallint NOT NULL CHECK (learner_level BETWEEN 1 AND 6),   -- the learner's TOPIK level for this chat
+  status        text NOT NULL DEFAULT 'active' CHECK (status IN ('active','finished')),
+  messages      jsonb NOT NULL DEFAULT '[]',
+  summary       jsonb,
+  model         text,
+  input_tokens  int NOT NULL DEFAULT 0,
+  output_tokens int NOT NULL DEFAULT 0,
+  created_at    timestamptz NOT NULL DEFAULT now(),
+  updated_at    timestamptz NOT NULL DEFAULT now(),
+  finished_at   timestamptz
+);
+CREATE INDEX IF NOT EXISTS roleplay_sessions_user_idx ON roleplay_sessions (user_id, updated_at DESC);
+
+-- Every learner message with its Culture & Nuance note: used for the daily limit and to find
+-- each learner's recurring slips (honorifics, speech level …) across conversations.
+CREATE TABLE IF NOT EXISTS roleplay_turns (
+  id          bigserial PRIMARY KEY,
+  session_id  uuid NOT NULL REFERENCES roleplay_sessions(id) ON DELETE CASCADE,
+  user_id     uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  kind        text NOT NULL DEFAULT 'turn' CHECK (kind IN ('turn','hint','finish')),
+  learner_text text,
+  note        jsonb,                                 -- the critic's verdict
+  flags       jsonb NOT NULL DEFAULT '[]',           -- rule-based pre-check hits
+  issue_types text[] NOT NULL DEFAULT '{}',          -- e.g. {honorific,speech_level}
+  created_at  timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS roleplay_turns_user_idx ON roleplay_turns (user_id, created_at DESC);
+
+-- "My words": words a learner saved (from role-play or anywhere else); shown as a flashcard deck.
+CREATE TABLE IF NOT EXISTS saved_words (
+  learner_id uuid NOT NULL REFERENCES learners(id) ON DELETE CASCADE,
+  word_key   text NOT NULL,                          -- words.key
+  source     text,                                   -- e.g. 'roleplay:work-hoesik-decline'
+  saved_at   timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (learner_id, word_key)
+);
