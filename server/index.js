@@ -178,7 +178,7 @@ app.listen(port, () => {
     ? `Access: sign-in + ${process.env.PAYMENT_AMOUNT || "1.00"} ${process.env.PAYMENT_CURRENCY || "USD"} Ko-fi payment required${process.env.KOFI_VERIFICATION_TOKEN ? "" : " (KOFI_VERIFICATION_TOKEN not set: payments can't be confirmed automatically)"}`
     : "Access: sign-in required, payment not required (REQUIRE_PAYMENT=false)");
   console.log(mailEnabled() ? `Owner emails: on (to ${process.env.ADMIN_EMAIL}, links point to ${appUrl()})` : "Owner emails: off (set RESEND_API_KEY and ADMIN_EMAIL to get an email with Approve / Reject buttons for each Toss/Raast payment)");
-  console.log(logEnabled() ? `Logs: on (every Claude call, role-play chat and learner action is saved; view and download at ${appUrl()}/admin/usage, FREE_EMAILS accounts only)` : "Logs: off (RESEARCH_LOG=off)");
+  console.log(logEnabled() ? `Logs: on (every Claude call, role-play chat and learner action is saved; view and download at ${appUrl()}/admin/usage for the accounts in FREE_EMAILS or ADMIN_EMAIL)` : "Logs: off (RESEARCH_LOG=off)");
   console.log(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN
     ? `AI features (Explain my mistake, Role-play): on, model ${process.env.ROLEPLAY_MODEL || process.env.CLAUDE_MODEL || "claude-sonnet-5-5"}`
     : "AI features (Explain my mistake, Role-play): off (set ANTHROPIC_API_KEY to turn on)");

@@ -1,15 +1,25 @@
 // /admin/usage: the owner's dashboard. Tokens, cost and latency of every Claude call (Explain my mistake and each
 // step of a role-play message), per day and per feature, plus sign-ups and learner activity. CSV downloads for
-// research. Only accounts listed in FREE_EMAILS (the owner) can open it; everyone else gets a 404.
+// research. Only the owner can open it: accounts in FREE_EMAILS or ADMIN_EMAIL.
 import express from "express";
 import { pool } from "../db/pool.js";
-import { isFreeAccount } from "./auth.js";
+import { isOwner, ownerEmails } from "./auth.js";
 
 export const dashboardRouter = express.Router();
 dashboardRouter.use((req, res, next) => {
   res.set({ "Cache-Control": "no-store", "X-Robots-Tag": "noindex", "X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer" });
   if (!req.user) return res.redirect(302, `/account.html?next=${encodeURIComponent(req.originalUrl)}`);
-  if (!isFreeAccount(req.user)) return res.status(404).type("text").send("Not found");
+  if (!isOwner(req.user)) {
+    // Say which account is signed in, so the owner can see why (wrong account, or the email isn't in Render's settings).
+    const n = ownerEmails().length;
+    return res.status(403).type("html").send(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Owner only</title><body style="font-family:system-ui,sans-serif;background:#F6F0E6;color:#2B2118;padding:24px"><main style="max-width:560px;margin:auto;background:#FFFAF2;border:1px solid #E3D6C3;border-radius:12px;padding:24px">
+<h1 style="font-size:22px;margin-top:0">This page is for the app's owner</h1>
+<p>You're signed in as <b>${esc(req.user.email)}</b>, which isn't an owner account.</p>
+<p style="color:#6B5D4F;font-size:14px">${n ? `The server has ${n} owner email${n === 1 ? "" : "s"} set.` : "The server has no owner email set."}
+If this is your app: on Render, open Environment and put exactly <b>${esc(req.user.email)}</b> in <code>FREE_EMAILS</code> (or <code>ADMIN_EMAIL</code>), save, wait for the restart, then reload this page.
+Or <a href="/account.html">sign in</a> with the account you registered with that email.</p></main></body>`);
+  }
   next();
 });
 

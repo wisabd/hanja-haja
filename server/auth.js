@@ -76,8 +76,13 @@ const signupLimit = limiter(20, 60 * 60 * 1000);
 // Accounts that use everything for free: no $1 payment, no role-play credits or message limits.
 // FREE_EMAILS = comma-separated account emails (the owner's own account). Emails aren't verified,
 // so only list an address whose account you have already created yourself.
-export const freeEmails = () => String(process.env.FREE_EMAILS || "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
-export const isFreeAccount = (u) => !!u && freeEmails().includes(String(u.email).toLowerCase());
+const emailList = (v) => String(v || "").split(/[,;\s]+/)
+  .map((s) => s.replace(/^mailto:/i, "").replace(/^[<"'`]+|[>"'`]+$/g, "").trim().toLowerCase()).filter((s) => s.includes("@"));
+export const freeEmails = () => emailList(process.env.FREE_EMAILS);
+// The owner: FREE_EMAILS accounts, and the account registered with ADMIN_EMAIL (where the owner emails already go).
+export const ownerEmails = () => [...new Set([...freeEmails(), ...emailList(process.env.ADMIN_EMAIL)])];
+export const isOwner = (u) => !!u && ownerEmails().includes(String(u.email).trim().toLowerCase());
+export const isFreeAccount = (u) => !!u && freeEmails().includes(String(u.email).trim().toLowerCase());
 
 export const publicUser = (u) => u && ({
   email: u.email, name: u.name, payCode: u.pay_code, paid: !!u.paid_at, paidAt: u.paid_at, transfer: u.transfer_status || null, transferMethod: u.transfer_method || null,
