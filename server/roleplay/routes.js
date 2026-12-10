@@ -5,7 +5,7 @@ import { NotConfiguredError } from "../claude.js";
 import { _test as explainInternals } from "../explain.js";
 import { SCENARIOS, scenarioById, speechLabel, takeTurn, hint, wrapUp, PERSONA_MODEL } from "./agent.js";
 import { getVocab, levelCheck } from "./korean.js";
-import { isFreeAccount } from "../auth.js";
+import { isFreeAccount, isOwner } from "../auth.js";
 import { planFor, canUse, charge, refund, PremiumRequired, purchaseRouter, isFreeScenario } from "./billing.js";
 import { logColumns, exportRows, toCsv, betaStats } from "./telemetry.js";
 
@@ -125,7 +125,7 @@ async function insertTurn(sessionId, userId, kind, cols) {
 
 // ---- the beta log, for the owner (FREE_EMAILS accounts) only: ?format=csv|json&days=30
 roleplayRouter.get("/export", async (req, res, next) => {
-  if (!isFreeAccount(req.user)) return res.status(403).json({ error: "owner only" });
+  if (!isOwner(req.user)) return res.status(403).json({ error: "owner only" });
   try {
     const days = Number(req.query.days) > 0 ? Math.floor(Number(req.query.days)) : null;
     if (req.query.format === "stats") return res.json(await betaStats({ days }));
