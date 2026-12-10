@@ -14,8 +14,7 @@ const SESSION_DAYS = 30;
 const SCRYPT = { N: 16384, r: 8, p: 1 };
 const KEYLEN = 64;
 
-// The app is free by default: an account is all a learner needs. REQUIRE_PAYMENT=true brings back the $1 step.
-export const paymentRequired = () => /^(true|on|1|yes)$/i.test(String(process.env.REQUIRE_PAYMENT ?? "false").trim());
+export const paymentRequired = () => String(process.env.REQUIRE_PAYMENT ?? "true").toLowerCase() !== "false";
 
 // ------------------------------------------------------------- passwords
 export async function hashPassword(pw) {
@@ -171,7 +170,6 @@ authRouter.post("/signup", async (req, res, next) => {
       const m = signupMail({ ...user, keptProgress: !!adopted, total: n });
       notifyOwner(m.subject, m.html, m.text);
     }
-    console.log(`New sign-up: ${email}${name ? ` (${name})` : ""}`);
   } catch (e) { await client.query("ROLLBACK").catch(() => {}); next(e); }
   finally { client.release(); }
 });
@@ -369,6 +367,6 @@ export function gatePages(req, res, next) {
 export function gateApi(req, res, next) {
   if (hasAccess(req)) return next();
   res.status(req.user ? 402 : 401).json(req.user
-    ? { error: "payment_required", message: `Your account opens after the ${paymentInfo().currency === "USD" ? "$" + paymentInfo().amount : paymentInfo().amount + " " + paymentInfo().currency} contribution.` }
+    ? { error: "payment_required", message: "Your account opens after the $1 contribution." }
     : { error: "sign_in_required", message: "Sign in to use the app." });
 }

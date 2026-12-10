@@ -18,13 +18,13 @@ app.disable("x-powered-by");
 app.use(express.json({ limit: "200kb" }));
 app.use(loadUser);   // req.user when a session cookie is valid
 app.use(requestContext);   // lets every Claude call be logged against the account that asked
-app.use(activityLogger);   // research log: pages opened and actions taken by signed-in learners (README 9h)
+app.use(activityLogger);   // research log: pages opened and actions taken by signed-in learners (docs/GUIDE.md 9h)
 
 // ------------------------------------------------------------ open API
 // Accounts, the Ko-fi webhook, the home page numbers and the health check work without signing in.
 app.post("/api/kofi/webhook", kofiWebhook);
 app.use("/api/auth", authRouter);
-app.use("/admin/usage", dashboardRouter);   // owner-only dashboard: tokens, cost, latency, sign-ups
+app.use("/admin/usage", dashboardRouter);   // owner-only: view and download usage, chat and activity logs
 app.use("/admin/roleplay", roleplayAdminLinks);   // Approve / Reject links for role-play message packs
 app.use("/admin", adminLinkRouter);   // Approve / Reject links in the owner's payment emails (secret link, no sign-in)
 app.get("/api/health", async (req, res) => {
@@ -60,7 +60,7 @@ app.post("/api/admin/reload", (req, res) => {
   cache.clear(); res.json({ ok: true });
 });
 
-// Everything below needs a signed-in account (that has also paid, when REQUIRE_PAYMENT=true).
+// Everything below needs a signed-in account that has paid (or REQUIRE_PAYMENT=false).
 app.use("/api", requireJson, gateApi);
 
 app.get("/api/roots", async (req, res, next) => { try { res.json((await dict()).roots); } catch (e) { next(e); } });
@@ -176,9 +176,9 @@ app.listen(port, () => {
   console.log(`Let's Learn Hanja is running at http://localhost:${port}`);
   console.log(paymentRequired()
     ? `Access: sign-in + ${process.env.PAYMENT_AMOUNT || "1.00"} ${process.env.PAYMENT_CURRENCY || "USD"} Ko-fi payment required${process.env.KOFI_VERIFICATION_TOKEN ? "" : " (KOFI_VERIFICATION_TOKEN not set: payments can't be confirmed automatically)"}`
-    : "Access: free, an account is all a learner needs (set REQUIRE_PAYMENT=true to ask for the $1 payment)");
-  console.log(mailEnabled() ? `Owner emails: on (to ${process.env.ADMIN_EMAIL}: each sign-up${process.env.NOTIFY_SIGNUPS === "false" ? " (off: NOTIFY_SIGNUPS=false)" : ""} and payment; links point to ${appUrl()})` : "Owner emails: off (set RESEND_API_KEY and ADMIN_EMAIL to get an email for each sign-up)");
-  console.log(logEnabled() ? `Research log: on (every Claude call and learner action is saved; dashboard at ${appUrl()}/admin/usage for FREE_EMAILS accounts)` : "Research log: off (RESEARCH_LOG=off)");
+    : "Access: sign-in required, payment not required (REQUIRE_PAYMENT=false)");
+  console.log(mailEnabled() ? `Owner emails: on (to ${process.env.ADMIN_EMAIL}, links point to ${appUrl()})` : "Owner emails: off (set RESEND_API_KEY and ADMIN_EMAIL to get an email with Approve / Reject buttons for each Toss/Raast payment)");
+  console.log(logEnabled() ? `Logs: on (every Claude call, role-play chat and learner action is saved; view and download at ${appUrl()}/admin/usage, FREE_EMAILS accounts only)` : "Logs: off (RESEARCH_LOG=off)");
   console.log(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN
     ? `AI features (Explain my mistake, Role-play): on, model ${process.env.ROLEPLAY_MODEL || process.env.CLAUDE_MODEL || "claude-sonnet-5-5"}`
     : "AI features (Explain my mistake, Role-play): off (set ANTHROPIC_API_KEY to turn on)");

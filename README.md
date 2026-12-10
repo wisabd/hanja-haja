@@ -1,893 +1,171 @@
 # 한자하자 Let's Learn Hanja
 
-TOPIK vocabulary by Hanja root, TOPIK I and II grammar, and TOPIK II past-paper practice, in one app backed by Postgres.
+A TOPIK study app that teaches Korean vocabulary through the Hanja roots words share, with two Claude-powered features: **Explain my mistake**, a retrieval-augmented explainer for wrong answers on TOPIK II questions, and **Role-play**, a conversation agent that plays a Korean character while a separate critic coaches etiquette and grammar.
 
-| Page | What it shows | Where its data comes from |
-|---|---|---|
-| `http://localhost:3000/` | Home page, live counts, most-used roots | `/api/stats`, `/api/grammar` |
-| `http://localhost:3000/roots.html` | Browse roots, root and word pages, search, flashcards | `/api/roots`, `/api/cards`, `/api/hanja-index` |
-| `http://localhost:3000/grammar.html` | 324 grammar patterns, mark as learned | `/api/grammar` |
-| `http://localhost:3000/practice.html` | 832 official TOPIK II questions (35th–96th tests) plus 832 questions in 8 practice sets written for this app, with "Explain my mistake" | `/api/questions`, `/api/explain` |
+Node.js + Express, Postgres (Neon), plain JavaScript pages, Anthropic Claude API, deployed on Render.
 
----
-
-## Contents
-
-1. [What you need](#1-what-you-need)
-2. [Install Node.js](#2-install-nodejs)
-3. [Install Postgres](#3-install-postgres)
-4. [Create the database](#4-create-the-database)
-5. [Unzip the project and open a terminal in it](#5-unzip-the-project-and-open-a-terminal-in-it)
-6. [Tell the app where your database is (.env)](#6-tell-the-app-where-your-database-is-env)
-7. [Install the app's packages](#7-install-the-apps-packages)
-8. [Create the tables and load the content](#8-create-the-tables-and-load-the-content)
-9. [Start the app](#9-start-the-app)
-9b. [Turn on "Explain my mistake" (optional)](#9b-turn-on-explain-my-mistake-optional)
-9c. [Practice sets (new questions in the TOPIK II format)](#9c-practice-sets-new-questions-in-the-topik-ii-format)
-9d. [See who visits the app with Umami (optional)](#9d-see-who-visits-the-app-with-umami-optional)
-9e. [Accounts and the $1 payment (Ko-fi, Toss, Raast)](#9e-accounts-and-the-1-payment-ko-fi-toss-raast)
-9f. [Email me to approve Toss / Raast payments (optional)](#9f-email-me-to-approve-toss--raast-payments-optional)
-9g. [Role-play conversations with an etiquette coach](#9g-role-play-conversations-with-an-etiquette-coach)
-9h. [Free for everyone: sign-up emails, research log and usage dashboard](#9h-free-for-everyone-sign-up-emails-research-log-and-usage-dashboard)
-10. [Every day after that](#10-every-day-after-that)
-11. [All the scripts](#11-all-the-scripts)
-12. [Changing the content (Excel → database)](#12-changing-the-content-excel--database)
-13. [Troubleshooting](#13-troubleshooting)
-14. [Project layout](#14-project-layout)
-15. [Database tables](#15-database-tables)
-16. [API reference](#16-api-reference)
-17. [Put the app online (Render + Neon)](#17-put-the-app-online-render--neon)
+- [Screenshots](#screenshots)
+- [Architecture](#architecture)
+- [Why it is built this way](#why-it-is-built-this-way)
+- [Run it locally](#run-it-locally)
+- [Deploy it (Render + Neon)](#deploy-it-render--neon)
+- [Full guide](docs/GUIDE.md): step-by-step setup for Windows and Mac, every setting, payments, admin commands, tables and API
 
 ---
 
-## 1. What you need
+## Screenshots
 
-| Tool | Version | Needed for |
-|---|---|---|
-| Node.js | 18 or newer (20 or 22 LTS recommended) | running the app and the database scripts |
-| PostgreSQL | 13 or newer (16 or 17 recommended) | the database |
-| Python 3 + `openpyxl` | any recent Python 3 | **only** if you change the Excel files and want to rebuild the content (step 12) |
-
-You do **not** need Python to run the app: the content is already converted and included in the `seed/` folder.
-
----
-
-## 2. Install Node.js
-
-**Windows and Mac:** download the **LTS** installer from <https://nodejs.org> and run it with the default options.
-
-Check it worked. Open a **new** terminal (Windows: *PowerShell*; Mac: *Terminal*) and run:
-
-```bash
-node -v
-npm -v
-```
-
-Both should print a version number, for example `v22.11.0` and `10.9.0`.
-
----
-
-## 3. Install Postgres
-
-### Windows
-
-1. Download the installer from <https://www.postgresql.org/download/windows/> (the "EDB" installer).
-2. Run it. Keep the defaults: port **5432**, superuser **postgres**.
-3. **Write down the password you choose for the `postgres` user.** You will need it in step 6.
-4. You can skip "Stack Builder" at the end.
-5. Postgres now runs in the background as a Windows service and starts with Windows.
-
-To use the `psql` command in PowerShell, add Postgres to your PATH (replace `16` with your version):
-
-```powershell
-setx PATH "$env:PATH;C:\Program Files\PostgreSQL\16\bin"
-```
-
-Close PowerShell and open a new one, then check: `psql --version`.
-
-(If you'd rather not touch PATH, use **pgAdmin**, which the installer also adds, or open **SQL Shell (psql)** from the Start menu.)
-
-### Mac
-
-Pick **one**:
-
-- **Postgres.app** (easiest): download from <https://postgresapp.com>, drag it to Applications, open it and click **Initialize**. Then add its tools to your PATH:
-  ```bash
-  sudo mkdir -p /etc/paths.d && echo /Applications/Postgres.app/Contents/Versions/latest/bin | sudo tee /etc/paths.d/postgresapp
-  ```
-  Close Terminal and open a new one. Postgres.app's user is your Mac username, with **no password**.
-- **Homebrew:**
-  ```bash
-  brew install postgresql@16
-  brew services start postgresql@16
-  ```
-  Homebrew's user is also your Mac username, with **no password**.
-
-Check: `psql --version`.
-
----
-
-## 4. Create the database
-
-Run this **once**, in any folder.
-
-**Windows (PowerShell):**
-
-```powershell
-psql -U postgres -c "CREATE DATABASE hanja_roots"
-```
-
-It asks for the `postgres` password from step 3.
-
-**Mac:**
-
-```bash
-createdb hanja_roots
-```
-
-You should see `CREATE DATABASE` (Windows) or nothing at all (Mac); both mean it worked. If it says the database `already exists`, that's fine too.
-
-*No command line?* In **pgAdmin**: right-click **Databases → Create → Database…**, name it `hanja_roots`, and click **Save**.
-
----
-
-## 5. Unzip the project and open a terminal in it
-
-1. Unzip `hanja-roots-app.zip` somewhere easy, for example:
-   - Windows: `C:\Users\<you>\Documents\hanja-roots-app`
-   - Mac: `~/Documents/hanja-roots-app`
-2. Open a terminal **inside that folder**:
-   - Windows: open the folder in File Explorer, click the address bar, type `powershell` and press Enter. Or open PowerShell and run `cd "C:\Users\<you>\Documents\hanja-roots-app"`.
-   - Mac: open Terminal and run `cd ~/Documents/hanja-roots-app`. Or right-click the folder in Finder → **New Terminal at Folder**.
-3. Check you're in the right place. Run `dir` (Windows) or `ls` (Mac): you should see `package.json`, `README.md`, `db`, `public`, `seed`, `server` and `tools`.
-
-> **Every command from here on runs in this folder** (the one that has `package.json` in it). If you run them anywhere else, npm will say it can't find `package.json`, or the app won't find your `.env` file.
-
----
-
-## 6. Tell the app where your database is (.env)
-
-The app reads its settings from a file named `.env` in the project folder. Make one from the example:
-
-```bash
-# Windows (PowerShell)
-copy .env.example .env
-
-# Mac
-cp .env.example .env
-```
-
-Open `.env` in any text editor (Notepad, TextEdit, VS Code) and set `DATABASE_URL`:
-
-```
-DATABASE_URL=postgres://USER:PASSWORD@localhost:5432/hanja_roots
-PORT=3000
-```
-
-| Your setup | What to write |
+| | |
 |---|---|
-| Windows installer | `postgres://postgres:YOUR_PASSWORD@localhost:5432/hanja_roots` |
-| Mac, Postgres.app or Homebrew | `postgres://YOUR_MAC_USERNAME@localhost:5432/hanja_roots` (no password; run `whoami` to see your username) |
+| ![Home page](docs/screenshots/home.webp) **Home.** Live counts from the database. | ![Root page for 學](docs/screenshots/root.webp) **A root page.** Every TOPIK word that uses 學, with its Hanja, example and the other roots in it. |
+| ![Picture flashcard](docs/screenshots/cards.webp) **Picture flashcards** for all 4,333 words, TOPIK I and II decks. | ![Grammar page](docs/screenshots/grammar.webp) **Grammar.** 324 TOPIK I and II patterns with examples; mark them as learned. |
+| ![Explain my mistake](docs/screenshots/practice-explain.webp) **✦ Explain my mistake.** After a wrong answer, Claude explains it from retrieved grammar patterns and words, which link back to their pages. | ![Role-play picker](docs/screenshots/roleplay-picker.webp) **Role-play scenarios.** 25 scenes from TOPIK 2 to 4. One is free for 5 messages; the rest are premium. |
+| ![Role-play chat with a Culture & Nuance Note](docs/screenshots/roleplay-chat.webp) **Role-play turn.** The character answers in Korean; the critic's **Culture & Nuance Note** says what was too direct and what a Korean would say. | ![Role-play wrap-up](docs/screenshots/roleplay-wrapup.webp) **Wrap-up.** Scores, goals met, focus points and a TOPIK "true intent" quiz. |
 
-If your password has special characters such as `@`, `#`, `/` or `:`, replace them: `@` → `%40`, `#` → `%23`, `/` → `%2F`, `:` → `%3A`.
-
-`PORT` is the port the website runs on. Change it only if 3000 is already in use.
+The screenshots were taken from a local run against `tools/mock-claude.js`, a stand-in for the Claude API, so the AI text in them is canned sample output rather than a live model answer.
 
 ---
 
-## 7. Install the app's packages
+## Architecture
 
-In the project folder:
+![Architecture of 한자하자: browser, Express service on Render, Neon Postgres, Claude API, Ko-fi, Resend, Umami, and the offline content build](docs/architecture/architecture.png)
+
+The diagram's source is [`docs/architecture/architecture.html`](docs/architecture/architecture.html); `node docs/architecture/render.cjs` redraws the PNG.
+
+### A request, end to end
+
+**Explain my mistake** (`POST /api/explain`, `server/explain.js`)
+1. The learner picks a wrong option. If an explanation for this question and option is already in the `explanations` table, it is returned at once.
+2. Otherwise the server retrieves context from Postgres: grammar patterns whose surface forms (including conjugated forms) appear in the question or options, TOPIK words that appear in it, and one or two past questions of the same type with their answers.
+3. One Claude call gets the question, the official answer, the learner's choice, the retrieved material and the question's picture, and returns a short explanation.
+4. The explanation is saved, so the same question and option are never paid for twice. Two learners asking at the same moment share one call.
+
+**A role-play turn** (`POST /api/roleplay/sessions/:id/turn`, `server/roleplay/agent.js`)
+1. Access and budget check: the learner's free or paid messages, plus daily and monthly caps.
+2. **Rule pre-check** (`korean.js`, no model): flags likely slips such as 당신 or 너 to a superior, 반말 endings where 해요체 is required, a missing -(으)시- for an honoured subject, or a scene's forbidden phrases.
+3. **Persona and critic run in parallel**, both with JSON-schema structured output. The persona writes the character's next line and reacts to real slips the way a person would (a pause, a cooler tone). The critic writes the Culture & Nuance Note: grammatical or not, socially appropriate or not, typed issues, a natural alternative, and a 1–5 눈치 score. The pre-check flags go to both as hints.
+4. **Level guard**: the reply is measured against the app's TOPIK word lists for the learner's level. If too much of it is above that level, the persona rewrites it once, and the rewrite is kept only if it scores at least as well.
+5. **Memory and logging**: the note's issue types are saved per account, and recurring slips are fed to the critic in later sessions. Each turn's tokens, estimated cost, latency and models are logged, with the learner's 👍/👎 on the note.
+6. At the end, a wrap-up call scores the scene and writes focus points and a TOPIK II "true intent" listening quiz.
+
+---
+
+## Why it is built this way
+
+**One Express service, plain JavaScript pages, no build step.** The app is built and run by one person. A single Node process serves the pages and the API from one origin, so there is one thing to deploy, no CORS, and the session cookie never has to be readable by JavaScript. The pages started as static HTML and stayed that way: they load fast, and there is no bundler or framework upgrade to keep up with.
+
+**Postgres for everything.** The content is relational (a word is made of several roots, and a root appears in many words), payments need transactions, and the AI outputs fit in JSONB columns next to the rows they describe. Keeping content, accounts, progress and AI logs in one database means one backup and one connection string. Neon's free plan is enough (the data is about 15 MB) and its Singapore region is the closest to both Korea and Pakistan, where the learners are. Postgres also has pgvector, so vector search can be added without a new service ([open PR #7](#retrieval-keyword-first-measured-against-vectors)).
+
+**Content is built offline from Excel and committed as JSON.** The word lists, picture sheets and grammar are edited by a person in Excel. `tools/build_seed.py` turns them into `seed/*.json` once, so the web server never needs Python. On start, `db/prepare.js` applies the schema and reloads content only when the hash of `seed/` changes, so every deploy is safe to repeat and never touches learner data. Content API responses are built once and kept in memory, because they only change on a reseed.
+
+**Explain my mistake is RAG grounded in the app's own lists.** Retrieving from the app's grammar and word tables (rather than letting the model answer from memory) keeps explanations tied to patterns the learner can open, and lets the page link each one back to its card. The answer space is finite (each question has three wrong options), so caching by question and option bounds the cost: every explanation is generated once.
+
+<a id="retrieval-keyword-first-measured-against-vectors"></a>
+**Retrieval: keyword first, measured against vectors.** The query is a closed set (an exam question and its four options), and TOPIK grammar patterns have exact surface forms such as -는 바람에, so matching their forms is precise and needs no extra infrastructure. That choice was then tested: on 180 labelled exam queries, Recall@5 was 0.76 for keyword, 0.60 for vector search alone and 0.82 for a hybrid of the two. The hybrid version with pgvector is in open PR #7; its embeddings are precomputed offline so the small Render instance never loads the model. `main` still uses keyword retrieval.
+
+**The role-play agent is an orchestrator in plain code, not a framework.** Each step (pre-check, persona, critic, level guard, memory) is an ordinary function, so it is easy to read, test with a mock, and log step by step. A framework such as LangGraph would have meant a second, Python, service for a flow that is a fixed sequence.
+
+**A deterministic pre-check before the models.** Rules cost nothing and run instantly. They catch the high-precision etiquette slips, give both models a hint about what to react to, and give the learner a rule-based note if the critic call fails. The critic has the final word, because rules alone miss context (the critic eval on PR #6 measured the rules at 57% recall).
+
+**Separate persona and critic, in parallel.** Staying in character and judging the learner are different jobs: one prompt that does both tends to break character or soften the feedback. Running the two calls at the same time keeps the learner's wait close to the slower of the two, not their sum.
+
+**Structured JSON output.** Both calls return JSON that matches a schema, so the page renders fields (issues, natural alternative, score) without parsing prose, and the issue types can be counted for the learner's recurring slips and for evaluation.
+
+**A level guard with one rewrite.** Whether the character's line is too hard is measured, not asked: the reply is checked against the TOPIK word lists. A reflection step runs only when that check fails, at most once, so it adds cost and latency only when it is needed.
+
+**One Claude client for the whole app** (`server/claude.js`). Model choice, prompt caching of the long system prompts (they repeat every turn), the server-side fallback and error handling live in one place. API errors become one sentence the owner can act on (no key, no credit, rate limit). Setting `ANTHROPIC_BASE_URL` points the app at `tools/mock-claude.js`, so everything can be run and tested without a key or credit.
+
+**Models.** Claude Sonnet 5.5 is the default, for Korean nuance in both the character and the critic. Each role has its own setting (`ROLEPLAY_MODEL`, `ROLEPLAY_CRITIC_MODEL`), so the character can move to Haiku 5.5 to cut cost while the critic stays on Sonnet. PR #6 adds an eval that compares rules, Haiku and Sonnet as the critic.
+
+**Telemetry and cost guards from day one.** Each role-play turn stores tokens, estimated cost, latency, models and the learner's 👍/👎. That data sets the price (an estimated 1–2 US cents per message on Sonnet against $3 for 100 messages), shows where latency goes, and becomes an evaluation set. Daily and monthly caps per account stop a single account from running up the API bill.
+
+**Role-play is premium.** It is the only feature with a per-use cost, so with `ROLEPLAY_BETA=off` one scenario is free for 5 messages and the rest are sold in packs of 100 messages for $3. The rest of the app needs only an account and the one-time access payment.
+
+**Small, dependency-free auth.** Passwords are hashed with scrypt from Node's own `crypto`. Session tokens are random, sent in an HttpOnly cookie, and stored only as SHA-256 hashes, so a copy of the database contains no usable sessions. Sign-in and sign-up are rate-limited. The needs are small (email and password, one role), so a hosted auth service would add a vendor without adding much.
+
+**Payments that work without a registered business.** Korean payment gateways require a business registration. Ko-fi takes cards and PayPal and confirms each payment by webhook, verified with a token and matched to the account by a code in the payment message. Toss (Korea) and Raast (Pakistan) transfers are claimed by the learner and approved by the owner, using single-use links in an email sent through Resend's HTTPS API (no SMTP server to run).
+
+**Privacy-friendly analytics, off by default.** Umami counts visits without cookies. The server adds its script to pages only when `UMAMI_*` is set, so the pages themselves don't change.
+
+**Hosting.** Render Starter ($7 a month) never sleeps, unlike the free plan, and runs in Singapore next to the database. `render.yaml` describes the service as code; secrets are marked `sync: false`, so they are typed into Render and never committed. `/api/health` checks the database, so Render only switches to a new deploy that can reach it.
+
+---
+
+## Run it locally
+
+You need **Node.js 22** and **Postgres 13 or newer**. (Python is only needed to rebuild the content from the Excel files.)
 
 ```bash
+git clone https://github.com/wisabd/hanja-haja.git
+cd hanja-haja
 npm install
+createdb hanja_roots                 # or create it in pgAdmin
+cp .env.example .env                 # Windows: copy .env.example .env
 ```
 
-This downloads Express (the web server), pg (the Postgres driver), dotenv (reads `.env`) and the Anthropic SDK (for "Explain my mistake") into a `node_modules` folder. It takes under a minute. You only do it once, or again if `package.json` changes.
+Edit `.env`:
 
----
-
-## 8. Create the tables and load the content
-
-In the project folder:
-
-```bash
-npm run db:setup
+```ini
+DATABASE_URL=postgres://postgres:YOUR_PASSWORD@localhost:5432/hanja_roots
+REQUIRE_PAYMENT=false                # sign-in only, no payment step, for local use
 ```
 
-This does two things, in order:
-
-1. **`db:schema`** runs `db/schema.sql` and creates all the tables. It prints `Schema is up to date.`
-2. **`db:seed`** loads everything in `seed/` into those tables. It prints:
-
-```
-Seeded: { roots: 1239, words: 4333, picture_cards: 4333, grammar: 324, questions: 832, practice_questions: 832 }
-```
-
-If you see those numbers, the database is ready. If you see an error, check [Troubleshooting](#13-troubleshooting).
-
----
-
-## 9. Start the app
-
-In the project folder:
+Start it:
 
 ```bash
 npm start
 ```
 
-You'll see:
+`npm start` creates the tables, loads the content on the first run, and serves the app at <http://localhost:3000>. Sign up with any email and password. `http://localhost:3000/api/health` returns `{"ok":true}` when the database is reachable.
 
-```
-Let's Learn Hanja is running at http://localhost:3000
-```
+**AI features with a real key:** add `ANTHROPIC_API_KEY=sk-ant-...` to `.env` (a key from <https://platform.claude.com>, with API credit) and restart.
 
-Open <http://localhost:3000> in your browser. Leave the terminal open while you use the app; it is the server.
-
-To check the server can reach the database, open <http://localhost:3000/api/health>. It should show `{"ok":true}`.
-
-To stop the app, click in the terminal and press **Ctrl + C**.
-
----
-
-## 9b. Turn on "Explain my mistake" (optional)
-
-On the practice page, when you pick a wrong answer, an **✦ Explain my mistake** button appears. Clicking it:
-
-1. finds the grammar patterns and TOPIK words from this app's own lists that appear in the question and its options, plus 1–2 similar past questions of the same type (all from Postgres, no extra database needed);
-2. sends the question, the official answer, your choice, that material and the question's picture (if it has one) to Claude;
-3. shows a short explanation of why your answer is wrong, with links to the grammar cards and words it used;
-4. saves the explanation in the `explanations` table, so the same question + wrong option is never paid for twice.
-
-Everything else in the app works without this. Until it's set up, the button just says explanations are switched off.
-
-**Set it up:**
-
-1. Create a Claude Console account at <https://platform.claude.com> (separate from claude.ai), add billing, and create an API key under **API keys**. It starts with `sk-ant-`.
-2. Open `.env` in the project folder and add the key on its own line:
-   ```
-   ANTHROPIC_API_KEY=sk-ant-...your key...
-   ```
-   Keep this key secret: it stays on the server and is never sent to the browser. Don't share `.env` or commit it to git (`.gitignore` already leaves it out).
-3. If your tables were created before this feature, run `npm run db:schema` in the project folder once. It adds the `explanations` table and changes nothing else.
-4. Restart the app (Ctrl + C, then `npm start`).
-
-(Instead of a key in `.env` you can also sign in once with the Anthropic CLI, `ant auth login`; the server picks that up automatically.)
-
-**Model and cost.** It uses Claude Sonnet 5.5 (`claude-sonnet-5-5`). To use a different model, add `CLAUDE_MODEL=<model id>` to `.env`, for example `CLAUDE_MODEL=claude-opus-5-5`. Each new explanation is a single request of roughly 2,000–4,000 tokens, which is roughly one or two US cents on Sonnet 5.5 at the current $2/$10 per million input/output tokens (an estimate; check your usage in the Console). Repeats come from the database for free.
-
-**Re-generate explanations** (for example after changing the prompt in `server/explain.js`): delete the saved ones in `psql`: `DELETE FROM explanations;` (or `... WHERE question_id = '96R3'`).
-
-| Message on the practice page | Meaning |
-|---|---|
-| "Explanations are switched off on this server" | No `ANTHROPIC_API_KEY` in `.env`, the key is wrong, or the server wasn't restarted after adding it |
-| "The explanation could not be generated right now" | Network problem, rate limit or Claude was unavailable. Click **Try again**; the terminal running `npm start` shows the details |
-
----
-
-## 9c. Practice sets (new questions in the TOPIK II format)
-
-Besides the official past papers, the practice page has **8 practice sets (832 questions)**: new questions written for this app that follow the TOPIK II paper question for question (50 listening, 50 reading, 4 writing per set, same question types and order). They are **not official TOPIK questions** and are labelled that way on every question.
-
-- Switch between them with **Past papers 기출 / Practice sets 모의** at the top of the practice page.
-- **Listening** questions come with their script. **▶ Listen** reads it aloud with your device's Korean voice (two voices when your device has a male and a female Korean voice). **Show script** shows the text; it also appears once you answer. For a better voice, install a Korean voice in Windows (Settings → Time & language → Speech) or macOS (System Settings → Accessibility → Spoken Content).
-- Picture questions 1–2 describe the four pictures in words; graph questions (listening 3, reading 10, writing 53) have drawn charts.
-- After you answer, a short **"Why ① is right"** note explains the key. Writing questions 51–52 list several accepted answers, and 53–54 have model answers.
-- Direct links work too: `practice.html?src=practice&s=L&ex=901&q=P1L3` (practice set 1, listening question 3).
-
-They are stored in `seed/practice_questions.json` and loaded into `exam_questions` with `source = 'practice'`, `exam_no` 901 to 908 and ids like `P1L1`, `P1R10`, `P1W53`. Their chart pictures are SVG files in `public/assets/questions/practice/`. If you are upgrading from an earlier version, run `npm run db:setup` once: it adds the new columns and loads the sets, and keeps everyone's answers.
-
----
-
-## 9d. See who visits the app with Umami (optional)
-
-[Umami](https://umami.is) is a simple, privacy-friendly visitor counter. Once it's on, its dashboard shows **visitors, page views, which pages they open, countries, devices and browsers, and where they came from** (Google, Instagram, a link a friend shared, and so on). It uses no cookies and doesn't see learners' answers or progress.
-
-The app adds Umami's script to every page by itself (home, roots, words, grammar, practice). You only put two values in `.env`. If they are empty, nothing is added and nothing extra loads.
-
-Pick **one** of the two ways below. **Option A is the easiest.**
-
-### Option A: Umami Cloud (free, nothing to install)
-
-1. Go to <https://cloud.umami.is> and sign up. The **Hobby** plan is free (it keeps 6 months of data).
-2. Click **Add website**. Name: `한자하자`. Domain: the web address the app will have (for now you can type `localhost`).
-3. Open the website's **Edit** (or **Settings**) page and copy its **Website ID**, a long code like `4f9a1c2e-....`.
-4. Open `.env` in the project folder and add:
-   ```
-   UMAMI_WEBSITE_ID=paste-your-website-id-here
-   UMAMI_SCRIPT_URL=https://cloud.umami.is/script.js
-   ```
-5. Restart the app (Ctrl + C, then `npm start`). The terminal now says **Visitor analytics: on (Umami)**.
-6. Open the app in your browser and click a few pages. Within a minute they show up on your Umami dashboard.
-
-### Option B: Run Umami yourself, on the Postgres you already have
-
-Only choose this if you'd rather keep the data on your own computer or server. You need **Node.js 20 or newer** (`node -v` to check) and **Git** (<https://git-scm.com>).
-
-1. Make an empty database for Umami (keep it separate from the app's database):
-   ```bash
-   psql -U postgres -c "CREATE DATABASE umami;"
-   ```
-2. In a terminal, in a folder **outside** this project, download and install Umami:
-   ```bash
-   npm install -g pnpm
-   git clone https://github.com/umami-software/umami.git
-   cd umami
-   pnpm install
-   ```
-3. In that `umami` folder, create a file named `.env` with these lines (use your Postgres password, and any long random text as the secret):
-   ```
-   DATABASE_URL=postgresql://postgres:YOUR_PASSWORD@localhost:5432/umami
-   APP_SECRET=type-any-long-random-text-here
-   PORT=3001
-   ```
-   `PORT=3001` keeps it from clashing with this app, which uses 3000.
-4. Build it once (this also creates its tables and an admin account), then start it:
-   ```bash
-   pnpm build
-   pnpm run start:env
-   ```
-5. Open <http://localhost:3001>, sign in with **admin** / **umami**, and set a new password when it asks.
-6. Click **Add website**, then copy its **Website ID** as in Option A, step 3.
-7. In **this app's** `.env`, add:
-   ```
-   UMAMI_WEBSITE_ID=paste-your-website-id-here
-   UMAMI_SCRIPT_URL=http://localhost:3001/script.js
-   ```
-   When you put the app online later, Umami must be online too; use its public address here instead, for example `https://stats.your-domain.com/script.js`.
-8. Restart the app. Umami has to be running (step 4, `pnpm run start:env` in the `umami` folder) whenever you want visits counted.
-
-### Good to know
-
-- **Only count real visitors.** While you test on your own computer, your clicks are counted too. Once the app is online, add its address to `.env` so local visits are ignored:
-  ```
-  UMAMI_DOMAINS=your-domain.com,www.your-domain.com
-  ```
-- **Roots and word pages** (`roots.html#/r/…`, `#/w/…`) each count as a page view, so you can see which roots people open.
-- **Turn it off:** empty both `UMAMI_` lines in `.env` and restart.
-- **Ad blockers** stop some visits from being counted, so the real number of visitors is a little higher than Umami shows.
-
----
-
-## 9e. Accounts and the $1 payment (Ko-fi, Toss, Raast)
-
-> **Off by default since the app went free (see 9h).** Everything below only applies when you set `REQUIRE_PAYMENT=true`.
-
-Learners create an account (email + password) and pay **$1 once**: through Ko-fi (card or PayPal, unlocks automatically), or, if you turn them on, by sending ₩1,500 with Toss (for people in Korea) or Rs 300 by Raast (for people in Pakistan), both confirmed by you. Until the payment is confirmed, every page except the home page and `account.html` sends them to `account.html`, and the API answers `401` (not signed in) or `402` (not paid yet).
-
-How it stays safe:
-
-- **Passwords** are stored as scrypt hashes, never as text. Sign-in is limited to 10 tries per 15 minutes per email.
-- **Sessions** are a random token in an HttpOnly, SameSite=Lax cookie (Secure when `NODE_ENV=production` or behind HTTPS with `TRUST_PROXY=1`). The database keeps only a SHA-256 of the token. Signing out deletes it; changing a password signs out other devices.
-- **Money** never touches the app. Learners pay on your Ko-fi page with a card or PayPal; Ko-fi then tells the app about the payment through a webhook, checked against your secret verification token. No bank details live in the app or in `.env`.
-
-### How a payment unlocks an account
-
-1. After signing up, the learner sees a code like `HH-7KQ2M9`.
-2. They pay $1 on your Ko-fi page and paste the code into the Ko-fi message box (they can make the message private).
-3. Ko-fi calls `https://YOUR-SITE/api/kofi/webhook`. The app finds the account by that code, or by the payer's email if it matches the account email, and opens the app. The learner's page unlocks by itself within a few seconds.
-4. Paid without the code and with another email? The learner pastes the Ko-fi transaction ID from their receipt under "Paid without the code?". Or you link it yourself (below).
-
-Payments below `PAYMENT_AMOUNT` or in another currency are saved but don't unlock anything.
-
-### Set it up
-
-1. **Ko-fi account:** sign up at <https://ko-fi.com>. Under **Settings → Payments**, connect **PayPal**. Ko-fi sends money to your PayPal; from PayPal you withdraw to your Woori Bank account in won (PayPal Korea: minimum $10, 3 to 5 business days, no withdrawal fee from ₩150,000). Enter your bank details in PayPal only, never in the app.
-2. **Price:** set the price of one "coffee" (or a donation) to $1 on your Ko-fi page if Ko-fi lets you. If supporters can choose any amount, the app still only accepts $1 or more.
-3. **Webhook:** open Ko-fi's **Webhooks** page (from your Ko-fi settings, under API/Webhooks; at the time of writing `https://ko-fi.com/manage/webhooks`). Set the webhook URL to `https://YOUR-SITE/api/kofi/webhook` and copy the **Verification Token** (shown on the same page, sometimes under *Advanced*).
-4. **.env:**
-   ```
-   REQUIRE_PAYMENT=true
-   KOFI_PAGE_URL=https://ko-fi.com/yourname
-   KOFI_VERIFICATION_TOKEN=paste-the-token-here
-   PAYMENT_AMOUNT=1.00
-   PAYMENT_CURRENCY=USD
-   TRUST_PROXY=1            # only when hosted behind HTTPS (Render, Railway, nginx)
-   ```
-5. `npm run db:schema` (adds the `users`, `sessions` and `payments` tables), then restart with `npm start`.
-6. On Ko-fi, press **Send Single Donation Test**. The server prints `Ko-fi Donation …: saved, not matched to an account yet`. `npm run admin -- unmatched` lists it.
-
-**The webhook needs a public HTTPS address.** Ko-fi can't reach `localhost`, so automatic unlocking works once the app is hosted (Render, Railway, a VPS). GitHub Pages can't run it: accounts and payments need this Node server and Postgres. While you test on your own computer, either set `REQUIRE_PAYMENT=false` (sign-in still needed, no payment) or open accounts by hand with `npm run admin -- grant`.
-
-### Optional: Toss for learners in Korea
-
-Many people in Korea don't use PayPal, and Korean cards often fail on overseas payments. Toss transfers are free and go straight to your Woori account. Your account number stays hidden from the sender.
-
-It stays **off** (the pay page shows Ko-fi only) until you set `TOSS_ID_URL`. You need the Toss app with a Korean phone number and your Woori account connected.
-
-1. In the Toss app, create your Toss ID (전체 → 토스 아이디). Your link looks like `https://toss.me/yourid`.
-2. In `.env`:
-   ```
-   TOSS_ID_URL=https://toss.me/yourid
-   TOSS_AMOUNT_KRW=1500
-   ```
-3. Restart. The pay page now has a **Toss 토스 (Korea)** tab.
-
-How it works: the learner opens your Toss link, sends ₩1,500 and types their `HH-` code as the sender name (보내는 분), then presses **I've sent it**. The server prints a line, and `npm run admin -- pending` lists everyone waiting. Check the transfer in your Toss or Woori app, then run `npm run admin -- approve their@email.com` (or `reject`). Their page unlocks within a few seconds.
-
-Toss can't notify the app by itself, so this step is always done by hand. Fully automatic Korean checkouts (Toss Payments, KakaoPay, PortOne) need a Korean business registration and an online-sales report (통신판매업 신고).
-
-### Optional: Raast for learners in Pakistan
-
-Raast is the State Bank of Pakistan's free instant transfer system. Learners can pay from any Pakistani bank app, JazzCash or Easypaisa, which suits people who have no card for overseas payments.
-
-It stays **off** until you set both `RAAST_ID` and `RAAST_NAME`.
-
-1. In your bank, JazzCash or Easypaisa app, register a Raast ID (usually your mobile number) linked to the account you want paid into. An IBAN also works as the ID.
-2. In `.env` (or Render → Environment):
-   ```
-   RAAST_ID=03001234567
-   RAAST_NAME=Your Name As The Bank Shows It
-   RAAST_AMOUNT_PKR=300
-   ```
-3. Restart. The pay page now has a **Raast (Pakistan)** tab showing the ID, the account name and the amount.
-
-How it works: the learner sends the amount to your Raast ID, types their `HH-` code in the note/remarks box, optionally types the name on their own account, and presses **I've sent it**. Some apps don't pass the note on, so `npm run admin -- pending` lists the code and the sender name side by side. Check the transfer in your bank app, then run `npm run admin -- approve their@email.com` (or `reject`). Set `RAAST_AMOUNT_PKR` to about $1 in rupees, and raise it if the rupee falls.
-
-The Raast ID and account name are shown to every signed-in learner who hasn't paid yet, so use an ID you're happy to share (a mobile number is the usual choice).
-
-### Admin commands
-
-Run on the server, in the project folder:
+**AI features without a key:** run the mock API in a second terminal, then start the app pointed at it:
 
 ```bash
-npm run admin -- grant someone@example.com        # open the app for this account (e.g. paid another way, or yourself)
-npm run admin -- revoke someone@example.com       # close it again (e.g. after a refund)
-npm run admin -- password someone@example.com     # forgotten password: prints a temporary one
-npm run admin -- unmatched                        # Ko-fi payments not linked to an account yet
-npm run admin -- link <transaction_id> someone@example.com   # link one of those to an account
-npm run admin -- pending                          # Toss/Raast transfers learners say they sent
-npm run admin -- approve someone@example.com      # you found their Toss/Raast transfer: open the app
-npm run admin -- reject someone@example.com       # no transfer arrived: they're asked to check and resend
+node tools/mock-claude.js            # listens on http://localhost:4010
 ```
 
-The app only emails you, the owner (section 9f), never learners, so "forgot password" is the `password` command above: the learner contacts you and you give them the temporary password.
+```ini
+ANTHROPIC_BASE_URL=http://localhost:4010
+ANTHROPIC_API_KEY=mock
+```
 
-### Costs
+To use every role-play scenario without limits, put your account's email in `FREE_EMAILS`.
 
-On Ko-fi Free, Ko-fi takes 0% of one-off donations; PayPal still charges its usual fee (about 3% + 30¢, more for cross-border payments). On a $1 payment that leaves roughly 60–67¢. Check Ko-fi's and PayPal's current fee pages.
+Step-by-step instructions for installing Node and Postgres on Windows and Mac, troubleshooting, and rebuilding the content from Excel are in the [full guide](docs/GUIDE.md).
 
 ---
 
-## 9f. Email me to approve Toss / Raast payments (optional)
+## Deploy it (Render + Neon)
 
-With this on, every time a learner presses **I've sent it** for Toss or Raast you get an email with the method, amount, their `HH-` code, the sender name they gave, their account email and the time. It has two buttons:
+1. **Neon**: create a project in region **AWS Asia Pacific (Singapore)** and copy its connection string (`postgresql://...?sslmode=require`). The app creates the tables itself.
+2. **Render**: New → **Blueprint**, pick this repository. Render reads [`render.yaml`](render.yaml): a Node 22 web service on the Starter plan in Singapore, build `npm ci`, start `npm start`, health check `/api/health`, auto-deploy on every push.
+3. Fill in the secrets Render asks for (at least `DATABASE_URL`), wait for the log line `Let's Learn Hanja is running`, then point the Ko-fi webhook at `https://<your-app>.onrender.com/api/kofi/webhook`.
 
-- **✓ I received it: open the app** — opens a page in your browser; press **Yes, I received it** and that learner's account opens at once (their account page unlocks within a few seconds, no restart).
-- **✗ Not received: reject** — same, but they see a note asking them to check and contact you.
+Settings are changed later under Render → the service → **Environment**. Admin commands (grant access, approve transfers, reset a password, export role-play data) run in Render's **Shell** tab: `npm run admin -- help`.
 
-You also get a short FYI email for every Ko-fi payment (those unlock by themselves). Set `NOTIFY_KOFI=false` to stop those.
+### Environment variables
 
-Safety: each email's links carry a long random secret (only its SHA-256 is stored), work **once**, expire after `ADMIN_LINK_DAYS` (default 14) days, and stop working when the claim is decided some other way (for example with `npm run admin -- approve`). Opening a link never changes anything by itself; only pressing the button on the page does, so email virus scanners that open links can't approve anyone. Don't forward these emails: anyone holding a link can press the button.
-
-Emails are sent with **Resend** (<https://resend.com>), free for up to 100 emails a day / 3,000 a month, over HTTPS (works on Render).
-
-1. Sign up at <https://resend.com/signup> **with the same email address you want the alerts sent to**. On the free plan without your own domain, Resend only delivers to the address you signed up with, which is exactly what this needs.
-2. In Resend open **API Keys → Create API Key**, permission **Sending access**, and copy the key (starts with `re_`).
-3. In `.env` (or Render → your service → **Environment**):
-   ```
-   RESEND_API_KEY=re_...
-   ADMIN_EMAIL=you@example.com
-   ```
-   Optional: `ADMIN_TIMEZONE` (default `Asia/Karachi`, the time shown in the email), `APP_URL` (the address the buttons open; on Render it is filled in automatically, locally it is `http://localhost:3000`), `MAIL_FROM` (only if you verified your own domain in Resend, e.g. `한자하자 <pay@yourdomain.com>`), `ADMIN_EMAIL` can hold several addresses separated by commas once you have your own domain.
-4. Restart. The start-up log shows `Owner emails: on (to you@example.com ...)`.
-5. Test: sign up a test account, open the Raast or Toss tab, press **I've sent it**. The email arrives in a few seconds (check Spam the first time and mark it "Not spam"). If nothing comes, Render's **Logs** show `Owner email failed (...)` with Resend's reason.
-
-The `npm run admin -- pending|approve|reject` commands keep working alongside the emails.
-
-## 9g. Role-play conversations with an etiquette coach
-
-**Role-play 역할극** (`roleplay.html`) lets a learner talk through real situations with a Korean character, from café orders (TOPIK 2) to declining a 회식, apologising to a 부장님 or giving an opinion in a meeting (TOPIK 4). 25 scenarios are in `server/roleplay/scenarios.json`: everyday, life in Korea (KIIP: 주민센터, bank, clinic, landlord, neighbours), university, workplace, elders, refusals and opinions. Each one says who the learner and the character are, the speech level the relationship needs, words to avoid (당신, 너, 싫어요, 수고하세요 to a boss …), target expressions and the etiquette skills it trains.
-
-**What happens on each message**
-
-1. **Pre-check** (`server/roleplay/korean.js`, no AI): rules flag likely slips: 당신/너/나 where a title or 저 is needed, 반말 endings in a polite scene, a missing -(으)시- when 팀장님/할머니 … is the subject, 줄게요 instead of 드릴게요, 수고하세요 or 미안해요 to a superior, and English mixed in.
-2. **Two Claude calls at the same time:**
-   - the **character** writes the next line in Korean, at the learner's level, and reacts to real slips with a little 눈치 (a pause, mild surprise) instead of correcting;
-   - the **coach** writes the **Culture & Nuance Note** under the learner's message: grammatical?, socially appropriate for this person?, up to 3 issues, what a Korean would say instead, grammar links, and a 1–5 눈치 score. If the coach call fails, the learner still sees the pre-check hints.
-3. **Level guard:** the character's line is checked against the app's TOPIK word lists (TOPIK I only for level 2 learners; words outside both lists count as hard). If too much of it is above the level, it is rewritten once in simpler Korean.
-4. **Memory:** every note is saved per account (`roleplay_turns`). The picker shows each learner's recurring slips, and the coach is told about them.
-
-Learners can also press **Help me say it** (English → one suitable Korean line), turn on **Read replies aloud** and **🎤 Speak** (the browser's own speech, free, works best in Chrome/Edge), and tap words under the character's lines to see the meaning and save them. **Finish & review** writes a wrap-up: goals met, what went well, what to practise (linked to the grammar page), two TOPIK II listening-style "what do they really mean?" questions, and the words from the chat to save into the **My words** flashcard deck (Words → Flashcards → My words).
-
-**Set it up:** it uses the same key as 9b. Add `ANTHROPIC_API_KEY` (Render: your service → Environment) and make sure the Console account has credit. Without a key, the page lists the scenarios and says role-play isn't switched on. The new tables are created automatically on start (`npm start`) or with `npm run db:schema`.
-
-**Cost and limits.** Each learner message is two Claude calls (three when the level guard rewrites the line), about 4,000–6,000 tokens in total. On Sonnet 5.5 that is roughly 1–2 US cents per message; a 10-message conversation with its wrap-up is roughly 15–25 cents (estimates; check your usage in the Console). Starting a conversation is free (the first line is written in the scenario). To protect your costs, each account gets `ROLEPLAY_DAILY_TURNS` messages per 24 hours (default 100; 0 = no limit) and `ROLEPLAY_MONTHLY_TURNS` per 30 days (default 1500; 0 = no limit); "Help me say it" counts as a message. Settings in `.env`:
-
-```
-ROLEPLAY_MODEL=claude-sonnet-5-5        # the character (default: CLAUDE_MODEL)
-ROLEPLAY_CRITIC_MODEL=                  # the coach, hints and wrap-up (default: ROLEPLAY_MODEL)
-ROLEPLAY_DAILY_TURNS=100
-ROLEPLAY_MONTHLY_TURNS=1500
-ROLEPLAY_SESSION_TURNS=30               # longest conversation
-# ROLEPLAY_LEVEL_GUARD=off              # never rewrite the character's lines
-```
-
-For much lower cost, set `ROLEPLAY_MODEL=claude-haiku-5-5` (about 20 times cheaper per token); keeping the coach on Sonnet (`ROLEPLAY_CRITIC_MODEL=claude-sonnet-5-5`) keeps the etiquette feedback sharp.
-
-**Try it without a key or credit:** run `node tools/mock-claude.js` in a second terminal and add `ANTHROPIC_BASE_URL=http://localhost:4010` and `ANTHROPIC_API_KEY=mock` to `.env`. The mock gives canned answers so you can click through the pages. Remove both lines to use the real API.
-
-### Free beta (on now)
-
-While `ROLEPLAY_BETA` is on (the default), role-play is a **free beta**: **every scenario is open** and each account gets **30 free messages** (`ROLEPLAY_FREE_MESSAGES`) to use in any of them. After that, the message packs below still work. The page shows a **BETA** label: "Conversations are saved to improve the app".
-
-**What is logged.** Every message, "Help me say it" and wrap-up is saved in `roleplay_turns` with: the learner's text, the character's reply, the Culture & Nuance Note, the models used, input / output / cache tokens, the **estimated cost** in US dollars (from the list prices in `server/roleplay/telemetry.js`; override with `ROLEPLAY_PRICES` if they change) and the **response time** in milliseconds. Under each note learners can press **👍 / 👎** ("Was this note helpful?"; press again to clear). That rating is saved with the message, so you can build an evaluation set from real notes.
-
-**See and export the numbers:**
-
-```
-npm run admin -- rp-stats              # learners, messages, cost, cost per message, reply time (median / 90%), 👍 / 👎
-npm run admin -- rp-stats 7            # last 7 days only
-npm run admin -- rp-export csv         # writes roleplay-log-<date>.csv (opens in Excel; Korean shows correctly)
-npm run admin -- rp-export json 30     # the last 30 days as JSON
-```
-
-On Render the files land in the service Shell's folder, so it's easier to download them in the browser while signed in with your `FREE_EMAILS` account: `/api/roleplay/export?format=csv` (or `format=json`, `format=stats`, and `&days=30`). Other accounts get 403. Learners appear only as a short code (part of a hash of their account id), never by email or name.
-
-**End the beta:** set `ROLEPLAY_BETA=off` and `ROLEPLAY_FREE_MESSAGES=5` in Render → Environment. Role-play then goes back to the premium rules below. The logging and 👍 / 👎 stay on.
-
-### Premium role-play (pay as you use, when the beta is off)
-
-Role-play is a **premium** feature. Every signed-in account gets **one free TOPIK II scenario**, "Opening a bank account 은행에서 통장 만들기" (`kiip-bank-account`), with **5 free messages** in total. The other scenarios, and more messages, need a **message pack: 100 messages for $3** (about 850 PKR / 4,000 KRW). The picker shows a Free / Premium chip on each scenario, how many free and paid messages are left, and a 🔒 Unlock button that opens the buy panel.
-
-**How a learner buys a pack:** in the buy panel they pick Ko-fi, Toss or Raast (only the methods you switched on in 9e show), pay the amount with their `HH-` code in the message / sender name, and press **I've sent it**. The app emails you (9f must be on: `RESEND_API_KEY` + `ADMIN_EMAIL`) with **Approve** / **Reject** buttons. Approve adds the messages at once. All pack payments, Ko-fi included, are approved by hand. Without email, use the admin commands:
-
-```
-npm run admin -- rp-pending               # pack claims waiting for you
-npm run admin -- rp-approve learner@example.com
-npm run admin -- rp-reject  learner@example.com
-npm run admin -- rp-credits learner@example.com 50    # add (or with -50 remove) messages by hand
-```
-
-A message is only charged when the reply arrives: if the Claude call fails, the message is given back. "Help me say it" counts as a message. Free messages are used first, only in the free scenario. The daily and monthly limits above still apply to paid messages.
-
-**Your own account uses everything for free.** Put your email in `FREE_EMAILS` (comma-separated for more than one). Those accounts skip the $1 payment, have every scenario and have no message limits. Sign-up does not verify email addresses, so **create your account with that email yourself first**, before you set it, so nobody else can register it.
-
-Settings in `.env` (Render: Environment):
-
-```
-FREE_EMAILS=you@example.com           # accounts that use everything for free
-ROLEPLAY_BETA=on                      # off: only ROLEPLAY_FREE_SCENARIO is free
-ROLEPLAY_FREE_SCENARIO=kiip-bank-account
-ROLEPLAY_FREE_MESSAGES=30             # default 30 in the beta, 5 when the beta is off
-ROLEPLAY_PACK_MESSAGES=100
-ROLEPLAY_PACK_USD=3.00
-ROLEPLAY_PACK_KRW=4000
-ROLEPLAY_PACK_PKR=850
-```
-
-**Add or change a scenario:** edit `server/roleplay/scenarios.json` (copy an existing one; `speech_level` is `haeyo`, `haeyo_hon`, `hapsyo` or `banmal`; `agent.higher: true` when the character is above the learner) and restart. Keep the `id` of existing scenarios: learners' history points at it.
-
----
-
-## 9h. Free for everyone: sign-up emails, research log and usage dashboard
-
-The app is **free**: a learner creates an account and everything opens, role-play included. No payment step, no message packs.
-
-**Turning payments back on later** (nothing was deleted):
-
-```
-REQUIRE_PAYMENT=true      # the $1 step before the app opens (9e)
-ROLEPLAY_PAID=on          # role-play free messages + $3 packs (9g)
-```
-
-**Safety cap for your Anthropic bill.** Each account can still send at most `ROLEPLAY_DAILY_TURNS` role-play messages per 24 hours (default 100) and `ROLEPLAY_MONTHLY_TURNS` per 30 days (default 1500). At about 1–2 US cents per message, one very busy learner costs at most $1–2 a day. Set either to `0` for no limit.
-
-**An email for every sign-up.** With `RESEND_API_KEY` and `ADMIN_EMAIL` set (9f), you get an email the moment someone creates an account: email, name, time (in `ADMIN_TIMEZONE`), language, IP address, browser, whether they kept earlier progress, and the account count. `NOTIFY_SIGNUPS=false` stops them.
-
-**Everything is saved for research** (`RESEARCH_LOG=off` turns it off). The sign-up form tells learners that their progress, answers and conversations are saved and used to improve the app.
-
-| Table | What it keeps |
-|---|---|
-| `ai_calls` | Every Claude API call: account, feature (`explain`, `roleplay persona`, `roleplay critic`, …), model, tokens in/out/cache, estimated cost, latency, error |
-| `activity_log` | Every page a signed-in learner opens (also in-page views like a root page), every answer, grammar tick, explanation request (with `cached`), role-play action, sign-up and sign-in, with the request body (never passwords) |
-| `roleplay_sessions`, `roleplay_turns` | Every role-play conversation and message with the coach's note, cost, latency and 👍/👎 (9g) |
-| `question_attempts`, `grammar_learned`, `saved_words` | Each learner's current progress |
-
-**Usage dashboard: `/admin/usage`.** Sign in with your own account (the one in `FREE_EMAILS`) and open `https://YOUR-SITE/admin/usage`. It shows accounts, Claude calls, cost, tokens, median and p90 latency, cost per role-play message, the explanation cache-hit rate and 👍/👎; a per-day table (sign-ups, active learners, calls, tokens, cost, latency); a per-feature-and-model table; the latest 50 calls; and every account with its last activity, answers, role-play messages and AI cost. Pick 24 h, 7, 30, 90 days or a year. CSV downloads: Claude calls, learner activity, accounts, role-play turns. Anyone else gets "Not found".
-
-## 10. Every day after that
-
-You only need step 9. Open a terminal in the project folder and run:
-
-```bash
-npm start
-```
-
-Postgres starts by itself on Windows and with Homebrew. With Postgres.app on Mac, open the app first (or set it to start at login in its settings).
-
-If you are editing the server code, use `npm run dev` instead: it restarts the server whenever you save a file.
-
----
-
-## 11. All the scripts
-
-Run each one in the project folder, in a terminal, with `npm run <name>` (or `npm start` for `start`).
-
-| Command | What it does | When to run it |
+| Variable | Needed | What it does |
 |---|---|---|
-| `npm install` | Downloads the packages the app needs into `node_modules/` | Once, and again if `package.json` changes (it did in the version with "Explain my mistake") |
-| `npm run db:schema` | Creates any missing tables from `db/schema.sql`. Never deletes data; safe to run again. | Done by `db:setup`. Run it alone after you change `schema.sql`, or after updating to a new version of the app (it adds new tables such as `explanations`) |
-| `npm run db:seed` | Replaces all content (roots, words, grammar, questions) with what's in `seed/`. **Keeps** learners' progress. Runs in one transaction, so if anything fails nothing is changed. | Done by `db:setup`. Run it alone after you rebuild `seed/` (step 12) |
-| `npm run db:setup` | `db:schema` then `db:seed` | First install, or to reset the content |
-| `npm start` | Starts the website and API on `PORT` (default 3000) | Every time you want to use the app |
-| `npm run dev` | Same as `start`, but restarts when you save a file in the code | While you're changing the code |
-| `npm run admin -- <command>` | Account admin: `grant`, `revoke`, `password`, `unmatched`, `link`, `pending`, `approve`, `reject` (section 9e) | When a payment needs a hand, or someone forgot their password |
-
-And one Python script, run from the project folder:
-
-| Command | What it does | When to run it |
-|---|---|---|
-| `python3 tools/build_seed.py …` (Mac) / `py tools\build_seed.py …` (Windows) | Reads your Excel and JSON source files and rewrites `seed/*.json` and the pictures in `public/assets/` | Only after you change the source Excel/JSON files (step 12) |
-
----
-
-## 12. Changing the content (Excel → database)
-
-The content came from these files:
-
-| File | Gives the app |
-|---|---|
-| `dictionary.xlsx` | roots, words, how words split into roots, root lists, example sentences |
-| `TOPIK1_Vocab_Flashcards_Sentences_1-836.xlsx`, `..._837-1671.xlsx` | TOPIK I picture cards and scenes, extra TOPIK I words |
-| `TOPIK2_Vocab_Part1_1-888.xlsx`, `Part2_889-1776.xlsx`, `Part3_1777-2662.xlsx` | TOPIK II picture cards, scenes, sentences, extra TOPIK II words |
-| `grammar.json` | grammar patterns and examples |
-| `questions.json` + a folder of question pictures (`35L1.webp`, `36R5.webp` …) | past-paper questions |
-
-To change content, edit those files, then:
-
-**1. Install Python and openpyxl (once).**
-
-- Windows: install Python from <https://www.python.org/downloads/> and tick **"Add python.exe to PATH"** during setup. Then: `py -m pip install openpyxl`
-- Mac: `python3 -m pip install openpyxl` (if `python3` is missing, run `xcode-select --install` or `brew install python`)
-
-**2. Put your source files in one folder,** for example a `sources` folder inside the project, with the question pictures in `sources/question-images`.
-
-**3. Rebuild the seed files.** In the project folder:
-
-Mac:
-```bash
-python3 tools/build_seed.py \
-  --dictionary sources/dictionary.xlsx \
-  --topik1 sources/TOPIK1_Vocab_Flashcards_Sentences_1-836.xlsx sources/TOPIK1_Vocab_Flashcards_Sentences_837-1671.xlsx \
-  --topik2 sources/TOPIK2_Vocab_Part1_1-888.xlsx sources/TOPIK2_Vocab_Part2_889-1776.xlsx sources/TOPIK2_Vocab_Part3_1777-2662.xlsx \
-  --grammar sources/grammar.json \
-  --questions sources/questions.json \
-  --question-images sources/question-images
-```
-
-Windows (PowerShell; the backtick ` continues the line):
-```powershell
-py tools\build_seed.py `
-  --dictionary sources\dictionary.xlsx `
-  --topik1 sources\TOPIK1_Vocab_Flashcards_Sentences_1-836.xlsx sources\TOPIK1_Vocab_Flashcards_Sentences_837-1671.xlsx `
-  --topik2 sources\TOPIK2_Vocab_Part1_1-888.xlsx sources\TOPIK2_Vocab_Part2_889-1776.xlsx sources\TOPIK2_Vocab_Part3_1777-2662.xlsx `
-  --grammar sources\grammar.json `
-  --questions sources\questions.json `
-  --question-images sources\question-images
-```
-
-Use your own file names if they're different. It prints a line per file and a count per seed file. If a question picture is missing, it prints `WARNING: question images not found: …`.
-
-**4. Load the new content into Postgres:**
-
-```bash
-npm run db:seed
-```
-
-**5. Restart the server** (Ctrl + C, then `npm start`) so it drops its cached copy of the content.
-
-**Don't rename** word keys, grammar patterns or question ids (like `35R5`): learners' progress points at them.
-
----
-
-## 13. Troubleshooting
-
-| Message | Cause | Fix |
-|---|---|---|
-| `npm ERR! enoent ... package.json` | You're not in the project folder | `cd` into the folder that has `package.json` (step 5) |
-| `'node' is not recognized` / `command not found: node` | Node isn't installed, or the terminal was open before you installed it | Install Node (step 2), then open a **new** terminal |
-| `'psql' is not recognized` / `command not found: psql` | Postgres tools aren't on your PATH | See the PATH notes in step 3, or use pgAdmin |
-| `password authentication failed for user "postgres"` | Wrong password in `.env` | Fix `DATABASE_URL` in `.env` (step 6) |
-| `role "postgres" does not exist` (Mac) | Postgres.app/Homebrew use your Mac username | Use `postgres://YOUR_MAC_USERNAME@localhost:5432/hanja_roots` |
-| `database "hanja_roots" does not exist` | Step 4 wasn't done | Create the database (step 4) |
-| `connect ECONNREFUSED 127.0.0.1:5432` | Postgres isn't running | Windows: open **Services**, start **postgresql-x64-16**. Mac: open Postgres.app, or `brew services start postgresql@16` |
-| `relation "..." does not exist` | Tables weren't created | `npm run db:setup` |
-| `EADDRINUSE: address already in use :::3000` | Something else uses port 3000 (maybe the app is already running in another terminal) | Close the other one, or set `PORT=3001` in `.env` and open `http://localhost:3001` |
-| Practice page: "Explanations are switched off" | No Anthropic key (optional feature) | See step 9b |
-| Page says "Could not load the data" | The server isn't running, or it can't reach the database | Check the terminal running `npm start` for errors, and open `/api/health` |
-| Opening `index.html` by double-clicking shows no data | Pages must be served by the app | Always use `http://localhost:3000`, not `file://` |
-| `ModuleNotFoundError: No module named 'openpyxl'` | Only for step 12 | `py -m pip install openpyxl` (Windows) or `python3 -m pip install openpyxl` (Mac) |
-
-To start completely fresh (this deletes all progress too):
-
-```bash
-# Windows
-psql -U postgres -c "DROP DATABASE hanja_roots" -c "CREATE DATABASE hanja_roots"
-# Mac
-dropdb hanja_roots && createdb hanja_roots
-```
-
-Then `npm run db:setup` in the project folder.
-
----
-
-## 14. Project layout
-
-```
-hanja-roots-app/
-├─ package.json          npm scripts and packages
-├─ .env.example          copy to .env and set DATABASE_URL (step 6)
-├─ db/
-│  ├─ schema.sql         all tables, with comments
-│  ├─ migrate.js         npm run db:schema
-│  ├─ seed.js            npm run db:seed
-│  └─ pool.js            Postgres connection (reads DATABASE_URL)
-├─ server/
-│  ├─ index.js           web server: API routes + serves public/
-│  ├─ content.js         builds the API responses from the database
-│  ├─ claude.js          the Claude API call and its error messages, shared by the AI features
-│  ├─ explain.js         "Explain my mistake": retrieval + Claude call + cache
-│  ├─ roleplay/          role-play (section 9g): scenarios.json, agent.js (character, coach, wrap-up), billing.js (free beta, packs), telemetry.js (cost log, export),
-│  │                     korean.js (rule pre-check + TOPIK level guard), routes.js (/api/roleplay, /api/my-words)
-│  ├─ auth.js            accounts, sessions, Ko-fi webhook, the $1 access gate (section 9e)
-│  ├─ analytics.js       adds the Umami visitor script to pages (section 9d)
-│  └─ mail.js            owner emails with Approve / Reject buttons, via Resend (section 9f)
-├─ public/               the website
-│  ├─ index.html         home page (open to everyone)
-│  ├─ account.html       sign in / create account / pay $1 / change password
-│  ├─ roots.html, app.js, style.css   roots, words, search, flashcards
-│  ├─ grammar.html       grammar
-│  ├─ practice.html      TOPIK II practice
-│  ├─ roleplay.html      role-play conversations with the etiquette coach
-│  ├─ js/learner.js      saves progress to the database
-│  ├─ js/nav.js          Sign in / Sign out buttons in the top bar
-│  └─ assets/            cards/, scenes/ (TOPIK I), cards2/, scenes2/ (TOPIK II), questions/
-├─ seed/                 content ready to load (made by tools/build_seed.py)
-├─ tools/build_seed.py   Excel/JSON → seed/ and public/assets/
-├─ tools/admin.js        npm run admin (section 9e)
-└─ tools/mock-claude.js  fake Claude API for testing the AI features without a key (section 9g)
-```
-
----
-
-## 15. Database tables
-
-See `db/schema.sql` for every column.
-
-- **Dictionary:** `roots` (1,239 rows, 1,202 Hanja), `words` (4,333 TOPIK I + II words, every one with a picture card), `word_parts` (how each word splits into roots), `root_words` (which root lists a word appears in), `phrases` (example sentences and scene pictures).
-- **Grammar:** `grammar_patterns` (324), `grammar_examples`.
-- **Practice:** `exam_questions` (832 official questions with the official answer key and model answers for writing, plus practice-set questions with `source = 'practice'`, a listening `script` and a short `rationale`).
-- **Progress:** `learners` (one per account, `user_id`), `grammar_learned`, `question_attempts`.
-- **Accounts:** `users` (email, scrypt password hash, `pay_code`, `paid_at`), `sessions` (hashed session tokens), `payments` (every Ko-fi payment the webhook reported, and which account it unlocked), `transfer_claims` (Toss and Raast transfers learners reported, whether you approved them, and the hashed secret of the email's Approve / Reject link).
-- **Explanations:** `explanations` (one saved AI explanation per question + wrong option, with the grammar and words it was given).
-- **Role-play:** `roleplay_sessions` (each conversation: scenario, learner level, messages with their notes, wrap-up, tokens used), `roleplay_turns` (every learner message with its Culture & Nuance Note and issue types: used for the daily limit and recurring slips), `saved_words` (the My words deck), `users.roleplay_credits` (paid messages left), `roleplay_turns.paid_with` (`free`, `credit` or `owner`) and the beta log columns (`agent_text`, `model`, `critic_model`, tokens, `cost_usd`, `latency_ms`, `feedback`, `feedback_comment`), `roleplay_purchases` (message packs learners reported, your decision, and the hashed secret of the email's link).
-
-Each account has one learner row, and its progress is saved in Postgres. Pages also keep a local copy, so they still work if the server is down. Progress a browser made before its owner signed up is moved into the new account.
-
-To look at the data, connect with `psql -U postgres hanja_roots` (Windows) or `psql hanja_roots` (Mac), or open the database in pgAdmin. For example:
-
-```sql
-SELECT count(*) FROM words;
-SELECT * FROM exam_questions WHERE id = '96R3';
-```
-
----
-
-## 16. API reference
-
-Open to everyone: `/api/auth/*`, `/api/kofi/webhook`, `/api/stats`, `/api/grammar-summary`, `/api/health`. Everything else needs a signed-in account that has paid (401 / 402 otherwise). POST/PUT bodies must be JSON.
-
-```
-GET  /api/auth/me                           { user: { email, name, payCode, paid, hasAccess, learnerId } | null, payment: {...} }
-POST /api/auth/signup                       { email, password, name? } → sets the session cookie
-POST /api/auth/login                        { email, password }
-POST /api/auth/logout
-POST /api/auth/password                     { current, next }
-POST /api/auth/claim                        { transactionId }  link a Ko-fi payment to the signed-in account
-POST /api/auth/transfer-sent                "I've sent it" for a bank transfer, body { method: "toss"|"raast", senderName? } (404 when that method is off); emails the owner when 9f is on
-GET  /admin/transfer/:token?do=approve|reject   confirm page from the owner's email (changes nothing)
-POST /admin/transfer/:token                 form field do=approve|reject: decides the claim; link works once
-POST /api/kofi/webhook                      Ko-fi only (form field data=JSON, checked by verification_token)
-
-GET  /api/roots                             all roots with their word lists
-GET  /api/cards                             all words (flashcards)
-GET  /api/hanja-index                       Hanja character → root keys
-GET  /api/grammar                           all grammar patterns
-GET  /api/questions                         all practice questions
-GET  /api/stats                             counts + most-used roots (home page)
-GET  /api/grammar-summary                   grammar counts per level (home page)
-GET  /api/health                            { ok: true } when the database is reachable
-POST /api/explain                           { questionId: "96R3", chosen: 2 } → { explanation, grammar, words, cached }
-                                            503 { error: "not_configured" } when no Anthropic key is set
-
-GET  /api/roleplay/scenarios               scenarios (each with free: true|false) + history, messages left, recurring slips, plan
-POST /api/roleplay/sessions                 { scenarioId, level: 2|3|4 } → new conversation (opening line, no AI call)
-GET  /api/roleplay/sessions                 this account's last 30 conversations
-GET  /api/roleplay/sessions/:id             one conversation
-POST /api/roleplay/sessions/:id/turn        { text } → { learner: {text, note, flags}, agent: {text, en, words}, scene_done, left }
-POST /api/roleplay/sessions/:id/hint        { wish } → { korean, english, tip }
-POST /api/roleplay/sessions/:id/finish      → wrap-up in session.summary (a chat with no messages is deleted)
-                                            429 { error: "limit" } past the daily/monthly limit; 503 not_configured without a key
-                                            402 { error: "premium_required", plan } for a premium scenario or when free/paid messages run out
-POST /api/roleplay/turns/:id/feedback     { rating: 1 | -1 | 0, comment? }  👍 / 👎 on a Culture & Nuance Note (0 clears)
-GET  /api/roleplay/export?format=csv|json|stats&days=N   the beta log, FREE_EMAILS accounts only (403 otherwise)
-POST /api/roleplay/purchase                 { method: "kofi"|"toss"|"raast", senderName? } "I've sent it" for a message pack; emails the owner
-GET  /admin/roleplay/:token?do=approve|reject   confirm page from the owner's pack email (changes nothing)
-POST /admin/roleplay/:token                 form field do=approve|reject: adds the pack's messages on approve; link works once
-GET  /api/my-words                          saved words; POST { keys: [...], source? } adds; DELETE /api/my-words/:key removes
-
-GET  /api/learners/:id/progress             → { grammar: {"I|이/가": 1}, practice: {"35R5": {...}} }
-PUT  /api/learners/:id/grammar              { level, pattern, learned }
-PUT  /api/learners/:id/practice/:questionId { c: 2 }  or writing state { shown, g1, g2, txt, self }
-POST /api/learners/:id/practice/clear       { ids: [...] }
-POST /api/admin/reload                      (only from this computer) drop the cached content after a reseed
-```
-
----
-
-## 17. Put the app online (Render + Neon)
-
-The app runs on **Render** (the Node server, $7/month "Starter" plan, never sleeps) and keeps its data in **Neon** (Postgres, free plan). The code lives in a private **GitHub** repository; every time new code is pushed there, Render rebuilds and restarts the site by itself.
-
-The repository already has everything Render needs:
-
-- `npm start` first runs `db/prepare.js`: it creates or updates the tables, and loads the content from `seed/` when the database is empty or `seed/` changed since the last load (learner accounts, payments and progress are kept). So a plain Render Web Service with build `npm install` and start `npm start` works; nothing else to run.
-- `render.yaml` describes the same web service for Render's Blueprint option: build `npm ci`, start `npm start`, health check `/api/health`, region Singapore.
-- `.gitignore` keeps `.env` and `node_modules/` out of GitHub. **Never put keys, tokens or passwords in the repository.** They go in Render's Environment page.
-
-### Step 1. Neon (the database)
-
-1. Go to <https://neon.tech> and sign up (Sign in with Google or GitHub is fine).
-2. Create a project: name `hanja-haja`, Postgres version the default, region **AWS Asia Pacific (Singapore)**.
-3. On the project dashboard press **Connect**. Copy the connection string. It looks like
-   `postgresql://neondb_owner:...@ep-xxxx.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require`.
-   Keep it private: it contains the database password.
-
-You don't need to create tables in Neon: the app does it when it starts.
-
-### Step 2. Render (the web server)
-
-1. Go to <https://render.com> and **sign up with GitHub** (this lets Render see your repository).
-2. Press **New → Blueprint**, pick the `hanja-haja` repository (if it isn't listed, press "Configure GitHub" and give Render access to it), and press **Apply**/**Deploy Blueprint**.
-3. Render asks for the values marked secret in `render.yaml`. Fill in:
-   - `DATABASE_URL`: the Neon connection string from step 1.
-   - `KOFI_PAGE_URL`: your Ko-fi page, e.g. `https://ko-fi.com/yourname`.
-   - `KOFI_VERIFICATION_TOKEN`: from <https://ko-fi.com/manage/webhooks> (see step 3; you can add it later).
-   - Leave `TOSS_ID_URL`, `RAAST_ID`, `RAAST_NAME`, `ANTHROPIC_API_KEY`, `UMAMI_WEBSITE_ID`, `UMAMI_SCRIPT_URL` empty unless you use them.
-   - For payment emails with Approve / Reject buttons, fill `RESEND_API_KEY` and `ADMIN_EMAIL` (section 9f).
-4. Add a payment card on Render when it asks (Starter is $7/month, charged by the second it runs).
-5. Wait for the first deploy (3–6 minutes: installing, loading the content into Neon, starting). The log ends with `Let's Learn Hanja is running`. Your address is shown at the top, like `https://hanja-haja.onrender.com`.
-
-### Step 3. Connect Ko-fi payments
-
-1. In Ko-fi open **Settings → API / Webhooks** (<https://ko-fi.com/manage/webhooks>).
-2. Webhook URL: `https://<your-site>.onrender.com/api/kofi/webhook` (your real Render address).
-3. Copy the **Verification Token** into Render → your service → **Environment** → `KOFI_VERIFICATION_TOKEN`, and save. Render restarts the app.
-4. Press Ko-fi's **Send Test** button. Then on your computer run `npm run admin -- unmatched` (see below): the test payment shows up there, which proves the webhook works.
-
-### Changing settings later
-
-Render → your service → **Environment**. Change a value, press **Save, rebuild and deploy** (or **Save and deploy**). Turning on "Explain my mistake" = add `ANTHROPIC_API_KEY` there.
-
-### Admin commands (grant, approve, reset a password) on the online app
-
-Run them **on your own computer**, pointed at the Neon database: in your local `.env` set `DATABASE_URL=` to the Neon connection string, then run `npm run admin -- ...` as in section 9e. Put your local database string back afterwards if you also use the app locally. (Render's Shell tab works too.)
-
-### Updating the app
-
-Push new code to the GitHub repository (or ask Claude to). Render rebuilds automatically and reloads the content from `seed/`; accounts and progress stay.
-
-### Your own domain (optional)
-
-Buy a domain (e.g. Namecheap, Cloudflare, Gabia), then Render → your service → **Settings → Custom Domains → Add**, and create the DNS record Render shows. HTTPS is set up for you. Afterwards change the Ko-fi webhook URL to the new address.
-
-### Costs
-
-Render Starter $7/month. Neon free plan: 0.5 GB storage (this app uses about 15 MB), the database sleeps after 5 idle minutes and wakes in about a second on the next visit. GitHub private repositories are free.
-
-## Notes
-
-- Flashcard decks are "TOPIK I" and "TOPIK II"; every word has a picture card.
-- Official listening questions have no audio; the practice page says so. Practice-set listening questions are read aloud by the device's Korean voice.
-- The home page's Sign in, Join and Pricing buttons go to `account.html`.
+| `DATABASE_URL` | **yes** | Postgres connection string (Neon in production) |
+| `NODE_ENV`, `TRUST_PROXY` | set by `render.yaml` | `production`, and `1` so secure cookies and client IPs work behind Render's proxy |
+| `REQUIRE_PAYMENT` | | `true` (default): the app opens after the one-time payment. `false`: an account is enough |
+| `PAYMENT_AMOUNT`, `PAYMENT_CURRENCY` | | smallest Ko-fi payment that unlocks an account (default `1.00` `USD`) |
+| `KOFI_PAGE_URL`, `KOFI_VERIFICATION_TOKEN` | for Ko-fi | your Ko-fi page, and the token that verifies its webhook |
+| `TOSS_ID_URL`, `TOSS_AMOUNT_KRW` | optional | Toss transfer option for learners in Korea (hidden while empty) |
+| `RAAST_ID`, `RAAST_NAME`, `RAAST_AMOUNT_PKR` | optional | Raast transfer option for learners in Pakistan (hidden while empty) |
+| `RESEND_API_KEY`, `ADMIN_EMAIL` | optional | email the owner each transfer claim and pack request, with Approve / Reject links |
+| `ADMIN_TIMEZONE`, `APP_URL`, `MAIL_FROM`, `NOTIFY_KOFI` | optional | time zone in emails, link base (Render fills it), sender, `false` = no Ko-fi FYI email |
+| `ANTHROPIC_API_KEY` | for AI | turns on Explain my mistake and Role-play |
+| `CLAUDE_MODEL` | optional | default model, `claude-sonnet-5-5` |
+| `ROLEPLAY_MODEL`, `ROLEPLAY_CRITIC_MODEL` | optional | character and critic models (each defaults to the one before) |
+| `ROLEPLAY_BETA` | | `off` (production): premium role-play. `on`: free beta, every scenario open |
+| `ROLEPLAY_FREE_MESSAGES`, `ROLEPLAY_FREE_SCENARIO` | | free messages per account (`5`) in the free scenario (`kiip-bank-account`) |
+| `ROLEPLAY_PACK_MESSAGES`, `ROLEPLAY_PACK_USD`, `ROLEPLAY_PACK_KRW`, `ROLEPLAY_PACK_PKR` | | the message pack: 100 messages for $3 / ₩4,000 / Rs 850 |
+| `ROLEPLAY_DAILY_TURNS`, `ROLEPLAY_MONTHLY_TURNS` | | per-account cost caps (40 a day, 400 a month) |
+| `FREE_EMAILS` | optional | comma-separated owner accounts that skip the payment and all limits |
+| `UMAMI_WEBSITE_ID`, `UMAMI_SCRIPT_URL` | optional | visitor analytics |
+
+Costs: Render Starter $7 a month; Neon free plan; Claude API billed per use (each explanation is generated once and then served from the database).

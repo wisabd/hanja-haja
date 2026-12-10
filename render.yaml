@@ -1,4 +1,4 @@
-# Render Blueprint for 한자하자 (Let's Learn Hanja). See README section 17.
+# Render Blueprint for 한자하자 (Let's Learn Hanja). See docs/GUIDE.md section 17.
 # Render reads this file when you choose New > Blueprint and pick this repository.
 # Secrets marked sync: false are typed into Render's dashboard, never committed here.
 services:
@@ -21,14 +21,8 @@ services:
         value: "1"
       - key: DATABASE_URL          # Neon connection string (postgresql://...?sslmode=require)
         sync: false
-      - key: REQUIRE_PAYMENT       # the app is free; "true" brings back the $1 step (README 9e, 9h)
-        value: "false"
-      - key: ROLEPLAY_PAID         # "on" brings back role-play free-message limits and $3 packs
-        value: "off"
-      - key: NOTIFY_SIGNUPS        # email ADMIN_EMAIL about every new account (needs RESEND_API_KEY)
+      - key: REQUIRE_PAYMENT
         value: "true"
-      - key: RESEARCH_LOG          # save every Claude call and learner action for research; dashboard at /admin/usage
-        value: "on"
       - key: PAYMENT_AMOUNT
         value: "1.00"
       - key: PAYMENT_CURRENCY
@@ -47,24 +41,28 @@ services:
         sync: false
       - key: RAAST_AMOUNT_PKR
         value: "300"
-      - key: RESEND_API_KEY        # optional (README 9f): email you each Toss/Raast claim with Approve / Reject buttons
+      - key: RESEND_API_KEY        # optional (docs/GUIDE.md 9f): email you each Toss/Raast claim with Approve / Reject buttons
         sync: false
       - key: ADMIN_EMAIL           # where those emails go; on Resend's free plan, the address you signed up to Resend with
         sync: false
+      - key: NOTIFY_SIGNUPS        # email ADMIN_EMAIL about every new account (needs RESEND_API_KEY)
+        value: "true"
+      - key: RESEARCH_LOG          # save every Claude call, role-play chat and learner action; view/download at /admin/usage
+        value: "on"
       - key: ADMIN_TIMEZONE
         value: Asia/Karachi
       - key: ANTHROPIC_API_KEY     # optional, turns on "Explain my mistake" and Role-play (needs Console credit)
         sync: false
-      - key: ROLEPLAY_DAILY_TURNS  # safety cap: role-play messages per account per 24 hours (0 = no limit)
-        value: "100"
+      - key: ROLEPLAY_DAILY_TURNS  # role-play messages per account per 24 hours
+        value: "40"
       - key: ROLEPLAY_MONTHLY_TURNS
-        value: "1500"
+        value: "400"
       - key: FREE_EMAILS           # your own email: that account uses everything for free (register it first)
         sync: false
-      - key: ROLEPLAY_BETA         # free beta: all scenarios open; set off to go back to one free scenario + packs
-        value: "on"
-      - key: ROLEPLAY_FREE_MESSAGES  # free messages per account (set 5 when the beta ends)
-        value: "30"
+      - key: ROLEPLAY_BETA         # off = premium: one free scenario, then message packs. on = free beta, every scenario open
+        value: "off"
+      - key: ROLEPLAY_FREE_MESSAGES  # free messages per account (30 is the usual figure for a beta)
+        value: "5"
       - key: ROLEPLAY_PACK_MESSAGES
         value: "100"
       - key: ROLEPLAY_PACK_USD

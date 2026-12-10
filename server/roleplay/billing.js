@@ -6,9 +6,6 @@
 // - accounts in FREE_EMAILS (the owner) use everything for free, without limits.
 // Beta (ROLEPLAY_BETA, on by default): every scenario is open and the free messages (default 30) count in any
 // scenario. Messages after that still use prepaid credits. Set ROLEPLAY_BETA=off to go back to one free scenario.
-//
-// Free (ROLEPLAY_PAID unset or off, the default since the app went free): every scenario, no free-message count, no
-// packs. Only the daily / monthly safety caps in routes.js apply. Set ROLEPLAY_PAID=on to bring back everything above.
 import crypto from "node:crypto";
 import express from "express";
 import { pool } from "../../db/pool.js";
@@ -19,8 +16,7 @@ const sha256 = (s) => crypto.createHash("sha256").update(s).digest("hex");
 export const FREE_SCENARIO = process.env.ROLEPLAY_FREE_SCENARIO || "kiip-bank-account";
 export const BETA = !/^(off|false|0|no)$/i.test(process.env.ROLEPLAY_BETA || "on");
 export const FREE_MESSAGES = Number(process.env.ROLEPLAY_FREE_MESSAGES || (BETA ? 30 : 5));
-export const PAID = /^(on|true|1|yes)$/i.test(process.env.ROLEPLAY_PAID || "off");
-export const isFreeScenario = (id) => !PAID || BETA || id === FREE_SCENARIO;
+export const isFreeScenario = (id) => BETA || id === FREE_SCENARIO;
 const METHOD_LABEL = { kofi: "Ko-fi", toss: "Toss", raast: "Raast" };
 
 export function pack() {
@@ -49,7 +45,6 @@ const freeUsed = async (userId) => (await pool.query(
 
 // What the role-play page needs to show the learner's plan
 export async function planFor(user) {
-  if (!PAID) return { owner: isFreeAccount(user), allFree: true, beta: BETA };
   const [used, { rows: [u] }, { rows: [last] }] = await Promise.all([
     freeUsed(user.id),
     pool.query("SELECT roleplay_credits FROM users WHERE id = $1", [user.id]),
@@ -66,7 +61,7 @@ export async function planFor(user) {
 
 // May this account start the scenario? (starting is free, but there's no point opening a chat it can't use)
 export async function canUse(user, scenarioId) {
-  if (isFreeAccount(user) || !PAID) return true;
+  if (isFreeAccount(user)) return true;
   if (isFreeScenario(scenarioId) && (await freeUsed(user.id)) < FREE_MESSAGES) return true;
   const { rows: [u] } = await pool.query("SELECT roleplay_credits FROM users WHERE id = $1", [user.id]);
   return (u?.roleplay_credits ?? 0) > 0;
@@ -77,7 +72,6 @@ export class PremiumRequired extends Error {}
 // Takes one message from the free allowance or the prepaid credits. Returns how it was paid; throws PremiumRequired.
 export async function charge(user, scenarioId) {
   if (isFreeAccount(user)) return "owner";
-  if (!PAID) return "free";
   if (isFreeScenario(scenarioId) && (await freeUsed(user.id)) < FREE_MESSAGES) return "free";
   const { rowCount } = await pool.query("UPDATE users SET roleplay_credits = roleplay_credits - 1 WHERE id = $1 AND roleplay_credits > 0", [user.id]);
   if (rowCount) return "credit";
@@ -94,7 +88,6 @@ export async function refund(user, paidWith) {
 export const purchaseRouter = express.Router();
 const recent = new Map();   // simple per-account throttle for "I've sent it"
 purchaseRouter.post("/purchase", async (req, res, next) => {
-  if (!PAID) return res.status(404).json({ error: "Role-play is free: there's nothing to buy." });
   const method = ["kofi", "toss", "raast"].includes(req.body?.method) ? req.body.method : null;
   if (!method || !methods()[method]) return res.status(400).json({ error: "That payment method isn't open." });
   const last = recent.get(req.user.id) || 0;

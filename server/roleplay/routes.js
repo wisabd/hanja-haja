@@ -13,10 +13,8 @@ export const roleplayRouter = express.Router();
 roleplayRouter.use(purchaseRouter);   // POST /api/roleplay/purchase
 
 // Cost guard: each learner message is 2–3 Claude calls. Limits count learner messages and "Help me say it".
-// 0 = no limit. Generous by default now that the app is free; lower them if the Anthropic bill grows.
-const cap = (v, d) => (v === undefined || v === "" ? d : Number(v) || Infinity);
-const DAILY = cap(process.env.ROLEPLAY_DAILY_TURNS, 100);
-const MONTHLY = cap(process.env.ROLEPLAY_MONTHLY_TURNS, 1500);
+const DAILY = Number(process.env.ROLEPLAY_DAILY_TURNS) || 40;
+const MONTHLY = Number(process.env.ROLEPLAY_MONTHLY_TURNS) || 400;
 const MAX_TURNS = Number(process.env.ROLEPLAY_SESSION_TURNS) || 30;
 const MAX_CHARS = 400;
 
@@ -26,8 +24,7 @@ async function usageLeft(userId, user) {
       count(*) FILTER (WHERE created_at > now() - interval '24 hours')::int AS day,
       count(*) FILTER (WHERE created_at > now() - interval '30 days')::int AS month
     FROM roleplay_turns WHERE user_id = $1 AND kind IN ('turn','hint')`, [userId]);
-  const fin = (n) => (Number.isFinite(n) ? n : null);
-  return { today: Math.min(9999, Math.max(0, DAILY - r.day)), month: Math.min(9999, Math.max(0, MONTHLY - r.month)), daily: fin(DAILY), monthly: fin(MONTHLY) };
+  return { today: Math.max(0, DAILY - r.day), month: Math.max(0, MONTHLY - r.month), daily: DAILY, monthly: MONTHLY };
 }
 
 async function recurringSlips(userId) {
