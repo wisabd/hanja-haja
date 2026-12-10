@@ -8,6 +8,8 @@ import { roleplayRouter, myWordsRouter } from "./roleplay/routes.js";
 import { roleplayAdminLinks } from "./roleplay/billing.js";
 import { analyticsPages } from "./analytics.js";
 import { mailEnabled, appUrl } from "./mail.js";
+import { requestContext, activityLogger, logEnabled } from "./research.js";
+import { dashboardRouter } from "./dashboard.js";
 import { loadUser, authRouter, adminLinkRouter, kofiWebhook, gateApi, gatePages, requireJson, paymentRequired } from "./auth.js";
 
 const app = express();
@@ -15,11 +17,14 @@ if (process.env.TRUST_PROXY) app.set("trust proxy", Number(process.env.TRUST_PRO
 app.disable("x-powered-by");
 app.use(express.json({ limit: "200kb" }));
 app.use(loadUser);   // req.user when a session cookie is valid
+app.use(requestContext);   // lets every Claude call be logged against the account that asked
+app.use(activityLogger);   // research log: pages opened and actions taken by signed-in learners (docs/GUIDE.md 9h)
 
 // ------------------------------------------------------------ open API
 // Accounts, the Ko-fi webhook, the home page numbers and the health check work without signing in.
 app.post("/api/kofi/webhook", kofiWebhook);
 app.use("/api/auth", authRouter);
+app.use("/admin/usage", dashboardRouter);   // owner-only: view and download usage, chat and activity logs
 app.use("/admin/roleplay", roleplayAdminLinks);   // Approve / Reject links for role-play message packs
 app.use("/admin", adminLinkRouter);   // Approve / Reject links in the owner's payment emails (secret link, no sign-in)
 app.get("/api/health", async (req, res) => {
@@ -135,7 +140,9 @@ app.post("/api/explain", async (req, res, next) => {
   const key = `${questionId}|${chosen}`;
   try {
     if (!pending.has(key)) pending.set(key, explain(questionId, chosen).finally(() => pending.delete(key)));
-    res.json(await pending.get(key));
+    const out = await pending.get(key);
+    res.locals.logExtra = { cached: !!out.cached, model: out.model };
+    res.json(out);
   } catch (err) {
     if (err instanceof NotConfiguredError) return res.status(503).json({ error: "not_configured", message: err.message });
     if (err.expose) return res.status(err.status).json({ error: err.status >= 500 ? "explain_failed" : err.message, message: err.message });
@@ -143,6 +150,9 @@ app.post("/api/explain", async (req, res, next) => {
     res.status(502).json({ error: "explain_failed", message: "The explanation could not be generated right now. Try again in a moment." });
   }
 });
+
+// In-page views the server can't see (roots.html#/r/…), sent by js/nav.js. activityLogger saves the body.
+app.post("/api/events", (req, res) => res.status(204).end());
 
 // ------------------------------------------------------ role-play conversations
 app.use("/api/roleplay", roleplayRouter);
@@ -168,6 +178,7 @@ app.listen(port, () => {
     ? `Access: sign-in + ${process.env.PAYMENT_AMOUNT || "1.00"} ${process.env.PAYMENT_CURRENCY || "USD"} Ko-fi payment required${process.env.KOFI_VERIFICATION_TOKEN ? "" : " (KOFI_VERIFICATION_TOKEN not set: payments can't be confirmed automatically)"}`
     : "Access: sign-in required, payment not required (REQUIRE_PAYMENT=false)");
   console.log(mailEnabled() ? `Owner emails: on (to ${process.env.ADMIN_EMAIL}, links point to ${appUrl()})` : "Owner emails: off (set RESEND_API_KEY and ADMIN_EMAIL to get an email with Approve / Reject buttons for each Toss/Raast payment)");
+  console.log(logEnabled() ? `Logs: on (every Claude call, role-play chat and learner action is saved; view and download at ${appUrl()}/admin/usage, FREE_EMAILS accounts only)` : "Logs: off (RESEARCH_LOG=off)");
   console.log(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN
     ? `AI features (Explain my mistake, Role-play): on, model ${process.env.ROLEPLAY_MODEL || process.env.CLAUDE_MODEL || "claude-sonnet-5-5"}`
     : "AI features (Explain my mistake, Role-play): off (set ANTHROPIC_API_KEY to turn on)");

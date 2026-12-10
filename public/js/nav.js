@@ -20,5 +20,9 @@
       fetch("/api/auth/logout", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).finally(() => { location.href = "index.html"; });
   }).catch(() => {});
   draw();
-  document.addEventListener("hh-auth", draw);   // account.html fires this after sign-in
+  document.addEventListener("hh-auth", draw);
+  // in-page navigation (roots.html#/r/…) for the activity log; the server ignores it for signed-out visitors
+  addEventListener("hashchange", () => {
+    fetch("/api/events", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "view", page: location.pathname, hash: location.hash.slice(0, 200) }) }).catch(() => {});
+  });   // account.html fires this after sign-in
 })();

@@ -45,6 +45,10 @@ services:
         sync: false
       - key: ADMIN_EMAIL           # where those emails go; on Resend's free plan, the address you signed up to Resend with
         sync: false
+      - key: NOTIFY_SIGNUPS        # email ADMIN_EMAIL about every new account (needs RESEND_API_KEY)
+        value: "true"
+      - key: RESEARCH_LOG          # save every Claude call, role-play chat and learner action; view/download at /admin/usage
+        value: "on"
       - key: ADMIN_TIMEZONE
         value: Asia/Karachi
       - key: ANTHROPIC_API_KEY     # optional, turns on "Explain my mistake" and Role-play (needs Console credit)

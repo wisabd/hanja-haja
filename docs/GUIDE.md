@@ -30,6 +30,7 @@ TOPIK vocabulary by Hanja root, TOPIK I and II grammar, and TOPIK II past-paper 
 9e. [Accounts and the $1 payment (Ko-fi, Toss, Raast)](#9e-accounts-and-the-1-payment-ko-fi-toss-raast)
 9f. [Email me to approve Toss / Raast payments (optional)](#9f-email-me-to-approve-toss--raast-payments-optional)
 9g. [Role-play conversations with an etiquette coach](#9g-role-play-conversations-with-an-etiquette-coach)
+9h. [Logs: sign-up emails, chat and activity logs, usage dashboard](#9h-logs-sign-up-emails-chat-and-activity-logs-usage-dashboard)
 10. [Every day after that](#10-every-day-after-that)
 11. [All the scripts](#11-all-the-scripts)
 12. [Changing the content (Excel → database)](#12-changing-the-content-excel--database)
@@ -558,6 +559,22 @@ ROLEPLAY_PACK_PKR=850
 **Add or change a scenario:** edit `server/roleplay/scenarios.json` (copy an existing one; `speech_level` is `haeyo`, `haeyo_hon`, `hapsyo` or `banmal`; `agent.higher: true` when the character is above the learner) and restart. Keep the `id` of existing scenarios: learners' history points at it.
 
 ---
+
+## 9h. Logs: sign-up emails, chat and activity logs, usage dashboard
+
+Pricing doesn't change: the $1 step (9e) and role-play packs (9g) work as before. This section is about what gets recorded and where you see it.
+
+**An email for every sign-up.** With `RESEND_API_KEY` and `ADMIN_EMAIL` set (9f), you get an email the moment someone creates an account: email, name, time (in `ADMIN_TIMEZONE`), language, IP address, browser, whether they kept earlier progress, and the account count. `NOTIFY_SIGNUPS=false` stops them.
+
+**Everything is saved** (`RESEARCH_LOG=off` turns the new logs off). The sign-up form tells learners that their progress, answers and conversations are saved and used to improve the app.
+
+| Table | What it keeps |
+|---|---|
+| `roleplay_sessions`, `roleplay_turns` | Every role-play conversation and message, with the coach's note, cost, latency and 👍/👎 (9g) |
+| `ai_calls` | Every Claude API call: account, feature (`explain`, `roleplay persona`, `roleplay critic`, …), model, tokens in/out/cache, estimated cost, latency, error |
+| `activity_log` | Every page a signed-in learner opens (also in-page views like a root page), every answer, grammar tick, explanation request (with `cached`), role-play action, sign-up and sign-in, with the request body (never passwords) |
+
+**View and download: `/admin/usage`.** Sign in with your own account (the one in `FREE_EMAILS`) and open `https://YOUR-SITE/admin/usage`. It shows accounts, Claude calls, cost, tokens, median and p90 latency, cost per role-play message, the explanation cache-hit rate and 👍/👎; a per-day table; a per-feature-and-model table; the latest 50 calls; and every account with its last activity, answers, role-play messages and AI cost. Pick 24 h, 7, 30, 90 days or a year. CSV downloads at the bottom: **role-play chats** (every message, the character's reply and the coach's note), Claude calls, learner activity and accounts. Anyone else gets "Not found".
 
 ## 10. Every day after that
 

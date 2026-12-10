@@ -75,6 +75,19 @@ ${table(rows)}</div>`;
   return { subject, html, text: rows.map(([k, v]) => `${k}: ${v}`).join("\n") };
 }
 
+// A new account: u = users row + { keptProgress, total }
+export function signupMail(u) {
+  const rows = [["Email", u.email], ["Name", u.name || "(not given)"], ["Signed up", when(u.created_at)],
+    ["Country", u.signup_country || "(unknown)"], ["Language", u.signup_lang || "(unknown)"], ["IP address", u.signup_ip || "(unknown)"],
+    ["Browser", u.signup_agent || "(unknown)"], ["Kept earlier progress", u.keptProgress ? "yes" : "no"], ["Accounts in total", String(u.total)]];
+  const subject = `New sign-up: ${u.name ? `${u.name} <${u.email}>` : u.email} (#${u.total})`;
+  const html = `<div style="font-family:Arial,sans-serif;color:#2b2118;max-width:560px">
+<p>Someone just created a 한자하자 account.</p>
+${table(rows)}
+<p style="font-size:13px;color:#6b5d4f">See everyone, and what the app costs to run, at <a href="${esc(appUrl())}/admin/usage">${esc(appUrl())}/admin/usage</a> (sign in with your own account). Set NOTIFY_SIGNUPS=false to stop these emails.</p></div>`;
+  return { subject, html, text: rows.map(([k, v]) => `${k}: ${v}`).join("\n") };
+}
+
 export const linkDays = () => Number(process.env.ADMIN_LINK_DAYS) || 14;
 
 // ------------------------------------------------------------ pages for the links

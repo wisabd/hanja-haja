@@ -69,6 +69,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset
 <label for="email">Email</label><input id="email" type="email" autocomplete="email" required>
 <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required minlength="8">
 <p class="hint" id="pwHint" hidden>At least 8 characters.</p>
+<p class="hint" id="dataNote" hidden>Your progress, answers and role-play conversations are saved with your account and used to improve the app.</p>
 <button class="btn" id="bAuth">Sign in</button>
 <p class="err" id="eAuth" role="alert"></p>
 </form>
@@ -148,7 +149,7 @@ function setMode(m) {
   mode = m;
   const up = m === "up";
   $("#tIn").setAttribute("aria-selected", !up); $("#tUp").setAttribute("aria-selected", up);
-  $("#nameRow").hidden = !up; $("#pwHint").hidden = !up;
+  $("#nameRow").hidden = !up; $("#pwHint").hidden = !up; $("#dataNote").hidden = !up;
   $("#pw").autocomplete = up ? "new-password" : "current-password";
   $("#bAuth").textContent = up ? "Create account" : "Sign in";
   $("#authTitle").textContent = up ? "Create your account" : "Sign in";
