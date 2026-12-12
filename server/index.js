@@ -218,8 +218,12 @@ app.use("/api/my-words", myWordsRouter);   // "My words" flashcard deck
 const publicDir = fileURLToPath(new URL("../public", import.meta.url));
 app.use(gatePages);                   // sends visitors without access to account.html
 app.use(analyticsPages(publicDir));   // adds the Umami script to pages when UMAMI_* is set in .env
-// "private": pages and pictures are for signed-in members, so shared caches must not keep them
-app.use(express.static(publicDir, { extensions: ["html"], maxAge: "1h", setHeaders: (res) => res.set("Cache-Control", "private, max-age=3600") }));
+// "private": pages and pictures are for signed-in members, so shared caches must not keep them.
+// Pages, styles and scripts are revalidated on every load ("no-cache" + ETag, a cheap 304 when unchanged), so a
+// deploy shows up at once and a new page never runs against last hour's app.js or CSS. Pictures keep an hour.
+const FRESH = /\.(html|css|js)$/i;
+app.use(express.static(publicDir, { extensions: ["html"], maxAge: "1h",
+  setHeaders: (res, file) => res.set("Cache-Control", FRESH.test(file) ? "private, no-cache" : "private, max-age=3600") }));
 
 app.use("/api", (req, res) => res.status(404).json({ error: "not found" }));
 app.use((err, req, res, next) => {
