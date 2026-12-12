@@ -1,0 +1,98 @@
+/* 한자하자 "Ink Dashboard" theme, shared by every page (loaded after each page's own styles).
+   Layout from the study-dashboard direction: a fixed left sidebar, ⌘K search, panels.
+   Look from the Ink & Seal direction: hanji paper, black ink, red name-seal, Korean serif (Noto Serif KR),
+   Korean-first labels. Night mode is the same paper idea in ink-dark. */
+:root:root:root{
+  --bg:#F2EAD9;--card:#FAF5EA;--field:#FFFCF4;--ink:#1C1915;--soft:#4A443B;--mute:#6E6556;--line:#D4C7AB;
+  --sand:#EBE1CB;--wash:#EFE5D0;--red:#B5281F;--seal:#B5281F;--blue:#3B4A6B;--pine:#3F6B4F;--jade:#3F6B4F;
+  --gold:#A8701A;--sw:#F6E3DC;--jw:#E3EAD9;--hl:#F7E2B5;--side:#EBE1CB;--tint:#F6E3DC;
+  --serif:"Noto Serif KR","Noto Serif CJK KR","AppleMyungjo","Batang",serif;
+  --paper:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .25 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+:root:root:root[data-theme=dark]{--bg:#17140F;--card:#211D17;--field:#1B1813;--ink:#F1E9DA;--soft:#D3C7B3;--mute:#A99C89;--line:#3B342A;--sand:#2C261E;--wash:#26211A;--sw:#3A201C;--jw:#1F3326;--hl:#3A3020;--side:#1B1813;--tint:#33201B;--red:#E0574B;--seal:#C2352A;--blue:#9FB0D6;--gold:#E0B060}
+@media(prefers-color-scheme:dark){:root:root:root:not([data-theme=light]){--bg:#17140F;--card:#211D17;--field:#1B1813;--ink:#F1E9DA;--soft:#D3C7B3;--mute:#A99C89;--line:#3B342A;--sand:#2C261E;--wash:#26211A;--sw:#3A201C;--jw:#1F3326;--hl:#3A3020;--side:#1B1813;--tint:#33201B;--red:#E0574B;--seal:#C2352A;--blue:#9FB0D6;--gold:#E0B060}}
+
+body{background:var(--paper),var(--bg)!important;color:var(--ink)}
+h1,h2,h3{font-family:var(--serif)}
+.han,.hj{font-family:var(--serif)}
+
+/* ------------------------------------------------------------- sidebar */
+.side{position:fixed;inset:0 auto 0 0;width:248px;z-index:20;display:flex;flex-direction:column;gap:2px;padding:20px 14px 16px;
+  background:color-mix(in srgb,var(--side) 88%,transparent);border-right:1px solid var(--line);overflow-y:auto}
+.side .brand{display:flex;align-items:center;gap:12px;padding:0 8px 18px;color:var(--ink);text-decoration:none}
+.seal{display:inline-grid;place-items:center;background:var(--seal);color:#FBEFE5;font:900 19px var(--serif);border-radius:4px;
+  box-shadow:inset 0 0 0 2px var(--seal),inset 0 0 0 4px #f2d9cf66}
+.side .brand .seal{width:38px;height:38px;flex:none;transform:rotate(-4deg)}
+.side .brand b{display:block;font:900 21px/1.1 var(--serif)}
+.side .brand small{display:block;font-size:11.5px;color:var(--mute);margin-top:2px}
+.cmdk{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;margin:0 0 12px;padding:8px 10px;border:1px solid var(--line)!important;
+  border-radius:8px!important;background:var(--card)!important;color:var(--mute)!important;font:14px "Noto Sans KR",system-ui,sans-serif;cursor:pointer;text-align:left}
+.cmdk:hover{border-color:var(--ink)!important}
+kbd{margin-left:auto;font:11px ui-monospace,Menlo,Consolas,monospace;color:var(--mute);border:1px solid var(--line);border-radius:5px;padding:1px 6px;background:var(--card)}
+.snav{display:flex;flex-direction:column;gap:2px}
+.snav a{display:flex;align-items:center;gap:12px;min-height:42px;padding:8px 12px;border-radius:8px;color:var(--soft);text-decoration:none;font-size:15px}
+.snav a i{width:22px;text-align:center;font:600 17px var(--serif);font-style:normal;color:var(--mute)}
+.snav a span{color:var(--mute);font-size:13px}
+.snav a:hover{background:var(--card);color:var(--ink)}
+.snav a[aria-current]{background:var(--card);color:var(--ink);font-weight:700;box-shadow:inset 3px 0 0 var(--seal),0 0 0 1px var(--line)}
+.snav a[aria-current] i{color:var(--seal)}
+.snav .sec{font-size:11.5px;letter-spacing:1px;color:var(--mute);padding:16px 12px 4px;font-weight:700}
+.side .foot{margin-top:auto;padding-top:14px;display:grid;gap:8px}
+.side .foot .sfoot{font-size:12.5px;color:var(--mute);padding:0 8px}
+.side .foot .sfoot a{color:var(--mute)}
+.side #acts{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+.side #acts a,.side #acts button{flex:1 1 auto;justify-content:center;min-height:40px;border-radius:8px}
+.side #acts .r,.side #acts .pill.red{background:var(--ink);color:var(--bg)}
+.side #acts .o,.side #acts .pill.out{border:1px solid var(--line);color:var(--ink);background:var(--card)}
+
+@media(min-width:1001px){body{padding-left:248px}}
+@media(max-width:1000px){
+  .side{position:sticky;top:0;width:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 14px;inset:auto;overflow:visible;
+    background:color-mix(in srgb,var(--side) 96%,transparent);border-right:0;border-bottom:1px solid var(--line)}
+  .side .brand{padding:0}.side .brand small{display:none}
+  .cmdk{width:auto;margin:0 0 0 auto;min-height:40px}.cmdk .t,.cmdk kbd{display:none}
+  .snav{order:5;flex-direction:row;overflow-x:auto;width:100%;gap:4px;padding-bottom:2px;scrollbar-width:none}
+  .snav a{flex:none;min-height:40px;padding:6px 10px}.snav a span,.snav .sec{display:none}
+  .side .foot{margin:0;padding:0;order:4}.side .foot .sfoot{display:none}
+}
+
+/* old top bars: roots keeps only its search row */
+header.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+header.top>nav{display:none}
+@media(max-width:1000px){header.top{position:static}}
+
+/* --------------------------------------------------------- ⌘K palette */
+.pal-bg{position:fixed;inset:0;z-index:50;background:rgba(40,30,15,.25);display:none;align-items:flex-start;justify-content:center;padding:12vh 16px 16px}
+.pal-bg.on{display:flex}
+.pal{width:min(640px,100%);background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 30px 80px rgba(40,30,15,.3);overflow:hidden}
+.pal input{width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:16px 18px;font:18px "Noto Sans KR",system-ui,sans-serif;color:var(--ink);outline:none;border-radius:0;min-height:auto}
+.pal .res{max-height:min(60vh,460px);overflow-y:auto;padding:6px 0}
+.pal .grp{font-size:11.5px;letter-spacing:1px;color:var(--mute);padding:10px 18px 4px;font-weight:700}
+.pal a{display:flex;align-items:center;gap:14px;padding:9px 18px;color:var(--ink);text-decoration:none;font-size:15px}
+.pal a b{width:30px;flex:none;text-align:center;font:600 20px var(--serif)}
+.pal a em{margin-left:auto;font-style:normal;color:var(--mute);font-size:13px;font-family:var(--serif)}
+.pal a.sel{background:var(--tint);box-shadow:inset 3px 0 0 var(--seal)}
+.pal .none{padding:18px;color:var(--mute)}
+.pal .tip{border-top:1px solid var(--line);padding:8px 18px;font-size:12.5px;color:var(--mute);display:flex;gap:16px}
+
+/* ----------------------------------------------------- shared pieces */
+.pnl{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px 20px;position:relative}
+.pnl h3{margin:0;font:500 12.5px "Noto Sans KR",system-ui,sans-serif;letter-spacing:.6px;color:var(--mute);display:flex;justify-content:space-between;gap:10px;text-transform:uppercase}
+.chipx{font-size:12.5px;padding:4px 10px;border-radius:6px;background:var(--wash);border:1px solid var(--line);color:var(--soft);white-space:nowrap}
+.chipx.r{background:var(--tint);border-color:color-mix(in srgb,var(--seal) 35%,var(--line));color:var(--red)}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:10px 18px;border-radius:8px;font-weight:700;font-size:15px;text-decoration:none;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.btn.ink{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn kbd{background:none}
+.btn.ink kbd{color:inherit;border-color:color-mix(in srgb,var(--bg) 40%,transparent);opacity:.8}
+.meter{height:6px;background:var(--sand);border-radius:9px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--seal)}
+footer{border-top:1px solid var(--line)}
+:focus-visible{outline:2px solid var(--seal)!important;outline-offset:2px}
+.pal input:focus-visible{outline:none!important}
+
+/* landing-page and page-level accents keep their roles under the new palette */
+.pill.red{background:var(--seal)!important;color:#FBEFE5!important}
+.pill.dark{background:var(--ink)!important;color:var(--bg)!important}
+.hero .tag,.root-head .tag{background:var(--tint)!important;color:var(--red)!important}
+.lvl{background:var(--tint);color:var(--red)}
+.lvl.II{background:color-mix(in srgb,var(--blue) 14%,var(--card));color:var(--blue)}

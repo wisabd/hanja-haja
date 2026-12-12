@@ -135,6 +135,27 @@ CREATE TABLE IF NOT EXISTS grammar_learned (
   PRIMARY KEY (learner_id, level, pattern)
 );
 
+-- Flashcard spaced review: one row per learner and word, the latest grade and when it is due again.
+-- word_key has no foreign key, like question_id, so reseeding never drops a learner's reviews.
+CREATE TABLE IF NOT EXISTS card_reviews (
+  learner_id  uuid NOT NULL REFERENCES learners(id) ON DELETE CASCADE,
+  word_key    text NOT NULL,
+  grade       smallint NOT NULL CHECK (grade BETWEEN 1 AND 4),   -- 1 again, 2 hard, 3 good, 4 easy
+  interval_days int NOT NULL DEFAULT 0,
+  due         date NOT NULL,                         -- the learner's local date
+  reviews     int  NOT NULL DEFAULT 1,
+  updated_at  timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (learner_id, word_key)
+);
+CREATE INDEX IF NOT EXISTS card_reviews_due_idx ON card_reviews (learner_id, due);
+
+-- Days the learner opened the app (their local date), for the streak and the study heatmap.
+CREATE TABLE IF NOT EXISTS study_days (
+  learner_id uuid NOT NULL REFERENCES learners(id) ON DELETE CASCADE,
+  day        date NOT NULL,
+  PRIMARY KEY (learner_id, day)
+);
+
 CREATE TABLE IF NOT EXISTS question_attempts (
   learner_id  uuid NOT NULL REFERENCES learners(id) ON DELETE CASCADE,
   question_id text NOT NULL,                         -- exam_questions.id

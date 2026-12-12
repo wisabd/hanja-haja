@@ -58,6 +58,9 @@ async function load() {
   D.hanjaIndex = hanjaIndex;
   // "My words": words saved from role-play conversations (empty if not signed in)
   D.mine = await fetch("/api/my-words").then((r) => (r.ok ? r.json() : [])).catch(() => []);
+  // card reviews saved in the database (js/shell.js merges this browser's copy into them)
+  const synced = window.HHSync && await window.HHSync.ready();
+  if (synced) SRS = synced.cards;
   for (const c of cards) {
     c._cho = choseong(c.hangul);
     c._mean = (c.meaning || "").toLowerCase();
@@ -91,24 +94,25 @@ function rootPage(key, focusWord) {
   let r = D.roots.get(key);
   if (!r) return `<p>Root not found: ${esc(key)}</p>`;
   if (r.see) { location.replace(`#/r/${enc(r.see)}`); return ""; }
+  try { localStorage.setItem("hh-last-root", JSON.stringify({ id: r.id, hanja: r.hanja, hangul: r.hangul, gloss: r.gloss, words: (r.words || []).map((w) => w.id) })); } catch { /* private mode */ }
 
   const siblings = (D.bySound.get(r.hangul) || []).filter((x) => x.id !== r.id);
-  const meta = [];
-  if (r.alt) meta.push(`also spelled ${r.alt.map(esc).join(", ")}`);
-  if (siblings.length) meta.push(`other ${esc(r.hangul)} roots: ${siblings.map((s) => rootChip(s.id)).join(" ")}`);
+  const words = r.words || [];
+  const nI = words.filter((w) => w.level === "I").length, nII = words.filter((w) => w.level === "II").length;
+  const known = words.filter((w) => srsState(w.id) === "known").length;
 
-  const entries = (r.words || []).map((w) => {
+  const entries = words.map((w) => {
     const hw = w.segments
       ? w.segments.map((s) => (s.root ? `<b>${esc(s.text)}</b>` : esc(s.text))).join("")
       : esc(w.hangul);
     const card = D.cards.get(w.id);
     const ex = card && card.examples && card.examples[0];
+    const st = srsState(w.id);
     return `<li class="entry" id="w-${esc(w.id)}">
       <div class="line">
-        <a class="hw" href="#/w/${enc(w.id)}">${hw}${w.hada ? "*" : ""}</a>
-        <span class="mean">${esc(w.meaning)}</span>
-        ${w.literal ? `<span class="lit">${esc(w.literal)}</span>` : ""}
-        ${w.hanja ? `<span class="hj">${esc(w.hanja)}</span>` : ""}
+        <a class="hw" href="#/w/${enc(w.id)}">${w.hanja ? `<small class="rb">${esc(w.hanja)}</small>` : ""}<span>${hw}${w.hada ? "*" : ""}</span></a>
+        <span class="mean">${esc(w.meaning)}${w.literal ? ` <span class="lit">${esc(w.literal)}</span>` : ""}</span>
+        ${st ? `<span class="st ${st}" title="${st === "known" ? "You know this card" : "Still learning"}">${st === "known" ? "익힘 known" : "학습 중 learning"}</span>` : ""}
         ${lvl(w.level)}
       </div>
       ${(w.phrases || []).map((p) => `<div class="phrase">${esc(p.ko)} — <span class="muted">${esc(p.en)}</span></div>`).join("")}
@@ -124,13 +128,54 @@ function rootPage(key, focusWord) {
     if (el) { el.scrollIntoView({ block: "center" }); el.classList.add("hl"); setTimeout(() => el.classList.remove("hl"), 1600); }
   });
 
-  return `<div class="root-head">
-      <span class="s">${esc(r.hangul)}</span>${r.hanja ? `<span class="h">${esc(r.hanja)}</span>` : ""}
-      <span class="g">${esc(r.gloss)}</span>
-      ${r.standalone ? `<span class="tag" title="also used as a word on its own">word</span>` : ""}
+  const glyph = r.hanja || r.hangul;
+  return `<div class="rhead">
+      <div class="glyph han" aria-hidden="true">${esc(glyph)}${r.hanja ? `<span class="seal">${esc(r.hanja)}</span>` : ""}</div>
+      <div class="rinfo">
+        <h1><span class="s">${esc(r.hangul)}</span> ${esc(r.gloss)}</h1>
+        <div class="chiprow"><span class="chipx">${words.length} words</span>${nI ? `<span class="chipx">TOPIK I · ${nI}</span>` : ""}${nII ? `<span class="chipx">TOPIK II · ${nII}</span>` : ""}
+          <span class="chipx r">${known} of ${words.length} known</span>${r.standalone ? `<span class="chipx" title="also used as a word on its own">also a word</span>` : ""}${r.alt ? `<span class="chipx">also spelled ${r.alt.map(esc).join(", ")}</span>` : ""}</div>
+        <div class="racts"><a class="btn ink" href="#/cards?root=${enc(r.id)}">이 가족 카드로 공부 · Study ${words.length} cards</a>
+          ${siblings.length ? `<span class="muted">same sound ${esc(r.hangul)}:</span> ${siblings.map((s) => rootChip(s.id)).join(" ")}` : ""}</div>
+      </div>
     </div>
-    <div class="meta">${meta.join(" · ") || "&nbsp;"} · <a href="#/cards?root=${enc(r.id)}">study these as cards</a></div>
-    <ol class="entries">${entries || `<li class="muted">No words.</li>`}</ol>`;
+    <div class="rgrid">
+      ${words.length > 1 ? `<div class="pnl graph"><h3><span>가족 그림 · Family graph</span><span>${Math.min(words.length, 14)} words</span></h3>${familyGraph(r)}
+        <p class="gcap">Words built on ${esc(glyph)} (inside), and the other roots they use (outside).</p></div>` : ""}
+      <ol class="entries">${entries || `<li class="muted">No words.</li>`}</ol>
+    </div>`;
+}
+
+// The root in the middle, up to 14 of its words around it, and those words' other roots on the outside.
+function familyGraph(r) {
+  const W = 380, H = 440, cx = W / 2, cy = H / 2;
+  const ws = (r.words || []).slice(0, 14);
+  const outer = new Map();
+  ws.forEach((w, i) => {
+    const a = (i / ws.length) * Math.PI * 2 - Math.PI / 2;
+    w._x = cx + Math.cos(a) * 118; w._y = cy + Math.sin(a) * 132;
+    for (const k of w.alsoIn || []) {
+      const o = resolve(k);
+      if (!o || o.id === r.id) continue;
+      if (!outer.has(o.id)) outer.set(o.id, { r: o, ws: [] });
+      outer.get(o.id).ws.push(w);
+    }
+  });
+  const os = [...outer.values()].slice(0, 12);
+  os.forEach((o, i) => {
+    const a = (i / os.length) * Math.PI * 2 - Math.PI / 2 + 0.26;
+    o.x = cx + Math.cos(a) * 172; o.y = cy + Math.sin(a) * 200;
+  });
+  let s = "";
+  for (const o of os) for (const w of o.ws) s += `<line x1="${w._x.toFixed(1)}" y1="${w._y.toFixed(1)}" x2="${o.x.toFixed(1)}" y2="${o.y.toFixed(1)}" class="lo"/>`;
+  for (const w of ws) s += `<line x1="${cx}" y1="${cy}" x2="${w._x.toFixed(1)}" y2="${w._y.toFixed(1)}" class="li"/>`;
+  for (const o of os) s += `<a href="#/r/${enc(o.r.id)}"><title>${esc(o.r.hangul)} · ${esc(o.r.gloss)}</title><circle cx="${o.x.toFixed(1)}" cy="${o.y.toFixed(1)}" r="17" class="no"/><text x="${o.x.toFixed(1)}" y="${(o.y + 6).toFixed(1)}" class="to">${esc(o.r.hanja || o.r.hangul)}</text></a>`;
+  for (const w of ws) {
+    const wd = Math.max(46, [...w.hangul].length * 13 + 18);
+    s += `<a href="#/w/${enc(w.id)}"><title>${esc(w.meaning)}</title><rect x="${(w._x - wd / 2).toFixed(1)}" y="${(w._y - 12).toFixed(1)}" width="${wd}" height="24" rx="12" class="nw ${srsState(w.id) || ""}"/><text x="${w._x.toFixed(1)}" y="${(w._y + 4.5).toFixed(1)}" class="tw">${esc(w.hangul)}</text></a>`;
+  }
+  s += `<circle cx="${cx}" cy="${cy}" r="38" class="nc"/><text x="${cx}" y="${cy + 14}" class="tc">${esc(r.hanja || r.hangul)}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Family graph of ${esc(r.hanja || r.hangul)}">${s}</svg>`;
 }
 
 function wordPage(key) {
@@ -190,7 +235,31 @@ function searchPage(q) {
 }
 
 // ------------------------------------------------------------- flashcards
-const deck = { key: "", list: [], i: 0, flipped: false };
+// Spaced review: { wordId: { due: "YYYY-MM-DD", ivl: days, g: 1-4, n: reviews } }, saved in Postgres (card_reviews)
+// through js/shell.js, with a copy in localStorage "hh-srs".
+// Again = see it again in this session, Hard = tomorrow, Good = a few days, Easy = a week or more; intervals grow.
+const SRS_KEY = "hh-srs";
+const dayStr = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+function srsAll() { try { return JSON.parse(localStorage.getItem(SRS_KEY) || "{}"); } catch { return {}; } }
+let SRS = srsAll();
+function srsState(id) { const s = SRS[id]; return !s ? "" : s.g >= 3 ? "known" : "learning"; }
+const GRADES = [
+  [1, "다시", "Again", () => "this session"],
+  [2, "어려움", "Hard", () => "1 day"],
+  [3, "알아요", "Good", (p) => `${Math.max(3, Math.round(p * 2.2))} days`],
+  [4, "쉬움", "Easy", (p) => `${Math.max(7, Math.round(p * 3.5))} days`],
+];
+function grade(id, g) {
+  const prev = (SRS[id] && SRS[id].ivl) || 0;
+  const ivl = g === 1 ? 0 : g === 2 ? 1 : g === 3 ? Math.max(3, Math.round(prev * 2.2)) : Math.max(7, Math.round(prev * 3.5));
+  const d = new Date(); d.setDate(d.getDate() + ivl);
+  SRS[id] = { due: dayStr(d), ivl, g, n: ((SRS[id] && SRS[id].n) || 0) + 1 };
+  try { localStorage.setItem(SRS_KEY, JSON.stringify(SRS)); } catch { /* storage off */ }
+  if (window.HHSync) window.HHSync.saveReview(id, SRS[id]);
+}
+const dueList = () => { const t = dayStr(); return Object.keys(SRS).filter((k) => SRS[k].due <= t && D.cards.has(k)); };
+
+const deck = { key: "", list: [], i: 0, flipped: false, sess: { known: 0, again: 0, done: 0 } };
 
 function buildDeck(params) {
   const root = params.get("root");
@@ -203,57 +272,109 @@ function buildDeck(params) {
     const keys = new Set();
     for (const w of (r && r.words) || []) { keys.add(w.id); (w.sub || []).forEach((s) => keys.add(s.id)); }
     list = [...keys].map((k) => D.cards.get(k)).filter(Boolean);
-  } else if (name === "I") list = D.cardList.filter((c) => c.level === "I");
-  else if (name === "II") list = D.cardList.filter((c) => c.level === "II");
+  } else if (name === "II") list = D.cardList.filter((c) => c.level === "II");
   else if (name === "mine") list = D.mine.map((m) => D.cards.get(m.word_key)).filter(Boolean);
+  else if (name === "due") list = dueList().map((k) => D.cards.get(k));
   else list = D.cardList.filter((c) => c.level === "I");
-  Object.assign(deck, { key, list, i: 0, flipped: false });
+  Object.assign(deck, { key, list, i: 0, flipped: false, sess: { known: 0, again: 0, done: 0 } });
+}
+
+function rootParts(c, deckRoot) {
+  return (c.roots || []).map((k) => resolve(k) || D.roots.get(k)).filter(Boolean).map((r) =>
+    `<a class="part${deckRoot && r.id === deckRoot ? " me" : ""}" href="#/r/${enc(r.id)}/${enc(c.id)}"><b class="han">${esc(r.hanja || r.hangul)}</b><span>${esc(r.hangul)} · ${esc((r.gloss || "").split(/[,;]/)[0])}</span></a>`).join("");
 }
 
 function cardsPage(params) {
   buildDeck(params);
   const root = params.get("root");
+  const deckRoot = root && resolve(root)?.id;
   const c = deck.list[deck.i];
+  const nDue = dueList().length;
   const picker = root
-    ? `<span>Deck: ${rootChip(resolve(root)?.id || root)} <a class="muted" href="#/cards">all decks</a></span>`
-    : `<select id="deck">
-        ${[["I", "TOPIK I"], ["II", "TOPIK II"], ["mine", `My words (${D.mine.length})`]].map(([v, l]) =>
+    ? `<span class="dname">${rootChip(deckRoot || root)} 가족 · family deck</span> <a class="muted" href="#/cards">all decks</a>`
+    : `<select id="deck" aria-label="Deck">
+        ${[["due", `복습 · Due today (${nDue})`], ["I", "TOPIK I"], ["II", "TOPIK II"], ["mine", `My words (${D.mine.length})`]].map(([v, l]) =>
           `<option value="${v}" ${deck.key === v ? "selected" : ""}>${l}</option>`).join("")}
       </select>`;
   if (!c) return `<div class="deckbar">${picker}</div><p class="muted">${deck.key === "mine"
     ? 'No saved words yet. Save words from a <a href="roleplay.html">role-play conversation</a> and they appear here.'
-    : "This deck is empty."}</p>`;
+    : deck.key === "due" ? "Nothing is due today. Pick a deck and grade some cards, and they come back here when it's time to review them." : "This deck is empty."}</p>`;
 
-  const back = `<div class="back">
-      <div class="word-big">${esc(c.hangul)} <span class="hj" style="font-size:.55em">${esc(c.hanja || "")}</span></div>
-      <div>${esc(c.meaning)} ${lvl(c.level)}</div>
-      ${img(c.card, c.hangul)}
-      ${(c.examples || []).slice(0, 1).map((e) => `<p>${esc(e.ko)}<br><span class="muted">${esc(e.en)}</span></p>${img(e.scene, e.ko)}`).join("")}
-      ${c.roots ? `<div class="also">roots ${c.roots.map((k) => rootChip(resolve(k)?.id || k, c.id)).join("")}</div>` : ""}
+  const ex = (c.examples || [])[0];
+  const pic = (ex && ex.scene) || c.card;
+  const face = deck.flipped
+    ? `<div class="hjr han">${esc(c.hanja || "")}</div>
+       <div class="w han">${esc(c.hangul)}</div>
+       <div class="mn">${esc(c.meaning)}</div>
+       ${c.roots ? `<div class="parts">${rootParts(c, deckRoot)}</div>` : ""}
+       ${pic ? `<img class="pic" src="${esc(pic)}" alt="${esc(ex ? ex.ko : c.hangul)}" loading="lazy">` : ""}
+       ${ex ? `<p class="sent">${esc(ex.ko)}<small>${esc(ex.en)}</small></p>` : ""}`
+    : `<div class="w han front">${esc(c.hangul)}</div><div class="hint">Do you know it? Tap or press Space to check.</div>`;
+  const s = SRS[c.id];
+  const prev = (s && s.ivl) || 0;
+  const controls = deck.flipped
+    ? `<div class="grades" role="group" aria-label="How well did you know it?">${GRADES.map(([g, ko, en, ivl]) =>
+        `<button type="button" class="g${g}" data-g="${g}">${ko} · ${en}<small>${g} · ${ivl(prev)}</small></button>`).join("")}</div>`
+    : `<div class="nav-row"><button id="prev" type="button">← Prev</button><button id="flip" type="button" class="flipb">Show answer <kbd>Space</kbd></button><button id="next" type="button">Next →</button></div>`;
+
+  // other words that share this card's roots
+  const same = [];
+  for (const k of c.roots || []) {
+    const r = resolve(k);
+    for (const w of (r && r.words) || []) {
+      if (w.id !== c.id && !same.some((x) => x.w.id === w.id)) { same.push({ r, w }); if (same.filter((x) => x.r === r).length >= 2) break; }
+    }
+  }
+  const pct = Math.round(((deck.i + 1) / deck.list.length) * 100);
+  return `<div class="deckbar">${picker}<button id="shuffle" type="button">⟲ Shuffle</button>
+      <div class="meter grow" aria-hidden="true"><i style="width:${pct}%"></i></div><span class="muted">${deck.i + 1} / ${deck.list.length}</span></div>
+    <div class="fc">
+      <aside class="pnl sess"><h3>이번 공부 · Session</h3>
+        <div class="kv"><span>익힘 Known</span><b>${deck.sess.known}</b></div><div class="kv"><span>다시 Again</span><b class="red">${deck.sess.again}</b></div>
+        <div class="kv"><span>복습 Due today</span><b>${nDue}</b></div>
+        <h3 class="mt">단축키 · Keys</h3>
+        <div class="kv"><span>Show answer</span><kbd>Space</kbd></div><div class="kv"><span>Grade</span><kbd>1–4</kbd></div><div class="kv"><span>Prev / next</span><kbd>← →</kbd></div><div class="kv"><span>Search</span><kbd>Ctrl K</kbd></div>
+      </aside>
+      <div class="fmain">
+        <div class="card ${c.level === "II" ? "II" : ""}${deck.flipped ? " back" : ""}" id="card">
+          ${c.level ? `<span class="seal stamp" aria-label="TOPIK ${esc(c.level)}">TOPIK<br>${c.level === "II" ? "Ⅱ" : "Ⅰ"}</span>` : ""}
+          ${s ? `<span class="srsn muted">${srsState(c.id) === "known" ? "익힘 known" : "학습 중 learning"} · seen ${s.n}×</span>` : ""}
+          ${face}
+        </div>
+        ${controls}
+      </div>
+      <aside class="pnl same"><h3>같은 뿌리 · Same roots</h3>
+        ${same.slice(0, 6).map(({ r, w }) => `<a class="srow" href="#/w/${enc(w.id)}"><b class="han">${esc(r.hanja || r.hangul)}</b><span>${esc(w.hangul)}</span><em>${esc((w.meaning || "").split(/[,;]/)[0])}</em></a>`).join("") || `<p class="muted">No other words share these roots.</p>`}
+      </aside>
     </div>`;
-  return `<div class="deckbar">${picker}<button id="shuffle">Shuffle</button>
-      <span class="muted">${deck.i + 1} / ${deck.list.length}</span></div>
-    <div class="card ${c.level === "II" ? "II" : ""}" id="card">${deck.flipped ? back
-      : `<div class="front">${esc(c.hangul)}</div><div class="hint">tap or press space to flip</div>`}</div>
-    <div class="nav-row"><button id="prev">← Prev</button><button id="next">Next →</button></div>`;
 }
 
 function wireCards() {
-  const rerender = () => render();
   document.getElementById("card")?.addEventListener("click", (e) => {
     if (e.target.closest("a")) return;
-    deck.flipped = !deck.flipped; rerender();
+    if (!deck.flipped) { deck.flipped = true; render(); }
   });
+  document.getElementById("flip")?.addEventListener("click", () => { deck.flipped = true; render(); });
   document.getElementById("prev")?.addEventListener("click", () => step(-1));
   document.getElementById("next")?.addEventListener("click", () => step(1));
+  document.querySelectorAll(".grades [data-g]").forEach((b) => b.addEventListener("click", () => gradeCard(+b.dataset.g)));
   document.getElementById("shuffle")?.addEventListener("click", () => {
     for (let i = deck.list.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [deck.list[i], deck.list[j]] = [deck.list[j], deck.list[i]];
     }
-    deck.i = 0; deck.flipped = false; rerender();
+    deck.i = 0; deck.flipped = false; render();
   });
   document.getElementById("deck")?.addEventListener("change", (e) => { location.hash = `#/cards?deck=${e.target.value}`; });
+}
+function gradeCard(g) {
+  const c = deck.list[deck.i];
+  if (!c) return;
+  grade(c.id, g);
+  if (g === 1) { deck.sess.again++; deck.list.splice(Math.min(deck.i + 4, deck.list.length), 0, c); }
+  else if (g >= 3) deck.sess.known++;
+  deck.sess.done++;
+  step(1);
 }
 function step(d) {
   if (!deck.list.length) return;
@@ -261,8 +382,11 @@ function step(d) {
   deck.flipped = false; render();
 }
 document.addEventListener("keydown", (e) => {
-  if (!location.hash.startsWith("#/cards") || e.target === qInput || e.target.tagName === "SELECT") return;
+  if (e.target === qInput || ["SELECT", "INPUT", "TEXTAREA"].includes(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (location.hash.startsWith("#/r/") && e.key.toLowerCase() === "s") { location.hash = `#/cards?root=${location.hash.split("/")[2]}`; return; }
+  if (!location.hash.startsWith("#/cards")) return;
   if (e.key === " ") { e.preventDefault(); deck.flipped = !deck.flipped; render(); }
+  else if (deck.flipped && /^[1-4]$/.test(e.key)) gradeCard(+e.key);
   else if (e.key === "ArrowRight") step(1);
   else if (e.key === "ArrowLeft") step(-1);
 });
@@ -284,9 +408,9 @@ function render() {
   const onCards = parts[0] === "cards";
   document.querySelectorAll("#subnav a").forEach((a) =>
     a.classList.toggle("on", (a.getAttribute("href") === "#/cards") === onCards));
-  document.querySelectorAll(".links a[data-sec]").forEach((a) =>       // site menu: Roots vs Words
+  document.querySelectorAll(".snav a[data-sec]").forEach((a) =>        // sidebar: Roots vs Cards
     a.toggleAttribute("aria-current", (a.dataset.sec === "cards") === onCards));
-  document.querySelectorAll(".links a[aria-current]").forEach((a) => a.setAttribute("aria-current", "page"));
+  document.querySelectorAll(".snav a[aria-current]").forEach((a) => a.setAttribute("aria-current", "page"));
   if (parts[0] === "cards") wireCards();
   if (!["r", "cards"].includes(parts[0])) window.scrollTo(0, 0);
 }

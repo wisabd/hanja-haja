@@ -24,6 +24,7 @@ button,input{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script src="js/learner.js"></script>
+<link rel="stylesheet" href="css/ink.css">
 </head>
 <body>
 <style>
@@ -36,11 +37,20 @@ button,input{font:inherit;color:inherit}
 .links a[aria-current=page]{background:var(--sand);color:var(--ink);font-weight:500}
 .links a:hover{color:var(--red)}
 </style>
-<header class="top"><nav aria-label="Main">
-<a class="logo" href="index.html"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#2C4E9A"/><path d="M0 12A12 12 0 0 1 24 12A6 6 0 0 1 12 12A6 6 0 0 0 0 12Z" fill="#C8343B"/></svg><b>한자하자</b><span>Let's Learn Hanja</span></a>
-<div class="links"><a href="index.html">Home</a><a href="roots.html">Roots 어근</a><a href="roots.html#/cards">Words 단어</a><a href="grammar.html" aria-current="page">Grammar 문법</a><a href="practice.html">TOPIK I · II</a><a href="roleplay.html">Role-play 역할극</a><a href="index.html#pricing">Pricing</a></div>
-<div class="acts" id="acts"></div>
-</nav></header>
+<aside class="side" aria-label="Main">
+<a class="brand" href="index.html"><span class="seal" aria-hidden="true">漢</span><span><b>한자하자</b><small>Let's Learn Hanja</small></span></a>
+<button class="cmdk" type="button" data-cmdk aria-label="Search roots, words and pages">⌕ <span class="t">찾기 · Search</span><kbd>Ctrl K</kbd></button>
+<nav class="snav" aria-label="Sections">
+<a href="index.html"><i aria-hidden="true">家</i>처음 <span>Home</span></a>
+<a href="roots.html"><i aria-hidden="true">根</i>어근 <span>Roots</span></a>
+<a href="roots.html#/cards"><i aria-hidden="true">字</i>카드 <span>Cards</span></a>
+<a href="grammar.html" aria-current="page"><i aria-hidden="true">文</i>문법 <span>Grammar</span></a>
+<div class="sec">연습 · PRACTICE</div>
+<a href="practice.html"><i aria-hidden="true">試</i>시험 <span>TOPIK I · II</span></a>
+<a href="roleplay.html"><i aria-hidden="true">話</i>역할극 <span>Role-play</span></a>
+</nav>
+<div class="foot"><div id="acts"></div><div class="sfoot"><a href="index.html#pricing">Pricing</a> · © 한자하자</div></div>
+</aside>
 
 <style>
 h1{font:900 clamp(32px,4.4vw,50px)/1.1 "Noto Serif KR",serif;margin:14px 0 8px;text-wrap:balance}
@@ -156,5 +166,6 @@ fetch('/api/grammar').then(r=>r.json()).then(d=>{G=d;lv=fromHash()||(['I','II'].
 }
 </script>
 <script src="js/nav.js"></script>
+<script src="js/shell.js"></script>
 </body>
 </html>

@@ -108,3 +108,84 @@ code{background:var(--wash);padding:1px 6px;border-radius:6px}
   .entry{padding:12px 14px}
   .card{padding:22px 18px}
 }
+
+/* ------------------------------------------------ Ink Dashboard (2026-12) */
+main#view{max-width:1200px}
+.subbar{max-width:1200px}
+/* root page */
+.rhead{display:flex;flex-wrap:wrap;gap:18px 26px;align-items:center;margin-bottom:22px}
+.glyph{position:relative;width:132px;height:132px;flex:none;display:grid;place-items:center;border:1px solid var(--line);border-radius:6px;background:var(--card);font:900 92px/1 var(--serif)}
+.glyph .seal{position:absolute;right:-12px;top:-12px;width:36px;height:36px;font-size:19px;transform:rotate(6deg)}
+.rinfo{flex:1 1 420px}
+.rinfo h1{margin:0;font:900 clamp(28px,3.4vw,36px)/1.2 var(--serif)}
+.rinfo h1 .s{color:var(--red)}
+.chiprow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.racts{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:16px}
+.rgrid{display:grid;grid-template-columns:400px minmax(0,1fr);gap:22px;align-items:start}
+.pnl.graph{position:sticky;top:96px}
+.graph svg{display:block;width:100%;height:auto;margin-top:6px}
+.graph .li{stroke:var(--red);stroke-opacity:.45}
+.graph .lo{stroke:var(--blue);stroke-opacity:.28}
+.graph .no{fill:var(--blue)}
+.graph .to{fill:var(--bg);font:600 16px var(--serif);text-anchor:middle}
+.graph .nw{fill:var(--card);stroke:var(--line)}
+.graph .nw.known{fill:var(--tint);stroke:var(--red)}
+.graph .nw.learning{stroke:var(--gold)}
+.graph .tw{fill:var(--ink);font:500 12px "Noto Sans KR",sans-serif;text-anchor:middle}
+.graph .nc{fill:var(--tint);stroke:var(--red);stroke-width:2}
+.graph .tc{fill:var(--red);font:900 40px var(--serif);text-anchor:middle}
+.graph a:hover .nw,.graph a:focus .nw{stroke:var(--ink)}
+.gcap{font-size:13px;color:var(--mute);margin:6px 0 0}
+.entry{border-radius:8px;padding:12px 18px}
+.hw{display:inline-flex;flex-direction:column;line-height:1.2}
+.hw .rb{font:400 12.5px var(--serif);letter-spacing:5px;color:var(--mute)}
+.hw b{color:var(--red)}
+.st{font-size:12px;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.st.known{background:var(--ink);color:var(--bg)}
+.st.learning{border:1px solid var(--gold);color:var(--gold)}
+@media(max-width:1100px){.rgrid{grid-template-columns:minmax(0,1fr)}.pnl.graph{position:static;max-width:460px}}
+@media(max-width:600px){.glyph{width:96px;height:96px;font-size:64px}}
+/* flashcards */
+.deckbar{flex-wrap:wrap}
+.deckbar .grow{flex:1 1 160px}
+.dname{font-weight:700}
+.fc{display:grid;grid-template-columns:220px minmax(0,1fr) 260px;gap:22px;align-items:start}
+.fmain{min-width:0}
+.card{position:relative;border:1px solid var(--line);border-top:1px solid var(--line);border-radius:6px;padding:34px 30px 30px;min-height:440px;background:var(--card);box-shadow:10px 12px 0 rgba(60,45,25,.07);cursor:default}
+.card:not(.back){cursor:pointer;display:flex;flex-direction:column;justify-content:center}
+.card .stamp{position:absolute;left:22px;top:22px;width:54px;height:54px;font-size:12.5px;line-height:1.15;text-align:center;transform:rotate(-8deg)}
+.card.II .stamp{background:var(--blue);box-shadow:none}
+.card .srsn{position:absolute;right:20px;top:18px;font-size:12.5px}
+.card .w{font:900 clamp(48px,7vw,84px)/1.1 var(--serif);margin:0}
+.card .front{margin:0}
+.card .hint{margin-top:18px}
+.card .hjr{font-size:22px;letter-spacing:16px;color:var(--mute);margin-top:8px;text-indent:16px}
+.card .mn{font-size:18px;color:var(--soft);margin-top:4px}
+.parts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:18px 0 4px}
+.part{display:flex;flex-direction:column;align-items:center;min-width:86px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-size:12.5px;color:var(--mute)}
+.part b{font-size:30px;color:var(--ink);line-height:1.2}
+.part.me{border-color:var(--red);background:var(--tint)}.part.me b{color:var(--red)}
+.part:hover{border-color:var(--ink)}
+.card .pic{margin:16px auto 4px;max-width:min(100%,320px)}
+.sent{margin:8px 0 0;font:18px var(--serif)}.sent small{display:block;font:14px "Noto Sans KR",sans-serif;color:var(--mute);margin-top:4px}
+.grades{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
+.grades button{border-radius:8px;border:1px solid var(--line);background:var(--card);font-weight:700;padding:10px 6px;min-height:58px;line-height:1.3}
+.grades button small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
+.grades .g1{color:var(--red)}.grades .g2{color:var(--gold)}.grades .g3{background:var(--ink);color:var(--bg);border-color:var(--ink)}.grades .g3 small{color:inherit;opacity:.75}.grades .g4{color:var(--blue)}
+.nav-row{gap:10px}
+.nav-row .flipb{background:var(--ink);color:var(--bg);border-color:var(--ink);border-radius:8px;display:inline-flex;gap:10px;align-items:center}
+.nav-row .flipb kbd{background:none;color:inherit;opacity:.7;border-color:currentColor}
+#next{background:var(--card);color:var(--ink);border-color:var(--line)}
+.sess .kv{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dotted var(--line);font-size:14px}
+.sess .kv b{font-size:18px}.sess .kv b.red{color:var(--red)}
+.sess .kv kbd{margin-left:0}
+.pnl h3.mt{margin-top:18px}
+.same .srow{display:grid;grid-template-columns:34px minmax(0,1fr);gap:0 10px;padding:9px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.same .srow b{font-size:22px;grid-row:span 2}
+.same .srow em{font-style:normal;color:var(--mute);font-size:13px}
+.same .srow:hover span{color:var(--red)}
+.pnl h3+.kv,.pnl h3+.srow,.pnl h3+p{margin-top:6px}
+@media(max-width:1180px){.fc{grid-template-columns:minmax(0,1fr) 240px}.sess{display:none}}
+@media(max-width:820px){.fc{grid-template-columns:minmax(0,1fr)}.grades{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* the classic cards used the red top border: the seal stamp carries the level now */
+.root-head{border-top:1px solid var(--line)}

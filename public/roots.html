@@ -8,14 +8,24 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="css/ink.css">
 </head>
 <body>
-<header class="top">
-<nav aria-label="Main">
-<a class="logo" href="index.html"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#2C4E9A"/><path d="M0 12A12 12 0 0 1 24 12A6 6 0 0 1 12 12A6 6 0 0 0 0 12Z" fill="#C8343B"/></svg><b>한자하자</b><span>Let's Learn Hanja</span></a>
-<div class="links"><a href="index.html">Home</a><a href="#/" data-sec="roots" aria-current="page">Roots 어근</a><a href="#/cards" data-sec="cards">Words 단어</a><a href="grammar.html">Grammar 문법</a><a href="practice.html">TOPIK I · II</a><a href="roleplay.html">Role-play 역할극</a><a href="index.html#pricing">Pricing</a></div>
-<div class="acts" id="acts"></div>
+<aside class="side" aria-label="Main">
+<a class="brand" href="index.html"><span class="seal" aria-hidden="true">漢</span><span><b>한자하자</b><small>Let's Learn Hanja</small></span></a>
+<button class="cmdk" type="button" data-cmdk aria-label="Search roots, words and pages">⌕ <span class="t">찾기 · Search</span><kbd>Ctrl K</kbd></button>
+<nav class="snav" aria-label="Sections">
+<a href="index.html"><i aria-hidden="true">家</i>처음 <span>Home</span></a>
+<a href="#/" data-sec="roots" aria-current="page"><i aria-hidden="true">根</i>어근 <span>Roots</span></a>
+<a href="#/cards" data-sec="cards"><i aria-hidden="true">字</i>카드 <span>Cards</span></a>
+<a href="grammar.html"><i aria-hidden="true">文</i>문법 <span>Grammar</span></a>
+<div class="sec">연습 · PRACTICE</div>
+<a href="practice.html"><i aria-hidden="true">試</i>시험 <span>TOPIK I · II</span></a>
+<a href="roleplay.html"><i aria-hidden="true">話</i>역할극 <span>Role-play</span></a>
 </nav>
+<div class="foot"><div id="acts"></div><div class="sfoot"><a href="index.html#pricing">Pricing</a> · © 한자하자</div></div>
+</aside>
+<header class="top">
 <div class="subbar">
 <input id="q" type="search" placeholder="Search 가족 · ㄱㅈ · 家 · family" autocomplete="off" spellcheck="false" aria-label="Search words and roots">
 <div class="seg" id="subnav" role="group" aria-label="View"><a href="#/">Browse roots</a><a href="#/cards">Flashcards</a></div>
@@ -25,5 +35,6 @@
 <footer>© 한자하자 Let's Learn Hanja</footer>
 <script src="app.js"></script>
 <script src="js/nav.js"></script>
+<script src="js/shell.js"></script>
 </body>
 </html>

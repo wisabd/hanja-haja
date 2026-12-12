@@ -82,15 +82,71 @@ async function learner(req, res, next) {
 
 app.get("/api/learners/:id/progress", learner, async (req, res, next) => {
   try {
-    const [g, a] = await Promise.all([
+    const [g, a, t] = await Promise.all([
       pool.query("SELECT level, pattern FROM grammar_learned WHERE learner_id = $1", [req.params.id]),
       pool.query("SELECT question_id, state FROM question_attempts WHERE learner_id = $1", [req.params.id]),
+      // for the Today dashboard: how many answers were marked, and how many of those were right
+      pool.query(`SELECT count(*) FILTER (WHERE correct IS NOT NULL)::int AS marked, count(*) FILTER (WHERE correct)::int AS correct
+        FROM question_attempts WHERE learner_id = $1`, [req.params.id]),
     ]);
     res.json({
       grammar: Object.fromEntries(g.rows.map((r) => [`${r.level}|${r.pattern}`, 1])),
       practice: Object.fromEntries(a.rows.map((r) => [r.question_id, r.state])),
+      practiceStats: t.rows[0],
     });
   } catch (e) { next(e); }
+});
+
+// ---- flashcard reviews and study days (the Today dashboard's streak and heatmap)
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const reviewRow = (k, v) => (typeof k === "string" && k.length <= 100 && v && Number.isInteger(v.g) && v.g >= 1 && v.g <= 4
+  && Number.isInteger(v.ivl) && v.ivl >= 0 && v.ivl <= 3650 && DAY.test(v.due) && Number.isInteger(v.n) && v.n >= 1 ? [k, v.g, v.ivl, v.due, v.n] : null);
+const UPSERT_REVIEW = `INSERT INTO card_reviews (learner_id, word_key, grade, interval_days, due, reviews) VALUES ($1,$2,$3,$4,$5,$6)
+  ON CONFLICT (learner_id, word_key) DO UPDATE SET grade = EXCLUDED.grade, interval_days = EXCLUDED.interval_days,
+    due = EXCLUDED.due, reviews = EXCLUDED.reviews, updated_at = now()
+  WHERE EXCLUDED.reviews >= card_reviews.reviews`;   // a stale tab or an old local copy never overwrites newer reviews
+
+// → { cards: { wordKey: { g, ivl, due, n } }, days: ["2026-12-12", ...] } (days: the last 400)
+app.get("/api/learners/:id/reviews", learner, async (req, res, next) => {
+  try {
+    const [c, d] = await Promise.all([
+      pool.query("SELECT word_key, grade, interval_days, to_char(due, 'YYYY-MM-DD') AS due, reviews FROM card_reviews WHERE learner_id = $1", [req.params.id]),
+      pool.query("SELECT to_char(day, 'YYYY-MM-DD') AS day FROM study_days WHERE learner_id = $1 ORDER BY day DESC LIMIT 400", [req.params.id]),
+    ]);
+    res.json({
+      cards: Object.fromEntries(c.rows.map((r) => [r.word_key, { g: r.grade, ivl: r.interval_days, due: r.due, n: r.reviews }])),
+      days: d.rows.map((r) => r.day).reverse(),
+    });
+  } catch (e) { next(e); }
+});
+
+// body: { g, ivl, due, n } — one graded card
+app.put("/api/learners/:id/reviews/:word", learner, async (req, res, next) => {
+  const row = reviewRow(req.params.word, req.body);
+  if (!row) return res.status(400).json({ error: "g (1-4), ivl, due (YYYY-MM-DD) and n required" });
+  try { await pool.query(UPSERT_REVIEW, [req.params.id, ...row]); res.json({ ok: true }); } catch (e) { next(e); }
+});
+
+// body: { cards: { wordKey: { g, ivl, due, n } }, days: [...] } — uploads what this browser saved before it was signed in
+app.post("/api/learners/:id/reviews/import", learner, async (req, res, next) => {
+  const rows = Object.entries((req.body && req.body.cards) || {}).slice(0, 10000).map(([k, v]) => reviewRow(k, v)).filter(Boolean);
+  const days = [...new Set(((req.body && req.body.days) || []).filter((d) => typeof d === "string" && DAY.test(d)))].slice(-400);
+  try {
+    if (rows.length) {
+      const cols = rows[0].length;
+      await pool.query(UPSERT_REVIEW.replace("VALUES ($1,$2,$3,$4,$5,$6)", "SELECT $1, * FROM unnest($2::text[], $3::smallint[], $4::int[], $5::date[], $6::int[])"),
+        [req.params.id, ...Array.from({ length: cols }, (_, i) => rows.map((r) => r[i]))]);
+    }
+    if (days.length) await pool.query("INSERT INTO study_days (learner_id, day) SELECT $1, unnest($2::date[]) ON CONFLICT DO NOTHING", [req.params.id, days]);
+    res.json({ ok: true, cards: rows.length, days: days.length });
+  } catch (e) { next(e); }
+});
+
+// body: { day: "YYYY-MM-DD" } — the learner's local date
+app.post("/api/learners/:id/days", learner, async (req, res, next) => {
+  const day = req.body && req.body.day;
+  if (typeof day !== "string" || !DAY.test(day)) return res.status(400).json({ error: "day (YYYY-MM-DD) required" });
+  try { await pool.query("INSERT INTO study_days (learner_id, day) VALUES ($1, $2) ON CONFLICT DO NOTHING", [req.params.id, day]); res.json({ ok: true }); } catch (e) { next(e); }
 });
 
 // body: { level, pattern, learned: true|false }
