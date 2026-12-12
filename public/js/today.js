@@ -1,0 +1,71 @@
+// Home page "Today" dashboard for signed-in learners: cards due, streak + study heatmap, the root
+// they were last reading, TOPIK practice score and grammar learned. Visitors keep the landing page.
+// Card reviews, study days and the last root live in this browser (localStorage); practice and grammar come from the API.
+(async () => {
+  "use strict";
+  const box = document.getElementById("today");
+  if (!box) return;
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const json = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const ls = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+  const day = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+  const me = await json("/api/auth/me");
+  const user = me && me.user;
+  if (!user || !user.hasAccess) return;
+  const [prog, mine, gsum] = await Promise.all([json(`/api/learners/${user.learnerId}/progress`), json("/api/my-words"), json("/api/grammar-summary")]);
+
+  // local review data
+  const srs = ls("hh-srs", {});
+  const t = day(new Date());
+  const ids = Object.keys(srs);
+  const due = ids.filter((k) => srs[k].due <= t).length;
+  const known = ids.filter((k) => srs[k].g >= 3).length;
+  const newToday = ids.filter((k) => srs[k].n === 1 && srs[k].due > t).length;
+  const days = new Set(ls("hh-days", []));
+  let streak = 0;
+  for (const d = new Date(); days.has(day(d)); d.setDate(d.getDate() - 1)) streak++;
+  const last = ls("hh-last-root", null);
+
+  // heatmap: 26 weeks, Monday-first columns, ending this week
+  const end = new Date(); const start = new Date(end); start.setDate(end.getDate() - 7 * 25 - ((end.getDay() + 6) % 7));
+  let cells = "", studied = 0;
+  for (const d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+    const on = days.has(day(d)); if (on) studied++;
+    cells += `<i class="${on ? "on" : ""}" title="${day(d)}${on ? " · studied" : ""}"></i>`;
+  }
+
+  const ps = (prog && prog.practiceStats) || { marked: 0, correct: 0 };
+  const pct = ps.marked ? Math.round((ps.correct / ps.marked) * 100) : null;
+  const gl = prog ? Object.keys(prog.grammar || {}) : [];
+  const gTotal = Array.isArray(gsum) ? gsum.reduce((n, x) => n + x.n, 0) : 324;
+  const lastKnown = last && Array.isArray(last.words) ? last.words.filter((k) => srs[k] && srs[k].g >= 3).length : 0;
+  const hour = new Date().getHours();
+  const hello = hour < 12 ? "좋은 아침이에요" : hour < 18 ? "안녕하세요" : "좋은 저녁이에요";
+  const name = user.name ? `, ${esc(user.name)} 님` : "";
+
+  box.innerHTML = `
+    <div class="thead"><div><h1>${hello}${name}.</h1>
+      <p class="muted">${due ? `${due} card${due === 1 ? " is" : "s are"} due for review today.` : ids.length ? "Nothing is due today. Learn a new root, or practise TOPIK." : "Grade a few flashcards and they come back here when it's time to review them."}</p></div>
+      <div class="chiprow"><span class="chipx r">🔥 ${streak}-day streak</span><span class="chipx">${known} cards known</span></div></div>
+    <div class="tgrid">
+      <div class="pnl due"><h3><span>복습 · Due now</span></h3>
+        <div class="big">${due} <small>cards${newToday ? ` · ${newToday} new today` : ""}</small></div>
+        <div class="racts"><a class="btn ink" href="roots.html#/cards?deck=due">Start review</a><a class="btn" href="roots.html#/cards">Learn new cards</a></div></div>
+      <div class="pnl"><h3><span>이어서 · Continue root</span>${last ? `<span>${lastKnown}/${last.words.length}</span>` : ""}</h3>
+        ${last ? `<a class="cont" href="roots.html#/r/${encodeURIComponent(last.id)}"><b class="han">${esc(last.hanja || last.hangul)}</b><span><strong>${esc(last.hangul)} · ${esc((last.gloss || "").split(/[,;]/)[0])}</strong><small class="muted">${last.words.length} words in the family</small></span></a>
+          <div class="meter"><i style="width:${last.words.length ? Math.round((lastKnown / last.words.length) * 100) : 0}%"></i></div>`
+          : `<p class="muted">Open any root and it shows up here.</p><a class="btn" href="roots.html">Browse roots</a>`}</div>
+      <div class="pnl"><h3><span>시험 · TOPIK practice</span></h3>
+        ${pct === null ? `<p class="muted">No answers marked yet.</p><a class="btn" href="practice.html">Start practising</a>`
+          : `<div class="big">${pct}<small>%</small></div><p class="muted">${ps.correct} of ${ps.marked} answers right · <a href="practice.html">keep going →</a></p>`}</div>
+    </div>
+    <div class="tgrid two">
+      <div class="pnl"><h3><span>공부한 날 · Study days, last 6 months</span><span>${studied} days</span></h3><div class="heat" aria-label="${studied} study days in the last 26 weeks">${cells}</div></div>
+      <div class="pnl"><h3><span>문법 · Grammar learned</span><span>${gl.length}/${gTotal}</span></h3>
+        <div class="big">${gl.length} <small>patterns</small></div><div class="meter"><i style="width:${Math.round((gl.length / gTotal) * 100)}%"></i></div>
+        <p class="muted">${Array.isArray(mine) && mine.length ? `${mine.length} words saved from role-play · <a href="roots.html#/cards?deck=mine">study them →</a>` : `<a href="grammar.html">Open the grammar →</a>`}</p></div>
+    </div>`;
+  box.hidden = false;
+  document.body.classList.add("signed-in");
+})();

@@ -17,8 +17,8 @@ Node.js + Express, Postgres (Neon), plain JavaScript pages, Anthropic Claude API
 
 | | |
 |---|---|
-| ![Home page](docs/screenshots/home.webp) **Home.** Live counts from the database. | ![Root page for 學](docs/screenshots/root.webp) **A root page.** Every TOPIK word that uses 學, with its Hanja, example and the other roots in it. |
-| ![Picture flashcard](docs/screenshots/cards.webp) **Picture flashcards** for all 4,333 words, TOPIK I and II decks. | ![Grammar page](docs/screenshots/grammar.webp) **Grammar.** 324 TOPIK I and II patterns with examples; mark them as learned. |
+| ![Home page](docs/screenshots/home.webp) **Today.** Signed-in learners land on a dashboard: cards due, study streak, the root they were reading, TOPIK score and grammar learned. | ![Root page for 學](docs/screenshots/root.webp) **A root page.** Every TOPIK word that uses 學, with its Hanja, example and the other roots in it, plus a family graph. |
+| ![Picture flashcard](docs/screenshots/cards.webp) **Picture flashcards** for all 4,333 words: the Hanja breakdown on the back, and Again / Hard / Good / Easy spaced review. | ![Grammar page](docs/screenshots/grammar.webp) **Grammar.** 324 TOPIK I and II patterns with examples; mark them as learned. |
 | ![Explain my mistake](docs/screenshots/practice-explain.webp) **✦ Explain my mistake.** After a wrong answer, Claude explains it from retrieved grammar patterns and words, which link back to their pages. | ![Role-play picker](docs/screenshots/roleplay-picker.webp) **Role-play scenarios.** 25 scenes from TOPIK 2 to 4. One is free for 5 messages; the rest are premium. |
 | ![Role-play chat with a Culture & Nuance Note](docs/screenshots/roleplay-chat.webp) **Role-play turn.** The character answers in Korean; the critic's **Culture & Nuance Note** says what was too direct and what a Korean would say. | ![Role-play wrap-up](docs/screenshots/roleplay-wrapup.webp) **Wrap-up.** Scores, goals met, focus points and a TOPIK "true intent" quiz. |
 

@@ -50,12 +50,23 @@ details{margin-top:18px;font-size:14px;color:var(--soft)}summary{cursor:pointer}
 a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.dot{animation:none}}
 </style>
+<link rel="stylesheet" href="css/ink.css">
 </head>
 <body>
-<header class="top"><nav aria-label="Main">
-<a class="logo" href="index.html"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#2C4E9A"/><path d="M0 12A12 12 0 0 1 24 12A6 6 0 0 1 12 12A6 6 0 0 0 0 12Z" fill="#C8343B"/></svg><b>한자하자</b><span>Let's Learn Hanja</span></a>
-<div class="acts" id="acts"></div>
-</nav></header>
+<aside class="side" aria-label="Main">
+<a class="brand" href="index.html"><span class="seal" aria-hidden="true">漢</span><span><b>한자하자</b><small>Let's Learn Hanja</small></span></a>
+<button class="cmdk" type="button" data-cmdk aria-label="Search roots, words and pages">⌕ <span class="t">찾기 · Search</span><kbd>Ctrl K</kbd></button>
+<nav class="snav" aria-label="Sections">
+<a href="index.html"><i aria-hidden="true">家</i>처음 <span>Home</span></a>
+<a href="roots.html"><i aria-hidden="true">根</i>어근 <span>Roots</span></a>
+<a href="roots.html#/cards"><i aria-hidden="true">字</i>카드 <span>Cards</span></a>
+<a href="grammar.html"><i aria-hidden="true">文</i>문법 <span>Grammar</span></a>
+<div class="sec">연습 · PRACTICE</div>
+<a href="practice.html"><i aria-hidden="true">試</i>시험 <span>TOPIK I · II</span></a>
+<a href="roleplay.html"><i aria-hidden="true">話</i>역할극 <span>Role-play</span></a>
+</nav>
+<div class="foot"><div id="acts"></div><div class="sfoot"><a href="index.html#pricing">Pricing</a> · © 한자하자</div></div>
+</aside>
 
 <main>
 <!-- signed out -->
@@ -247,5 +258,6 @@ async function load() {
 load();
 </script>
 <script src="js/nav.js"></script>
+<script src="js/shell.js"></script>
 </body>
 </html>

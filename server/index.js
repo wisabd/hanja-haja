@@ -82,13 +82,17 @@ async function learner(req, res, next) {
 
 app.get("/api/learners/:id/progress", learner, async (req, res, next) => {
   try {
-    const [g, a] = await Promise.all([
+    const [g, a, t] = await Promise.all([
       pool.query("SELECT level, pattern FROM grammar_learned WHERE learner_id = $1", [req.params.id]),
       pool.query("SELECT question_id, state FROM question_attempts WHERE learner_id = $1", [req.params.id]),
+      // for the Today dashboard: how many answers were marked, and how many of those were right
+      pool.query(`SELECT count(*) FILTER (WHERE correct IS NOT NULL)::int AS marked, count(*) FILTER (WHERE correct)::int AS correct
+        FROM question_attempts WHERE learner_id = $1`, [req.params.id]),
     ]);
     res.json({
       grammar: Object.fromEntries(g.rows.map((r) => [`${r.level}|${r.pattern}`, 1])),
       practice: Object.fromEntries(a.rows.map((r) => [r.question_id, r.state])),
+      practiceStats: t.rows[0],
     });
   } catch (e) { next(e); }
 });
