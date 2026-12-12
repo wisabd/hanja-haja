@@ -1,6 +1,6 @@
 // Home page "Today" dashboard for signed-in learners: cards due, streak + study heatmap, the root
 // they were last reading, TOPIK practice score and grammar learned. Visitors keep the landing page.
-// Card reviews, study days and the last root live in this browser (localStorage); practice and grammar come from the API.
+// Card reviews and study days come from the database (via js/shell.js); the last root opened is kept in this browser.
 (async () => {
   "use strict";
   const box = document.getElementById("today");
@@ -16,13 +16,14 @@
   const [prog, mine, gsum] = await Promise.all([json(`/api/learners/${user.learnerId}/progress`), json("/api/my-words"), json("/api/grammar-summary")]);
 
   // local review data
-  const srs = ls("hh-srs", {});
+  const synced = window.HHSync && await window.HHSync.ready();       // from the database, merged with this browser's copy
+  const srs = synced ? synced.cards : ls("hh-srs", {});
   const t = day(new Date());
   const ids = Object.keys(srs);
   const due = ids.filter((k) => srs[k].due <= t).length;
   const known = ids.filter((k) => srs[k].g >= 3).length;
   const newToday = ids.filter((k) => srs[k].n === 1 && srs[k].due > t).length;
-  const days = new Set(ls("hh-days", []));
+  const days = new Set(synced ? synced.days : ls("hh-days", []));
   let streak = 0;
   for (const d = new Date(); days.has(day(d)); d.setDate(d.getDate() - 1)) streak++;
   const last = ls("hh-last-root", null);

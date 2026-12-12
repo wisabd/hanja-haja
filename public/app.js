@@ -58,6 +58,9 @@ async function load() {
   D.hanjaIndex = hanjaIndex;
   // "My words": words saved from role-play conversations (empty if not signed in)
   D.mine = await fetch("/api/my-words").then((r) => (r.ok ? r.json() : [])).catch(() => []);
+  // card reviews saved in the database (js/shell.js merges this browser's copy into them)
+  const synced = window.HHSync && await window.HHSync.ready();
+  if (synced) SRS = synced.cards;
   for (const c of cards) {
     c._cho = choseong(c.hangul);
     c._mean = (c.meaning || "").toLowerCase();
@@ -232,7 +235,8 @@ function searchPage(q) {
 }
 
 // ------------------------------------------------------------- flashcards
-// Spaced review kept on this device (localStorage "hh-srs"): { wordId: { due: "YYYY-MM-DD", ivl: days, g: 1-4, n: reviews } }.
+// Spaced review: { wordId: { due: "YYYY-MM-DD", ivl: days, g: 1-4, n: reviews } }, saved in Postgres (card_reviews)
+// through js/shell.js, with a copy in localStorage "hh-srs".
 // Again = see it again in this session, Hard = tomorrow, Good = a few days, Easy = a week or more; intervals grow.
 const SRS_KEY = "hh-srs";
 const dayStr = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -251,6 +255,7 @@ function grade(id, g) {
   const d = new Date(); d.setDate(d.getDate() + ivl);
   SRS[id] = { due: dayStr(d), ivl, g, n: ((SRS[id] && SRS[id].n) || 0) + 1 };
   try { localStorage.setItem(SRS_KEY, JSON.stringify(SRS)); } catch { /* storage off */ }
+  if (window.HHSync) window.HHSync.saveReview(id, SRS[id]);
 }
 const dueList = () => { const t = dayStr(); return Object.keys(SRS).filter((k) => SRS[k].due <= t && D.cards.has(k)); };
 

@@ -10,10 +10,42 @@
 
   // ---- study days: one entry per local date a page was opened, for the streak and heatmap
   const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
-  try {
-    const days = JSON.parse(localStorage.getItem("hh-days") || "[]");
-    if (days[days.length - 1] !== today()) { days.push(today()); localStorage.setItem("hh-days", JSON.stringify(days.slice(-400))); }
-  } catch { /* storage off: no streak */ }
+  const lsGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage off */ } };
+  { const days = lsGet("hh-days", []); if (days[days.length - 1] !== today()) { days.push(today()); lsSet("hh-days", days.slice(-400)); } }
+
+  // ---- card reviews and study days in Postgres for signed-in learners, so they follow the learner to any device.
+  // localStorage stays as a cache (and as the only store when the server can't be reached). On the first sync in a
+  // browser, reviews and days saved there before are uploaded; another account's leftovers are dropped instead.
+  const post = (u, method, body) => fetch(u, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const sync = (async () => {
+    try {
+      const me = await fetch("/api/auth/me").then((r) => r.json());
+      const id = me.user && me.user.hasAccess && me.user.learnerId;
+      if (!id) return null;
+      const base = `/api/learners/${id}`;
+      post(`${base}/days`, "POST", { day: today() }).catch(() => {});
+      const srv = await fetch(`${base}/reviews`).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); });
+      const mine = [undefined, id].includes(lsGet("hh-owner", undefined));
+      const local = mine ? lsGet("hh-srs", {}) : {};
+      const up = {};
+      for (const [k, v] of Object.entries(local)) if (!srv.cards[k] || (v && v.n > srv.cards[k].n)) up[k] = v;
+      const srvDays = new Set(srv.days);
+      const upDays = (mine ? lsGet("hh-days", []) : [today()]).filter((d) => !srvDays.has(d));
+      if (Object.keys(up).length || upDays.length) await post(`${base}/reviews/import`, "POST", { cards: up, days: upDays });
+      const cards = { ...srv.cards, ...up };
+      const days = [...new Set([...srv.days, ...upDays, today()])].sort().slice(-400);
+      lsSet("hh-srs", cards); lsSet("hh-days", days); lsSet("hh-owner", id);
+      return { id, cards, days };
+    } catch (e) {
+      console.warn("Reviews will stay on this device only:", e.message);
+      return null;
+    }
+  })();
+  window.HHSync = {
+    ready: () => sync,
+    saveReview: (word, v) => sync.then((s) => s && post(`/api/learners/${s.id}/reviews/${encodeURIComponent(word)}`, "PUT", v)).catch(() => {}),
+  };
 
   // ---- palette
   const PAGES = [
