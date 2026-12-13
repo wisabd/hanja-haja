@@ -5,12 +5,12 @@ import { pool } from "../db/pool.js";
 import { buildDictionary, buildGrammar, buildQuestions, buildStats } from "./content.js";
 import { explain, NotConfiguredError } from "./explain.js";
 import { roleplayRouter, myWordsRouter } from "./roleplay/routes.js";
-import { roleplayAdminLinks } from "./roleplay/billing.js";
 import { analyticsPages } from "./analytics.js";
 import { mailEnabled, appUrl } from "./mail.js";
 import { requestContext, activityLogger, logEnabled } from "./research.js";
 import { dashboardRouter } from "./dashboard.js";
-import { loadUser, authRouter, adminLinkRouter, kofiWebhook, gateApi, gatePages, requireJson, paymentRequired } from "./auth.js";
+import { loadUser, authRouter, gateApi, gatePages, requireJson } from "./auth.js";
+import { MONTHLY_MESSAGES } from "./roleplay/billing.js";
 
 const app = express();
 if (process.env.TRUST_PROXY) app.set("trust proxy", Number(process.env.TRUST_PROXY) || process.env.TRUST_PROXY);
@@ -21,12 +21,9 @@ app.use(requestContext);   // lets every Claude call be logged against the accou
 app.use(activityLogger);   // research log: pages opened and actions taken by signed-in learners (docs/GUIDE.md 9h)
 
 // ------------------------------------------------------------ open API
-// Accounts, the Ko-fi webhook, the home page numbers and the health check work without signing in.
-app.post("/api/kofi/webhook", kofiWebhook);
+// Accounts, the home page numbers and the health check work without signing in.
 app.use("/api/auth", authRouter);
 app.use("/admin/usage", dashboardRouter);   // owner-only: view and download usage, chat and activity logs
-app.use("/admin/roleplay", roleplayAdminLinks);   // Approve / Reject links for role-play message packs
-app.use("/admin", adminLinkRouter);   // Approve / Reject links in the owner's payment emails (secret link, no sign-in)
 app.get("/api/health", async (req, res) => {
   try { await pool.query("SELECT 1"); res.json({ ok: true }); }
   catch (e) { res.status(503).json({ ok: false, error: e.message }); }
@@ -60,7 +57,7 @@ app.post("/api/admin/reload", (req, res) => {
   cache.clear(); res.json({ ok: true });
 });
 
-// Everything below needs a signed-in account that has paid (or REQUIRE_PAYMENT=false).
+// Everything below needs a signed-in account (free).
 app.use("/api", requireJson, gateApi);
 
 app.get("/api/roots", async (req, res, next) => { try { res.json((await dict()).roots); } catch (e) { next(e); } });
@@ -216,7 +213,7 @@ app.use("/api/my-words", myWordsRouter);   // "My words" flashcard deck
 
 // ----------------------------------------------------------------- pages
 const publicDir = fileURLToPath(new URL("../public", import.meta.url));
-app.use(gatePages);                   // sends visitors without access to account.html
+app.use(gatePages);                   // sends signed-out visitors to account.html
 app.use(analyticsPages(publicDir));   // adds the Umami script to pages when UMAMI_* is set in .env
 // "private": pages and pictures are for signed-in members, so shared caches must not keep them
 app.use(express.static(publicDir, { extensions: ["html"], maxAge: "1h", setHeaders: (res) => res.set("Cache-Control", "private, max-age=3600") }));
@@ -230,10 +227,8 @@ app.use((err, req, res, next) => {
 const port = Number(process.env.PORT) || 3000;
 app.listen(port, () => {
   console.log(`Let's Learn Hanja is running at http://localhost:${port}`);
-  console.log(paymentRequired()
-    ? `Access: sign-in + ${process.env.PAYMENT_AMOUNT || "1.00"} ${process.env.PAYMENT_CURRENCY || "USD"} Ko-fi payment required${process.env.KOFI_VERIFICATION_TOKEN ? "" : " (KOFI_VERIFICATION_TOKEN not set: payments can't be confirmed automatically)"}`
-    : "Access: sign-in required, payment not required (REQUIRE_PAYMENT=false)");
-  console.log(mailEnabled() ? `Owner emails: on (to ${process.env.ADMIN_EMAIL}, links point to ${appUrl()})` : "Owner emails: off (set RESEND_API_KEY and ADMIN_EMAIL to get an email with Approve / Reject buttons for each Toss/Raast payment)");
+  console.log(`Access: free with an account. Role-play: ${MONTHLY_MESSAGES} messages per account per month (owner accounts unlimited)`);
+  console.log(mailEnabled() ? `Owner emails: on (to ${process.env.ADMIN_EMAIL}, links point to ${appUrl()})` : "Owner emails: off (set RESEND_API_KEY and ADMIN_EMAIL to get an email for each sign-up)");
   console.log(logEnabled() ? `Logs: on (every Claude call, role-play chat and learner action is saved; view and download at ${appUrl()}/admin/usage for the accounts in FREE_EMAILS or ADMIN_EMAIL)` : "Logs: off (RESEARCH_LOG=off)");
   console.log(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN
     ? `AI features (Explain my mistake, Role-play): on, model ${process.env.ROLEPLAY_MODEL || process.env.CLAUDE_MODEL || "claude-sonnet-5-5"}`

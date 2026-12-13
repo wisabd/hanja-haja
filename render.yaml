@@ -21,29 +21,9 @@ services:
         value: "1"
       - key: DATABASE_URL          # Neon connection string (postgresql://...?sslmode=require)
         sync: false
-      - key: REQUIRE_PAYMENT
-        value: "true"
-      - key: PAYMENT_AMOUNT
-        value: "1.00"
-      - key: PAYMENT_CURRENCY
-        value: USD
-      - key: KOFI_PAGE_URL         # e.g. https://ko-fi.com/yourname
+      - key: RESEND_API_KEY        # optional (docs/GUIDE.md 9f): email you about each new sign-up
         sync: false
-      - key: KOFI_VERIFICATION_TOKEN
-        sync: false
-      - key: TOSS_ID_URL           # optional, leave empty for Ko-fi only
-        sync: false
-      - key: TOSS_AMOUNT_KRW
-        value: "1500"
-      - key: RAAST_ID              # optional Raast tab (Pakistan): your Raast ID, the mobile number or IBAN linked to your account
-        sync: false
-      - key: RAAST_NAME            # account-holder name, as the sender's bank app shows it
-        sync: false
-      - key: RAAST_AMOUNT_PKR
-        value: "300"
-      - key: RESEND_API_KEY        # optional (docs/GUIDE.md 9f): email you each Toss/Raast claim with Approve / Reject buttons
-        sync: false
-      - key: ADMIN_EMAIL           # where those emails go; on Resend's free plan, the address you signed up to Resend with
+      - key: ADMIN_EMAIL           # where those emails go (on Resend's free plan, the address you signed up with); this account also has no role-play limit
         sync: false
       - key: NOTIFY_SIGNUPS        # email ADMIN_EMAIL about every new account (needs RESEND_API_KEY)
         value: "true"
@@ -53,24 +33,10 @@ services:
         value: Asia/Karachi
       - key: ANTHROPIC_API_KEY     # optional, turns on "Explain my mistake" and Role-play (needs Console credit)
         sync: false
-      - key: ROLEPLAY_DAILY_TURNS  # role-play messages per account per 24 hours
-        value: "40"
-      - key: ROLEPLAY_MONTHLY_TURNS
-        value: "400"
-      - key: FREE_EMAILS           # your own email: that account uses everything for free (register it first)
+      - key: ROLEPLAY_MONTHLY_MESSAGES  # free role-play messages per account per calendar month (default 30)
+        value: "30"
+      - key: FREE_EMAILS           # your own email: that account has no role-play limit (register it first)
         sync: false
-      - key: ROLEPLAY_BETA         # off = premium: one free scenario, then message packs. on = free beta, every scenario open
-        value: "off"
-      - key: ROLEPLAY_FREE_MESSAGES  # free messages per account (30 is the usual figure for a beta)
-        value: "5"
-      - key: ROLEPLAY_PACK_MESSAGES
-        value: "100"
-      - key: ROLEPLAY_PACK_USD
-        value: "3.00"
-      - key: ROLEPLAY_PACK_KRW
-        value: "4000"
-      - key: ROLEPLAY_PACK_PKR
-        value: "850"
       - key: UMAMI_WEBSITE_ID      # optional visitor analytics
         sync: false
       - key: UMAMI_SCRIPT_URL

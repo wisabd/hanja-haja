@@ -353,6 +353,8 @@ Only choose this if you'd rather keep the data on your own computer or server. Y
 
 ## 9e. Accounts and the $1 payment (Ko-fi, Toss, Raast)
 
+> **Retired (December 2026).** The app is now free: an account is all it takes, and every payment route, page and setting below was removed from the code. This section is kept only as a record of how the paid version worked.
+
 Learners create an account (email + password) and pay **$1 once**: through Ko-fi (card or PayPal, unlocks automatically), or, if you turn them on, by sending ₩1,500 with Toss (for people in Korea) or Rs 300 by Raast (for people in Pakistan), both confirmed by you. Until the payment is confirmed, every page except the home page and `account.html` sends them to `account.html`, and the API answers `401` (not signed in) or `402` (not paid yet).
 
 How it stays safe:
@@ -451,6 +453,8 @@ On Ko-fi Free, Ko-fi takes 0% of one-off donations; PayPal still charges its usu
 
 ## 9f. Email me to approve Toss / Raast payments (optional)
 
+> **Retired (December 2026).** The app is now free: an account is all it takes, and every payment route, page and setting below was removed from the code. This section is kept only as a record of how the paid version worked.
+
 With this on, every time a learner presses **I've sent it** for Toss or Raast you get an email with the method, amount, their `HH-` code, the sender name they gave, their account email and the time. It has two buttons:
 
 - **✓ I received it: open the app** — opens a page in your browser; press **Yes, I received it** and that learner's account opens at once (their account page unlocks within a few seconds, no restart).
@@ -492,13 +496,12 @@ Learners can also press **Help me say it** (English → one suitable Korean line
 
 **Set it up:** it uses the same key as 9b. Add `ANTHROPIC_API_KEY` (Render: your service → Environment) and make sure the Console account has credit. Without a key, the page lists the scenarios and says role-play isn't switched on. The new tables are created automatically on start (`npm start`) or with `npm run db:schema`.
 
-**Cost and limits.** Each learner message is two Claude calls (three when the level guard rewrites the line), about 4,000–6,000 tokens in total. On Sonnet 5.5 that is roughly 1–2 US cents per message; a 10-message conversation with its wrap-up is roughly 15–25 cents (estimates; check your usage in the Console). Starting a conversation is free (the first line is written in the scenario). To protect your costs, each account gets `ROLEPLAY_DAILY_TURNS` messages per 24 hours (default 40) and `ROLEPLAY_MONTHLY_TURNS` per 30 days (default 400); "Help me say it" counts as a message. Settings in `.env`:
+**Cost and limits.** Each learner message is two Claude calls (three when the level guard rewrites the line), about 4,000–6,000 tokens in total. On Sonnet 5.5 that is roughly 1–2 US cents per message; a 10-message conversation with its wrap-up is roughly 15–25 cents (estimates; check your usage in the Console). Starting a conversation is free (the first line is written in the scenario). To protect your costs, each account gets `ROLEPLAY_MONTHLY_MESSAGES` messages per calendar month (default 30); "Help me say it" counts as a message. Settings in `.env`:
 
 ```
 ROLEPLAY_MODEL=claude-sonnet-5-5        # the character (default: CLAUDE_MODEL)
 ROLEPLAY_CRITIC_MODEL=                  # the coach, hints and wrap-up (default: ROLEPLAY_MODEL)
-ROLEPLAY_DAILY_TURNS=40
-ROLEPLAY_MONTHLY_TURNS=400
+ROLEPLAY_MONTHLY_MESSAGES=30            # free messages per account per calendar month
 ROLEPLAY_SESSION_TURNS=30               # longest conversation
 # ROLEPLAY_LEVEL_GUARD=off              # never rewrite the character's lines
 ```
@@ -507,9 +510,9 @@ For much lower cost, set `ROLEPLAY_MODEL=claude-haiku-5-5` (about 20 times cheap
 
 **Try it without a key or credit:** run `node tools/mock-claude.js` in a second terminal and add `ANTHROPIC_BASE_URL=http://localhost:4010` and `ANTHROPIC_API_KEY=mock` to `.env`. The mock gives canned answers so you can click through the pages. Remove both lines to use the real API.
 
-### Free beta (on now)
+### Free role-play: 30 messages a month
 
-While `ROLEPLAY_BETA` is on (the default), role-play is a **free beta**: **every scenario is open** and each account gets **30 free messages** (`ROLEPLAY_FREE_MESSAGES`) to use in any of them. After that, the message packs below still work. The page shows a **BETA** label: "Conversations are saved to improve the app".
+Role-play is free with an account. **Every scenario is open** and each account gets **30 messages per calendar month** (UTC), in any scenario (`ROLEPLAY_MONTHLY_MESSAGES`, default 30). "Help me say it" counts as a message; starting a conversation and the wrap-up are free, and a message Claude couldn't answer doesn't count. When the allowance is used up the API answers `429` with the date it comes back. Accounts in `FREE_EMAILS` or `ADMIN_EMAIL` have no limit. See this month's usage with `npm run admin -- rp-usage [email]`. The page says "Conversations are saved with your account to improve the app".
 
 **What is logged.** Every message, "Help me say it" and wrap-up is saved in `roleplay_turns` with: the learner's text, the character's reply, the Culture & Nuance Note, the models used, input / output / cache tokens, the **estimated cost** in US dollars (from the list prices in `server/roleplay/telemetry.js`; override with `ROLEPLAY_PRICES` if they change) and the **response time** in milliseconds. Under each note learners can press **👍 / 👎** ("Was this note helpful?"; press again to clear). That rating is saved with the message, so you can build an evaluation set from real notes.
 
@@ -524,9 +527,10 @@ npm run admin -- rp-export json 30     # the last 30 days as JSON
 
 On Render the files land in the service Shell's folder, so it's easier to download them in the browser while signed in with your `FREE_EMAILS` account: `/api/roleplay/export?format=csv` (or `format=json`, `format=stats`, and `&days=30`). Other accounts get 403. Learners appear only as a short code (part of a hash of their account id), never by email or name.
 
-**End the beta:** set `ROLEPLAY_BETA=off` and `ROLEPLAY_FREE_MESSAGES=5` in Render → Environment. Role-play then goes back to the premium rules below. The logging and 👍 / 👎 stay on.
 
 ### Premium role-play (pay as you use, when the beta is off)
+
+> **Retired (December 2026).** The app is now free: an account is all it takes, and every payment route, page and setting below was removed from the code. This section is kept only as a record of how the paid version worked.
 
 Role-play is a **premium** feature. Every signed-in account gets **one free TOPIK II scenario**, "Opening a bank account 은행에서 통장 만들기" (`kiip-bank-account`), with **5 free messages** in total. The other scenarios, and more messages, need a **message pack: 100 messages for $3** (about 850 PKR / 4,000 KRW). The picker shows a Free / Premium chip on each scenario, how many free and paid messages are left, and a 🔒 Unlock button that opens the buy panel.
 
@@ -850,6 +854,8 @@ You don't need to create tables in Neon: the app does it when it starts.
 5. Wait for the first deploy (3–6 minutes: installing, loading the content into Neon, starting). The log ends with `Let's Learn Hanja is running`. Your address is shown at the top, like `https://hanja-haja.onrender.com`.
 
 ### Step 3. Connect Ko-fi payments
+
+> **Retired (December 2026).** The app is now free: an account is all it takes, and every payment route, page and setting below was removed from the code. This section is kept only as a record of how the paid version worked.
 
 1. In Ko-fi open **Settings → API / Webhooks** (<https://ko-fi.com/manage/webhooks>).
 2. Webhook URL: `https://<your-site>.onrender.com/api/kofi/webhook` (your real Render address).
