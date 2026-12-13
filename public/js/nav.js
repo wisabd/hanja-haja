@@ -1,4 +1,4 @@
-// Top-right of every page: "Sign in / Join for $1", or the account link and "Sign out".
+// Top-right of every page: "Sign in / Join free", or the account link and "Sign out".
 (() => {
   const box = document.getElementById("acts");
   if (!box) return;
@@ -13,8 +13,8 @@
   }
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const draw = () => fetch("/api/auth/me").then((r) => r.json()).then(({ user }) => {
-    if (!user) { box.innerHTML = '<a class="o" href="account.html">Sign in</a><a class="r" href="account.html#signup">Join for $1</a>'; return; }
-    box.innerHTML = (user.hasAccess ? `<a class="o" href="account.html" title="${esc(user.email)}">${esc(user.name || "Account")}</a>` : '<a class="r" href="account.html">Finish: contribute $1</a>')
+    if (!user) { box.innerHTML = '<a class="o" href="account.html">Sign in</a><a class="r" href="account.html#signup">Join free</a>'; return; }
+    box.innerHTML = `<a class="o" href="account.html" title="${esc(user.email)}">${esc(user.name || "Account")}</a>`
       + '<button class="o" type="button" id="signout">Sign out</button>';
     document.getElementById("signout").onclick = () =>
       fetch("/api/auth/logout", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).finally(() => { location.href = "index.html"; });

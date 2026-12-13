@@ -33,22 +33,12 @@ input:focus{outline:none;border-color:var(--blue)}
 .err{color:var(--red);font-size:14px;margin:12px 0 0;min-height:1em}
 .ok{color:var(--pine);font-size:14px;margin:12px 0 0}
 .hint{font-size:13px;color:var(--mute);margin:6px 0 0}
-.steps{counter-reset:s;list-style:none;padding:0;margin:0}
-.steps li{counter-increment:s;position:relative;padding:0 0 18px 44px}
-.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--sand);display:grid;place-items:center;font-weight:700;font-size:14px}
-.code{display:flex;align-items:center;gap:10px;margin-top:8px}
-.code b{font:900 26px/1 "Noto Serif KR",serif;letter-spacing:.06em;padding:10px 14px;background:var(--sand);border-radius:12px}
-.code button{border:1.5px solid var(--line);background:none;border-radius:999px;padding:8px 14px;font:500 14px inherit;font-family:inherit;color:var(--ink);cursor:pointer}
-.wait{display:flex;align-items:center;gap:10px;color:var(--soft);font-size:14px;margin-top:14px}
-.dot{width:10px;height:10px;border-radius:50%;background:var(--gold);animation:p 1.4s infinite}
-@keyframes p{50%{opacity:.3}}
 details{margin-top:18px;font-size:14px;color:var(--soft)}summary{cursor:pointer}
 .links{display:grid;gap:10px;margin-top:18px}
 .links a{display:block;padding:14px 18px;border:1px solid var(--line);border-radius:14px;text-decoration:none;color:var(--ink);background:var(--card)}
 .links a span{color:var(--mute);font-size:14px}
 [hidden]{display:none!important}
 a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){.dot{animation:none}}
 </style>
 <link rel="stylesheet" href="css/ink.css">
 </head>
@@ -65,7 +55,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset
 <a href="practice.html"><i aria-hidden="true">試</i>시험 <span>TOPIK I · II</span></a>
 <a href="roleplay.html"><i aria-hidden="true">話</i>역할극 <span>Role-play</span></a>
 </nav>
-<div class="foot"><div id="acts"></div><div class="sfoot"><a href="index.html#pricing">Pricing</a> · © 한자하자</div></div>
+<div class="foot"><div id="acts"></div><div class="sfoot">© 한자하자</div></div>
 </aside>
 
 <main>
@@ -87,56 +77,16 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset
 </div>
 </section>
 
-<!-- signed in, not paid -->
-<section id="vPay" hidden>
-<h1>One last step</h1>
-<p class="sub">Contribute <b id="amt">$1</b> once to open the whole app. 1달러로 모든 기능을 이용하세요.</p>
-<div class="card">
-<ol class="steps">
-<li><b>Copy your code</b><div class="code"><b id="code">HH-······</b><button type="button" id="copy">Copy</button></div></li>
-<li><b>Pay</b>
-<div class="tabs" id="methods" role="tablist" hidden style="margin:10px 0 4px"><button type="button" role="tab" id="mKofi" aria-selected="true">Card / PayPal</button><button type="button" role="tab" id="mToss" aria-selected="false" hidden>Toss 토스 (Korea)</button><button type="button" role="tab" id="mRaast" aria-selected="false" hidden>Raast (Pakistan)</button></div>
-<div id="payKofi">
-<p style="margin:6px 0 0">Pay <span id="amt2">$1</span> on Ko-fi and paste the code into the message box. You can tick "make this message private".</p>
-<a class="btn" id="kofi" href="#" target="_blank" rel="noopener">Open Ko-fi ↗</a>
-<p class="hint">Ko-fi handles the card or PayPal payment. Your card details never reach this site. This page unlocks by itself within a minute of the payment.</p>
-</div>
-<div id="payToss" hidden>
-<p style="margin:6px 0 0">Send <b id="krw">₩1,500</b> with Toss. When Toss asks for the sender name (보내는 분), type your code. 보내는 분 이름에 위 코드를 입력해 주세요.</p>
-<a class="btn" id="toss" href="#" target="_blank" rel="noopener" style="background:#0064FF">Open Toss ↗</a>
-<button type="button" class="btn out sent" data-method="toss">I've sent it 보냈어요</button>
-<p class="err eSent" role="alert"></p>
-<p class="hint">Transfers are checked by hand, usually within a day. You can close this page; your account opens the next time you sign in.</p>
-</div>
-<div id="payRaast" hidden>
-<p style="margin:6px 0 0">Send <b id="pkr">Rs 300</b> by Raast from any Pakistani bank app, JazzCash or Easypaisa (Send money → Raast ID). 파키스탄 은행 앱, JazzCash, Easypaisa에서 라스트(Raast)로 보내 주세요.</p>
-<div class="code" style="margin-top:12px"><b id="raastId" style="font-size:19px;letter-spacing:.02em;word-break:break-all">03xx</b><button type="button" id="copyRaast">Copy</button></div>
-<p class="hint">Account name 예금주: <b id="raastName"></b>. Check that your app shows this name before you send.</p>
-<p style="margin:10px 0 0">Type your code in the note or remarks box (purpose/메모). 메모란에 위 코드를 입력해 주세요.</p>
-<label style="display:block;margin-top:14px"><span class="hint" style="display:block;margin:0 0 4px">Name on your account (helps find your transfer) 보내는 분 이름</span><input id="raastSender" maxlength="60" autocomplete="name"></label>
-<button type="button" class="btn out sent" data-method="raast">I've sent it 보냈어요</button>
-<p class="err eSent" role="alert"></p>
-<p class="hint">Raast is free and instant. Transfers are checked by hand, usually within a day. You can close this page; your account opens the next time you sign in.</p>
-</div>
-</li>
-</ol>
-<div class="wait" id="waiting"><span class="dot"></span><span id="waitText">Waiting for your payment…</span></div>
-<details><summary>Paid on Ko-fi without the code?</summary>
-<p>If you used the same email as this account, it unlocks by itself. Otherwise paste the transaction ID from your Ko-fi receipt email.</p>
-<form id="fClaim" novalidate><input id="tx" placeholder="Ko-fi transaction ID" autocomplete="off"><button class="btn out" id="bClaim">Unlock with this payment</button><p class="err" id="eClaim" role="alert"></p></form>
-</details>
-</div>
-</section>
-
-<!-- paid -->
+<!-- signed in -->
 <section id="vDone" hidden>
 <h1 id="hello">Welcome</h1>
-<p class="sub">Thank you for supporting 한자하자. Everything is open. 감사합니다!</p>
+<p class="sub">Everything is open and free. 모든 기능을 무료로 이용하세요.</p>
 <div class="links">
 <a href="roots.html"><b>Roots 어근</b><br><span>Learn one Hanja, unlock a family of words</span></a>
 <a href="roots.html#/cards"><b>Words 단어</b><br><span>Picture flashcards for TOPIK I and II</span></a>
 <a href="grammar.html"><b>Grammar 문법</b><br><span>Patterns with example sentences</span></a>
 <a href="practice.html"><b>TOPIK I · II</b><br><span>Past-paper and practice questions</span></a>
+<a href="roleplay.html"><b>Role-play 역할극</b><br><span>Practise real conversations: 30 messages a month</span></a>
 </div>
 <details><summary>Change password</summary>
 <form id="fPw" novalidate class="card" style="margin-top:12px">
@@ -154,7 +104,7 @@ const $ = (s) => document.querySelector(s);
 const next = (() => { const n = new URLSearchParams(location.search).get("next") || ""; return /^\/(?!\/)/.test(n) ? n : ""; })();
 const post = (url, body) => fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
   .then(async (r) => ({ ok: r.ok, status: r.status, data: await r.json().catch(() => ({})) }));
-let mode = location.hash === "#signup" ? "up" : "in", poll;
+let mode = location.hash === "#signup" ? "up" : "in";
 
 function setMode(m) {
   mode = m;
@@ -164,7 +114,7 @@ function setMode(m) {
   $("#pw").autocomplete = up ? "new-password" : "current-password";
   $("#bAuth").textContent = up ? "Create account" : "Sign in";
   $("#authTitle").textContent = up ? "Create your account" : "Sign in";
-  $("#authSub").textContent = up ? "Then contribute $1 once to open everything." : "Welcome back. 다시 오신 것을 환영해요.";
+  $("#authSub").textContent = up ? "Free. An account keeps your progress. 무료입니다." : "Welcome back. 다시 오신 것을 환영해요.";
   $("#eAuth").textContent = "";
 }
 $("#tIn").onclick = () => setMode("in");
@@ -182,15 +132,6 @@ $("#fAuth").onsubmit = async (e) => {
   load();
 };
 
-$("#copy").onclick = () => navigator.clipboard?.writeText($("#code").textContent).then(() => { $("#copy").textContent = "Copied"; setTimeout(() => $("#copy").textContent = "Copy", 1500); });
-
-$("#fClaim").onsubmit = async (e) => {
-  e.preventDefault(); $("#eClaim").textContent = "";
-  const r = await post("/api/auth/claim", { transactionId: $("#tx").value });
-  if (!r.ok) { $("#eClaim").textContent = r.data.error || "Couldn't unlock with that ID."; return; }
-  load();
-};
-
 $("#fPw").onsubmit = async (e) => {
   e.preventDefault(); const p = $("#ePw"); p.className = "err"; p.textContent = "";
   const r = await post("/api/auth/password", { current: $("#cur").value, next: $("#new").value });
@@ -198,61 +139,14 @@ $("#fPw").onsubmit = async (e) => {
   $("#cur").value = $("#new").value = ""; p.className = "ok"; p.textContent = "Password changed. Other devices were signed out.";
 };
 
-let method = "kofi";
-const METHODS = { kofi: ["#mKofi", "#payKofi"], toss: ["#mToss", "#payToss"], raast: ["#mRaast", "#payRaast"] };
-const LABEL = { toss: "Toss", raast: "Raast" };
-function setMethod(m) {
-  method = m;
-  for (const [k, [tab, pane]] of Object.entries(METHODS)) { $(tab).setAttribute("aria-selected", k === m); $(pane).hidden = k !== m; }
-}
-for (const k of Object.keys(METHODS)) $(METHODS[k][0]).onclick = () => setMethod(k);
-for (const b of document.querySelectorAll(".sent")) b.onclick = async () => {
-  const err = b.parentElement.querySelector(".eSent"); err.textContent = "";
-  const body = { method: b.dataset.method };
-  if (b.dataset.method === "raast") body.senderName = $("#raastSender").value.trim() || undefined;
-  const r = await post("/api/auth/transfer-sent", body);
-  if (!r.ok) { err.textContent = r.data.error || "Something went wrong. Try again."; return; }
-  load();
-};
-$("#copyRaast").onclick = () => navigator.clipboard?.writeText($("#raastId").textContent).then(() => { $("#copyRaast").textContent = "Copied ✓"; setTimeout(() => ($("#copyRaast").textContent = "Copy"), 1500); });
-
-const money = (a, c) => c === "USD" ? `$${Number(a).toString()}` : `${a} ${c}`;
-
 async function load() {
   const me = await fetch("/api/auth/me").then((r) => r.json()).catch(() => null);
   if (!me) return;
   const u = me.user;
-  $("#vAuth").hidden = !!u; $("#vPay").hidden = !(u && !u.hasAccess); $("#vDone").hidden = !(u && u.hasAccess);
-  clearTimeout(poll);
+  $("#vAuth").hidden = !!u; $("#vDone").hidden = !u;
   if (!u) { setMode(mode); return; }
-  if (u.hasAccess) {
-    if (next) { location.replace(next); return; }
-    $("#hello").textContent = u.name ? `Welcome, ${u.name}` : "Welcome";
-  } else {
-    const m = money(me.payment.amount, me.payment.currency);
-    $("#amt").textContent = $("#amt2").textContent = m;
-    $("#code").textContent = u.payCode;
-    const k = $("#kofi");
-    if (me.payment.pageUrl) { k.href = me.payment.pageUrl; k.removeAttribute("aria-disabled"); }
-    else { k.removeAttribute("href"); k.setAttribute("aria-disabled", "true"); k.textContent = "Ko-fi page not set up yet"; }
-    const t = me.payment.toss, ra = me.payment.raast;
-    $("#methods").hidden = !t && !ra; $("#mToss").hidden = !t; $("#mRaast").hidden = !ra;
-    if (t) { $("#toss").href = t.url; $("#krw").textContent = "₩" + t.amountKrw.toLocaleString("en-US"); }
-    if (ra) {
-      $("#raastId").textContent = ra.id; $("#raastName").textContent = ra.name;
-      $("#pkr").textContent = "Rs " + ra.amountPkr.toLocaleString("en-US");
-    }
-    if (!me.payment[method]) setMethod("kofi");
-    const tm = u.transferMethod;
-    if (u.transfer === "pending" && tm && me.payment[tm] && !load.once) setMethod(tm);
-    load.once = true;
-    $("#waitText").textContent = u.transfer === "pending" ? `${LABEL[tm] || "Bank"} transfer reported. Waiting for it to be confirmed…`
-      : u.transfer === "rejected" ? `Your ${LABEL[tm] || "bank"} transfer couldn't be found. Check the amount and the code in the note, then press “I've sent it” again.`
-      : "Waiting for your payment…";
-    for (const b of document.querySelectorAll(".sent"))
-      b.textContent = u.transfer === "pending" && tm === b.dataset.method ? "Sent ✓ (press again if you re-sent)" : "I've sent it 보냈어요";
-    poll = setTimeout(load, 8000);
-  }
+  if (next) { location.replace(next); return; }
+  $("#hello").textContent = u.name ? `Welcome, ${u.name}` : "Welcome";
   document.dispatchEvent(new Event("hh-auth"));
 }
 load();
