@@ -19,7 +19,7 @@ const MAX_CHARS = 400;
 
 const publicScene = (s) => ({
   id: s.id, cat: s.cat, level: s.level, title: s.title, title_ko: s.title_ko, setting: s.setting, task: s.task, user_role: s.user_role,
-  cast: s.cast.map((c) => ({ id: c.id, name: c.name, short: c.short, role_ko: c.role_ko, role_en: c.role_en, age: c.age, higher: !!c.higher, color: c.color,
+  cast: s.cast.map((c) => ({ id: c.id, name: c.name, short: c.short, role_ko: c.role_ko, role_en: c.role_en, age: c.age, higher: !!c.higher, color: c.color, voice: c.voice,
     speaks: c.speaks, learner_speech: c.learner_speech, speech_label: speechLabel(c.learner_speech), relationship: c.relationship })),
   forbidden: s.forbidden, targets: s.targets, etiquette: s.etiquette,
 });

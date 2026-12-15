@@ -166,6 +166,10 @@ body:not(.showEn) .agent .tr:not(.on){display:none}
 .byp .row{justify-content:space-between}
 .how{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin-top:18px;font-size:14.5px;color:var(--soft)}
 .how ol{margin:6px 0 0;padding-left:20px}
+.talking .av{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--c,var(--gold));animation:pulse 1s ease-in-out infinite}
+.seat.talking{border-color:var(--gold)}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.seat .hear{margin-left:6px;min-height:26px;padding:1px 8px;font-size:12px}
 @media(max-width:860px){
   .table{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
   .seat{padding:6px 8px}.seat small{display:none}
@@ -203,7 +207,7 @@ const view = $("#view");
 const SPEECH_SHORT = { haeyo: "해요체", haeyo_hon: "해요체 + 높임", hapsyo: "하십시오체", banmal: "반말" };
 const ISSUE = { grammar: "Grammar", particle: "Particle", conjugation: "Conjugation", speech_level: "Speech level", honorific: "Honorific", humble_form: "Humble form", address_term: "호칭 / address", directness: "Too direct", set_phrase: "Set phrase", word_choice: "Word choice", spelling_spacing: "Spelling / spacing", naturalness: "Naturalness", forbidden: "Too direct", code_switching: "English" };
 const CAT = { workplace: "Workplace 직장", everyday: "Everyday 일상", university: "University 대학", elders: "Family & elders 어른" };
-const S = { level: Number(localStorage.getItem("hr-rp-level")) || 3, data: null, mine: new Set(), showEn: localStorage.getItem("hr-rp-en") === "1", speak: localStorage.getItem("hr-rp-speak") === "1", to: "" };
+const S = { level: Number(localStorage.getItem("hr-rp-level")) || 3, data: null, mine: new Set(), showEn: localStorage.getItem("hr-rp-en") === "1", speak: localStorage.getItem("hr-sc-speak") !== "0", to: "" };
 let C = null;   // { session, busy }
 
 const api = async (method, url, body) => {
@@ -214,21 +218,56 @@ const api = async (method, url, body) => {
   return d;
 };
 
-// ---- browser speech (free): a different pitch per character so voices are easy to tell apart
+// ---- voices: free browser text-to-speech (Web Speech API), one voice per character.
+// Each character has a voice profile in server/scenes/scenarios.json ({ gender, pitch, rate }). We look for a Korean
+// voice of the right gender by its name (Windows: SunHi / InJoon …, Google: 한국의, Apple: Yuna / Minsu …),
+// give characters of the same gender different voices where the browser has several, and use pitch and speed for
+// age (the grandmother is lower and slower, the first-year student higher). No audio is sent to any server.
 const synth = window.speechSynthesis;
 let koVoices = [];
-const pickVoices = () => { koVoices = synth?.getVoices().filter((v) => /^ko/i.test(v.lang)) || []; };
+const MALE = /injoon|bongjin|gookmin|hyunsu|minsu|jinho|jihun|male|남자|남성/i;
+const FEMALE = /sunhi|heami|seohyeon|yuna|sora|jimin|seoyeon|yujin|google|female|여자|여성/i;
+const pickVoices = () => { koVoices = synth?.getVoices().filter((v) => /^ko/i.test(v.lang)) || []; drawVoiceNote(); };
 if (synth) { pickVoices(); synth.onvoiceschanged = pickVoices; }
 const canSay = () => !!synth;
-const say = (text, who) => {
-  if (!synth) return;
-  synth.cancel();
-  const u = new SpeechSynthesisUtterance(text); u.lang = "ko-KR"; u.rate = 0.95;
-  const i = C ? C.session.scene.cast.findIndex((c) => c.id === who) : -1;
-  if (koVoices.length) u.voice = koVoices[Math.max(0, i) % koVoices.length];
-  if (i >= 0) u.pitch = [1, 1.25, 0.8][i % 3];
-  synth.speak(u);
+function voiceFor(c) {
+  if (!koVoices.length || !c) return null;
+  const g = c.voice?.gender;
+  const mine = koVoices.filter((v) => (g === "m" ? MALE : FEMALE).test(v.name) && !(g === "m" ? FEMALE : MALE).test(v.name));
+  const pool = mine.length ? mine : koVoices;
+  const same = C.session.scene.cast.filter((x) => x.voice?.gender === g);   // spread same-gender characters over the pool
+  return pool[Math.max(0, same.findIndex((x) => x.id === c.id)) % pool.length];
+}
+// with no voice of the right gender, a male character still sounds lower: shift the pitch down
+const pitchFor = (c, v) => {
+  const p = c?.voice?.pitch ?? 1;
+  const male = c?.voice?.gender === "m";
+  return Math.min(2, Math.max(0.1, v && male && !MALE.test(v.name) ? p * 0.7 : p));
 };
+function utter(text, who) {
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "ko-KR";
+  const c = castOf(who), v = voiceFor(c);
+  if (v) u.voice = v;
+  u.pitch = pitchFor(c, v);
+  u.rate = 0.95 * (c?.voice?.rate ?? 1);
+  if (who) {
+    u.onstart = () => document.querySelectorAll(`[data-speaker="${CSS.escape(who)}"]`).forEach((el) => el.classList.add("talking"));
+    u.onend = u.onerror = () => document.querySelectorAll(".talking").forEach((el) => el.classList.remove("talking"));
+  }
+  return u;
+}
+const say = (text, who) => { if (!synth) return; synth.cancel(); synth.speak(utter(text, who)); };
+// a whole round, one character after another
+const sayAll = (lines) => { if (!S.speak || !synth) return; synth.cancel(); lines.filter((l) => l.role === "agent").forEach((l) => synth.speak(utter(l.text, l.speaker))); };
+function drawVoiceNote() {
+  const el = document.getElementById("voiceNote");
+  if (!el) return;
+  if (!synth) { el.textContent = "This browser can't read text aloud."; return; }
+  el.innerHTML = koVoices.length
+    ? `${koVoices.length} Korean voice${koVoices.length === 1 ? "" : "s"} in this browser${koVoices.length === 1 ? ", so characters differ by pitch and speed" : ""}.`
+    : "No Korean voice found in this browser. Add one: Windows → Settings → Time &amp; language → Speech → Add voices → 한국어; Android → Google Text-to-speech → install Korean; Mac/iPhone → Accessibility → Spoken Content → Voices → Korean.";
+}
 const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
 
 // ---- monthly allowance (shared with Role-play)
@@ -305,8 +344,9 @@ function drawChat() {
     <a href="#/" class="muted" style="font-size:14px">← All scenes</a>
     <h2 lang="ko">${esc(s.title_ko)}</h2><div class="muted" style="margin-top:-8px">${esc(s.title)} · TOPIK ${C.session.level}</div>
     <h4>At the table</h4>
-    <div class="table">${s.cast.map((c) => `<div class="seat">${avatar(c)}<div><b lang="ko">${esc(c.name)}</b><small>${esc(c.role_en)}</small>
-      <span class="sp" title="${esc(c.relationship)}">You → ${esc(SPEECH_SHORT[c.learner_speech] || c.learner_speech)}</span></div></div>`).join("")}
+    <div class="table">${s.cast.map((c) => `<div class="seat" data-speaker="${esc(c.id)}" style="--c:${esc(c.color)}">${avatar(c)}<div><b lang="ko">${esc(c.name)}</b><small>${esc(c.role_en)}</small>
+      <span class="sp" title="${esc(c.relationship)}">You → ${esc(SPEECH_SHORT[c.learner_speech] || c.learner_speech)}</span>
+      ${canSay() ? `<button class="mini hear" data-say="${esc(sample(c))}" data-who="${esc(c.id)}" aria-label="Hear ${esc(c.name)}'s voice">🔊 Voice</button>` : ""}</div></div>`).join("")}
       <div class="seat"><span class="av" style="background:var(--ink)">나</span><div><b>You</b><small>${esc(s.user_role.en)} (${esc(s.user_role.ko)})</small></div></div></div>
     <details class="bd" ${matchMedia("(max-width:860px)").matches ? "" : "open"}><summary>Goal and phrases to use</summary><div style="display:grid;gap:10px;margin-top:8px">
       <div>${esc(s.setting)}</div><div><b>Your goal:</b> ${esc(s.task)}</div>
@@ -316,7 +356,8 @@ function drawChat() {
     </div></details>
     <div class="opts">
       <label><input type="checkbox" id="oEn" ${S.showEn ? "checked" : ""}> Show English under replies</label>
-      ${canSay() ? `<label><input type="checkbox" id="oSay" ${S.speak ? "checked" : ""}> Read replies aloud</label>` : ""}
+      ${canSay() ? `<label><input type="checkbox" id="oSay" ${S.speak ? "checked" : ""}> Characters speak their lines aloud</label>` : ""}
+      ${canSay() ? '<div class="muted" id="voiceNote" style="font-size:12.5px"></div>' : ""}
     </div>
   </aside>
   <section>
@@ -341,8 +382,11 @@ function drawChat() {
     </div>
   </section></div>`;
   wireChat();
+  drawVoiceNote();
   scrollEnd();
 }
+// a short self-introduction for the voice preview: the character's own opening line if they have one
+const sample = (c) => C.session.messages.find((m) => m.speaker === c.id)?.text || "안녕하세요. 만나서 반가워요.";
 const usedTargets = () => new Set(C.session.messages.flatMap((m) => m.note?.targets_used || []).map((t) => t.replace(/\s+/g, "")));
 const targetUsed = (t) => { const k = t.ko.replace(/\s+/g, ""); return [...usedTargets()].some((u) => k.includes(u) || u.includes(k.split("/")[0].replace(/…/g, ""))); };
 function wordChip(w) {
@@ -352,7 +396,7 @@ function wordChip(w) {
 function msg(m) {
   if (m.role === "agent") {
     const c = castOf(m.speaker) || { name: "?", color: "#888", role_en: "" };
-    return `<div class="msg agent" style="--c:${esc(c.color)}">${avatar(c)}<div class="col"><span class="who2">${esc(c.name)} <span class="muted" style="font-weight:400">· ${esc(c.role_en)}</span></span>
+    return `<div class="msg agent" data-speaker="${esc(m.speaker)}" style="--c:${esc(c.color)}">${avatar(c)}<div class="col"><span class="who2">${esc(c.name)} <span class="muted" style="font-weight:400">· ${esc(c.role_en)}</span></span>
       <div class="bub" lang="ko">${esc(m.text)}${m.en ? `<div class="tr" lang="en">${esc(m.en)}</div>` : ""}</div>
       <div class="tools">${canSay() ? `<button class="mini" data-say="${esc(m.text)}" data-who="${esc(m.speaker)}" aria-label="Listen">🔊</button>` : ""}${m.en ? '<button class="mini" data-en>EN</button>' : ""}${(m.words || []).map(wordChip).join("")}</div>
       ${m.hard_words?.length ? `<div class="hw">New: ${m.hard_words.map((h) => `<span lang="ko">${esc(h.word)}</span> = ${esc(h.meaning)}`).join(" · ")}</div>` : ""}
@@ -394,7 +438,7 @@ function wireChat() {
   $("#askHint").onclick = askHint;
   $("#wish").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); askHint(); } });
   $("#oEn").onchange = (e) => { S.showEn = e.target.checked; localStorage.setItem("hr-rp-en", S.showEn ? "1" : "0"); document.body.classList.toggle("showEn", S.showEn); };
-  $("#oSay") && ($("#oSay").onchange = (e) => { S.speak = e.target.checked; localStorage.setItem("hr-rp-speak", S.speak ? "1" : "0"); });
+  $("#oSay") && ($("#oSay").onchange = (e) => { S.speak = e.target.checked; localStorage.setItem("hr-sc-speak", S.speak ? "1" : "0"); if (!S.speak) synth?.cancel(); });
   if (Rec && $("#mic")) {
     let rec = null;
     $("#mic").onclick = () => {
@@ -410,7 +454,6 @@ function wireChat() {
 }
 function setBusy(b) { C.busy = b; ["#send", "#finish", "#askHint"].forEach((s) => { const el = $(s); if (el) el.disabled = b; }); }
 const showErr = (e) => { $("#cerr").innerHTML = `<div class="err">${esc(e.message)}</div>`; };
-const sayAll = (lines) => { if (!S.speak || !synth) return; synth.cancel(); lines.forEach((l) => { const u = new SpeechSynthesisUtterance(l.text); u.lang = "ko-KR"; const i = C.session.scene.cast.findIndex((c) => c.id === l.speaker); if (koVoices.length) u.voice = koVoices[Math.max(0, i) % koVoices.length]; u.pitch = [1, 1.25, 0.8][Math.max(0, i) % 3]; synth.speak(u); }); };
 async function send() {
   const txt = $("#txt"), text = txt.value.trim();
   if (!text || C.busy) return;
