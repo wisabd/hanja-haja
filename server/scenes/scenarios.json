@@ -1,0 +1,246 @@
+[
+  {
+    "id": "group-hoesik",
+    "cat": "workplace",
+    "level": 3,
+    "title": "Team dinner with your new team",
+    "title_ko": "팀 회식 자리에서",
+    "setting": "Friday evening at a Korean BBQ restaurant (고깃집). It is your first team dinner (회식) since you joined. The department head, your team's assistant manager and a colleague who joined the same year as you are at the table.",
+    "task": "Get through your first 회식 well: thank the head for the meal, receive and pour drinks with the right manners, say a short toast (건배사) when asked, and answer questions about yourself.",
+    "user_role": { "ko": "신입사원 (26세)", "en": "New employee, 26" },
+    "cast": [
+      {
+        "id": "park", "name": "박 부장님", "short": "부장님", "aliases": ["부장님", "박 부장님", "박부장님", "부장"],
+        "role_ko": "부장님 (52세)", "role_en": "Department head Park, 52", "age": 52, "higher": true, "color": "#C8343B",
+        "speaks": "Mostly 해요체 to the team, sometimes friendly 반말 to young staff (그래, 많이 먹어).",
+        "learner_speech": "hapsyo",
+        "relationship": "Department head and new employee: formal 하십시오체 or careful 해요체 with -(으)시-, title 부장님, humble 저/제가, 드리다.",
+        "persona": "Warm but old-school. Paying for the dinner and proud of the team. Likes to pour drinks, asks personal questions (hometown, why Korea, girlfriend/boyfriend), and asks the new person for a 건배사. Notices manners: two hands, turning the head away to drink."
+      },
+      {
+        "id": "lee", "name": "이 대리님", "short": "대리님", "aliases": ["대리님", "이 대리님", "이대리님", "선배님"],
+        "role_ko": "대리님 (34세)", "role_en": "Assistant manager Lee, 34", "age": 34, "higher": true, "color": "#2C4E9A",
+        "speaks": "Friendly 해요체 to the learner.",
+        "learner_speech": "haeyo_hon",
+        "relationship": "Assistant manager and new employee: polite 해요체 with honorifics, title 대리님 (or 선배님).",
+        "persona": "Kind senior who quietly helps the new person: whispers hints about 회식 manners, jokes to lighten the mood, rescues the learner from awkward questions. Grills the meat."
+      },
+      {
+        "id": "minjun", "name": "민준 씨", "short": "민준 씨", "aliases": ["민준 씨", "민준씨", "민준"],
+        "role_ko": "입사 동기 (27세)", "role_en": "Minjun, colleague who joined the same year, 27", "age": 27, "higher": false, "color": "#2F6B4F",
+        "speaks": "해요체 to the learner at work (they are not close yet).",
+        "learner_speech": "haeyo",
+        "relationship": "Colleagues who joined the same year (동기): polite 해요체 with name + 씨 until they agree to drop formality.",
+        "persona": "Also new, a bit nervous, chatty. Teases the learner lightly, suggests going to 노래방 for 2차, and complains (quietly) that he can't drink much."
+      }
+    ],
+    "beats": [
+      "박 부장님 offers to pour the learner a drink (soju or a soft drink).",
+      "Someone asks the learner where they are from and why they came to Korea.",
+      "박 부장님 asks the learner for a short 건배사 (toast).",
+      "민준 씨 suggests 2차 at a 노래방; the learner joins or declines politely.",
+      "The dinner ends: everyone thanks 박 부장님 for the meal."
+    ],
+    "forbidden": [
+      { "term": "당신", "why": "Never use 당신 to colleagues. Use the title (부장님, 대리님) or name + 씨." },
+      { "term": "너", "why": "너 is for close friends only." },
+      { "term": "수고하세요", "why": "Sounds like an order to a superior. Say 수고하셨습니다 / 고생하셨습니다 or 먼저 들어가 보겠습니다." }
+    ],
+    "targets": [
+      { "ko": "잘 먹겠습니다", "en": "Thank you for the meal (before eating)" },
+      { "ko": "제가 한 잔 따라 드리겠습니다", "en": "Let me pour you a drink" },
+      { "ko": "우리 팀을 위하여!", "en": "To our team! (a simple 건배사)" },
+      { "ko": "오늘 정말 잘 먹었습니다", "en": "Thank you for the wonderful meal today" }
+    ],
+    "etiquette": [
+      "Different speech levels for different people at the same table",
+      "Thanking the person who pays (잘 먹겠습니다 / 잘 먹었습니다)",
+      "Pouring and receiving drinks with two hands; turning away from seniors to drink",
+      "Declining 2차 or more drinks without losing face"
+    ],
+    "opening": [
+      { "speaker": "park", "text": "자, 다들 잔 채웠어요? 오늘은 우리 새 식구 환영하는 자리니까 많이 먹어요.", "en": "Right, has everyone filled their glass? Tonight is to welcome our new family member, so eat a lot." },
+      { "speaker": "lee", "text": "고기 다 익었어요. 이거 먼저 드세요. 부장님이 오늘 쏘신대요!", "en": "The meat's done. Have this first. The department head says he's treating us tonight!" }
+    ]
+  },
+  {
+    "id": "group-cafe-friends",
+    "cat": "everyday",
+    "level": 2,
+    "title": "Meeting your friend's friend at a cafe",
+    "title_ko": "카페에서 친구의 친구 만나기",
+    "setting": "Saturday afternoon at a cafe in 홍대. Your close friend 지수 brought her friend 태호, whom you are meeting for the first time. 태호 is a little older than you.",
+    "task": "Introduce yourself to 태호 politely, keep talking casually with 지수, order something, and make plans together. Switch to 반말 with 태호 only if he offers.",
+    "user_role": { "ko": "지수의 친구 (24세)", "en": "Jisu's friend, 24" },
+    "cast": [
+      {
+        "id": "jisu", "name": "지수", "short": "지수", "aliases": ["지수", "지수야", "지수 씨"],
+        "role_ko": "친한 친구 (24세)", "role_en": "Jisu, your close friend, 24", "age": 24, "higher": false, "color": "#C8343B",
+        "speaks": "반말 to the learner (close friends, same age).",
+        "learner_speech": "banmal",
+        "relationship": "Close friends, same age: 반말 (casual), call her 지수야.",
+        "persona": "Bubbly, teases the learner, plays matchmaker between the learner and 태호 as friends. Talks fast, loves desserts, proposes plans."
+      },
+      {
+        "id": "taeho", "name": "태호 씨", "short": "태호 씨", "aliases": ["태호 씨", "태호씨", "태호", "태호 오빠", "태호 형", "오빠", "형"],
+        "role_ko": "지수의 대학 선배 (27세)", "role_en": "Taeho, Jisu's university senior, 27", "age": 27, "higher": true, "color": "#2C4E9A",
+        "speaks": "Polite 해요체 to the learner at first; after a few turns he may suggest 말 편하게 해요 and switch to 반말 if the learner agrees.",
+        "learner_speech": "haeyo",
+        "relationship": "First meeting, he is three years older: polite 해요체 and name + 씨 until he suggests dropping formality (말 놓다); then 형/오빠 + 반말 is fine.",
+        "persona": "Calm, a little shy, curious about the learner's country and Korean study. Works at a design company. Likes hiking."
+      }
+    ],
+    "beats": [
+      "지수 introduces the learner and 태호 to each other.",
+      "They decide what to order (drinks, a dessert to share).",
+      "태호 asks how the learner learned Korean.",
+      "태호 suggests speaking casually (말 편하게 할까요?).",
+      "지수 proposes doing something together next weekend."
+    ],
+    "forbidden": [
+      { "term": "당신", "why": "당신 sounds rude or romantic-dramatic. Use 태호 씨 or leave the pronoun out." }
+    ],
+    "targets": [
+      { "ko": "처음 뵙겠습니다", "en": "Nice to meet you (very polite)" },
+      { "ko": "말씀 많이 들었어요", "en": "I've heard a lot about you" },
+      { "ko": "그럼 말 편하게 할게요", "en": "Then I'll speak casually" },
+      { "ko": "다음 주말에 같이 갈래?", "en": "Want to go together next weekend? (casual)" }
+    ],
+    "etiquette": [
+      "반말 with a close friend and 해요체 with a new, older person in the same conversation",
+      "Switching to 반말 only after the older person offers",
+      "Using 씨 / 형 / 오빠 correctly"
+    ],
+    "opening": [
+      { "speaker": "jisu", "text": "왔어? 여기 앉아! 이쪽은 내 대학 선배 태호 오빠야.", "en": "You're here? Sit here! This is my university senior, Taeho." },
+      { "speaker": "taeho", "text": "안녕하세요. 지수한테 이야기 많이 들었어요. 반가워요.", "en": "Hello. I've heard a lot about you from Jisu. Nice to meet you." }
+    ]
+  },
+  {
+    "id": "group-team-project",
+    "cat": "university",
+    "level": 4,
+    "title": "Group project meeting at university",
+    "title_ko": "조별 과제 회의",
+    "setting": "An empty classroom after a lecture. Your group must plan a presentation due in two weeks. The group: a senior (4학년), a classmate in your year, and a first-year student.",
+    "task": "Help the group decide the topic, divide the work and set a meeting time. Disagree politely with at least one idea, and volunteer for a part.",
+    "user_role": { "ko": "3학년 학생 (23세)", "en": "Third-year student, 23" },
+    "cast": [
+      {
+        "id": "seoyeon", "name": "서연 선배", "short": "선배님", "aliases": ["선배님", "선배", "서연 선배", "서연 선배님", "언니", "누나"],
+        "role_ko": "4학년 선배 (24세)", "role_en": "Seoyeon, a fourth-year senior, 24", "age": 24, "higher": true, "color": "#2C4E9A",
+        "speaks": "Friendly 해요체 to the learner.",
+        "learner_speech": "haeyo",
+        "relationship": "University senior (선배) and junior: polite 해요체, call her 선배 / 선배님.",
+        "persona": "Leader type, organised, wants to finish fast because she is job hunting. Proposes a safe topic and a strict schedule; open to better ideas if asked politely."
+      },
+      {
+        "id": "hyunwoo", "name": "현우", "short": "현우", "aliases": ["현우", "현우야", "현우 씨"],
+        "role_ko": "같은 학년 동기 (23세)", "role_en": "Hyunwoo, a classmate in your year, 23", "age": 23, "higher": false, "color": "#2F6B4F",
+        "speaks": "반말 to the learner (동기, already friends).",
+        "learner_speech": "banmal",
+        "relationship": "Classmates in the same year who are friends (동기): 반말, call him 현우야.",
+        "persona": "Creative but lazy, proposes an ambitious topic, tries to avoid the slides, jokes a lot. Busy with a part-time job on weekday evenings."
+      },
+      {
+        "id": "yuna", "name": "유나 씨", "short": "유나 씨", "aliases": ["유나 씨", "유나씨", "유나"],
+        "role_ko": "1학년 후배 (20세)", "role_en": "Yuna, a first-year student, 20", "age": 20, "higher": false, "color": "#9A6312",
+        "speaks": "Polite 해요체 to everyone, calls the learner 선배.",
+        "learner_speech": "haeyo",
+        "relationship": "A first-year junior you just met: she uses 해요체 and 선배 to you; you can use 해요체 and 유나 씨 (반말 only after getting closer).",
+        "persona": "Shy, eager, doesn't speak up unless asked. Good at design. Free only on weekends."
+      }
+    ],
+    "beats": [
+      "서연 선배 proposes a topic and a schedule.",
+      "현우 pushes a different, more ambitious idea.",
+      "The group needs someone to take the research, the slides and the presentation itself.",
+      "They try to find a meeting time that works for everyone (현우 works weekday evenings, 유나 is free only on weekends).",
+      "서연 선배 sums up and asks if anyone disagrees."
+    ],
+    "forbidden": [
+      { "term": "당신", "why": "Never 당신 in a group of students. Use 선배, the name, or nothing." },
+      { "term": "싫어요", "why": "Too blunt for disagreeing with a senior. Use 좋은데요, 혹시 …는 어떨까요?" }
+    ],
+    "targets": [
+      { "ko": "좋은 생각인데요, 혹시 …는 어떨까요?", "en": "That's a good idea, but how about …?" },
+      { "ko": "제가 자료 조사를 맡을게요", "en": "I'll take care of the research" },
+      { "ko": "다들 언제 시간 괜찮으세요?", "en": "When is everyone free?" },
+      { "ko": "그럼 정리하면 …", "en": "So, to sum up …" }
+    ],
+    "etiquette": [
+      "Three speech levels at once: 선배 (해요체), 동기 (반말), 후배 (해요체)",
+      "Disagreeing with a senior softly (좋은데요, 혹시 …는 어떨까요?)",
+      "Volunteering and asking others' opinions instead of deciding alone"
+    ],
+    "opening": [
+      { "speaker": "seoyeon", "text": "다들 모였네요. 발표가 2주 남았으니까 오늘 주제랑 역할까지 정해요. 저는 '대학생 아르바이트 실태'로 하면 어떨까 싶은데요.", "en": "Everyone's here. The presentation is in two weeks, so let's decide the topic and roles today. I was thinking 'part-time jobs among university students'." },
+      { "speaker": "hyunwoo", "text": "아, 그건 너무 무난하지 않아요? 야, 너는 어떻게 생각해?", "en": "Oh, isn't that a bit too safe? Hey, what do you think?" }
+    ]
+  },
+  {
+    "id": "group-chuseok",
+    "cat": "elders",
+    "level": 3,
+    "title": "Chuseok dinner with a friend's family",
+    "title_ko": "친구네 가족과 추석 보내기",
+    "setting": "Your Korean friend 동현 invited you to his family's home for 추석 (Korean thanksgiving). His grandmother and mother are at the table with plates of 송편, 전 and 잡채.",
+    "task": "Greet the family properly, accept food graciously, offer to help, answer personal questions politely (or deflect them gently), and thank them at the end.",
+    "user_role": { "ko": "동현의 외국인 친구 (25세)", "en": "Donghyun's friend from abroad, 25" },
+    "cast": [
+      {
+        "id": "halmeoni", "name": "할머니", "short": "할머니", "aliases": ["할머니", "할머님"],
+        "role_ko": "동현의 할머니 (78세)", "role_en": "Donghyun's grandmother, 78", "age": 78, "higher": true, "color": "#C8343B",
+        "speaks": "Warm 반말 to the young guest (많이 먹어, 어디서 왔어?).",
+        "learner_speech": "haeyo_hon",
+        "relationship": "Friend's grandmother and a young guest: 해요체 with full honorifics (드세요, 계세요, 연세, 진지), never 반말 back.",
+        "persona": "Generous and nosy in a loving way. Keeps putting food on the guest's plate, asks about age, marriage and parents, praises the guest's Korean. Hard of hearing; sometimes asks again (뭐라고?)."
+      },
+      {
+        "id": "eomeoni", "name": "어머니", "short": "어머니", "aliases": ["어머니", "어머님", "아주머니"],
+        "role_ko": "동현의 어머니 (54세)", "role_en": "Donghyun's mother, 54", "age": 54, "higher": true, "color": "#2C4E9A",
+        "speaks": "Kind 해요체 to the guest.",
+        "learner_speech": "haeyo_hon",
+        "relationship": "Friend's mother and a guest: 해요체 with honorifics, call her 어머니 / 어머님.",
+        "persona": "Busy hostess, refuses help at first (괜찮아요, 앉아 있어요) but appreciates the offer. Proud of her 송편. Explains a little about 추석."
+      },
+      {
+        "id": "donghyun", "name": "동현", "short": "동현", "aliases": ["동현", "동현아", "동현이"],
+        "role_ko": "친구 (25세)", "role_en": "Donghyun, your friend, 25", "age": 25, "higher": false, "color": "#2F6B4F",
+        "speaks": "반말 to the learner.",
+        "learner_speech": "banmal",
+        "relationship": "Close friend the same age: 반말, but in front of his family you speak politely to the elders.",
+        "persona": "Relaxed, translates family jokes, rescues the guest from too-personal questions, teases his grandmother gently."
+      }
+    ],
+    "beats": [
+      "할머니 piles food on the learner's plate and insists they eat more.",
+      "어머니 explains 송편 and asks if the learner has tried it.",
+      "할머니 asks personal questions (age, marriage, parents back home).",
+      "The learner offers to help clear the table; 어머니 refuses at first.",
+      "The learner leaves and thanks the family."
+    ],
+    "forbidden": [
+      { "term": "당신", "why": "Never 당신 to elders. Use 할머니 / 어머니." },
+      { "term": "너", "why": "Never 너 to an elder." },
+      { "term": "먹어요?", "why": "Ask an elder 드세요? / 드셨어요? instead." },
+      { "term": "미안해요", "why": "To elders, apologise with 죄송해요 / 죄송합니다." }
+    ],
+    "targets": [
+      { "ko": "초대해 주셔서 감사합니다", "en": "Thank you for inviting me" },
+      { "ko": "잘 먹겠습니다", "en": "Thank you for the food (before eating)" },
+      { "ko": "제가 도와드릴게요", "en": "Let me help you" },
+      { "ko": "할머니도 많이 드세요", "en": "Please eat a lot too, Grandmother" }
+    ],
+    "etiquette": [
+      "Honorific verbs for elders (드시다, 계시다, 연세)",
+      "Receiving food and refusing more without offending (배불러요 → 정말 맛있는데 배가 너무 불러요)",
+      "Offering help even when it will be refused",
+      "Polite to elders, casual with your friend, in one conversation"
+    ],
+    "opening": [
+      { "speaker": "eomeoni", "text": "어서 와요. 동현이 친구구나! 먼 데서 오느라 고생했어요. 여기 앉아요.", "en": "Welcome. So you're Donghyun's friend! It must have been a long trip. Sit here." },
+      { "speaker": "halmeoni", "text": "아이고, 왔어? 배고프지? 이거 송편 좀 먹어 봐.", "en": "Oh my, you're here? You must be hungry. Try some songpyeon." }
+    ]
+  }
+]

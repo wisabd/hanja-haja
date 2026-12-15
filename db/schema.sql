@@ -364,3 +364,8 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS signup_ip      text;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS signup_agent   text;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS signup_country text;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS signup_lang    text;
+
+-- ------------------------------------------------- real-life scenarios (group conversations)
+-- Group scenes reuse roleplay_sessions / roleplay_turns (scenario_id 'group-…', server/scenes/scenarios.json).
+-- round = how the multi-agent round ran: { addressee, plan: { speakers: [{ id, intent }], beat, scene_done }, steps }
+ALTER TABLE roleplay_turns ADD COLUMN IF NOT EXISTS round jsonb;

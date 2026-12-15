@@ -5,6 +5,7 @@ import { pool } from "../db/pool.js";
 import { buildDictionary, buildGrammar, buildQuestions, buildStats } from "./content.js";
 import { explain, NotConfiguredError } from "./explain.js";
 import { roleplayRouter, myWordsRouter } from "./roleplay/routes.js";
+import { scenesRouter } from "./scenes/routes.js";
 import { analyticsPages } from "./analytics.js";
 import { mailEnabled, appUrl } from "./mail.js";
 import { requestContext, activityLogger, logEnabled } from "./research.js";
@@ -209,6 +210,7 @@ app.post("/api/events", (req, res) => res.status(204).end());
 
 // ------------------------------------------------------ role-play conversations
 app.use("/api/roleplay", roleplayRouter);
+app.use("/api/scenes", scenesRouter);       // Real-life scenarios: group conversations with several AI characters
 app.use("/api/my-words", myWordsRouter);   // "My words" flashcard deck
 
 // ----------------------------------------------------------------- pages

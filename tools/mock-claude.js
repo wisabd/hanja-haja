@@ -12,6 +12,27 @@ function answer(body) {
   const req = body.output_config?.format?.schema?.required || [];
   const lastUser = [...(body.messages || [])].reverse().find((m) => m.role === "user");
   const said = typeof lastUser?.content === "string" ? lastUser.content : (lastUser?.content || []).map((c) => c.text || "").join("\n");
+  // Real-life scenarios: the director's plan and each character's line (server/scenes/swarm.js)
+  if (req.includes("speakers")) {
+    const ids = body.output_config.format.schema.properties.speakers.items.properties.id.enum;
+    const to = (said.match(/<learner_message to="([^"]+)"/) || [])[1] || ids[0];
+    const other = ids.find((i) => i !== to);
+    n++;
+    return { speakers: [{ id: to, intent: "Answer the learner warmly." }, ...(n % 2 ? [{ id: other, intent: "React, then ask the learner a question." }] : [])], beat: n % 3 === 0 ? 1 : -1, scene_done: false };
+  }
+  if (req.includes("line") && req.includes("line_en")) {
+    const sys = (body.system || []).map((x) => x.text || x).join("");
+    const who = (sys.match(/^You are ([^,]+),/) || [])[1] || "";
+    const LINES = {
+      "박 부장님": ["그래, 잘 왔어요. 자, 한 잔 받아요.", "Good, glad you came. Here, take a drink."],
+      "이 대리님": ["부장님 잔 비었어요. 두 손으로 따라 드리면 좋아요.", "The head's glass is empty. It's nice to pour with two hands."],
+      "민준 씨": ["저도 처음이라 긴장돼요. 고향이 어디예요?", "It's my first time too, I'm nervous. Where's your hometown?"],
+      "지수": ["야, 뭐 마실래? 나는 딸기 라테!", "Hey, what do you want to drink? I'm having a strawberry latte!"],
+      "태호 씨": ["한국어 정말 잘하시네요. 얼마나 배웠어요?", "Your Korean is really good. How long have you studied?"],
+    };
+    const [line, line_en] = LINES[who] || ["아, 그래요? 좋네요. 그럼 다음에는 뭐 할까요?", "Oh really? Nice. So what shall we do next?"];
+    return { line, line_en, hard_words: [] };
+  }
   if (req.includes("scene_done")) {
     n++;
     const rude = /당신|싫어요|\b너\b|수고하세요/.test(said);

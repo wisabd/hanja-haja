@@ -52,7 +52,7 @@ const learnerRef = (userId) => crypto.createHash("sha256").update(String(userId)
 export const EXPORT_COLUMNS = ["id", "created_at", "learner", "session_id", "scenario_id", "learner_level", "kind", "learner_text", "agent_text",
   "grammatical", "socially_appropriate", "severity", "nunchi", "issue_types", "natural_alternative", "note", "flags",
   "model", "critic_model", "input_tokens", "output_tokens", "cache_read_tokens", "cache_write_tokens", "cost_usd", "latency_ms",
-  "feedback", "feedback_comment", "paid_with"];
+  "feedback", "feedback_comment", "paid_with", "round"];
 
 export async function exportRows({ days = null } = {}) {
   const { rows } = await pool.query(`SELECT t.*, s.scenario_id, s.learner_level FROM roleplay_turns t JOIN roleplay_sessions s ON s.id = t.session_id
@@ -64,7 +64,7 @@ export async function exportRows({ days = null } = {}) {
     nunchi: t.note?.nunchi ?? null, issue_types: t.issue_types, natural_alternative: t.note?.natural_alternative || null, note: t.note, flags: t.flags,
     model: t.model, critic_model: t.critic_model, input_tokens: t.input_tokens, output_tokens: t.output_tokens,
     cache_read_tokens: t.cache_read_tokens, cache_write_tokens: t.cache_write_tokens, cost_usd: Number(t.cost_usd), latency_ms: t.latency_ms,
-    feedback: t.feedback, feedback_comment: t.feedback_comment, paid_with: t.paid_with,
+    feedback: t.feedback, feedback_comment: t.feedback_comment, paid_with: t.paid_with, round: t.round,
   }));
 }
 
