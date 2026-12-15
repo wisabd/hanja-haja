@@ -35,7 +35,7 @@ export function analyticsPages(publicDir, env = process.env) {
     try { html = await readFile(file, "utf8"); } catch { return next(); }
     const i = html.search(/<\/head>/i);
     html = i < 0 ? snippet + html : html.slice(0, i) + snippet + html.slice(i);
-    res.set("Cache-Control", "private, max-age=3600");
+    res.set("Cache-Control", "private, no-cache");   // see express.static in index.js
     res.type("html").send(html);
   };
 }
