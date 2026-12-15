@@ -177,7 +177,7 @@ const EXPORTS = {
   // every role-play message with who sent it: the learner's line, the character's reply and the coach's note
   chats: (days) => pool.query(`SELECT t.id, t.created_at, u.email, u.name, t.session_id, s.scenario_id, s.learner_level, t.kind, t.learner_text, t.agent_text,
       t.note->>'severity' AS severity, t.note->>'natural_alternative' AS natural_alternative, t.issue_types, t.note, t.feedback, t.feedback_comment, t.paid_with,
-      t.model, t.cost_usd, t.latency_ms
+      t.model, t.cost_usd, t.latency_ms, t.round
     FROM roleplay_turns t JOIN roleplay_sessions s ON s.id = t.session_id LEFT JOIN users u ON u.id = t.user_id
     WHERE t.created_at > now() - make_interval(days => $1) ORDER BY t.session_id, t.id`, [days]),
   accounts: () => pool.query(`SELECT email, name, created_at, signup_country, signup_lang, signup_agent, paid_at FROM users ORDER BY created_at`),

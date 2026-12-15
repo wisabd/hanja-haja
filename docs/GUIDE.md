@@ -30,6 +30,7 @@ TOPIK vocabulary by Hanja root, TOPIK I and II grammar, and TOPIK II past-paper 
 9e. [Accounts and the $1 payment (Ko-fi, Toss, Raast)](#9e-accounts-and-the-1-payment-ko-fi-toss-raast)
 9f. [Email me to approve Toss / Raast payments (optional)](#9f-email-me-to-approve-toss--raast-payments-optional)
 9g. [Role-play conversations with an etiquette coach](#9g-role-play-conversations-with-an-etiquette-coach)
+9g2. [Real-life scenarios: group conversations](#9g2-real-life-scenarios-group-conversations)
 9h. [Logs: sign-up emails, chat and activity logs, usage dashboard](#9h-logs-sign-up-emails-chat-and-activity-logs-usage-dashboard)
 10. [Every day after that](#10-every-day-after-that)
 11. [All the scripts](#11-all-the-scripts)
@@ -564,6 +565,21 @@ ROLEPLAY_PACK_PKR=850
 
 ---
 
+## 9g2. Real-life scenarios: group conversations
+
+The page `scenes.html` (sidebar: 群 실전 · Real-life scenarios) puts the learner in a group: a team dinner, a cafe with a friend's friend, a university group project, or 추석 at a friend's family home. Three AI characters, each with their own persona and speech style, talk with the learner and react to each other. It needs the same `ANTHROPIC_API_KEY` as role-play and nothing else.
+
+- **Who answers:** a "director" call (Claude Haiku 5.5) picks 1 to 3 speakers and what each should do; each character then writes its own line (Haiku 5.5), in order, so they can answer each other. The Culture & Nuance Note comes from the role-play coach, judged against the person the learner addressed. How it works in detail: README, "A group round".
+- **Who the learner is talking to:** the "Talking to" buttons above the text box, or a name/title in the message (부장님, 지수야), or else whoever spoke last.
+- **Limits:** one learner message is one message of the monthly allowance shared with role-play (`ROLEPLAY_MONTHLY_MESSAGES`), however many characters answer. "Help me say it" counts; the wrap-up is free; owner accounts have no limit.
+- **Logs:** conversations are saved in `roleplay_sessions` / `roleplay_turns` like role-play (scenario ids start with `group-`), so `npm run admin -- rp-export csv` and `/admin/usage` include them. The `round` column keeps the director's plan for each message.
+- **Settings (optional):** `SCENES_DIRECTOR_MODEL`, `SCENES_CHARACTER_MODEL` (default `claude-haiku-5-5`), `SCENES_MAX_SPEAKERS` (1–3, default 3).
+- **Cost:** the director and characters are a few tenths of a US cent per message on Haiku; most of the cost is the coach (about 1 cent on Sonnet).
+
+**Add or change a scene:** edit `server/scenes/scenarios.json`. Each scene has a `cast` of characters (`id`, `name`, `aliases` the learner may use to address them, `color`, `persona`, `speaks` = how they talk to the learner, `learner_speech` = what the learner should use to them: `haeyo`, `haeyo_hon`, `hapsyo` or `banmal`, and `relationship`), `beats` the director can bring in, `targets`, `etiquette`, `forbidden` and two `opening` lines. Restart after editing. Keep existing ids.
+
+---
+
 ## 9h. Logs: sign-up emails, chat and activity logs, usage dashboard
 
 Pricing doesn't change: the $1 step (9e) and role-play packs (9g) work as before. This section is about what gets recorded and where you see it.
@@ -724,6 +740,7 @@ hanja-roots-app/
 │  ├─ explain.js         "Explain my mistake": retrieval + Claude call + cache
 │  ├─ roleplay/          role-play (section 9g): scenarios.json, agent.js (character, coach, wrap-up), billing.js (free beta, packs), telemetry.js (cost log, export),
 │  │                     korean.js (rule pre-check + TOPIK level guard), routes.js (/api/roleplay, /api/my-words)
+│  ├─ scenes/            Real-life scenarios (section 9g2): scenarios.json, swarm.js (director + characters + coach), routes.js (/api/scenes)
 │  ├─ auth.js            accounts, sessions, Ko-fi webhook, the $1 access gate (section 9e)
 │  ├─ analytics.js       adds the Umami visitor script to pages (section 9d)
 │  └─ mail.js            owner emails with Approve / Reject buttons, via Resend (section 9f)
@@ -734,6 +751,7 @@ hanja-roots-app/
 │  ├─ grammar.html       grammar
 │  ├─ practice.html      TOPIK II practice
 │  ├─ roleplay.html      role-play conversations with the etiquette coach
+│  ├─ scenes.html        Real-life scenarios: group conversations with several characters
 │  ├─ js/learner.js      saves progress to the database
 │  ├─ js/nav.js          Sign in / Sign out buttons in the top bar
 │  └─ assets/            cards/, scenes/ (TOPIK I), cards2/, scenes2/ (TOPIK II), questions/

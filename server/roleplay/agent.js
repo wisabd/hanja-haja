@@ -31,7 +31,7 @@ const LEVEL_STYLE = {
   3: "TOPIK 3: everyday and social vocabulary; common connectors (-는데, -(으)니까, -기 때문에, -(으)면서, -(으)ㄹ 것 같다). Short spoken turns, no rare idioms.",
   4: "TOPIK 4: natural adult speech including workplace and social-issue vocabulary; connectors such as -는 반면에, -(으)ㄹ 뿐만 아니라, -다고 하다, -는 바람에. Still spoken, not written style.",
 };
-const levelStyle = (n) => LEVEL_STYLE[Math.min(4, Math.max(2, n))];
+export const levelStyle = (n) => LEVEL_STYLE[Math.min(4, Math.max(2, n))];
 
 // The scenario block both prompts share, in the shape of the person's spec
 export function scenarioBlock(s) {
@@ -178,7 +178,8 @@ function transcript(session, upto = 8) {
   return session.messages.slice(-upto).map((m) => `${m.role === "agent" ? s.agent.name : "Learner"}: ${m.text}`).join("\n");
 }
 
-async function runCritic(s, session, learnerText, flags, recurring) {
+// s and convo can be passed in by the group scenes (server/scenes/swarm.js), which build their own scene and transcript
+export async function runCritic(s, session, learnerText, flags, recurring, convo = transcript(session)) {
   const res = await callClaude({
     model: CRITIC_MODEL,
     max_tokens: 6000,
@@ -186,7 +187,7 @@ async function runCritic(s, session, learnerText, flags, recurring) {
     output_config: { effort: process.env.ROLEPLAY_CRITIC_EFFORT || "medium", format: { type: "json_schema", schema: CRITIC_SCHEMA } },
     messages: [{
       role: "user",
-      content: `<conversation_so_far>\n${transcript(session) || "(none yet)"}\n</conversation_so_far>\n\n<learner_message>\n${learnerText}\n</learner_message>\n\n<precheck>\n${flagsText(flags)}\n</precheck>\n\nWrite the Culture & Nuance Note for the learner's message.`,
+      content: `<conversation_so_far>\n${convo || "(none yet)"}\n</conversation_so_far>\n\n<learner_message>\n${learnerText}\n</learner_message>\n\n<precheck>\n${flagsText(flags)}\n</precheck>\n\nWrite the Culture & Nuance Note for the learner's message.`,
     }],
   }, { what: "roleplay critic" });
   const note = jsonOf(res);
@@ -275,14 +276,14 @@ const HINT_SCHEMA = {
   type: "object", additionalProperties: false, required: ["korean", "english", "tip"],
   properties: { korean: { type: "string" }, english: { type: "string" }, tip: { type: "string" } },
 };
-export async function hint(session, wish) {
-  const s = scenarioById.get(session.scenario_id);
+export async function hint(session, wish, { scenario = scenarioById.get(session.scenario_id), convo = null } = {}) {
+  const s = scenario;
   const res = await callClaude({
     model: CRITIC_MODEL,
     max_tokens: 3000,
     system: `You help a Korean learner (TOPIK ${session.learner_level}) say what they want in a role-play. Give ONE natural Korean line they could say next, as ${s.user_role.en}, with the right speech level (${speechLabel(s.speech_level)}), 호칭 and etiquette for this relationship (${s.relationship}). Prefer the scenario's target expressions when they fit. Keep it at their level. tip: one short English sentence on the etiquette or grammar point in your line.\n\n<scenario>\n${scenarioBlock(s)}\n</scenario>`,
     output_config: { effort: "low", format: { type: "json_schema", schema: HINT_SCHEMA } },
-    messages: [{ role: "user", content: `<conversation_so_far>\n${transcript(session)}\n</conversation_so_far>\n\nWhat I want to say: ${wish || "(I don't know what to say next. Suggest a good next line.)"}` }],
+    messages: [{ role: "user", content: `<conversation_so_far>\n${convo ?? transcript(session)}\n</conversation_so_far>\n\nWhat I want to say: ${wish || "(I don't know what to say next. Suggest a good next line.)"}` }],
   }, { what: "roleplay hint" });
   return { ...jsonOf(res), usage: res.usage, model: res.model };
 }
@@ -319,8 +320,8 @@ const SUMMARY_SCHEMA = {
   },
 };
 
-export async function wrapUp(session, notes) {
-  const s = scenarioById.get(session.scenario_id);
+export async function wrapUp(session, notes, { scenario = scenarioById.get(session.scenario_id), convo = null, extra = "" } = {}) {
+  const s = scenario;
   const notesText = notes.map((n, i) => `${i + 1}. "${n.learner_text}" → ${n.note ? `grammatical=${n.note.grammatical}, appropriate=${n.note.socially_appropriate}, issues: ${(n.note.issues || []).map((x) => `${x.type}: ${x.explanation}`).join(" | ") || "none"}` : "(no note)"}`).join("\n");
   const res = await callClaude({
     model: CRITIC_MODEL,
@@ -337,9 +338,9 @@ ${scenarioBlock(s)}
 - focus: up to 3 things to practise, most useful first, each with a short explanation, a model Korean sentence for this situation (example_ko/example_en), and the grammar pattern as a grammar list writes it (e.g. "-(으)시-", "-는데요"), or "" if none.
 - etiquette_score and grammar_score: 1 to 5.
 - intent_quiz: exactly 2 TOPIK II listening-style mini dialogues (2 to 4 short lines, Korean, 남자:/여자: speakers) built on this scenario's cultural scripts (indirect refusals, apologies, cushion phrases, honorific situations). Ask what the speaker really means or why they said it; 4 options in English, answer is 1-4, why explains the cultural cue in one sentence.
-- next_step: one sentence suggesting what to practise next.`,
+- next_step: one sentence suggesting what to practise next.${extra}`,
     output_config: { effort: "medium", format: { type: "json_schema", schema: SUMMARY_SCHEMA } },
-    messages: [{ role: "user", content: `<conversation>\n${transcript(session, 60)}\n</conversation>\n\n<notes_per_learner_message>\n${notesText || "(none)"}\n</notes_per_learner_message>\n\nWrite the wrap-up.` }],
+    messages: [{ role: "user", content: `<conversation>\n${convo ?? transcript(session, 60)}\n</conversation>\n\n<notes_per_learner_message>\n${notesText || "(none)"}\n</notes_per_learner_message>\n\nWrite the wrap-up.` }],
   }, { what: "roleplay wrap-up" });
   const out = jsonOf(res);
   const clamp = (n) => Math.min(5, Math.max(1, Math.round(Number(n) || 3)));

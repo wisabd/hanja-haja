@@ -1,6 +1,6 @@
 # 한자하자 Let's Learn Hanja
 
-A TOPIK study app that teaches Korean vocabulary through the Hanja roots words share, with two Claude-powered features: **Explain my mistake**, a retrieval-augmented explainer for wrong answers on TOPIK II questions, and **Role-play**, a conversation agent that plays a Korean character while a separate critic coaches etiquette and grammar.
+A TOPIK study app that teaches Korean vocabulary through the Hanja roots words share, with three Claude-powered features: **Explain my mistake**, a retrieval-augmented explainer for wrong answers on TOPIK II questions; **Role-play**, a conversation agent that plays a Korean character while a separate critic coaches etiquette and grammar; and **Real-life scenarios**, a small multi-agent system where several characters with their own personas talk with the learner, and with each other, in a group setting such as a team dinner.
 
 Node.js + Express, Postgres (Neon), plain JavaScript pages, Anthropic Claude API, deployed on Render.
 
@@ -21,6 +21,7 @@ Node.js + Express, Postgres (Neon), plain JavaScript pages, Anthropic Claude API
 | ![Picture flashcard](docs/screenshots/cards.webp) **Picture flashcards** for all 4,333 words: the Hanja breakdown on the back, and Again / Hard / Good / Easy spaced review. | ![Grammar page](docs/screenshots/grammar.webp) **Grammar.** 324 TOPIK I and II patterns with examples; mark them as learned. |
 | ![Explain my mistake](docs/screenshots/practice-explain.webp) **✦ Explain my mistake.** After a wrong answer, Claude explains it from retrieved grammar patterns and words, which link back to their pages. | ![Role-play picker](docs/screenshots/roleplay-picker.webp) **Role-play scenarios.** 25 scenes from TOPIK 2 to 4. One is free for 5 messages; the rest are premium. |
 | ![Role-play chat with a Culture & Nuance Note](docs/screenshots/roleplay-chat.webp) **Role-play turn.** The character answers in Korean; the critic's **Culture & Nuance Note** says what was too direct and what a Korean would say. | ![Role-play wrap-up](docs/screenshots/roleplay-wrapup.webp) **Wrap-up.** Scores, goals met, focus points and a TOPIK "true intent" quiz. |
+| ![Real-life scenarios picker](docs/screenshots/scenes-picker.webp) **Real-life scenarios.** Group scenes (team dinner, cafe with a friend's friend, group project, 추석 with a friend's family), each with 3 AI characters. | ![Group conversation at a team dinner](docs/screenshots/scenes-chat.webp) **A group round.** Two characters answer in turn; the note judges the learner's line against the person addressed (반말 to the department head). |
 
 The screenshots were taken from a local run against `tools/mock-claude.js`, a stand-in for the Claude API, so the AI text in them is canned sample output rather than a live model answer.
 
@@ -48,6 +49,24 @@ The diagram's source is [`docs/architecture/architecture.html`](docs/architectur
 5. **Memory and logging**: the note's issue types are saved per account, and recurring slips are fed to the critic in later sessions. Each turn's tokens, estimated cost, latency and models are logged, with the learner's 👍/👎 on the note.
 6. At the end, a wrap-up call scores the scene and writes focus points and a TOPIK II "true intent" listening quiz.
 
+**A group round in Real-life scenarios** (`POST /api/scenes/sessions/:id/turn`, `server/scenes/swarm.js`)
+
+```
+learner message ──► addressee (JS: a name/title in the text, or the "Talking to" pick, else the last speaker)
+                 ──► rule pre-check against THAT person's speech level
+                 ├─► coach (role-play critic, Sonnet) ─────────────────────────────┐
+                 └─► director (Haiku): plan = [{speaker, intent}] × 1–3, beat, done │  in parallel
+                        └─► character A (Haiku) ─► character B ─► character C ─────┤
+                                                                                   ▼
+                                          one learner message logged, counted once against the monthly cap
+```
+1. **Addressee.** Code, not a model, decides who the learner is talking to: the learner's pick in the "Talking to" row, else the earliest name or title in the message (부장님, 지수야), else whoever spoke last. Being deterministic lets the coach start at once.
+2. **Pre-check and coach for that person.** The same rules and critic as 1:1 role-play, but given the addressee as the partner plus a table of how to speak to everyone present. 반말 to your friend passes; the same ending to the grandmother is flagged.
+3. **Director.** One small Haiku call plans the round and writes no dialogue: who speaks (1 to 3 people, in order), each speaker's intent ("tease 민준 about singing, then ask the learner if they like 노래방"), whether to bring in the next scene beat (a toast request, a personal question, an invitation to 2차), and whether the scene is done. Code then cleans the plan (known speakers only, nobody twice in a row, at most 3).
+4. **Characters.** Each speaker is its own agent: its own system prompt (persona, age, how it speaks to the learner), cached per character. They run in order, and each one gets the shared transcript including the lines just said this round, so B can answer A. They never see each other's prompts.
+5. **Failure handling.** If the director fails, the addressed character answers alone. If a later character fails, the round ends with the lines already written. If the coach fails, the rule-based note is shown. Only "nobody could answer" fails the message, and a failed message isn't counted.
+6. **Storage.** Group scenes reuse `roleplay_sessions` / `roleplay_turns` (ids start with `group-`), so the monthly allowance, 👍/👎, the owner's CSV/JSON export and `/admin/usage` work unchanged. `roleplay_turns.round` keeps the director's plan and the steps run, for later evals (e.g. does the director spread turns fairly, do characters stay in their speech level).
+
 ---
 
 ## Why it is built this way
@@ -74,6 +93,8 @@ The diagram's source is [`docs/architecture/architecture.html`](docs/architectur
 **A level guard with one rewrite.** Whether the character's line is too hard is measured, not asked: the reply is checked against the TOPIK word lists. A reflection step runs only when that check fails, at most once, so it adds cost and latency only when it is needed.
 
 **One Claude client for the whole app** (`server/claude.js`). Model choice, prompt caching of the long system prompts (they repeat every turn), the server-side fallback and error handling live in one place. API errors become one sentence the owner can act on (no key, no credit, rate limit). Setting `ANTHROPIC_BASE_URL` points the app at `tools/mock-claude.js`, so everything can be run and tested without a key or credit.
+
+**Real-life scenarios: a director plus one agent per character.** One prompt that writes three characters at once tends to blur their voices and speech levels, and nothing records why a character spoke. Splitting the round into a planner (who speaks and why) and per-character writers keeps each persona's prompt small and stable (so it caches), makes the turn-taking a logged, inspectable decision, and lets each role use the cheapest model that does it well. Haiku 5.5 runs the director and the characters (short, frequent calls of a few hundred tokens); the coach stays on the role-play critic model, because its judgement is what the learner learns from. Characters run in sequence rather than in parallel so they can react to each other; the coach runs in parallel with the whole chain. One learner message counts as one message against the monthly allowance however many characters answer, so a group scene never costs the learner more than 1:1 role-play.
 
 **Models.** Claude Sonnet 5.5 is the default, for Korean nuance in both the character and the critic. Each role has its own setting (`ROLEPLAY_MODEL`, `ROLEPLAY_CRITIC_MODEL`), so the character can move to Haiku 5.5 to cut cost while the critic stays on Sonnet. PR #6 adds an eval that compares rules, Haiku and Sonnet as the critic.
 
@@ -153,7 +174,9 @@ Settings are changed later under Render → the service → **Environment**. Adm
 | `ANTHROPIC_API_KEY` | for AI | turns on Explain my mistake and Role-play |
 | `CLAUDE_MODEL` | optional | default model, `claude-sonnet-5-5` |
 | `ROLEPLAY_MODEL`, `ROLEPLAY_CRITIC_MODEL` | optional | character and critic models (each defaults to the one before) |
-| `ROLEPLAY_MONTHLY_MESSAGES` | | free role-play messages per account per calendar month (default `30`; "Help me say it" counts, the wrap-up doesn't) |
+| `ROLEPLAY_MONTHLY_MESSAGES` | | free messages per account per calendar month, shared by Role-play and Real-life scenarios (default `30`; "Help me say it" counts, the wrap-up doesn't) |
+| `SCENES_DIRECTOR_MODEL`, `SCENES_CHARACTER_MODEL` | optional | Real-life scenarios director and characters (default `claude-haiku-5-5`); the coach uses `ROLEPLAY_CRITIC_MODEL` |
+| `SCENES_MAX_SPEAKERS` | optional | most characters who answer one learner message (1–3, default `3`) |
 | `FREE_EMAILS` | optional | comma-separated owner accounts with no role-play limit (the `ADMIN_EMAIL` account counts too) |
 | `UMAMI_WEBSITE_ID`, `UMAMI_SCRIPT_URL` | optional | visitor analytics |
 

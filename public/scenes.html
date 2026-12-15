@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>Real-life scenarios 실전 상황 · Let's Learn Hanja</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;900&display=swap" rel="stylesheet">
+<style>
+/* Real-life scenarios: the role-play page's paper look, with one colour per character at the table. */
+:root{--bg:#FBF6EA;--card:#FFFDF7;--ink:#2B2520;--soft:#5A4E42;--mute:#6B5E4F;--line:#EADFC8;--red:#C8343B;--blue:#2C4E9A;--pine:#2F6B4F;--gold:#9A6312;--sand:#F1E4C6;--wash:#F6EEDB;--jw:#DFF0E6;--warn:#FBEBD0;--bad:#F8DEDC}
+:root[data-theme=dark]{--bg:#1A1714;--card:#231F1A;--ink:#F3EBDD;--soft:#CFC3B0;--mute:#A99C89;--line:#3A332B;--sand:#3A3122;--wash:#2A251F;--jw:#1F3A2C;--warn:#3A2E18;--bad:#3A1F1E;--gold:#E0B060}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1A1714;--card:#231F1A;--ink:#F3EBDD;--soft:#CFC3B0;--mute:#A99C89;--line:#3A332B;--sand:#3A3122;--wash:#2A251F;--jw:#1F3A2C;--warn:#3A2E18;--bad:#3A1F1E;--gold:#E0B060}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,36px) max(4vw,16px);max-width:1288px;margin:0 auto}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 94%,transparent);border-bottom:1px solid var(--line)}
+.top nav{max-width:1288px;margin:0 auto;padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.logo b{font:900 20px "Noto Serif KR",serif}.logo span{font-weight:500;font-size:15px;color:var(--mute)}
+.links{display:flex;flex-wrap:wrap;gap:4px;flex:1 1 auto}
+.links a{padding:8px 14px;border-radius:999px;color:var(--mute);text-decoration:none;font-size:15px}
+.links a[aria-current=page]{background:var(--sand);color:var(--ink);font-weight:500}
+.links a:hover{color:var(--red)}
+h1{font:900 clamp(30px,4.2vw,48px)/1.12 "Noto Serif KR",serif;margin:14px 0 8px;text-wrap:balance}
+h2{font:900 24px/1.3 "Noto Serif KR",serif;margin:0 0 10px}
+.lede{color:var(--soft);max-width:70ch;margin:0}
+.tag{display:inline-block;padding:6px 12px;border-radius:999px;background:var(--bad);color:var(--red);font-size:14px;font-weight:700}
+.muted{color:var(--mute)}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:9px 18px;min-height:42px;border:1.5px solid var(--ink);background:none;cursor:pointer;text-decoration:none;color:var(--ink);font-weight:500;font-size:15px}
+.pill.red{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+.pill.ghost{border-color:var(--line);color:var(--soft)}
+.pill:disabled{opacity:.5;cursor:not-allowed}
+.seg{display:inline-flex;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:4px;gap:4px}
+.seg button{border:0;background:none;border-radius:999px;padding:8px 16px;cursor:pointer;font-weight:700;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.notice{background:var(--warn);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-top:16px}
+.err{background:var(--bad);border-radius:12px;padding:10px 14px;margin:8px 0;font-size:15px}
+footer{border-top:1px solid var(--line);padding:24px;text-align:center;font-size:14px;color:var(--mute);margin-top:40px}
+
+/* picker */
+.cats{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 16px}
+.cats button{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;cursor:pointer;min-height:40px;font-size:14px}
+.cats button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px}
+.sc{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--red);border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;gap:8px}
+.sc.l3{border-top-color:var(--blue)}.sc.l4{border-top-color:#1D2F5E}
+.sc h3{font:900 21px/1.3 "Noto Serif KR",serif;margin:0}
+.sc .en{font-weight:500;color:var(--soft);margin-top:-4px}
+.sc p{margin:0;font-size:14.5px;color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-block;font-size:12.5px;padding:2px 10px;border-radius:999px;background:var(--wash);color:var(--soft);border:1px solid var(--line)}
+.chip.lv2{background:var(--bad);color:var(--red);border-color:transparent;font-weight:700}
+.chip.lv3,.chip.lv4{background:#E3ECF8;color:var(--blue);border-color:transparent;font-weight:700}
+.chip.kiip{background:var(--jw);color:var(--pine);border-color:transparent;font-weight:700}
+.sc .who{font-size:13.5px;color:var(--mute)}
+.sc .go{margin-top:auto;display:flex;gap:8px;align-items:center;justify-content:space-between;padding-top:6px}
+.slips{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin-top:18px}
+.slips ul{margin:6px 0 0;padding-left:20px}
+
+/* chat */
+.chat{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:860px){.chat{grid-template-columns:1fr}}
+.brief{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;position:sticky;top:84px;display:grid;gap:10px;font-size:14.5px}
+@media(max-width:860px){.brief{position:static}}
+.brief h2{font-size:22px;margin:0}
+.brief h4{margin:6px 0 2px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+.brief ul{margin:0;padding-left:18px}
+.tg{list-style:none;padding:0!important;display:grid;gap:4px}
+.tg li{display:flex;gap:8px}
+.tg li::before{content:"○";color:var(--mute);flex:none}
+.tg li.ok::before{content:"✓";color:var(--pine);font-weight:700}
+.tg li.ok b{color:var(--pine)}
+details summary{cursor:pointer;color:var(--blue);font-weight:500}
+.opts{display:grid;gap:6px;font-size:14px}
+.opts label{display:flex;gap:8px;align-items:center;cursor:pointer}
+.opts input{width:18px;height:18px;accent-color:var(--pine)}
+.log{display:flex;flex-direction:column;gap:14px;min-height:300px}
+.msg{max-width:min(620px,92%);display:flex;flex-direction:column;gap:6px}
+.msg.agent{align-self:flex-start}.msg.learner{align-self:flex-end;align-items:flex-end}
+.who2{font-size:12.5px;color:var(--mute);font-weight:500}
+.bub{padding:12px 16px;border-radius:18px;font-size:18px;line-height:1.55;overflow-wrap:anywhere}
+.agent .bub{background:var(--card);border:1px solid var(--line);border-top-left-radius:6px}
+.learner .bub{background:var(--ink);color:var(--bg);border-top-right-radius:6px}
+.tr{font-size:14.5px;color:var(--soft);font-style:italic;margin-top:4px}
+body:not(.showEn) .agent .tr:not(.on){display:none}
+.tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.mini{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:3px 10px;font-size:13px;cursor:pointer;min-height:32px;color:var(--soft)}
+.mini.saved{background:var(--jw);color:var(--pine);border-color:transparent}
+.wd{position:relative}
+.wpop{position:absolute;left:0;top:calc(100% + 4px);z-index:3;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.12);width:max-content;max-width:260px;font-size:14px;display:grid;gap:6px}
+.hw{font-size:13px;color:var(--mute)}
+.note{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:12px;padding:10px 14px;font-size:14.5px;max-width:min(560px,100%);display:grid;gap:6px;text-align:left}
+.note.good{border-left-color:var(--pine);background:color-mix(in srgb,var(--jw) 45%,var(--card))}
+.note.major{border-left-color:var(--red)}
+.note h5{margin:0;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);display:flex;justify-content:space-between;gap:10px}
+.yn{display:flex;flex-wrap:wrap;gap:6px 16px;font-weight:500}
+.y{color:var(--pine)}.n{color:var(--red)}
+.note ul{margin:0;padding-left:18px}
+.it b{font-weight:700}
+.alt{background:var(--wash);border-radius:10px;padding:8px 10px}
+.alt .ko{font-size:17px;font-weight:500}
+.dots{letter-spacing:2px;color:var(--gold)}
+.typing{align-self:flex-start;color:var(--mute);font-size:15px}
+.done{background:var(--jw);border-radius:14px;padding:12px 16px;color:var(--pine);font-weight:500}
+.comp{position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 96%,transparent);padding:12px 0 16px;margin-top:16px;border-top:1px solid var(--line);display:grid;gap:8px}
+.comp textarea{width:100%;min-height:64px;max-height:200px;resize:vertical;border:1.5px solid var(--line);border-radius:14px;background:var(--card);padding:12px 14px;font-size:17px}
+.hintbox{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:10px 14px;display:grid;gap:8px}
+.hintbox input{border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg);width:100%}
+.rec{background:var(--red)!important;color:#fff!important}
+
+/* rating + monthly allowance */
+.rate{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);margin-top:2px}
+.rate button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:2px 10px;font-size:14px;cursor:pointer;min-height:30px}
+.rate button[aria-pressed="true"]{background:var(--jw);border-color:var(--pine)}
+.rate button.down[aria-pressed="true"]{background:var(--bad);border-color:var(--red)}
+.beta{display:inline-flex;gap:8px;align-items:center;font-size:13.5px;color:var(--soft);margin-top:10px}
+.beta b{background:#F3E6C4;color:#7A5A12;border-radius:999px;padding:1px 9px;font-size:12px;letter-spacing:.04em}
+.plan{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 16px;margin-top:14px;font-size:15px}
+.chip.free{background:var(--jw);color:var(--pine);border-color:transparent;font-weight:700}
+.plan.out{border-color:var(--red);background:var(--bad)}
+.ok{background:var(--jw);color:var(--pine);border-radius:12px;padding:10px 14px}
+
+/* wrap-up */
+.wrap{display:grid;gap:18px;max-width:900px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 22px}
+.scores{display:flex;gap:28px;flex-wrap:wrap}
+.score b{font:900 40px "Noto Serif KR",serif}.score span{color:var(--mute)}
+.goal{display:flex;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.goal:last-child{border:0}
+.focus{border-left:3px solid var(--blue);padding:4px 0 4px 14px;margin:10px 0}
+.focus .ko{font-size:17px;font-weight:500}
+.q{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.q pre{font:inherit;white-space:pre-wrap;background:var(--wash);border-radius:10px;padding:10px 12px;margin:6px 0}
+.q .ch{display:grid;gap:6px}
+.q .ch button{text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 12px;cursor:pointer}
+.q .ch button.right{border-color:var(--pine);background:var(--jw)}
+.q .ch button.wrong{border-color:var(--red);background:var(--bad)}
+.wl{display:flex;flex-wrap:wrap;gap:8px}
+.wl label{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:4px 12px;background:var(--bg);font-size:14.5px;cursor:pointer}
+/* group scenes: each character has a colour; the brief shows the table and how to speak to each person */
+.table{display:grid;gap:8px}
+.seat{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.av{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 15px "Noto Sans KR",sans-serif}
+.seat b{display:block}.seat small{display:block;color:var(--mute);font-size:12.5px;line-height:1.4}
+.sp{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;margin-top:3px;background:var(--wash);border:1px solid var(--line)}
+.msg.agent{flex-direction:row;gap:10px;align-items:flex-start}
+.msg.agent .col{display:flex;flex-direction:column;gap:6px;min-width:0}
+.agent .bub{border-left:4px solid var(--c,var(--line))}
+.to{font-size:12px;color:var(--mute)}
+.castrow{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}
+.chip.who{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 4px}
+.chip.who .av{width:22px;height:22px;font-size:11px}
+.sc .faces{display:flex;gap:-6px}
+.sc .faces .av{width:30px;height:30px;font-size:13px;border:2px solid var(--card);margin-right:-6px}
+.tobar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
+.tobar button{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:4px 12px;cursor:pointer;min-height:34px;font-size:14px}
+.tobar button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.byp{display:grid;gap:8px}
+.byp .row{justify-content:space-between}
+.how{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin-top:18px;font-size:14.5px;color:var(--soft)}
+.how ol{margin:6px 0 0;padding-left:20px}
+@media(max-width:860px){
+  .table{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+  .seat{padding:6px 8px}.seat small{display:none}
+  .comp{padding:8px 0 10px;gap:6px}.comp textarea{min-height:46px;font-size:16px}
+  .tobar>span{display:none}.tobar button{min-height:30px;padding:2px 10px}
+  .comp .pill{min-height:38px;padding:6px 14px}
+}
+</style>
+<link rel="stylesheet" href="css/ink.css">
+</head>
+<body>
+<aside class="side" aria-label="Main">
+<a class="brand" href="index.html"><span class="seal" aria-hidden="true">漢</span><span><b>한자하자</b><small>Let's Learn Hanja</small></span></a>
+<button class="cmdk" type="button" data-cmdk aria-label="Search roots, words and pages">⌕ <span class="t">찾기 · Search</span><kbd>Ctrl K</kbd></button>
+<nav class="snav" aria-label="Sections">
+<a href="index.html"><i aria-hidden="true">家</i>처음 <span>Home</span></a>
+<a href="roots.html"><i aria-hidden="true">根</i>어근 <span>Roots</span></a>
+<a href="roots.html#/cards"><i aria-hidden="true">字</i>카드 <span>Cards</span></a>
+<a href="grammar.html"><i aria-hidden="true">文</i>문법 <span>Grammar</span></a>
+<div class="sec">연습 · PRACTICE</div>
+<a href="practice.html"><i aria-hidden="true">試</i>시험 <span>TOPIK I · II</span></a>
+<a href="roleplay.html"><i aria-hidden="true">話</i>역할극 <span>Role-play</span></a>
+<a href="scenes.html" aria-current="page"><i aria-hidden="true">群</i>실전 <span>Real-life scenarios</span></a>
+</nav>
+<div class="foot"><div id="acts"></div><div class="sfoot"><a href="index.html#pricing">Free to use</a> · © 한자하자</div></div>
+</aside>
+<main class="band" id="view"><p class="muted">Loading…</p></main>
+<footer>© 한자하자 Let's Learn Hanja · Group characters and coach powered by Claude. The characters are fictional.</footer>
+
+<script>
+{
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const view = $("#view");
+const SPEECH_SHORT = { haeyo: "해요체", haeyo_hon: "해요체 + 높임", hapsyo: "하십시오체", banmal: "반말" };
+const ISSUE = { grammar: "Grammar", particle: "Particle", conjugation: "Conjugation", speech_level: "Speech level", honorific: "Honorific", humble_form: "Humble form", address_term: "호칭 / address", directness: "Too direct", set_phrase: "Set phrase", word_choice: "Word choice", spelling_spacing: "Spelling / spacing", naturalness: "Naturalness", forbidden: "Too direct", code_switching: "English" };
+const CAT = { workplace: "Workplace 직장", everyday: "Everyday 일상", university: "University 대학", elders: "Family & elders 어른" };
+const S = { level: Number(localStorage.getItem("hr-rp-level")) || 3, data: null, mine: new Set(), showEn: localStorage.getItem("hr-rp-en") === "1", speak: localStorage.getItem("hr-rp-speak") === "1", to: "" };
+let C = null;   // { session, busy }
+
+const api = async (method, url, body) => {
+  const r = await fetch(url, { method, headers: body ? { "Content-Type": "application/json" } : {}, body: body ? JSON.stringify(body) : undefined });
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401) { location.href = "account.html?next=" + encodeURIComponent(location.pathname + location.hash); throw new Error("sign in"); }
+  if (!r.ok) throw Object.assign(new Error(d.message || d.error || `HTTP ${r.status}`), { data: d, status: r.status });
+  return d;
+};
+
+// ---- browser speech (free): a different pitch per character so voices are easy to tell apart
+const synth = window.speechSynthesis;
+let koVoices = [];
+const pickVoices = () => { koVoices = synth?.getVoices().filter((v) => /^ko/i.test(v.lang)) || []; };
+if (synth) { pickVoices(); synth.onvoiceschanged = pickVoices; }
+const canSay = () => !!synth;
+const say = (text, who) => {
+  if (!synth) return;
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(text); u.lang = "ko-KR"; u.rate = 0.95;
+  const i = C ? C.session.scene.cast.findIndex((c) => c.id === who) : -1;
+  if (koVoices.length) u.voice = koVoices[Math.max(0, i) % koVoices.length];
+  if (i >= 0) u.pitch = [1, 1.25, 0.8][i % 3];
+  synth.speak(u);
+};
+const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+// ---- monthly allowance (shared with Role-play)
+const P = () => S.plan || {};
+const usable = () => P().owner || !S.plan || P().left > 0;
+const resetDay = () => P().resetsAt ? new Date(P().resetsAt).toLocaleDateString(undefined, { day: "numeric", month: "long" }) : "next month";
+function planBar() {
+  const p = P();
+  if (!S.plan) return "";
+  if (p.owner) return '<div class="plan"><b>Owner account:</b> no message limit for you.</div>';
+  return `<div class="plan ${p.left > 0 ? "" : "out"}"><span><span class="chip free">Free</span> <b>${p.left}</b> of ${p.limit} messages left this month, shared with Role-play.</span>
+    <span class="muted" style="font-size:14px">${p.left > 0 ? `One message to the group counts once, however many people answer. Resets on ${esc(resetDay())}.` : `They come back on ${esc(resetDay())}.`}</span></div>`;
+}
+const leftText = () => P().owner ? "Owner: unlimited" : S.plan ? `${P().left} of ${P().limit} messages left this month` : "";
+const refreshPlan = () => { const pb = $("#planBar"); if (pb) pb.innerHTML = planBar(); const l = $("#left"); if (l) l.textContent = leftText(); };
+
+const castOf = (id) => C?.session.scene.cast.find((c) => c.id === id);
+const avatar = (c) => `<span class="av" style="background:${esc(c.color)}" aria-hidden="true">${esc([...c.name.replace(/^[^가-힣]*/, "")][0] || "?")}</span>`;
+const avatarScene = (c) => `<span class="av" style="background:${esc(c.color)}" title="${esc(c.name)}">${esc([...c.name][0])}</span>`;
+
+// ------------------------------------------------------------------ picker
+async function picker() {
+  view.innerHTML = '<p class="muted">Loading scenes…</p>';
+  try { S.data = await api("GET", "/api/scenes/scenarios"); S.plan = S.data.plan; } catch (e) { view.innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
+  drawPicker();
+}
+function drawPicker() {
+  const d = S.data;
+  const list = [...d.scenes].sort((a, b) => Math.abs(a.level - S.level) - Math.abs(b.level - S.level) || a.level - b.level);
+  view.innerHTML = `
+  <span class="tag">실전 상황 · Real-life scenarios</span>
+  <h1>Join a real Korean group conversation</h1>
+  <p class="lede">Real life rarely happens one-to-one. Sit down at a team dinner, a cafe or a family table with several Korean characters who talk to you <i>and to each other</i>. Each one has their own personality and expects a different speech level: 반말 to your friend, honorifics to the grandmother, all in the same conversation. A coach checks every message you write.</p>
+  <div class="how"><b>How it works</b><ol>
+    <li>Write to the group, or pick who you're talking to. Name someone (부장님, 지수야) and they answer first.</li>
+    <li>A director decides who speaks next: 1 to 3 people answer, react to each other, help you, or bring in something new (a toast, a personal question, an invitation).</li>
+    <li>Under your message, a <b>Culture &amp; Nuance Note</b> checks it for the person you addressed.</li>
+  </ol></div>
+  ${d.enabled ? "" : '<div class="notice"><b>Real-life scenarios are not switched on yet.</b> The site owner needs to add an Anthropic API key. You can look through the scenes meanwhile.</div>'}
+  <div class="row" style="margin-top:20px"><span>My level:</span>
+    <div class="seg" id="lvl">${[2, 3, 4].map((l) => `<button data-l="${l}" aria-pressed="${S.level === l}">TOPIK ${l}</button>`).join("")}</div></div>
+  <div id="planBar">${planBar()}</div>
+  <div class="grid" style="margin-top:18px">${list.map(card).join("")}</div>
+  <p class="muted" style="font-size:13.5px;margin-top:18px">Conversations are saved with your account to improve the app. One-to-one practice is on the <a href="roleplay.html">Role-play</a> page.</p>`;
+}
+function card(s) {
+  const h = S.data.history[s.id];
+  return `<article class="sc l${s.level}">
+    <div class="row" style="justify-content:space-between"><div class="faces">${s.cast.map(avatarScene).join("")}</div><span class="chip lv${s.level}">TOPIK ${s.level}</span></div>
+    <h3 lang="ko">${esc(s.title_ko)}</h3><div class="en">${esc(s.title)}</div>
+    <div class="chips"><span class="chip">${esc(CAT[s.cat] || s.cat)}</span><span class="chip">${s.cast.length + 1} people</span></div>
+    <p>${esc(s.setting)}</p>
+    <div class="who">${s.cast.map((c) => `${esc(c.name)} · ${esc(SPEECH_SHORT[c.learner_speech] || c.learner_speech)}`).join("<br>")}</div>
+    <div class="go"><span class="muted" style="font-size:13px">${h && h.finished ? `Done ×${h.finished}${h.best ? ` · manners ${h.best}/5` : ""}` : ""}</span>
+      ${h && h.active_id ? `<a class="pill" href="#/s/${h.active_id}">Continue</a>` : ""}
+      <button class="pill ${usable() ? "red" : ""}" data-start="${esc(s.id)}" ${S.data.enabled ? "" : "disabled"}>Join</button></div>
+  </article>`;
+}
+
+// --------------------------------------------------------------------- chat
+async function openSession(id) {
+  view.innerHTML = '<p class="muted">Loading the conversation…</p>';
+  try { const d = await api("GET", `/api/scenes/sessions/${id}`); C = { session: d.session }; S.plan = d.plan; }
+  catch (e) { view.innerHTML = `<div class="err">${esc(e.message)}</div><a class="pill" href="#/">Back to scenes</a>`; return; }
+  if (C.session.status === "finished") return drawWrap();
+  drawChat();
+}
+function drawChat() {
+  const s = C.session.scene;
+  S.to = "";
+  document.body.classList.toggle("showEn", S.showEn);
+  view.innerHTML = `<div class="chat">
+  <aside class="brief">
+    <a href="#/" class="muted" style="font-size:14px">← All scenes</a>
+    <h2 lang="ko">${esc(s.title_ko)}</h2><div class="muted" style="margin-top:-8px">${esc(s.title)} · TOPIK ${C.session.level}</div>
+    <h4>At the table</h4>
+    <div class="table">${s.cast.map((c) => `<div class="seat">${avatar(c)}<div><b lang="ko">${esc(c.name)}</b><small>${esc(c.role_en)}</small>
+      <span class="sp" title="${esc(c.relationship)}">You → ${esc(SPEECH_SHORT[c.learner_speech] || c.learner_speech)}</span></div></div>`).join("")}
+      <div class="seat"><span class="av" style="background:var(--ink)">나</span><div><b>You</b><small>${esc(s.user_role.en)} (${esc(s.user_role.ko)})</small></div></div></div>
+    <details class="bd" ${matchMedia("(max-width:860px)").matches ? "" : "open"}><summary>Goal and phrases to use</summary><div style="display:grid;gap:10px;margin-top:8px">
+      <div>${esc(s.setting)}</div><div><b>Your goal:</b> ${esc(s.task)}</div>
+      <h4>Try to use</h4><ul class="tg" id="tg">${s.targets.map((t) => `<li class="${targetUsed(t) ? "ok" : ""}"><span><b lang="ko">${esc(t.ko)}</b><br><span class="muted">${esc(t.en)}</span></span></li>`).join("")}</ul>
+      <details><summary>Etiquette for this scene</summary><ul>${s.etiquette.map((e) => `<li>${esc(e)}</li>`).join("")}</ul>
+        ${s.forbidden.length ? `<h4>Avoid</h4><ul>${s.forbidden.map((f) => `<li><b lang="ko">${esc(f.term)}</b>: ${esc(f.why)}</li>`).join("")}</ul>` : ""}</details>
+    </div></details>
+    <div class="opts">
+      <label><input type="checkbox" id="oEn" ${S.showEn ? "checked" : ""}> Show English under replies</label>
+      ${canSay() ? `<label><input type="checkbox" id="oSay" ${S.speak ? "checked" : ""}> Read replies aloud</label>` : ""}
+    </div>
+  </aside>
+  <section>
+    <div class="log" id="log">${C.session.messages.map(msg).join("")}</div>
+    <div class="comp">
+      <div id="cerr"></div>
+      <div class="tobar" id="tobar"><span class="muted">Talking to:</span><button data-to="" aria-pressed="true">Whole table / auto</button>${s.cast.map((c) => `<button data-to="${esc(c.id)}" aria-pressed="false" lang="ko">${esc(c.short)}</button>`).join("")}</div>
+      <div class="hintbox" id="hint" hidden>
+        <label for="wish" class="muted" style="font-size:14px">What do you want to say, and to whom? English is fine.</label>
+        <div class="row"><input id="wish" placeholder="e.g. Thank the department head for dinner" style="flex:1"><button class="pill" id="askHint">Suggest</button></div>
+        <div id="hintOut"></div>
+      </div>
+      <textarea id="txt" lang="ko" placeholder="한국어로 말해 보세요… (Enter to send, Shift+Enter for a new line)" aria-label="Your message"></textarea>
+      <div class="row" style="justify-content:space-between">
+        <div class="row" style="gap:8px">
+          <button class="pill red" id="send">Send</button>
+          ${Rec ? '<button class="pill ghost" id="mic" title="Speak Korean (browser speech recognition)">🎤 Speak</button>' : ""}
+          <button class="pill ghost" id="hintBtn">Help me say it</button>
+        </div>
+        <div class="row" style="gap:8px"><span class="muted" id="left" style="font-size:13px">${leftText()}</span><button class="pill" id="finish">Finish &amp; review</button></div>
+      </div>
+    </div>
+  </section></div>`;
+  wireChat();
+  scrollEnd();
+}
+const usedTargets = () => new Set(C.session.messages.flatMap((m) => m.note?.targets_used || []).map((t) => t.replace(/\s+/g, "")));
+const targetUsed = (t) => { const k = t.ko.replace(/\s+/g, ""); return [...usedTargets()].some((u) => k.includes(u) || u.includes(k.split("/")[0].replace(/…/g, ""))); };
+function wordChip(w) {
+  const saved = S.mine.has(w.key);
+  return `<span class="wd"><button class="mini ${saved ? "saved" : ""}" data-w="${esc(w.key)}" lang="ko">${esc(w.hangul)}${w.hanja ? ` <span class="muted">${esc(w.hanja)}</span>` : ""}</button></span>`;
+}
+function msg(m) {
+  if (m.role === "agent") {
+    const c = castOf(m.speaker) || { name: "?", color: "#888", role_en: "" };
+    return `<div class="msg agent" style="--c:${esc(c.color)}">${avatar(c)}<div class="col"><span class="who2">${esc(c.name)} <span class="muted" style="font-weight:400">· ${esc(c.role_en)}</span></span>
+      <div class="bub" lang="ko">${esc(m.text)}${m.en ? `<div class="tr" lang="en">${esc(m.en)}</div>` : ""}</div>
+      <div class="tools">${canSay() ? `<button class="mini" data-say="${esc(m.text)}" data-who="${esc(m.speaker)}" aria-label="Listen">🔊</button>` : ""}${m.en ? '<button class="mini" data-en>EN</button>' : ""}${(m.words || []).map(wordChip).join("")}</div>
+      ${m.hard_words?.length ? `<div class="hw">New: ${m.hard_words.map((h) => `<span lang="ko">${esc(h.word)}</span> = ${esc(h.meaning)}`).join(" · ")}</div>` : ""}
+    </div></div>`;
+  }
+  const to = castOf(m.to);
+  return `<div class="msg learner"><span class="who2">You${to ? ` <span class="to">→ ${esc(to.name)} (${esc(SPEECH_SHORT[to.learner_speech] || "")})</span>` : ""}</span><div class="bub" lang="ko">${esc(m.text)}</div>${noteCard(m.note, m)}</div>`;
+}
+function rateRow(m) {
+  if (!m?.turn_id) return "";
+  const f = m.feedback || 0;
+  return `<div class="rate" data-turn="${m.turn_id}"><span>Was this note helpful?</span>
+    <button class="up" data-rate="1" aria-pressed="${f === 1}" aria-label="Helpful">👍</button><button class="down" data-rate="-1" aria-pressed="${f === -1}" aria-label="Not helpful">👎</button></div>`;
+}
+function noteCard(n, m) {
+  if (!n) return "";
+  const fine = n.severity === "none" && !(n.issues || []).length;
+  const yn = (v, yes, no) => v === null || v === undefined ? "" : `<span class="${v ? "y" : "n"}">${v ? "✓" : "✗"} ${v ? yes : no}</span>`;
+  const dots = n.nunchi ? `<span class="dots" title="눈치: how smooth this was socially (${n.nunchi}/5)">${"●".repeat(n.nunchi)}${"○".repeat(5 - n.nunchi)}</span>` : "";
+  if (fine) return `<div class="note good"><h5><span>Culture &amp; Nuance Note</span>${dots}</h5><div>✓ Natural and right for this person.${n.praise ? " " + esc(n.praise) : ""}</div>${rateRow(m)}</div>`;
+  return `<div class="note ${n.severity === "major" ? "major" : ""}">
+    <h5><span>${n.fallback ? "Quick check (the coach is unavailable right now)" : "Culture &amp; Nuance Note"}</span>${dots}</h5>
+    <div class="yn">${yn(n.grammatical, "Grammatical", "Grammar to fix")}${yn(n.socially_appropriate, "Right for this person", "Not quite right for this person")}</div>
+    ${(n.issues || []).length ? `<ul>${n.issues.map((i) => `<li class="it"><b>${esc(ISSUE[i.type] || i.type)}</b>${i.quote ? ` · <span lang="ko">“${esc(i.quote)}”</span>` : ""}: ${esc(i.explanation)}</li>`).join("")}</ul>` : ""}
+    ${n.natural_alternative ? `<div class="alt"><div class="muted" style="font-size:12.5px">A Korean would say</div><div class="ko" lang="ko">${esc(n.natural_alternative)}</div>${n.alternative_en ? `<div class="muted" style="font-size:14px">${esc(n.alternative_en)}</div>` : ""}
+      <div class="tools" style="margin-top:4px">${canSay() ? `<button class="mini" data-say="${esc(n.natural_alternative)}">🔊</button>` : ""}<button class="mini" data-use="${esc(n.natural_alternative)}">Use this</button></div></div>` : ""}
+    ${n.praise ? `<div class="y">${esc(n.praise)}</div>` : ""}
+    ${(n.grammar_points || []).length ? `<div class="tools">${n.grammar_points.map((g) => `<a class="mini" href="grammar.html?p=${encodeURIComponent(g.replace(/^[-~\s]+/, ""))}" target="_blank" rel="noopener" lang="ko">문법 ${esc(g)}</a>`).join("")}</div>` : ""}
+    ${rateRow(m)}
+  </div>`;
+}
+const scrollEnd = () => { const l = $("#log"); if (l) l.lastElementChild?.scrollIntoView({ block: "end" }); };
+function wireChat() {
+  const txt = $("#txt");
+  $("#send").onclick = send;
+  txt.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } });
+  $("#finish").onclick = finish;
+  $("#hintBtn").onclick = () => { const h = $("#hint"); h.hidden = !h.hidden; if (!h.hidden) $("#wish").focus(); };
+  $("#askHint").onclick = askHint;
+  $("#wish").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); askHint(); } });
+  $("#oEn").onchange = (e) => { S.showEn = e.target.checked; localStorage.setItem("hr-rp-en", S.showEn ? "1" : "0"); document.body.classList.toggle("showEn", S.showEn); };
+  $("#oSay") && ($("#oSay").onchange = (e) => { S.speak = e.target.checked; localStorage.setItem("hr-rp-speak", S.speak ? "1" : "0"); });
+  if (Rec && $("#mic")) {
+    let rec = null;
+    $("#mic").onclick = () => {
+      if (rec) { rec.stop(); return; }
+      rec = new Rec(); rec.lang = "ko-KR"; rec.interimResults = true;
+      const before = txt.value ? txt.value + " " : "";
+      $("#mic").classList.add("rec"); $("#mic").textContent = "■ Stop";
+      rec.onresult = (e) => { txt.value = before + [...e.results].map((r) => r[0].transcript).join(""); };
+      rec.onend = rec.onerror = () => { rec = null; $("#mic").classList.remove("rec"); $("#mic").textContent = "🎤 Speak"; };
+      rec.start();
+    };
+  }
+}
+function setBusy(b) { C.busy = b; ["#send", "#finish", "#askHint"].forEach((s) => { const el = $(s); if (el) el.disabled = b; }); }
+const showErr = (e) => { $("#cerr").innerHTML = `<div class="err">${esc(e.message)}</div>`; };
+const sayAll = (lines) => { if (!S.speak || !synth) return; synth.cancel(); lines.forEach((l) => { const u = new SpeechSynthesisUtterance(l.text); u.lang = "ko-KR"; const i = C.session.scene.cast.findIndex((c) => c.id === l.speaker); if (koVoices.length) u.voice = koVoices[Math.max(0, i) % koVoices.length]; u.pitch = [1, 1.25, 0.8][Math.max(0, i) % 3]; synth.speak(u); }); };
+async function send() {
+  const txt = $("#txt"), text = txt.value.trim();
+  if (!text || C.busy) return;
+  $("#cerr").innerHTML = "";
+  setBusy(true);
+  const log = $("#log");
+  log.insertAdjacentHTML("beforeend", `<div class="msg learner" id="pend"><span class="who2">You</span><div class="bub" lang="ko">${esc(text)}</div></div><div class="typing" id="typing">The table is reacting… <span class="muted">(the coach is checking your message)</span></div>`);
+  txt.value = ""; scrollEnd();
+  try {
+    const d = await api("POST", `/api/scenes/sessions/${C.session.id}/turn`, { text, to: S.to || undefined });
+    C.session.messages.push(d.learner, ...d.replies); S.plan = d.plan;
+    $("#pend")?.remove(); $("#typing")?.remove();
+    log.insertAdjacentHTML("beforeend", msg(d.learner) + d.replies.map(msg).join(""));
+    if (d.scene_done) log.insertAdjacentHTML("beforeend", '<div class="done">Scene complete! Press <b>Finish &amp; review</b> to see how you did, or keep talking.</div>');
+    refreshPlan();
+    document.querySelectorAll("#tg li").forEach((li, i) => li.classList.toggle("ok", targetUsed(C.session.scene.targets[i])));
+    sayAll(d.replies);
+    scrollEnd();
+  } catch (e) {
+    $("#pend")?.remove(); $("#typing")?.remove(); txt.value = text;
+    if (e.data?.error === "limit" && S.plan && !S.plan.owner) { S.plan.left = 0; refreshPlan(); }
+    showErr(e);
+  } finally { setBusy(false); txt.focus(); }
+}
+async function askHint() {
+  if (C.busy) return;
+  const out = $("#hintOut");
+  out.innerHTML = '<span class="muted">Thinking of a good line…</span>';
+  setBusy(true);
+  try {
+    const d = await api("POST", `/api/scenes/sessions/${C.session.id}/hint`, { wish: $("#wish").value.trim(), to: S.to || undefined });
+    S.plan = d.plan; refreshPlan();
+    const to = castOf(d.to);
+    out.innerHTML = `<div class="alt">${to ? `<div class="muted" style="font-size:12.5px">To ${esc(to.name)}, in ${esc(SPEECH_SHORT[to.learner_speech] || "")}</div>` : ""}<div class="ko" lang="ko">${esc(d.korean)}</div><div class="muted" style="font-size:14px">${esc(d.english)}</div><div style="font-size:14px;margin-top:4px">${esc(d.tip)}</div>
+      <div class="tools" style="margin-top:6px">${canSay() ? `<button class="mini" data-say="${esc(d.korean)}">🔊</button>` : ""}<button class="mini" data-use="${esc(d.korean)}">Use this</button></div></div>`;
+  } catch (e) { out.innerHTML = `<div class="err">${esc(e.message)}</div>`; if (e.data?.error === "limit" && S.plan && !S.plan.owner) { S.plan.left = 0; refreshPlan(); } }
+  finally { setBusy(false); }
+}
+async function finish() {
+  if (C.busy) return;
+  const n = C.session.messages.filter((m) => m.role === "learner").length;
+  setBusy(true);
+  $("#cerr").innerHTML = `<p class="muted">${n ? "Writing your wrap-up…" : "Closing…"}</p>`;
+  try {
+    const d = await api("POST", `/api/scenes/sessions/${C.session.id}/finish`, {});
+    if (d.deleted) { location.hash = "#/"; return; }
+    C.session = d.session; drawWrap();
+  } catch (e) { showErr(e); setBusy(false); }
+}
+
+// ------------------------------------------------------------------ wrap-up
+function drawWrap() {
+  const s = C.session.scene, w = C.session.summary || {};
+  window.scrollTo(0, 0);
+  view.innerHTML = `<div class="wrap">
+    <a href="#/" class="muted" style="font-size:14px">← All scenes</a>
+    <div><span class="tag">Wrap-up 마무리</span><h1 lang="ko" style="margin-bottom:0">${esc(s.title_ko)}</h1><div class="muted">${esc(s.title)} · TOPIK ${C.session.level}</div></div>
+    <div class="card"><div class="scores"><div class="score"><b>${w.etiquette_score ?? "–"}</b><span>/5 manners &amp; 눈치</span></div><div class="score"><b>${w.grammar_score ?? "–"}</b><span>/5 grammar</span></div></div><p>${esc(w.summary)}</p></div>
+    ${(w.by_person || []).length ? `<div class="card"><h2>Speech level with each person</h2><div class="byp">${w.by_person.map((p) => { const c = castOf(p.id) || { name: p.name, color: "#888" };
+      return `<div class="row">${avatar(c)}<div style="flex:1"><b lang="ko">${esc(p.name)}</b> <span class="muted">· you → ${esc(SPEECH_SHORT[c.learner_speech] || "")}</span></div><span class="${p.messages && p.appropriate === p.messages ? "y" : p.messages ? "n" : "muted"}">${p.messages ? `${p.appropriate} of ${p.messages} messages right` : "You didn't talk to them"}</span></div>`; }).join("")}</div></div>` : ""}
+    <div class="card"><h2>Goals</h2>${(w.goals || []).map((g) => `<div class="goal"><span class="${g.met ? "y" : "n"}" style="font-weight:700">${g.met ? "✓" : "○"}</span><div><b>${esc(g.goal)}</b><div class="muted" style="font-size:14.5px">${esc(g.evidence)}</div></div></div>`).join("")}</div>
+    ${(w.strengths || []).length ? `<div class="card"><h2>What went well</h2><ul>${w.strengths.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
+    ${(w.focus || []).length ? `<div class="card"><h2>Practise next</h2>${w.focus.map((f) => `<div class="focus"><b>${esc(f.title)}</b><div>${esc(f.explanation)}</div>
+      ${f.example_ko ? `<div class="ko" lang="ko">${esc(f.example_ko)} ${canSay() ? `<button class="mini" data-say="${esc(f.example_ko)}">🔊</button>` : ""}</div><div class="muted">${esc(f.example_en)}</div>` : ""}
+      ${f.grammar_point ? `<a class="mini" style="display:inline-block;margin-top:6px" href="grammar.html?p=${encodeURIComponent(f.grammar_point.replace(/^[-~\s]+/, ""))}" lang="ko">문법 ${esc(f.grammar_point)} →</a>` : ""}</div>`).join("")}</div>` : ""}
+    ${(w.intent_quiz || []).length ? `<div class="card"><h2>Listening check: what do they really mean?</h2>
+      ${w.intent_quiz.map((q, i) => `<div class="q" data-q="${i}"><pre lang="ko">${esc(q.dialogue)}</pre><p><b>${esc(q.question)}</b></p><div class="ch">${q.options.map((o, j) => `<button data-a="${j + 1}">${"①②③④"[j]} ${esc(o)}</button>`).join("")}</div><p class="why" hidden></p></div>`).join("")}</div>` : ""}
+    ${(w.words || []).length ? `<div class="card"><h2>Words from this conversation</h2><p class="muted" style="margin-top:0">Tick the ones you want, then save them to your <a href="roots.html#/cards?deck=mine">My words</a> flashcards.</p>
+      <div class="wl">${w.words.map((x) => `<label><input type="checkbox" value="${esc(x.key)}" ${S.mine.has(x.key) ? "checked disabled" : x.level === "II" ? "checked" : ""}><span lang="ko">${esc(x.hangul)}</span>${x.hanja ? ` <span class="muted">${esc(x.hanja)}</span>` : ""} <span class="muted">· ${esc(x.meaning)}</span></label>`).join("")}</div>
+      <div class="row" style="margin-top:12px"><button class="pill red" id="saveW">Save to My words</button><span id="saveMsg" class="muted"></span></div></div>` : ""}
+    ${w.next_step ? `<div class="card"><b>Next:</b> ${esc(w.next_step)}</div>` : ""}
+    <div class="row"><button class="pill red" data-start="${esc(s.id)}">Try this scene again</button><a class="pill" href="#/">Choose another scene</a></div>
+    <details class="card"><summary>Show the conversation</summary><div class="log" style="margin-top:12px">${C.session.messages.map(msg).join("")}</div></details>
+  </div>`;
+  const qs = w.intent_quiz || [];
+  view.querySelectorAll(".q").forEach((el) => el.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-a]"); if (!b) return;
+    const q = qs[el.dataset.q];
+    el.querySelectorAll("[data-a]").forEach((x) => { x.disabled = true; if (+x.dataset.a === q.answer) x.classList.add("right"); });
+    if (+b.dataset.a !== q.answer) b.classList.add("wrong");
+    const why = el.querySelector(".why"); why.hidden = false; why.textContent = (+b.dataset.a === q.answer ? "Correct! " : "Not quite. ") + q.why;
+  }));
+  $("#saveW") && ($("#saveW").onclick = async () => {
+    const keys = [...view.querySelectorAll(".wl input:checked:not(:disabled)")].map((i) => i.value);
+    if (!keys.length) { $("#saveMsg").textContent = "Tick some words first."; return; }
+    try {
+      await api("POST", "/api/my-words", { keys, source: "scene:" + s.id });
+      keys.forEach((k) => S.mine.add(k));
+      view.querySelectorAll(".wl input:checked").forEach((i) => { i.disabled = true; });
+      $("#saveMsg").innerHTML = `Saved ${keys.length}. <a href="roots.html#/cards?deck=mine">Study them →</a>`;
+    } catch (e) { $("#saveMsg").textContent = e.message; }
+  });
+}
+
+// ------------------------------------------------------------ shared clicks
+document.addEventListener("click", async (e) => {
+  const t = e.target;
+  const lv = t.closest("#lvl [data-l]");
+  if (lv) { S.level = +lv.dataset.l; localStorage.setItem("hr-rp-level", S.level); drawPicker(); return; }
+  const tb = t.closest("#tobar [data-to]");
+  if (tb) { S.to = tb.dataset.to; document.querySelectorAll("#tobar [data-to]").forEach((b) => b.setAttribute("aria-pressed", String(b === tb))); $("#txt")?.focus(); return; }
+  const rb = t.closest(".rate [data-rate]");
+  if (rb) {
+    const row = rb.closest(".rate"), id = Number(row.dataset.turn);
+    const rating = rb.getAttribute("aria-pressed") === "true" ? 0 : Number(rb.dataset.rate);
+    const m = C?.session.messages.find((x) => x.turn_id === id);
+    try {
+      const d = await api("POST", `/api/roleplay/turns/${id}/feedback`, { rating });
+      if (m) m.feedback = d.feedback || 0;
+      row.querySelectorAll("[data-rate]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.rate) === d.feedback)));
+      row.querySelector("span").textContent = d.feedback ? "Thanks for the feedback!" : "Was this note helpful?";
+    } catch { row.querySelector("span").textContent = "Couldn't save that. Try again."; }
+    return;
+  }
+  const st = t.closest("[data-start]");
+  if (st) {
+    if (!usable()) { alert(`You've used this month's ${P().limit} messages. They come back on ${resetDay()}.`); return; }
+    st.disabled = true;
+    try {
+      const d = await api("POST", "/api/scenes/sessions", { sceneId: st.dataset.start, level: S.level });
+      C = { session: d.session }; S.plan = d.plan || S.plan; history.pushState(null, "", `#/s/${d.session.id}`); drawChat();
+      sayAll(d.session.messages);
+    } catch (err) { st.disabled = false; if (err.data?.plan) { S.plan = err.data.plan; refreshPlan(); } alert(err.message); }
+    return;
+  }
+  const sy = t.closest("[data-say]");
+  if (sy) { say(sy.dataset.say, sy.dataset.who); return; }
+  const en = t.closest("[data-en]");
+  if (en) { en.closest(".msg").querySelector(".tr")?.classList.toggle("on"); return; }
+  const use = t.closest("[data-use]");
+  if (use) { const x = $("#txt"); if (x) { x.value = use.dataset.use; x.focus(); } return; }
+  const wb = t.closest("[data-w]");
+  document.querySelectorAll(".wpop").forEach((p) => { if (!p.parentElement.contains(t)) p.remove(); });
+  if (wb) {
+    const box = wb.parentElement;
+    if ($(".wpop", box)) { $(".wpop", box).remove(); return; }
+    const w = C.session.messages.flatMap((m) => m.words || []).find((x) => x.key === wb.dataset.w);
+    if (!w) return;
+    box.insertAdjacentHTML("beforeend", `<div class="wpop"><div><b lang="ko">${esc(w.hangul)}</b> ${w.hanja ? `<span class="muted">${esc(w.hanja)}</span>` : ""} <span class="chip ${w.level === "II" ? "lv3" : "lv2"}">TOPIK ${esc(w.level)}</span></div><div>${esc(w.meaning)}</div>
+      <div class="tools"><button class="mini ${S.mine.has(w.key) ? "saved" : ""}" data-save="${esc(w.key)}">${S.mine.has(w.key) ? "Saved ✓" : "+ My words"}</button><a class="mini" href="roots.html#/w/${encodeURIComponent(w.key)}" target="_blank" rel="noopener">Word page</a></div></div>`);
+    return;
+  }
+  const sv = t.closest("[data-save]");
+  if (sv) {
+    const k = sv.dataset.save;
+    try {
+      if (S.mine.has(k)) { await api("DELETE", `/api/my-words/${encodeURIComponent(k)}`, {}); S.mine.delete(k); }
+      else { await api("POST", "/api/my-words", { keys: [k], source: "scene:" + C.session.scene.id }); S.mine.add(k); }
+      sv.classList.toggle("saved", S.mine.has(k)); sv.textContent = S.mine.has(k) ? "Saved ✓" : "+ My words";
+      document.querySelectorAll(`[data-w="${CSS.escape(k)}"]`).forEach((b) => b.classList.toggle("saved", S.mine.has(k)));
+    } catch (err) { sv.textContent = err.message; }
+  }
+});
+
+function route() {
+  const m = location.hash.match(/^#\/s\/([0-9a-f-]{36})/);
+  if (m) { if (C?.session?.id === m[1]) return; openSession(m[1]); }
+  else { C = null; picker(); }
+}
+window.addEventListener("hashchange", route);
+api("GET", "/api/my-words").then((r) => { r.forEach((x) => S.mine.add(x.word_key)); }).catch(() => {}).finally(route);
+}
+</script>
+<script src="js/nav.js"></script>
+<script src="js/shell.js"></script>
+</body>
+</html>
