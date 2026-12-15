@@ -11,7 +11,7 @@
     "cast": [
       {
         "id": "park", "name": "박 부장님", "short": "부장님", "aliases": ["부장님", "박 부장님", "박부장님", "부장"],
-        "role_ko": "부장님 (52세)", "role_en": "Department head Park, 52", "age": 52, "higher": true, "color": "#C8343B",
+        "role_ko": "부장님 (52세)", "role_en": "Department head Park, 52", "age": 52, "higher": true, "color": "#C8343B", "voice": { "gender": "m", "pitch": 0.8, "rate": 0.9 },
         "speaks": "Mostly 해요체 to the team, sometimes friendly 반말 to young staff (그래, 많이 먹어).",
         "learner_speech": "hapsyo",
         "relationship": "Department head and new employee: formal 하십시오체 or careful 해요체 with -(으)시-, title 부장님, humble 저/제가, 드리다.",
@@ -19,7 +19,7 @@
       },
       {
         "id": "lee", "name": "이 대리님", "short": "대리님", "aliases": ["대리님", "이 대리님", "이대리님", "선배님"],
-        "role_ko": "대리님 (34세)", "role_en": "Assistant manager Lee, 34", "age": 34, "higher": true, "color": "#2C4E9A",
+        "role_ko": "대리님 (34세)", "role_en": "Assistant manager Lee, 34", "age": 34, "higher": true, "color": "#2C4E9A", "voice": { "gender": "f", "pitch": 1.0, "rate": 1.0 },
         "speaks": "Friendly 해요체 to the learner.",
         "learner_speech": "haeyo_hon",
         "relationship": "Assistant manager and new employee: polite 해요체 with honorifics, title 대리님 (or 선배님).",
@@ -27,7 +27,7 @@
       },
       {
         "id": "minjun", "name": "민준 씨", "short": "민준 씨", "aliases": ["민준 씨", "민준씨", "민준"],
-        "role_ko": "입사 동기 (27세)", "role_en": "Minjun, colleague who joined the same year, 27", "age": 27, "higher": false, "color": "#2F6B4F",
+        "role_ko": "입사 동기 (27세)", "role_en": "Minjun, colleague who joined the same year, 27", "age": 27, "higher": false, "color": "#2F6B4F", "voice": { "gender": "m", "pitch": 1.05, "rate": 1.05 },
         "speaks": "해요체 to the learner at work (they are not close yet).",
         "learner_speech": "haeyo",
         "relationship": "Colleagues who joined the same year (동기): polite 해요체 with name + 씨 until they agree to drop formality.",
@@ -75,7 +75,7 @@
     "cast": [
       {
         "id": "jisu", "name": "지수", "short": "지수", "aliases": ["지수", "지수야", "지수 씨"],
-        "role_ko": "친한 친구 (24세)", "role_en": "Jisu, your close friend, 24", "age": 24, "higher": false, "color": "#C8343B",
+        "role_ko": "친한 친구 (24세)", "role_en": "Jisu, your close friend, 24", "age": 24, "higher": false, "color": "#C8343B", "voice": { "gender": "f", "pitch": 1.2, "rate": 1.1 },
         "speaks": "반말 to the learner (close friends, same age).",
         "learner_speech": "banmal",
         "relationship": "Close friends, same age: 반말 (casual), call her 지수야.",
@@ -83,7 +83,7 @@
       },
       {
         "id": "taeho", "name": "태호 씨", "short": "태호 씨", "aliases": ["태호 씨", "태호씨", "태호", "태호 오빠", "태호 형", "오빠", "형"],
-        "role_ko": "지수의 대학 선배 (27세)", "role_en": "Taeho, Jisu's university senior, 27", "age": 27, "higher": true, "color": "#2C4E9A",
+        "role_ko": "지수의 대학 선배 (27세)", "role_en": "Taeho, Jisu's university senior, 27", "age": 27, "higher": true, "color": "#2C4E9A", "voice": { "gender": "m", "pitch": 0.95, "rate": 0.95 },
         "speaks": "Polite 해요체 to the learner at first; after a few turns he may suggest 말 편하게 해요 and switch to 반말 if the learner agrees.",
         "learner_speech": "haeyo",
         "relationship": "First meeting, he is three years older: polite 해요체 and name + 씨 until he suggests dropping formality (말 놓다); then 형/오빠 + 반말 is fine.",
@@ -128,7 +128,7 @@
     "cast": [
       {
         "id": "seoyeon", "name": "서연 선배", "short": "선배님", "aliases": ["선배님", "선배", "서연 선배", "서연 선배님", "언니", "누나"],
-        "role_ko": "4학년 선배 (24세)", "role_en": "Seoyeon, a fourth-year senior, 24", "age": 24, "higher": true, "color": "#2C4E9A",
+        "role_ko": "4학년 선배 (24세)", "role_en": "Seoyeon, a fourth-year senior, 24", "age": 24, "higher": true, "color": "#2C4E9A", "voice": { "gender": "f", "pitch": 1.1, "rate": 1.05 },
         "speaks": "Friendly 해요체 to the learner.",
         "learner_speech": "haeyo",
         "relationship": "University senior (선배) and junior: polite 해요체, call her 선배 / 선배님.",
@@ -136,7 +136,7 @@
       },
       {
         "id": "hyunwoo", "name": "현우", "short": "현우", "aliases": ["현우", "현우야", "현우 씨"],
-        "role_ko": "같은 학년 동기 (23세)", "role_en": "Hyunwoo, a classmate in your year, 23", "age": 23, "higher": false, "color": "#2F6B4F",
+        "role_ko": "같은 학년 동기 (23세)", "role_en": "Hyunwoo, a classmate in your year, 23", "age": 23, "higher": false, "color": "#2F6B4F", "voice": { "gender": "m", "pitch": 1.0, "rate": 1.1 },
         "speaks": "반말 to the learner (동기, already friends).",
         "learner_speech": "banmal",
         "relationship": "Classmates in the same year who are friends (동기): 반말, call him 현우야.",
@@ -144,7 +144,7 @@
       },
       {
         "id": "yuna", "name": "유나 씨", "short": "유나 씨", "aliases": ["유나 씨", "유나씨", "유나"],
-        "role_ko": "1학년 후배 (20세)", "role_en": "Yuna, a first-year student, 20", "age": 20, "higher": false, "color": "#9A6312",
+        "role_ko": "1학년 후배 (20세)", "role_en": "Yuna, a first-year student, 20", "age": 20, "higher": false, "color": "#9A6312", "voice": { "gender": "f", "pitch": 1.3, "rate": 1.0 },
         "speaks": "Polite 해요체 to everyone, calls the learner 선배.",
         "learner_speech": "haeyo",
         "relationship": "A first-year junior you just met: she uses 해요체 and 선배 to you; you can use 해요체 and 유나 씨 (반말 only after getting closer).",
@@ -190,7 +190,7 @@
     "cast": [
       {
         "id": "halmeoni", "name": "할머니", "short": "할머니", "aliases": ["할머니", "할머님"],
-        "role_ko": "동현의 할머니 (78세)", "role_en": "Donghyun's grandmother, 78", "age": 78, "higher": true, "color": "#C8343B",
+        "role_ko": "동현의 할머니 (78세)", "role_en": "Donghyun's grandmother, 78", "age": 78, "higher": true, "color": "#C8343B", "voice": { "gender": "f", "pitch": 0.85, "rate": 0.8 },
         "speaks": "Warm 반말 to the young guest (많이 먹어, 어디서 왔어?).",
         "learner_speech": "haeyo_hon",
         "relationship": "Friend's grandmother and a young guest: 해요체 with full honorifics (드세요, 계세요, 연세, 진지), never 반말 back.",
@@ -198,7 +198,7 @@
       },
       {
         "id": "eomeoni", "name": "어머니", "short": "어머니", "aliases": ["어머니", "어머님", "아주머니"],
-        "role_ko": "동현의 어머니 (54세)", "role_en": "Donghyun's mother, 54", "age": 54, "higher": true, "color": "#2C4E9A",
+        "role_ko": "동현의 어머니 (54세)", "role_en": "Donghyun's mother, 54", "age": 54, "higher": true, "color": "#2C4E9A", "voice": { "gender": "f", "pitch": 1.0, "rate": 0.95 },
         "speaks": "Kind 해요체 to the guest.",
         "learner_speech": "haeyo_hon",
         "relationship": "Friend's mother and a guest: 해요체 with honorifics, call her 어머니 / 어머님.",
@@ -206,7 +206,7 @@
       },
       {
         "id": "donghyun", "name": "동현", "short": "동현", "aliases": ["동현", "동현아", "동현이"],
-        "role_ko": "친구 (25세)", "role_en": "Donghyun, your friend, 25", "age": 25, "higher": false, "color": "#2F6B4F",
+        "role_ko": "친구 (25세)", "role_en": "Donghyun, your friend, 25", "age": 25, "higher": false, "color": "#2F6B4F", "voice": { "gender": "m", "pitch": 1.0, "rate": 1.05 },
         "speaks": "반말 to the learner.",
         "learner_speech": "banmal",
         "relationship": "Close friend the same age: 반말, but in front of his family you speak politely to the elders.",
