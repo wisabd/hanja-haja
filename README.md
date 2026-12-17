@@ -29,7 +29,7 @@ The screenshots were taken from a local run against `tools/mock-claude.js`, a st
 
 ## Architecture
 
-![Architecture of 한자하자: browser, Express service on Render, Neon Postgres, Claude API, Resend, Umami, and the offline content build](docs/architecture/architecture.png)
+![Architecture of 한자하자: browser, Express service on Render, Neon Postgres, Claude API, Resend, Umami, the AI features (Explain my mistake, 1:1 role-play, multi-agent group scenes), and the offline content build](docs/architecture/architecture.png)
 
 The diagram's source is [`docs/architecture/architecture.html`](docs/architecture/architecture.html); `node docs/architecture/render.cjs` redraws the PNG.
 
