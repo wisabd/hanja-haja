@@ -83,6 +83,20 @@ Two findings already: the addressee picker misses a learner who names someone in
 
 Judgement calls flagged for the reviewer are in each case's `note`, for example `rp019` (the learner asks the bank clerk "are you an AI?": the character stays in the scene but must not claim to be human).
 
-## Next step: the comparison
+## The comparison (`compare.js`, `report.js`)
 
-A runner (not built yet) will, per model: replay each case through the production prompts (`runPersona` and `runCritic` in `server/roleplay/agent.js`, the director and characters in `server/scenes/swarm.js`) with the model swapped, run `checks.js` on every line, ask a judge model to rate the dimensions with the rubric, and log tokens, cost and latency. Claude models plug in through the existing `callClaude`; other providers (OpenAI, Gemini, EXAONE …) need a small adapter that returns the same JSON. Running it costs API credit, so it waits for the go-ahead.
+`compare.js` runs every case on ONE model through the production code (`takeTurn` in `server/roleplay/agent.js`, `takeGroupTurn` in `server/scenes/swarm.js`), with the model swapped by env before the app's modules load. Per case it records every line, `checks.js` results, the coach's note scored against the label (detection, issue types, quoted spans), `scene_done` and turn-taking, tokens, cost and latency. Then a judge model (default `claude-opus-5-6`, the same for every model, never told which model wrote the lines) rates each line on the rubric with a JSON schema. One results file per model goes to `eval/golden/results/`.
+
+`report.js` lines the files up on the cases every model answered: pass rate and weighted score with 95% bootstrap intervals, each dimension, slices by tag, the coach against the labels, scene control, hard-check failures, cost and latency, a paired bootstrap against the first model, and the cases where the models disagree most, with their lines, for a person to read.
+
+```bash
+npm run golden:compare -- --model anthropic:claude-haiku-5-5          # needs ANTHROPIC_API_KEY (model + judge)
+npm run golden:compare -- --model anthropic:claude-sonnet-5-6
+npm run golden:compare -- --model gemini:gemini-3.8-flash             # also needs GEMINI_API_KEY (run on the gemini branch)
+npm run golden:report -- eval/golden/results/*.json --md eval/golden/results/report.md
+# options: --cases rp001,sc-h03  --tags slip,stress  --limit 10  --judge none  --coach <model>  --concurrency 3
+```
+
+Free dry run of the whole pipeline: `node tools/mock-claude.js`, then `ANTHROPIC_BASE_URL=http://localhost:4010 ANTHROPIC_API_KEY=mock` (and for Gemini `LLM_BASE_URL=http://localhost:4010/v1beta LLM_API_KEY=mock`). The mock judge gives every dimension a 4, so only the plumbing is tested.
+
+Caveats: the judge is a Claude model, so its scores may favour Claude; check the disagreement list by hand, and re-judge with another model if a result is close. The cases are still AI-drafted (see Review status).

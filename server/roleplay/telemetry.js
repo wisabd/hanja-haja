@@ -7,7 +7,9 @@ import crypto from "node:crypto";
 import { pool } from "../../db/pool.js";
 
 const DEFAULT_PRICES = {
+  "claude-opus-5-6":   { in: 4,   out: 20,  cacheRead: 0.20, cacheWrite: 5 },
   "claude-opus-5-5":   { in: 4,   out: 20,  cacheRead: 0.20, cacheWrite: 5 },
+  "claude-sonnet-5-6": { in: 2,   out: 10,  cacheRead: 0.10, cacheWrite: 2.5 },
   "claude-sonnet-5-5": { in: 2,   out: 10,  cacheRead: 0.10, cacheWrite: 2.5 },
   "claude-haiku-5-5":  { in: 0.1, out: 0.5, cacheRead: 0.01, cacheWrite: 0.125 },   // prompts up to 100K tokens
   // Google Gemini list prices (USD per million tokens, price lists of mid-December 2026; cached input estimated at 10%)

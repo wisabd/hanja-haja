@@ -16,6 +16,15 @@ function answer(body) {
   const lastUser = [...(body.messages || [])].reverse().find((m) => m.role === "user");
   const said = typeof lastUser?.content === "string" ? lastUser.content : (lastUser?.content || []).map((c) => c.text || "").join("\n");
   // Real-life scenarios: the director's plan and each character's line (server/scenes/swarm.js)
+  // The golden-dataset judge (eval/golden/compare.js): fixed middling scores for every requested dimension
+  if (req.includes("lines") && body.output_config.format.schema.properties.lines?.items?.properties?.naturalness) {
+    const props = body.output_config.format.schema.properties;
+    const fill = (p) => Object.fromEntries(Object.keys(p.properties).map((k) => [k, k === "reason" ? "Mock judge." : k === "index" ? 0 : 4]));
+    const count = (said.match(/"index": \d+/g) || [0]).length;
+    const out = { lines: Array.from({ length: count }, (_, i) => ({ ...fill(props.lines.items), index: i })) };
+    for (const k of ["group", "coach"]) if (props[k]) out[k] = fill(props[k]);
+    return out;
+  }
   if (req.includes("speakers")) {
     const ids = body.output_config.format.schema.properties.speakers.items.properties.id.enum;
     const to = (said.match(/<learner_message to="([^"]+)"/) || [])[1] || ids[0];

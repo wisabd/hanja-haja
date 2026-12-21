@@ -16,7 +16,9 @@
     "golden:validate": "node eval/golden/validate.js",
     "golden:test": "node --test eval/golden/checks.test.js",
     "golden:review": "python3 eval/golden/review_xlsx.py",
-    "golden:smoke": "node eval/golden/smoke.js"
+    "golden:smoke": "node eval/golden/smoke.js",
+    "golden:compare": "node eval/golden/compare.js",
+    "golden:report": "node eval/golden/report.js"
   },
   "engines": {
     "node": "22.x"
