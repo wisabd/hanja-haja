@@ -10,6 +10,11 @@ const DEFAULT_PRICES = {
   "claude-opus-5-5":   { in: 4,   out: 20,  cacheRead: 0.20, cacheWrite: 5 },
   "claude-sonnet-5-5": { in: 2,   out: 10,  cacheRead: 0.10, cacheWrite: 2.5 },
   "claude-haiku-5-5":  { in: 0.1, out: 0.5, cacheRead: 0.01, cacheWrite: 0.125 },   // prompts up to 100K tokens
+  // Alibaba Qwen list prices (USD per million tokens, price lists of mid-December 2026; cached input estimated at 10%)
+  "qwen4-max": { in: 1.5, out: 4.5, cacheRead: 0.15, cacheWrite: 0 },
+  "qwen3.8-max": { in: 2, out: 6, cacheRead: 0.2, cacheWrite: 0 },
+  "qwen3.7-plus": { in: 0.4, out: 1.6, cacheRead: 0.04, cacheWrite: 0 },
+  "qwen3.8-flash": { in: 0.15, out: 0.47, cacheRead: 0.015, cacheWrite: 0 },
 };
 let prices = DEFAULT_PRICES;
 try { if (process.env.ROLEPLAY_PRICES) prices = { ...DEFAULT_PRICES, ...JSON.parse(process.env.ROLEPLAY_PRICES) }; }
