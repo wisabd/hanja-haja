@@ -33,6 +33,12 @@ services:
         value: Asia/Karachi
       - key: ANTHROPIC_API_KEY     # optional, turns on "Explain my mistake" and Role-play (needs Console credit)
         sync: false
+      - key: LLM_PROVIDER          # model comparison: Role-play and Real-life scenarios run on OpenAI GPT (anthropic = Claude)
+        value: openai
+      - key: LLM_MODEL             # docs/MODELS.md
+        value: gpt-5.4-mini
+      - key: OPENAI_API_KEY       # OpenAI GPT API key (platform.openai.com → API keys)
+        sync: false
       - key: ROLEPLAY_MONTHLY_MESSAGES  # free role-play messages per account per calendar month (default 30)
         value: "30"
       - key: FREE_EMAILS           # your own email: that account has no role-play limit (register it first)
