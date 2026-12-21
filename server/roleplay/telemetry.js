@@ -10,6 +10,15 @@ const DEFAULT_PRICES = {
   "claude-opus-5-5":   { in: 4,   out: 20,  cacheRead: 0.20, cacheWrite: 5 },
   "claude-sonnet-5-5": { in: 2,   out: 10,  cacheRead: 0.10, cacheWrite: 2.5 },
   "claude-haiku-5-5":  { in: 0.1, out: 0.5, cacheRead: 0.01, cacheWrite: 0.125 },   // prompts up to 100K tokens
+  // Google Gemini list prices (USD per million tokens, price lists of mid-December 2026; cached input estimated at 10%)
+  "gemini-4-carbon": { in: 4, out: 20, cacheRead: 0.4, cacheWrite: 0 },
+  "gemini-4-neon": { in: 3, out: 15, cacheRead: 0.3, cacheWrite: 0 },
+  "gemini-4-hydrogen": { in: 1.5, out: 7.5, cacheRead: 0.15, cacheWrite: 0 },
+  "gemini-3.8-flash": { in: 0.75, out: 3.75, cacheRead: 0.075, cacheWrite: 0 },
+  "gemini-3.5-flash-lite": { in: 0.3, out: 2.5, cacheRead: 0.03, cacheWrite: 0 },
+  "gemini-3.1-pro-preview": { in: 2, out: 12, cacheRead: 0.2, cacheWrite: 0 },
+  "gemini-2.5-flash": { in: 0.3, out: 2.5, cacheRead: 0.03, cacheWrite: 0 },
+  "gemini-2.5-flash-lite": { in: 0.1, out: 0.4, cacheRead: 0.01, cacheWrite: 0 },
 };
 let prices = DEFAULT_PRICES;
 try { if (process.env.ROLEPLAY_PRICES) prices = { ...DEFAULT_PRICES, ...JSON.parse(process.env.ROLEPLAY_PRICES) }; }

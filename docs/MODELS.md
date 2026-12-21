@@ -1,5 +1,7 @@
 # Running Role-play and Real-life scenarios on other models
 
+> **This branch: Google Gemini.** Role-play and Real-life scenarios run on `gemini-3.8-flash` by default (`server/llm/gemini.js`). Set `GEMINI_API_KEY` (from aistudio.google.com → Get API key) and start the app; `LLM_PROVIDER=anthropic` goes back to Claude. Other models to try with `LLM_MODEL`: `gemini-4-carbon` (flagship), `gemini-4-hydrogen`, `gemini-3.5-flash-lite`, `gemini-2.5-flash-lite` (cheapest). Free test against the mock: `node tools/mock-claude.js`, then `LLM_BASE_URL=http://localhost:4010/v1beta LLM_API_KEY=mock npm run golden:smoke`.
+
 The app's conversation features run on Claude by default. For the model comparison, each of these branches wires **Role-play** (character, etiquette coach, hints, wrap-up) and **Real-life scenarios** (director and characters) to one other provider. Everything else, including "Explain my mistake", stays on Claude.
 
 | Branch | Provider | Default model | Key |
