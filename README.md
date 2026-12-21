@@ -9,6 +9,7 @@ Node.js + Express, Postgres (Neon), plain JavaScript pages, Anthropic Claude API
 - [Why it is built this way](#why-it-is-built-this-way)
 - [Run it locally](#run-it-locally)
 - [Deploy it (Render + Neon)](#deploy-it-render--neon)
+- [Other models](docs/MODELS.md): run Role-play and Real-life scenarios on GPT, Gemini, Qwen, EXAONE or HyperCLOVA X for comparison
 - [Golden dataset](eval/golden/README.md): labelled conversation moments and a rubric for comparing models on role-play and group scenes
 - [Full guide](docs/GUIDE.md): step-by-step setup for Windows and Mac, every setting, admin commands, tables and API
 

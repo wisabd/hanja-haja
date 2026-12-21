@@ -3,6 +3,9 @@
 //   then in .env:  ANTHROPIC_BASE_URL=http://localhost:4010   ANTHROPIC_API_KEY=mock
 // It answers every request with canned, schema-shaped JSON (role-play) or a fixed text (Explain my mistake).
 // Remove both lines from .env to go back to the real API.
+// It also answers like the other providers in server/llm (for the model-comparison branches):
+//   OpenAI-style  POST …/chat/completions            set LLM_BASE_URL=http://localhost:4010/v1  LLM_API_KEY=mock
+//   Gemini        POST …/models/<model>:generateContent  set LLM_BASE_URL=http://localhost:4010/v1beta  LLM_API_KEY=mock
 import http from "node:http";
 
 const PORT = Number(process.env.MOCK_PORT) || 4010;
@@ -87,12 +90,45 @@ function answer(body) {
   return null;
 }
 
+// The schema from a strict json_schema request, or from the JSON-mode instruction in the system prompt (server/llm/util.js)
+function schemaFrom(responseSchema, system) {
+  if (responseSchema) return responseSchema;
+  const m = String(system).match(/It must match this JSON schema:\n(\{[\s\S]*\})\s*$/);
+  return m ? JSON.parse(m[1]) : null;
+}
+
+// Translate an OpenAI-style or Gemini request into the Anthropic shape answer() reads, and reply in that provider's shape
+function otherProvider(res, kind, b, geminiModel) {
+  let system, messages, schema, model;
+  if (kind === "openai") {
+    system = (b.messages || []).filter((m) => m.role === "system").map((m) => m.content).join("\n");
+    messages = (b.messages || []).filter((m) => m.role !== "system");
+    schema = schemaFrom(b.response_format?.json_schema?.schema, system);
+    model = b.model;
+  } else {
+    system = (b.systemInstruction?.parts || []).map((p) => p.text).join("\n");
+    messages = (b.contents || []).map((c) => ({ role: c.role === "model" ? "assistant" : "user", content: (c.parts || []).map((p) => p.text).join("\n") }));
+    schema = schemaFrom(b.generationConfig?.responseJsonSchema, system);
+    model = geminiModel;
+  }
+  const json = answer({ system: [{ text: system }], messages, output_config: schema ? { format: { schema } } : undefined });
+  const text = json ? JSON.stringify(json) : "(mock) plain text answer";
+  console.log(`mock ${kind}: ${model} → ${json ? Object.keys(json).slice(0, 3).join(",") : "text"}`);
+  const out = kind === "openai"
+    ? { id: "chatcmpl-mock", object: "chat.completion", model, choices: [{ index: 0, message: { role: "assistant", content: text }, finish_reason: "stop" }], usage: { prompt_tokens: 1500, completion_tokens: 200, total_tokens: 1700, prompt_tokens_details: { cached_tokens: 0 } } }
+    : { candidates: [{ content: { role: "model", parts: [{ text }] }, finishReason: "STOP" }], usageMetadata: { promptTokenCount: 1500, candidatesTokenCount: 200, totalTokenCount: 1700 }, modelVersion: model };
+  setTimeout(() => { res.writeHead(200, { "content-type": "application/json" }); res.end(JSON.stringify(out)); }, 200);
+}
+
 http.createServer((req, res) => {
   let raw = "";
   req.on("data", (c) => { raw += c; });
   req.on("end", () => {
+    const parsed = JSON.parse(raw || "{}");
+    if (/\/chat\/completions$/.test(req.url)) return otherProvider(res, "openai", parsed);
+    if (/:generateContent$/.test(req.url)) return otherProvider(res, "gemini", parsed, decodeURIComponent(req.url.match(/models\/([^:]+):/)[1]));
     if (!req.url.startsWith("/v1/messages")) { res.writeHead(404); return res.end("{}"); }
-    const body = JSON.parse(raw || "{}");
+    const body = parsed;
     const json = answer(body);
     const text = json ? JSON.stringify(json) : "(mock) The correct option matches the passage; the option you chose changes the meaning. Tip: read the options against the key sentence.";
     console.log(`mock: ${body.model} → ${json ? Object.keys(json).slice(0, 3).join(",") : "text"}`);

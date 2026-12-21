@@ -15,11 +15,18 @@ let prices = DEFAULT_PRICES;
 try { if (process.env.ROLEPLAY_PRICES) prices = { ...DEFAULT_PRICES, ...JSON.parse(process.env.ROLEPLAY_PRICES) }; }
 catch { console.warn("ROLEPLAY_PRICES is not valid JSON; using the built-in prices."); }
 
-// The longest known model id that the (possibly dated or prefixed) model name contains; Sonnet if unknown
+// The longest known model id that the (possibly dated or prefixed) model name contains; Sonnet for an unknown
+// Claude model. Another provider's model with no price is logged at $0 (with a warning once), not at Claude's price:
+// add it to ROLEPLAY_PRICES to get its real cost.
+const FREE = { in: 0, out: 0, cacheRead: 0, cacheWrite: 0 };
+const warned = new Set();
 function priceFor(model) {
   const m = String(model || "");
   const key = Object.keys(prices).filter((k) => m.includes(k)).sort((a, b) => b.length - a.length)[0];
-  return prices[key] || prices["claude-sonnet-5-5"];
+  if (key) return prices[key];
+  if (!m || /claude/i.test(m)) return prices["claude-sonnet-5-5"];
+  if (!warned.has(m)) { warned.add(m); console.warn(`No price for model "${m}": its cost is logged as $0. Add it to ROLEPLAY_PRICES.`); }
+  return FREE;
 }
 
 // calls: [{ model, usage }] → token totals and the estimated cost in US dollars
