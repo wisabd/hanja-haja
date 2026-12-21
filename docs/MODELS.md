@@ -1,5 +1,7 @@
 # Running Role-play and Real-life scenarios on other models
 
+> **This branch: Naver HyperCLOVA X.** Role-play and Real-life scenarios run on `HCX-007` by default (`server/llm/hyperclova.js`). Set `CLOVASTUDIO_API_KEY` (from NAVER Cloud → CLOVA Studio → API keys) and start the app; `LLM_PROVIDER=anthropic` goes back to Claude. Other models to try with `LLM_MODEL`: `HCX-005`, `HCX-DASH-002` (no strict structured output: the adapter falls back to JSON in the prompt). Free test against the mock: `node tools/mock-claude.js`, then `LLM_BASE_URL=http://localhost:4010/v1 LLM_API_KEY=mock npm run golden:smoke`.
+
 The app's conversation features run on Claude by default. For the model comparison, each of these branches wires **Role-play** (character, etiquette coach, hints, wrap-up) and **Real-life scenarios** (director and characters) to one other provider. Everything else, including "Explain my mistake", stays on Claude.
 
 | Branch | Provider | Default model | Key |

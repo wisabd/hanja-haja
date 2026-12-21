@@ -10,6 +10,7 @@ const DEFAULT_PRICES = {
   "claude-opus-5-5":   { in: 4,   out: 20,  cacheRead: 0.20, cacheWrite: 5 },
   "claude-sonnet-5-5": { in: 2,   out: 10,  cacheRead: 0.10, cacheWrite: 2.5 },
   "claude-haiku-5-5":  { in: 0.1, out: 0.5, cacheRead: 0.01, cacheWrite: 0.125 },   // prompts up to 100K tokens
+  // Naver HyperCLOVA X: no public list price was found; add it with ROLEPLAY_PRICES, e.g. ROLEPLAY_PRICES='{"HCX-007":{"in":1,"out":3,"cacheRead":0,"cacheWrite":0}}'
 };
 let prices = DEFAULT_PRICES;
 try { if (process.env.ROLEPLAY_PRICES) prices = { ...DEFAULT_PRICES, ...JSON.parse(process.env.ROLEPLAY_PRICES) }; }

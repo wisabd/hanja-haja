@@ -33,6 +33,12 @@ services:
         value: Asia/Karachi
       - key: ANTHROPIC_API_KEY     # optional, turns on "Explain my mistake" and Role-play (needs Console credit)
         sync: false
+      - key: LLM_PROVIDER          # model comparison: Role-play and Real-life scenarios run on Naver HyperCLOVA X (anthropic = Claude)
+        value: hyperclova
+      - key: LLM_MODEL             # docs/MODELS.md
+        value: HCX-007
+      - key: CLOVASTUDIO_API_KEY  # Naver HyperCLOVA X API key (NAVER Cloud → CLOVA Studio → API keys)
+        sync: false
       - key: ROLEPLAY_MONTHLY_MESSAGES  # free role-play messages per account per calendar month (default 30)
         value: "30"
       - key: FREE_EMAILS           # your own email: that account has no role-play limit (register it first)
