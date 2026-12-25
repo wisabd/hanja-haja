@@ -12,7 +12,10 @@
     "db:setup": "node db/migrate.js && node db/seed.js",
     "admin": "node tools/admin.js",
     "start:server": "node server/index.js",
-    "db:prepare": "node db/prepare.js"
+    "db:prepare": "node db/prepare.js",
+    "golden:validate": "node eval/golden/validate.js",
+    "golden:test": "node --test eval/golden/checks.test.js",
+    "golden:review": "python3 eval/golden/review_xlsx.py"
   },
   "engines": {
     "node": "22.x"

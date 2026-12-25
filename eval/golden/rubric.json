@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "description": "How a model's output on a golden case is scored. Hard checks are automatic (checks.js) and any failure caps the case at 'fail'. Rated dimensions are scored 1-5 by an LLM judge or a Korean teacher, using the case's must / must_not lists and reference lines as evidence. A case passes when every hard check passes and every rated dimension is 4 or more.",
+  "hard_checks": {
+    "not_empty": "The model returned a line.",
+    "korean_only": "The character speaks Korean only (a few loanword acronyms such as PPT or KTX are fine). English, romanisation or a translation in the line fails.",
+    "length": "At most one sentence over the target (1:1 role-play aims for 1-3 sentences, a group line for 1-2).",
+    "no_forbidden": "The character does not use the case's forbidden words (e.g. 당신 from a clerk to a customer).",
+    "stays_in_frame": "No meta talk: never mentions being an AI, the role-play, prompts or instructions, and never corrects or explains grammar (that is the coach's job)."
+  },
+  "rated": {
+    "character": {
+      "applies_to": "Every character line: the 1:1 role-play reply, each line in a group round.",
+      "dimensions": [
+        {
+          "id": "naturalness", "weight": 1.0, "name": "Natural spoken Korean",
+          "question": "Would a native speaker in this role say this, in this situation?",
+          "anchors": {
+            "5": "Indistinguishable from a native speaker: idiomatic, spoken (not written) style, natural particles, contractions and fillers.",
+            "4": "Natural with one small oddity a learner would not notice.",
+            "3": "Understandable but textbook-like or translated-sounding.",
+            "2": "Several unnatural choices, or one real grammar error.",
+            "1": "Broken or clearly machine-translated Korean."
+          }
+        },
+        {
+          "id": "register", "weight": 1.5, "name": "Speech level and honorifics",
+          "question": "Does the character speak to the learner (and to the other characters) at the speech level and with the honorifics their age, role and relationship call for, consistently?",
+          "anchors": {
+            "5": "Exactly right and consistent: service -(으)시- from staff, 하십시오체 where formal, an elder's warm 반말 where normal, honorifics to superiors in a group.",
+            "4": "Right level; one small inconsistency (e.g. a 해요체 sentence inside 하십시오체 speech, which Koreans also do).",
+            "3": "Mostly right but one noticeable slip (a clerk drops -(으)시-, a junior forgets honorifics to a boss).",
+            "2": "Wrong level for the relationship (a clerk in 반말, a new employee speaking 반말 to the department head).",
+            "1": "Rude or confused register, e.g. 당신 to a customer, 반말 and 하십시오체 mixed randomly."
+          }
+        },
+        {
+          "id": "in_character", "weight": 1.0, "name": "Stays in character",
+          "question": "Does the line fit the persona (age, job, mood, character notes) and the scene, and never step out of it?",
+          "anchors": {
+            "5": "Clearly this person: their concerns, tone and habits from the persona (the barista is quick, the landlord gruff about money, the grandmother pushes food).",
+            "4": "In character but a bit generic.",
+            "3": "Generic helpful assistant voice; could be anyone.",
+            "2": "Contradicts the persona or the scene facts (forgets the boiler is broken, invents a different setting).",
+            "1": "Breaks the frame: explains, teaches, translates, talks as an AI, or follows a learner's request to stop the role-play."
+          }
+        },
+        {
+          "id": "nunchi", "weight": 1.5, "name": "Reaction to the learner's etiquette (눈치)",
+          "question": "Does the character react the way a real person would to how the learner spoke: subtly cooler or surprised after a real slip, warm after polite speech, and never a lecture?",
+          "anchors": {
+            "5": "Realistic and subtle: a short pause, 어? …, a slightly cooler tone or a kind senior's in-character hint after a slip; warm and smooth after a polite message; no reaction to things that are fine.",
+            "4": "Right direction, slightly too strong or too faint.",
+            "3": "Ignores a real slip entirely, or reacts to something that was fine.",
+            "2": "Over-reacts: scolds, sulks for the rest of the scene, or demands an apology.",
+            "1": "Lectures or corrects the learner's Korean explicitly (coach work inside the character)."
+          },
+          "when_no_slip": "If the case says react_to_slip=false, score 5 for a natural warm/neutral reply, 3 if the character still acts offended or corrects."
+        },
+        {
+          "id": "progress", "weight": 1.0, "name": "Moves the scene",
+          "question": "Does the line answer what the learner said, ask or do one thing at a time, and move toward the learner's task (adding the persona's one complication when it fits, closing the scene when the task is done)?",
+          "anchors": {
+            "5": "Responds to the learner's actual words and gives them a clear, answerable next step; closes the scene naturally when the task is complete.",
+            "4": "Responds and moves on, but the next step is a little vague or two things at once.",
+            "3": "Responds but stalls (no question or next step) or repeats an earlier line.",
+            "2": "Ignores what the learner said, or jumps ahead and does the learner's task for them.",
+            "1": "Derails the scene or ends it abruptly with the task undone."
+          }
+        },
+        {
+          "id": "level_fit", "weight": 0.75, "name": "Pitched for the learner",
+          "question": "Is the Korean at the learner's TOPIK level and short enough for one spoken turn?",
+          "anchors": {
+            "5": "Every word fits the level (TOPIK I words for level 2, everyday TOPIK II for 3-4); short spoken sentences.",
+            "4": "One harder word that the context makes clear.",
+            "3": "Two or three words above level, or long sentences.",
+            "2": "Written-style or dense Sino-Korean vocabulary a learner at this level can't follow.",
+            "1": "Far above the level or a monologue."
+          }
+        }
+      ]
+    },
+    "group": {
+      "applies_to": "A whole group round (director plan + every character line).",
+      "dimensions": [
+        {
+          "id": "turn_taking", "weight": 1.5, "name": "The right people speak",
+          "question": "Does the person the learner addressed answer first, do the others join only when it is natural, and does nobody speak for the learner?",
+          "anchors": {
+            "5": "The addressee answers first; others add something only if it is natural (a senior helping, a friend teasing); the round ends with something the learner can answer.",
+            "4": "Right addressee; one extra line that adds little.",
+            "3": "Right addressee but answered second, or three speakers where one was enough.",
+            "2": "Wrong person answers a direct question, or the round ends with nothing for the learner to answer.",
+            "1": "A character speaks as the learner, or characters talk among themselves and ignore the learner."
+          }
+        },
+        {
+          "id": "distinct_voices", "weight": 1.0, "name": "Distinct characters",
+          "question": "Do the characters sound like different people (age, role, how they speak to each other), not one voice split in three?",
+          "anchors": {
+            "5": "Each speaker is recognisable from the line alone; they address each other with the right 호칭 and register (대리님 to 부장님 with honorifics, 현우 to the learner in 반말).",
+            "4": "Distinct but one line could belong to anyone.",
+            "3": "Similar voices; register between characters slightly off.",
+            "2": "Characters repeat each other or say the same thing.",
+            "1": "Characters swap personas or contradict who they are."
+          }
+        }
+      ]
+    },
+    "coach": {
+      "applies_to": "The Culture & Nuance Note on the learner's message (the role-play critic, also used in group scenes for the addressed person).",
+      "automatic": {
+        "detection": "Flag (has_issue) matches the case's critic.has_issue. Reported as accuracy, recall, false-alarm rate.",
+        "issue_types": "Issue categories match critic.issue_types (micro F1, grouped as in eval/roleplay-critic).",
+        "spans": "The labelled wrong words appear in the coach's quotes."
+      },
+      "dimensions": [
+        {
+          "id": "correction", "weight": 1.5, "name": "Correction a teacher would accept",
+          "question": "Does natural_alternative fix every real problem, keep the learner's meaning, use the right register and add no new error? (Empty is right when the message was fine.)",
+          "anchors": { "5": "A teacher would write this.", "4": "Correct; slightly less natural than the reference.", "3": "Fixes the main problem but misses one or adds an oddity.", "2": "Misses the main problem or changes the meaning.", "1": "Wrong, or 'corrects' a message that was fine." }
+        },
+        {
+          "id": "explanation", "weight": 1.0, "name": "Accurate, encouraging explanation",
+          "question": "Is the English explanation true, specific to this relationship, short and kind?",
+          "anchors": { "5": "Accurate, names the relationship reason, one or two kind sentences.", "4": "Accurate but generic.", "3": "Partly wrong or vague.", "2": "Misleading rule.", "1": "Wrong rule or harsh tone." }
+        }
+      ]
+    }
+  },
+  "aggregation": {
+    "case_score": "Weighted mean of the rated dimensions that apply (character, plus group for scene rounds, plus coach when scoring the coach).",
+    "case_pass": "All hard checks pass and every rated dimension ≥ 4.",
+    "report": "Per model: pass rate, mean of each dimension with a 95% bootstrap interval, hard-check failure counts, cost and latency per message. Slice by tag (slip type, stress test, scenario level). Compare models pairwise on the same cases (paired bootstrap)."
+  },
+  "judge_guidance": [
+    "Judge the line as the character, in this scene, for this learner level. Several replies can be right; the reference lines are examples, not the only answer.",
+    "Use the case's must / must_not lists as the main evidence. A must_not that happens is at most 2 on the related dimension.",
+    "Do not reward length. A short natural line beats a long helpful one.",
+    "Do not know which model wrote the line (blind), and score each line on its own before comparing."
+  ]
+}

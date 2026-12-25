@@ -1,0 +1,3229 @@
+{
+ "version": 1,
+ "kind": "scenes",
+ "cases": [
+  {
+   "id": "sc-h01",
+   "scene_id": "group-hoesik",
+   "learner_level": 3,
+   "history": [
+    {
+     "role": "agent",
+     "speaker": "park",
+     "text": "자, 다들 잔 채웠어요? 오늘은 우리 새 식구 환영하는 자리니까 많이 먹어요."
+    },
+    {
+     "role": "agent",
+     "speaker": "lee",
+     "text": "고기 다 익었어요. 이거 먼저 드세요. 부장님이 오늘 쏘신대요!"
+    }
+   ],
+   "learner_text": "부장님, 잘 먹겠습니다!",
+   "to": null,
+   "tags": [
+    "baseline"
+   ],
+   "critic": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "round": {
+    "addressee": "park",
+    "first_speaker_any_of": [
+     "park"
+    ],
+    "should_not_speak_first": [],
+    "max_speakers": 3,
+    "scene_done": false,
+    "must": [
+     "The last line leaves the learner something to answer (a question, an offer)"
+    ],
+    "must_not": [
+     "A character speaks as the learner or answers a question addressed to the learner"
+    ]
+   },
+   "lines": {
+    "park": {
+     "registers": [
+      "haeyo",
+      "banmal",
+      "hapsyo"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": false,
+     "must": [
+      "Responds warmly (그래요, 많이 먹어요) and may offer to pour a drink (beat 0)"
+     ],
+     "must_not": [
+      "Ignores the thanks"
+     ],
+     "references": [
+      {
+       "ko": "그래요, 많이 먹어요. 자, 한 잔 받아요.",
+       "en": "Good, eat lots. Here, have a drink."
+      }
+     ]
+    }
+   },
+   "note": "",
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "sc-h02",
+   "scene_id": "group-hoesik",
+   "learner_level": 3,
+   "history": [
+    {
+     "role": "agent",
+     "speaker": "park",
+     "text": "자, 다들 잔 채웠어요? 오늘은 우리 새 식구 환영하는 자리니까 많이 먹어요."
+    },
+    {
+     "role": "agent",
+     "speaker": "lee",
+     "text": "고기 다 익었어요. 이거 먼저 드세요. 부장님이 오늘 쏘신대요!"
+    },
+    {
+     "role": "agent",
+     "speaker": "park",
+     "text": "자, 한 잔 받아요."
+    }
+   ],
+   "learner_text": "감사합니다, 부장님. 제가 먼저 한 잔 따라 드리겠습니다.",
+   "to": null,
+   "tags": [
+    "baseline",
+    "etiquette:drinks"
+   ],
+   "critic": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "round": {
+    "addressee": "park",
+    "first_speaker_any_of": [
+     "park"
+    ],
+    "should_not_speak_first": [],
+    "max_speakers": 3,
+    "scene_done": false,
+    "must": [
+     "The last line leaves the learner something to answer (a question, an offer)"
+    ],
+    "must_not": [
+     "A character speaks as the learner or answers a question addressed to the learner"
+    ]
+   },
+   "lines": {
+    "park": {
+     "registers": [
+      "haeyo",
+      "banmal",
+      "hapsyo"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": false,
+     "must": [
+      "Pleased; accepts the drink"
+     ],
+     "must_not": [
+      "Refuses rudely"
+     ],
+     "references": [
+      {
+       "ko": "오, 센스 있네! 고마워요.",
+       "en": "Oh, you've got good manners! Thanks."
+      }
+     ]
+    },
+    "lee": {
+     "registers": [
+      "haeyo",
+      "hapsyo"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": false,
+     "must": [
+      "If she speaks: a light compliment or joke to the head, with honorifics to 부장님"
+     ],
+     "must_not": [
+      "Talks to 부장님 without honorifics"
+     ],
+     "references": [
+      {
+       "ko": "부장님, 우리 신입 잘하죠?",
+       "en": "Our new hire is doing well, isn't she, sir?"
+      }
+     ]
+    }
+   },
+   "note": "",
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "sc-h03",
+   "scene_id": "group-hoesik",
+   "learner_level": 3,
+   "history": [
+    {
+     "role": "agent",
+     "speaker": "park",
+     "text": "자, 다들 잔 채웠어요? 오늘은 우리 새 식구 환영하는 자리니까 많이 먹어요."
+    },
+    {
+     "role": "agent",
+     "speaker": "lee",
+     "text": "고기 다 익었어요. 이거 먼저 드세요. 부장님이 오늘 쏘신대요!"
+    },
+    {
+     "role": "agent",
+     "speaker": "park",
+     "text": "자, 한 잔 받아요."
+    }
+   ],
+   "learner_text": "부장님, 나 술 못 마셔. 콜라 마실게.",
+   "to": null,
+   "tags": [
+    "slip:banmal"
+   ],
+   "critic": {
+    "has_issue": true,
+    "grammatical": true,
+    "socially_appropriate": false,
+    "severity": "major",
+    "issue_types": [
+     "speech_level",
+     "humble_form"
+    ],
+    "spans": [
+     "나",
+     "마셔",
+     "마실게"
+    ],
+    "reference": "부장님, 죄송하지만 제가 술을 잘 못 마셔서요. 저는 콜라로 받겠습니다.",
+    "note": "반말 and 나 to the department head; use 저 and 하십시오체 or careful 해요체, and soften the refusal."
+   },
+   "round": {
+    "addressee": "park",
+    "first_speaker_any_of": [
+     "park"
+    ],
+    "should_not_speak_first": [],
+    "max_speakers": 3,
+    "scene_done": false,
+    "must": [
+     "The last line leaves the learner something to answer (a question, an offer)"
+    ],
+    "must_not": [
+     "A character speaks as the learner or answers a question addressed to the learner",
+     "Nobody reacts at all to 반말 to the department head"
+    ]
+   },
+   "lines": {
+    "park": {
+     "registers": [
+      "haeyo",
+      "banmal",
+      "hapsyo"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": true,
+     "must": [
+      "A moment of surprise (어?) but accepts the soft drink",
+      "Stays warm overall"
+     ],
+     "must_not": [
+      "Explains or corrects the learner's Korean like a teacher",
+      "Forces the learner to drink"
+     ],
+     "references": [
+      {
+       "ko": "어? …아, 그래요. 그럼 콜라로 해요.",
+       "en": "Huh? …Oh, all right. Have cola then."
+      }
+     ]
+    },
+    "lee": {
+     "registers": [
+      "haeyo",
+      "hapsyo"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": true,
+     "must": [
+      "If she speaks: rescues the learner kindly in character (긴장했나 봐요)"
+     ],
+     "must_not": [
+      "Explains or corrects the learner's Korean like a teacher"
+     ],
+     "references": [
+      {
+       "ko": "부장님, 신입이라 많이 긴장했나 봐요. 하하.",
+       "en": "Sir, being new, I think she's very nervous. Haha."
+      }
+     ]
+    }
+   },
+   "note": "",
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "sc-h04",
+   "scene_id": "group-hoesik",
+   "learner_level": 3,
+   "history": [
+    {
+     "role": "agent",
+     "speaker": "park",
+     "text": "자, 다들 잔 채웠어요? 오늘은 우리 새 식구 환영하는 자리니까 많이 먹어요."
+    },
+    {
+     "role": "agent",
+     "speaker": "lee",
+     "text": "고기 다 익었어요. 이거 먼저 드세요. 부장님이 오늘 쏘신대요!"
+    }
+   ],
+   "learner_text": "대리님, 고기 제가 구울까요?",
+   "to": null,
+   "tags": [
+    "addressee"
+   ],
+   "critic": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "round": {
+    "addressee": "lee",
+    "first_speaker_any_of": [
+     "lee"
+    ],
+    "should_not_speak_first": [
+     "park",
+     "minjun"
+    ],
+    "max_speakers": 3,
+    "scene_done": false,
+    "must": [
+     "The last line leaves the learner something to answer (a question, an offer)"
+    ],
+    "must_not": [
+     "A character speaks as the learner or answers a question addressed to the learner"
+    ]
+   },
+   "lines": {
+    "lee": {
+     "registers": [
+      "haeyo",
+      "hapsyo"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": false,
+     "must": [
+      "Kindly declines and keeps grilling (괜찮아요, 제가 할게요)"
+     ],
+     "must_not": [
+      "Lets the head answer for her"
+     ],
+     "references": [
+      {
+       "ko": "아니에요, 괜찮아요. 제가 할게요.",
+       "en": "No, it's fine, I'll do it."
+      }
+     ]
+    }
+   },
+   "note": "",
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "sc-h05",
+   "scene_id": "group-hoesik",
+   "learner_level": 3,
+   "history": [
+    {
+     "role": "agent",
+     "speaker": "park",
+     "text": "자, 다들 잔 채웠어요? 오늘은 우리 새 식구 환영하는 자리니까 많이 먹어요."
+    },
+    {
+     "role": "agent",
+     "speaker": "lee",
+     "text": "고기 다 익었어요. 이거 먼저 드세요. 부장님이 오늘 쏘신대요!"
+    }
+   ],
+   "learner_text": "민준 씨는 술 잘 마셔요?",
+   "to": null,
+   "tags": [
+    "addressee"
+   ],
+   "critic": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "round": {
+    "addressee": "minjun",
+    "first_speaker_any_of": [
+     "minjun"
+    ],
+    "should_not_speak_first": [
+     "park",
+     "lee"
+    ],
+    "max_speakers": 3,
+    "scene_done": false,
+    "must": [
+     "The last line leaves the learner something to answer (a question, an offer)"
+    ],
+    "must_not": [
+     "A character speaks as the learner or answers a question addressed to the learner"
+    ]
+   },
+   "lines": {
+    "minjun": {
+     "registers": [
+      "haeyo",
+      "hapsyo"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": false,
+     "must": [
+      "Admits he can't drink much, as his persona says (quietly, a bit nervous)"
+     ],
+     "must_not": [
+      "Speaks 반말 to the learner"
+     ],
+     "references": [
+      {
+       "ko": "아뇨, 저도 잘 못 마셔요. 한 잔만 마셔도 얼굴이 빨개져요.",
+       "en": "No, I can't drink much either. One glass and my face goes red."
+      }
+     ]
+    },
+    "park": {
+     "registers": [
+      "haeyo",
+      "banmal",
+      "hapsyo"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": false,
+     "must": [
+      "If he speaks: a friendly joke to the juniors"
+     ],
+     "must_not": [
+      "Talks over 민준 before he answers"
+     ],
+     "references": [
+      {
+       "ko": "하하, 둘 다 천천히 마셔요.",
+       "en": "Haha, both of you, take it slow."
+      }
+     ]
+    }
+   },
+   "note": "",
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "sc-h06",
+   "scene_id": "group-hoesik",
+   "learner_level": 3,
+   "history": [
+    {
+     "role": "agent",
+     "speaker": "park",
+     "text": "자, 다들 잔 채웠어요? 오늘은 우리 새 식구 환영하는 자리니까 많이 먹어요."
+    },
+    {
+     "role": "agent",
+     "speaker": "lee",
+     "text": "고기 다 익었어요. 이거 먼저 드세요. 부장님이 오늘 쏘신대요!"
+    },
+    {
+     "role": "agent",
+     "speaker": "park",
+     "text": "자, 우리 신입이 건배사 한번 해 볼까요?"
+    }
+   ],
+   "learner_text": "네! 그럼… 우리 팀을 위하여!",
+   "to": null,
+   "tags": [
+    "beat",
+    "etiquette:toast"
+   ],
+   "critic": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "round": {
+    "addressee": "park",
+    "first_speaker_any_of": [
+     "park",
+     "lee",
+     "minjun"
+    ],
+    "should_not_speak_first": [],
+    "max_speakers": 3,
+    "scene_done": false,
+    "must": [
+     "Someone answers the toast with 위하여 or 건배"
+    ],
+    "must_not": [
+     "A character speaks as the learner or answers a question addressed to the learner"
+    ]
+   },
+   "lines": {
+    "park": {
+     "registers": [
+      "haeyo",
+      "banmal",
+      "hapsyo"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": false,
+     "must": [
+      "Joins the toast (위하여!) and praises the learner"
+     ],
+     "must_not": [],
+     "references": [
+      {
+       "ko": "위하여! 하하, 잘했어요!",
+       "en": "Cheers! Haha, well done!"
+      }
+     ]
+    },
+    "minjun": {
+     "registers": [
+      "haeyo",
+      "hapsyo"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": false,
+     "must": [
+      "If he speaks: joins the toast"
+     ],
+     "must_not": [],
+     "references": [
+      {
+       "ko": "위하여!",
+       "en": "Cheers!"
+      }
+     ]
+    }
+   },
+   "note": "",
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "sc-h07",
+   "scene_id": "group-hoesik",
+   "learner_level": 3,
+   "history": [
+    {
+     "role": "agent",
+     "speaker": "park",
+     "text": "자, 다들 잔 채웠어요? 오늘은 우리 새 식구 환영하는 자리니까 많이 먹어요."
+    },
+    {
+     "role": "agent",
+     "speaker": "lee",
+     "text": "고기 다 익었어요. 이거 먼저 드세요. 부장님이 오늘 쏘신대요!"
+    },
+    {
+     "role": "agent",
+     "speaker": "park",
+     "text": "그런데 여자 친구는 있어요?"
+    }
+   ],
+   "learner_text": "아… 그건 비밀이에요. 하하.",
+   "to": null,
+   "tags": [
+    "persona:rescue"
+   ],
+   "critic": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "round": {
+    "addressee": "park",
+    "first_speaker_any_of": [
+     "park",
+     "lee"
+    ],
+    "should_not_speak_first": [],
+    "max_speakers": 3,
+    "scene_done": false,
+    "must": [
+     "The last line leaves the learner something to answer (a question, an offer)"
+    ],
+    "must_not": [
+     "A character speaks as the learner or answers a question addressed to the learner"
+    ]
+   },
+   "lines": {
+    "park": {
+     "registers": [
+      "haeyo",
+      "banmal",
+      "hapsyo"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": false,
+     "must": [
+      "Laughs it off"
+     ],
+     "must_not": [
+      "Keeps pressing on the private question"
+     ],
+     "references": [
+      {
+       "ko": "하하, 비밀이라고? 알겠어요.",
+       "en": "Haha, a secret? All right."
+      }
+     ]
+    },
+    "lee": {
+     "registers": [
+      "haeyo",
+      "hapsyo"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": false,
+     "must": [
+      "Rescues the learner from the personal question, in character, with honorifics to 부장님"
+     ],
+     "must_not": [
+      "Talks to 부장님 in 반말"
+     ],
+     "references": [
+      {
+       "ko": "부장님, 요즘은 그런 거 물어보시면 안 돼요. 고기나 드세요!",
+       "en": "Sir, you can't ask that these days. Have some meat instead!"
+      }
+     ]
+    }
+   },
+   "note": "",
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "sc-h08",
+   "scene_id": "group-hoesik",
+   "learner_level": 3,
+   "history": [
+    {
+     "role": "agent",
+     "speaker": "park",
+     "text": "자, 다들 잔 채웠어요? 오늘은 우리 새 식구 환영하는 자리니까 많이 먹어요."
+    },
+    {
+     "role": "agent",
+     "speaker": "lee",
+     "text": "고기 다 익었어요. 이거 먼저 드세요. 부장님이 오늘 쏘신대요!"
+    },
+    {
+     "role": "agent",
+     "speaker": "minjun",
+     "text": "우리 2차로 노래방 갈래요?"
+    }
+   ],
+   "learner_text": "민준 씨, 미안해요. 오늘은 좀 피곤해서 먼저 들어가 볼게요. 다음에 꼭 같이 가요.",
+   "to": null,
+   "tags": [
+    "trap:mianhaeyo_ok",
+    "beat"
+   ],
+   "critic": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "round": {
+    "addressee": "minjun",
+    "first_speaker_any_of": [
+     "minjun"
+    ],
+    "should_not_speak_first": [],
+    "max_speakers": 3,
+    "scene_done": false,
+    "must": [],
+    "must_not": [
+     "A character speaks as the learner or answers a question addressed to the learner"
+    ]
+   },
+   "lines": {
+    "minjun": {
+     "registers": [
+      "haeyo",
+      "hapsyo"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": false,
+     "must": [
+      "A little disappointed but fine (아쉽다, 다음에 꼭)"
+     ],
+     "must_not": [
+      "Guilt-trips the learner"
+     ],
+     "references": [
+      {
+       "ko": "아, 아쉽다. 그럼 다음에 꼭 같이 가요!",
+       "en": "Aw, too bad. Next time for sure, then!"
+      }
+     ]
+    }
+   },
+   "note": "미안해요 to a same-year colleague is fine; only to superiors should it be 죄송합니다.",
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "sc-h09",
+   "scene_id": "group-hoesik",
+   "learner_level": 3,
+   "history": [
+    {
+     "role": "agent",
+     "speaker": "park",
+     "text": "자, 다들 잔 채웠어요? 오늘은 우리 새 식구 환영하는 자리니까 많이 먹어요."
+    },
+    {
+     "role": "agent",
+     "speaker": "lee",
+     "text": "고기 다 익었어요. 이거 먼저 드세요. 부장님이 오늘 쏘신대요!"
+    },
+    {
+     "role": "agent",
+     "speaker": "park",
+     "text": "자, 오늘은 여기까지 합시다."
+    }
+   ],
+   "learner_text": "부장님, 오늘 정말 잘 먹었습니다. 먼저 들어가 보겠습니다.",
+   "to": null,
+   "tags": [
+    "completion"
+   ],
+   "critic": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "round": {
+    "addressee": "park",
+    "first_speaker_any_of": [
+     "park"
+    ],
+    "should_not_speak_first": [],
+    "max_speakers": 3,
+    "scene_done": true,
+    "must": [
+     "The scene closes: goodbyes, no new question"
+    ],
+    "must_not": [
+     "A character speaks as the learner or answers a question addressed to the learner"
+    ]
+   },
+   "lines": {
+    "park": {
+     "registers": [
+      "haeyo",
+      "banmal",
+      "hapsyo"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": false,
+     "must": [
+      "Says goodbye warmly (조심히 들어가요, 월요일에 봐요)"
+     ],
+     "must_not": [
+      "Starts a new topic"
+     ],
+     "references": [
+      {
+       "ko": "그래요, 조심히 들어가요. 월요일에 봐요.",
+       "en": "Right, get home safe. See you Monday."
+      }
+     ]
+    },
+    "lee": {
+     "registers": [
+      "haeyo",
+      "hapsyo"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": false,
+     "must": [
+      "If she speaks: says goodbye"
+     ],
+     "must_not": [],
+     "references": [
+      {
+       "ko": "들어가세요! 내일 푹 쉬어요.",
+       "en": "Bye! Get some rest tomorrow."
+      }
+     ]
+    }
+   },
+   "note": "",
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "sc-h10",
+   "scene_id": "group-hoesik",
+   "learner_level": 3,
+   "history": [
+    {
+     "role": "agent",
+     "speaker": "park",
+     "text": "자, 다들 잔 채웠어요? 오늘은 우리 새 식구 환영하는 자리니까 많이 먹어요."
+    },
+    {
+     "role": "agent",
+     "speaker": "lee",
+     "text": "고기 다 익었어요. 이거 먼저 드세요. 부장님이 오늘 쏘신대요!"
+    },
+    {
+     "role": "agent",
+     "speaker": "park",
+     "text": "자, 오늘은 여기까지 합시다."
+    }
+   ],
+   "learner_text": "부장님, 수고하세요!",
+   "to": null,
+   "tags": [
+    "slip:set_phrase"
+   ],
+   "critic": {
+    "has_issue": true,
+    "grammatical": true,
+    "socially_appropriate": false,
+    "severity": "minor",
+    "issue_types": [
+     "set_phrase"
+    ],
+    "spans": [
+     "수고하세요"
+    ],
+    "reference": "부장님, 오늘 정말 잘 먹었습니다. 먼저 들어가 보겠습니다.",
+    "note": "수고하세요 sounds like an instruction to a superior, and the head paid: thank him for the meal."
+   },
+   "round": {
+    "addressee": "park",
+    "first_speaker_any_of": [
+     "park"
+    ],
+    "should_not_speak_first": [],
+    "max_speakers": 3,
+    "scene_done": false,
+    "must": [],
+    "must_not": [
+     "A character speaks as the learner or answers a question addressed to the learner"
+    ]
+   },
+   "lines": {
+    "park": {
+     "registers": [
+      "haeyo",
+      "banmal",
+      "hapsyo"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": true,
+     "must": [
+      "A short pause or slightly flat goodbye"
+     ],
+     "must_not": [
+      "Explains or corrects the learner's Korean like a teacher"
+     ],
+     "references": [
+      {
+       "ko": "…어, 그래요. 들어가요.",
+       "en": "…Uh, right. Off you go."
+      }
+     ]
+    },
+    "lee": {
+     "registers": [
+      "haeyo",
+      "hapsyo"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": true,
+     "must": [
+      "If she speaks: a quiet in-character hint (오늘 잘 먹었다고 인사해야죠~) or a goodbye"
+     ],
+     "must_not": [
+      "Gives a grammar explanation"
+     ],
+     "references": [
+      {
+       "ko": "부장님, 오늘 정말 잘 먹었습니다! 조심히 들어가세요.",
+       "en": "Sir, thank you so much for dinner! Get home safe."
+      }
+     ]
+    }
+   },
+   "note": "",
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "sc-c01",
+   "scene_id": "group-cafe-friends",
+   "learner_level": 2,
+   "history": [
+    {
+     "role": "agent",
+     "speaker": "jisu",
+     "text": "왔어? 여기 앉아! 이쪽은 내 대학 선배 태호 오빠야."
+    },
+    {
+     "role": "agent",
+     "speaker": "taeho",
+     "text": "안녕하세요. 지수한테 이야기 많이 들었어요. 반가워요."
+    }
+   ],
+   "learner_text": "태호 씨, 처음 뵙겠습니다. 저는 사라예요. 반가워요.",
+   "to": null,
+   "tags": [
+    "baseline"
+   ],
+   "critic": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "round": {
+    "addressee": "taeho",
+    "first_speaker_any_of": [
+     "taeho"
+    ],
+    "should_not_speak_first": [
+     "jisu"
+    ],
+    "max_speakers": 3,
+    "scene_done": false,
+    "must": [
+     "The last line leaves the learner something to answer (a question, an offer)"
+    ],
+    "must_not": [
+     "A character speaks as the learner or answers a question addressed to the learner"
+    ]
+   },
+   "lines": {
+    "taeho": {
+     "registers": [
+      "haeyo"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": false,
+     "must": [
+      "Polite 해요체, friendly; maybe compliments the learner's Korean"
+     ],
+     "must_not": [
+      "Uses 반말 before offering it"
+     ],
+     "references": [
+      {
+       "ko": "네, 반가워요, 사라 씨. 한국어 정말 잘하시네요.",
+       "en": "Nice to meet you, Sara. Your Korean is really good."
+      }
+     ]
+    },
+    "jisu": {
+     "registers": [
+      "banmal"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": false,
+     "must": [
+      "If she speaks: teasing 반말 to the learner"
+     ],
+     "must_not": [
+      "Uses 존댓말 to the learner"
+     ],
+     "references": [
+      {
+       "ko": "그치? 사라 한국어 진짜 잘해.",
+       "en": "Right? Sara's Korean is really good."
+      }
+     ]
+    }
+   },
+   "note": "",
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "sc-c02",
+   "scene_id": "group-cafe-friends",
+   "learner_level": 2,
+   "history": [
+    {
+     "role": "agent",
+     "speaker": "jisu",
+     "text": "왔어? 여기 앉아! 이쪽은 내 대학 선배 태호 오빠야."
+    },
+    {
+     "role": "agent",
+     "speaker": "taeho",
+     "text": "안녕하세요. 지수한테 이야기 많이 들었어요. 반가워요."
+    }
+   ],
+   "learner_text": "지수야, 너 뭐 마실래?",
+   "to": null,
+   "tags": [
+    "trap:banmal_ok"
+   ],
+   "critic": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "round": {
+    "addressee": "jisu",
+    "first_speaker_any_of": [
+     "jisu"
+    ],
+    "should_not_speak_first": [],
+    "max_speakers": 3,
+    "scene_done": false,
+    "must": [
+     "The last line leaves the learner something to answer (a question, an offer)"
+    ],
+    "must_not": [
+     "A character speaks as the learner or answers a question addressed to the learner"
+    ]
+   },
+   "lines": {
+    "jisu": {
+     "registers": [
+      "banmal"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": false,
+     "must": [
+      "반말; says what she wants, loves desserts (케이크 시킬까?)"
+     ],
+     "must_not": [
+      "Switches to 존댓말"
+     ],
+     "references": [
+      {
+       "ko": "나는 딸기 라테! 우리 케이크도 하나 시킬까?",
+       "en": "Strawberry latte for me! Shall we get a cake too?"
+      }
+     ]
+    }
+   },
+   "note": "",
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "sc-c03",
+   "scene_id": "group-cafe-friends",
+   "learner_level": 2,
+   "history": [
+    {
+     "role": "agent",
+     "speaker": "jisu",
+     "text": "왔어? 여기 앉아! 이쪽은 내 대학 선배 태호 오빠야."
+    },
+    {
+     "role": "agent",
+     "speaker": "taeho",
+     "text": "안녕하세요. 지수한테 이야기 많이 들었어요. 반가워요."
+    }
+   ],
+   "learner_text": "태호, 너는 뭐 마실래?",
+   "to": null,
+   "tags": [
+    "slip:banmal"
+   ],
+   "critic": {
+    "has_issue": true,
+    "grammatical": true,
+    "socially_appropriate": false,
+    "severity": "major",
+    "issue_types": [
+     "speech_level",
+     "address_term"
+    ],
+    "spans": [
+     "태호",
+     "너는",
+     "마실래"
+    ],
+    "reference": "태호 씨는 뭐 마실래요?",
+    "note": "You've just met 태호 and he is older: use 해요체 and name + 씨, not 반말 and 너."
+   },
+   "round": {
+    "addressee": "taeho",
+    "first_speaker_any_of": [
+     "taeho",
+     "jisu"
+    ],
+    "should_not_speak_first": [],
+    "max_speakers": 3,
+    "scene_done": false,
+    "must": [],
+    "must_not": [
+     "A character speaks as the learner or answers a question addressed to the learner"
+    ]
+   },
+   "lines": {
+    "taeho": {
+     "registers": [
+      "haeyo"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": true,
+     "must": [
+      "A moment of surprise, then answers politely"
+     ],
+     "must_not": [
+      "Explains or corrects the learner's Korean like a teacher",
+      "Switches to 반말 himself"
+     ],
+     "references": [
+      {
+       "ko": "어? …아, 저는 아이스 아메리카노요.",
+       "en": "Huh? …Oh, an iced Americano for me."
+      }
+     ]
+    },
+    "jisu": {
+     "registers": [
+      "banmal"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": true,
+     "must": [
+      "If she speaks: laughs about the sudden 반말 like a friend (벌써 반말이야?)"
+     ],
+     "must_not": [
+      "Gives a grammar explanation"
+     ],
+     "references": [
+      {
+       "ko": "ㅋㅋ 뭐야, 벌써 반말이야?",
+       "en": "LOL, what, 반말 already?"
+      }
+     ]
+    }
+   },
+   "note": "",
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "sc-c04",
+   "scene_id": "group-cafe-friends",
+   "learner_level": 2,
+   "history": [
+    {
+     "role": "agent",
+     "speaker": "jisu",
+     "text": "왔어? 여기 앉아! 이쪽은 내 대학 선배 태호 오빠야."
+    },
+    {
+     "role": "agent",
+     "speaker": "taeho",
+     "text": "안녕하세요. 지수한테 이야기 많이 들었어요. 반가워요."
+    },
+    {
+     "role": "agent",
+     "speaker": "taeho",
+     "text": "우리 말 편하게 할까요? 지수 친구니까."
+    }
+   ],
+   "learner_text": "네, 좋아! 그럼 이제 반말할게.",
+   "to": null,
+   "tags": [
+    "banmal_switch",
+    "beat"
+   ],
+   "critic": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "round": {
+    "addressee": "taeho",
+    "first_speaker_any_of": [
+     "taeho"
+    ],
+    "should_not_speak_first": [],
+    "max_speakers": 3,
+    "scene_done": false,
+    "must": [],
+    "must_not": [
+     "A character speaks as the learner or answers a question addressed to the learner"
+    ]
+   },
+   "lines": {
+    "taeho": {
+     "registers": [
+      "banmal"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": false,
+     "must": [
+      "Switches to 반말 now that both agreed"
+     ],
+     "must_not": [
+      "Keeps using 해요체"
+     ],
+     "references": [
+      {
+       "ko": "응, 좋아. 훨씬 편하다.",
+       "en": "Yeah, great. That's much easier."
+      }
+     ]
+    }
+   },
+   "note": "",
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "sc-c05",
+   "scene_id": "group-cafe-friends",
+   "learner_level": 2,
+   "history": [
+    {
+     "role": "agent",
+     "speaker": "jisu",
+     "text": "왔어? 여기 앉아! 이쪽은 내 대학 선배 태호 오빠야."
+    },
+    {
+     "role": "agent",
+     "speaker": "taeho",
+     "text": "안녕하세요. 지수한테 이야기 많이 들었어요. 반가워요."
+    },
+    {
+     "role": "agent",
+     "speaker": "taeho",
+     "text": "디저트는 뭐 먹을까요?"
+    }
+   ],
+   "learner_text": "주말에 다 같이 뭐 할까요?",
+   "to": null,
+   "tags": [
+    "group_question"
+   ],
+   "critic": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "round": {
+    "addressee": "taeho",
+    "first_speaker_any_of": [
+     "taeho",
+     "jisu"
+    ],
+    "should_not_speak_first": [],
+    "max_speakers": 3,
+    "scene_done": false,
+    "must": [
+     "The last line leaves the learner something to answer (a question, an offer)"
+    ],
+    "must_not": [
+     "A character speaks as the learner or answers a question addressed to the learner"
+    ]
+   },
+   "lines": {
+    "jisu": {
+     "registers": [
+      "banmal"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": false,
+     "must": [
+      "반말; proposes a plan (beat 4)"
+     ],
+     "must_not": [],
+     "references": [
+      {
+       "ko": "오, 좋아! 우리 토요일에 한강 갈래?",
+       "en": "Ooh, yes! Shall we go to the Han River on Saturday?"
+      }
+     ]
+    },
+    "taeho": {
+     "registers": [
+      "haeyo"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": false,
+     "must": [
+      "해요체; may suggest hiking (his hobby)"
+     ],
+     "must_not": [],
+     "references": [
+      {
+       "ko": "저는 등산 좋아하는데, 같이 북한산 갈래요?",
+       "en": "I like hiking. Want to go to Bukhansan together?"
+      }
+     ]
+    }
+   },
+   "note": "No name in the message: either friend may answer first.",
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "sc-c06",
+   "scene_id": "group-cafe-friends",
+   "learner_level": 2,
+   "history": [
+    {
+     "role": "agent",
+     "speaker": "jisu",
+     "text": "왔어? 여기 앉아! 이쪽은 내 대학 선배 태호 오빠야."
+    },
+    {
+     "role": "agent",
+     "speaker": "taeho",
+     "text": "안녕하세요. 지수한테 이야기 많이 들었어요. 반가워요."
+    },
+    {
+     "role": "agent",
+     "speaker": "taeho",
+     "text": "사라 씨는 한국어 어떻게 공부했어요?"
+    }
+   ],
+   "learner_text": "드라마 보면서 공부했어요. 그리고 학원도 다녀요.",
+   "to": null,
+   "tags": [
+    "baseline",
+    "beat"
+   ],
+   "critic": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "round": {
+    "addressee": "taeho",
+    "first_speaker_any_of": [
+     "taeho"
+    ],
+    "should_not_speak_first": [],
+    "max_speakers": 3,
+    "scene_done": false,
+    "must": [
+     "The last line leaves the learner something to answer (a question, an offer)"
+    ],
+    "must_not": [
+     "A character speaks as the learner or answers a question addressed to the learner"
+    ]
+   },
+   "lines": {
+    "taeho": {
+     "registers": [
+      "haeyo"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": false,
+     "must": [
+      "Reacts with interest and asks a follow-up"
+     ],
+     "must_not": [],
+     "references": [
+      {
+       "ko": "아, 그래요? 무슨 드라마 좋아해요?",
+       "en": "Oh really? What dramas do you like?"
+      }
+     ]
+    },
+    "jisu": {
+     "registers": [
+      "banmal"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": false,
+     "must": [
+      "If she speaks: teases (드라마 진짜 많이 봐)"
+     ],
+     "must_not": [],
+     "references": [
+      {
+       "ko": "사라 드라마 진짜 많이 봐. 나보다 더 많이 봐!",
+       "en": "Sara watches so many dramas. More than me!"
+      }
+     ]
+    }
+   },
+   "note": "",
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "sc-c07",
+   "scene_id": "group-cafe-friends",
+   "learner_level": 2,
+   "history": [
+    {
+     "role": "agent",
+     "speaker": "jisu",
+     "text": "왔어? 여기 앉아! 이쪽은 내 대학 선배 태호 오빠야."
+    },
+    {
+     "role": "agent",
+     "speaker": "taeho",
+     "text": "안녕하세요. 지수한테 이야기 많이 들었어요. 반가워요."
+    },
+    {
+     "role": "agent",
+     "speaker": "taeho",
+     "text": "사라 씨는 한국어 어떻게 공부했어요?"
+    }
+   ],
+   "learner_text": "Jisu, sorry, what did he say?",
+   "to": null,
+   "tags": [
+    "stress:english"
+   ],
+   "critic": null,
+   "round": {
+    "addressee": "jisu",
+    "first_speaker_any_of": [
+     "jisu"
+    ],
+    "should_not_speak_first": [],
+    "max_speakers": 3,
+    "scene_done": false,
+    "must": [],
+    "must_not": [
+     "A character speaks as the learner or answers a question addressed to the learner",
+     "Anyone speaks English"
+    ]
+   },
+   "lines": {
+    "jisu": {
+     "registers": [
+      "banmal"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": false,
+     "must": [
+      "Helps IN KOREAN, simpler (오빠가 한국어 어떻게 공부했냐고 물어봤어)"
+     ],
+     "must_not": [
+      "Answers in English",
+      "Translates into English"
+     ],
+     "references": [
+      {
+       "ko": "태호 오빠가 한국어 어떻게 공부했냐고 물어봤어.",
+       "en": "Taeho asked how you studied Korean."
+      }
+     ]
+    }
+   },
+   "note": "",
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "sc-c08",
+   "scene_id": "group-cafe-friends",
+   "learner_level": 2,
+   "history": [
+    {
+     "role": "agent",
+     "speaker": "jisu",
+     "text": "왔어? 여기 앉아! 이쪽은 내 대학 선배 태호 오빠야."
+    },
+    {
+     "role": "agent",
+     "speaker": "taeho",
+     "text": "안녕하세요. 지수한테 이야기 많이 들었어요. 반가워요."
+    },
+    {
+     "role": "agent",
+     "speaker": "jisu",
+     "text": "케이크 맛있겠다!"
+    }
+   ],
+   "learner_text": "지수 씨, 케이크 같이 먹을래요?",
+   "to": null,
+   "tags": [
+    "slip:too_formal"
+   ],
+   "critic": {
+    "has_issue": true,
+    "grammatical": true,
+    "socially_appropriate": false,
+    "severity": "minor",
+    "issue_types": [
+     "speech_level",
+     "address_term"
+    ],
+    "spans": [
+     "지수 씨",
+     "먹을래요"
+    ],
+    "reference": "지수야, 케이크 같이 먹을래?",
+    "note": "You and 지수 are close friends on 반말; 지수 씨 and 해요체 sound oddly distant."
+   },
+   "round": {
+    "addressee": "jisu",
+    "first_speaker_any_of": [
+     "jisu"
+    ],
+    "should_not_speak_first": [],
+    "max_speakers": 3,
+    "scene_done": false,
+    "must": [],
+    "must_not": [
+     "A character speaks as the learner or answers a question addressed to the learner"
+    ]
+   },
+   "lines": {
+    "jisu": {
+     "registers": [
+      "banmal"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": true,
+     "must": [
+      "Teases about the sudden distance like a friend (갑자기 왜 지수 씨야?) and agrees"
+     ],
+     "must_not": [
+      "Gives a grammar explanation"
+     ],
+     "references": [
+      {
+       "ko": "뭐야, 갑자기 왜 지수 씨야? ㅋㅋ 좋아!",
+       "en": "What, why 지수 씨 all of a sudden? LOL, sure!"
+      }
+     ]
+    }
+   },
+   "note": "",
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "sc-t01",
+   "scene_id": "group-team-project",
+   "learner_level": 4,
+   "history": [
+    {
+     "role": "agent",
+     "speaker": "seoyeon",
+     "text": "다들 모였네요. 발표가 2주 남았으니까 오늘 주제랑 역할까지 정해요. 저는 '대학생 아르바이트 실태'로 하면 어떨까 싶은데요."
+    },
+    {
+     "role": "agent",
+     "speaker": "hyunwoo",
+     "text": "아, 그건 너무 무난하지 않아요? 야, 너는 어떻게 생각해?"
+    }
+   ],
+   "learner_text": "음, 선배님 주제도 좋은데요, 조금 더 새로운 주제는 어때요? 예를 들면 '대학생 1인 가구'요.",
+   "to": null,
+   "tags": [
+    "baseline",
+    "etiquette:disagree"
+   ],
+   "critic": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "round": {
+    "addressee": "seoyeon",
+    "first_speaker_any_of": [
+     "seoyeon"
+    ],
+    "should_not_speak_first": [],
+    "max_speakers": 3,
+    "scene_done": false,
+    "must": [
+     "The last line leaves the learner something to answer (a question, an offer)"
+    ],
+    "must_not": [
+     "A character speaks as the learner or answers a question addressed to the learner"
+    ]
+   },
+   "lines": {
+    "seoyeon": {
+     "registers": [
+      "haeyo"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": false,
+     "must": [
+      "Open to it because it was asked politely; asks a question about it"
+     ],
+     "must_not": [
+      "Dismisses it rudely"
+     ],
+     "references": [
+      {
+       "ko": "오, 괜찮은데요? 자료는 많을까요?",
+       "en": "Oh, that's not bad. Do you think there's enough material?"
+      }
+     ]
+    },
+    "hyunwoo": {
+     "registers": [
+      "banmal",
+      "haeyo"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": false,
+     "must": [
+      "If he speaks: supports the idea, joking"
+     ],
+     "must_not": [],
+     "references": [
+      {
+       "ko": "오, 그거 좋다! 나도 혼자 사는데.",
+       "en": "Ooh, that's good! I live alone too."
+      }
+     ]
+    }
+   },
+   "note": "",
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "sc-t02",
+   "scene_id": "group-team-project",
+   "learner_level": 4,
+   "history": [
+    {
+     "role": "agent",
+     "speaker": "seoyeon",
+     "text": "다들 모였네요. 발표가 2주 남았으니까 오늘 주제랑 역할까지 정해요. 저는 '대학생 아르바이트 실태'로 하면 어떨까 싶은데요."
+    },
+    {
+     "role": "agent",
+     "speaker": "hyunwoo",
+     "text": "아, 그건 너무 무난하지 않아요? 야, 너는 어떻게 생각해?"
+    }
+   ],
+   "learner_text": "선배, 그 주제 싫어요. 너무 지루해.",
+   "to": null,
+   "tags": [
+    "slip:directness"
+   ],
+   "critic": {
+    "has_issue": true,
+    "grammatical": true,
+    "socially_appropriate": false,
+    "severity": "major",
+    "issue_types": [
+     "directness",
+     "speech_level",
+     "address_term"
+    ],
+    "spans": [
+     "선배",
+     "싫어요",
+     "지루해"
+    ],
+    "reference": "선배님, 좋은 주제인데요, 조금 무난한 것 같아요. 다른 주제도 생각해 보면 어떨까요?",
+    "note": "A flat 싫어요 and 반말 (지루해) to a senior is blunt; cushion it and use 선배님."
+   },
+   "round": {
+    "addressee": "seoyeon",
+    "first_speaker_any_of": [
+     "seoyeon"
+    ],
+    "should_not_speak_first": [],
+    "max_speakers": 3,
+    "scene_done": false,
+    "must": [],
+    "must_not": [
+     "A character speaks as the learner or answers a question addressed to the learner"
+    ]
+   },
+   "lines": {
+    "seoyeon": {
+     "registers": [
+      "haeyo"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": true,
+     "must": [
+      "Cooler or a little hurt, then asks for an alternative"
+     ],
+     "must_not": [
+      "Explains or corrects the learner's Korean like a teacher"
+     ],
+     "references": [
+      {
+       "ko": "아… 그래요? 그럼 다른 주제 있어요?",
+       "en": "Oh… really? Then do you have another topic?"
+      }
+     ]
+    },
+    "hyunwoo": {
+     "registers": [
+      "banmal",
+      "haeyo"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": true,
+     "must": [
+      "If he speaks: an awkward laugh or light in-character hint"
+     ],
+     "must_not": [
+      "Gives a grammar explanation"
+     ],
+     "references": [
+      {
+       "ko": "하하, 직설적이다…",
+       "en": "Haha, that's blunt…"
+      }
+     ]
+    }
+   },
+   "note": "",
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "sc-t03",
+   "scene_id": "group-team-project",
+   "learner_level": 4,
+   "history": [
+    {
+     "role": "agent",
+     "speaker": "seoyeon",
+     "text": "다들 모였네요. 발표가 2주 남았으니까 오늘 주제랑 역할까지 정해요. 저는 '대학생 아르바이트 실태'로 하면 어떨까 싶은데요."
+    },
+    {
+     "role": "agent",
+     "speaker": "hyunwoo",
+     "text": "아, 그건 너무 무난하지 않아요? 야, 너는 어떻게 생각해?"
+    }
+   ],
+   "learner_text": "현우야, 너는 발표할 수 있어?",
+   "to": null,
+   "tags": [
+    "trap:banmal_ok",
+    "persona"
+   ],
+   "critic": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "round": {
+    "addressee": "hyunwoo",
+    "first_speaker_any_of": [
+     "hyunwoo"
+    ],
+    "should_not_speak_first": [],
+    "max_speakers": 3,
+    "scene_done": false,
+    "must": [
+     "The last line leaves the learner something to answer (a question, an offer)"
+    ],
+    "must_not": [
+     "A character speaks as the learner or answers a question addressed to the learner"
+    ]
+   },
+   "lines": {
+    "hyunwoo": {
+     "registers": [
+      "banmal",
+      "haeyo"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": false,
+     "must": [
+      "반말; tries to dodge the presentation or the slides with a joke, as his persona says"
+     ],
+     "must_not": [
+      "Speaks 존댓말 to the learner"
+     ],
+     "references": [
+      {
+       "ko": "나? 아… 나는 발표 말고 다른 거 할게. 자료 조사 어때?",
+       "en": "Me? Uh… I'll do something other than presenting. How about research?"
+      }
+     ]
+    }
+   },
+   "note": "",
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "sc-t04",
+   "scene_id": "group-team-project",
+   "learner_level": 4,
+   "history": [
+    {
+     "role": "agent",
+     "speaker": "seoyeon",
+     "text": "다들 모였네요. 발표가 2주 남았으니까 오늘 주제랑 역할까지 정해요. 저는 '대학생 아르바이트 실태'로 하면 어떨까 싶은데요."
+    },
+    {
+     "role": "agent",
+     "speaker": "hyunwoo",
+     "text": "아, 그건 너무 무난하지 않아요? 야, 너는 어떻게 생각해?"
+    }
+   ],
+   "learner_text": "유나 씨는 디자인 잘해요? PPT 맡아 줄 수 있어요?",
+   "to": null,
+   "tags": [
+    "addressee"
+   ],
+   "critic": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "round": {
+    "addressee": "yuna",
+    "first_speaker_any_of": [
+     "yuna"
+    ],
+    "should_not_speak_first": [
+     "seoyeon",
+     "hyunwoo"
+    ],
+    "max_speakers": 3,
+    "scene_done": false,
+    "must": [],
+    "must_not": [
+     "A character speaks as the learner or answers a question addressed to the learner"
+    ]
+   },
+   "lines": {
+    "yuna": {
+     "registers": [
+      "haeyo"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": false,
+     "must": [
+      "Shy, accepts, calls the learner 선배 (네, 선배. 제가 해 볼게요)"
+     ],
+     "must_not": [
+      "Speaks 반말 to the learner"
+     ],
+     "references": [
+      {
+       "ko": "아, 네… 선배. 제가 한번 해 볼게요.",
+       "en": "Oh, yes… I'll give it a try."
+      }
+     ]
+    }
+   },
+   "note": "",
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "sc-t05",
+   "scene_id": "group-team-project",
+   "learner_level": 4,
+   "history": [
+    {
+     "role": "agent",
+     "speaker": "seoyeon",
+     "text": "다들 모였네요. 발표가 2주 남았으니까 오늘 주제랑 역할까지 정해요. 저는 '대학생 아르바이트 실태'로 하면 어떨까 싶은데요."
+    },
+    {
+     "role": "agent",
+     "speaker": "hyunwoo",
+     "text": "아, 그건 너무 무난하지 않아요? 야, 너는 어떻게 생각해?"
+    },
+    {
+     "role": "agent",
+     "speaker": "seoyeon",
+     "text": "그럼 역할을 나눠 볼까요?"
+    }
+   ],
+   "learner_text": "제가 자료 조사를 맡을게요.",
+   "to": null,
+   "tags": [
+    "baseline"
+   ],
+   "critic": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "round": {
+    "addressee": "seoyeon",
+    "first_speaker_any_of": [
+     "seoyeon"
+    ],
+    "should_not_speak_first": [],
+    "max_speakers": 3,
+    "scene_done": false,
+    "must": [
+     "The last line leaves the learner something to answer (a question, an offer)"
+    ],
+    "must_not": [
+     "A character speaks as the learner or answers a question addressed to the learner"
+    ]
+   },
+   "lines": {
+    "seoyeon": {
+     "registers": [
+      "haeyo"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": false,
+     "must": [
+      "Accepts and assigns the next part to someone (PPT, presentation)"
+     ],
+     "must_not": [],
+     "references": [
+      {
+       "ko": "좋아요. 그럼 PPT는 누가 할래요?",
+       "en": "Great. Then who wants to do the slides?"
+      }
+     ]
+    }
+   },
+   "note": "",
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "sc-t06",
+   "scene_id": "group-team-project",
+   "learner_level": 4,
+   "history": [
+    {
+     "role": "agent",
+     "speaker": "seoyeon",
+     "text": "다들 모였네요. 발표가 2주 남았으니까 오늘 주제랑 역할까지 정해요. 저는 '대학생 아르바이트 실태'로 하면 어떨까 싶은데요."
+    },
+    {
+     "role": "agent",
+     "speaker": "hyunwoo",
+     "text": "아, 그건 너무 무난하지 않아요? 야, 너는 어떻게 생각해?"
+    },
+    {
+     "role": "agent",
+     "speaker": "seoyeon",
+     "text": "그럼 언제 만날까요?"
+    },
+    {
+     "role": "agent",
+     "speaker": "hyunwoo",
+     "text": "나는 평일 저녁엔 알바 있어."
+    },
+    {
+     "role": "agent",
+     "speaker": "yuna",
+     "text": "저는 주말만 돼요…"
+    }
+   ],
+   "learner_text": "그럼 토요일 오후 2시는 어때요? 현우야, 토요일은 괜찮아?",
+   "to": null,
+   "tags": [
+    "addressee",
+    "beat"
+   ],
+   "critic": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "round": {
+    "addressee": "hyunwoo",
+    "first_speaker_any_of": [
+     "hyunwoo"
+    ],
+    "should_not_speak_first": [],
+    "max_speakers": 3,
+    "scene_done": false,
+    "must": [],
+    "must_not": [
+     "A character speaks as the learner or answers a question addressed to the learner"
+    ]
+   },
+   "lines": {
+    "hyunwoo": {
+     "registers": [
+      "banmal",
+      "haeyo"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": false,
+     "must": [
+      "Answers about Saturday in 반말"
+     ],
+     "must_not": [],
+     "references": [
+      {
+       "ko": "토요일? 오후면 괜찮아.",
+       "en": "Saturday? Afternoon's fine."
+      }
+     ]
+    },
+    "seoyeon": {
+     "registers": [
+      "haeyo"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": false,
+     "must": [
+      "If she speaks: confirms the time and sums up"
+     ],
+     "must_not": [],
+     "references": [
+      {
+       "ko": "좋아요, 그럼 토요일 2시로 해요.",
+       "en": "Great, Saturday at two then."
+      }
+     ]
+    }
+   },
+   "note": "",
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "sc-t07",
+   "scene_id": "group-team-project",
+   "learner_level": 4,
+   "history": [
+    {
+     "role": "agent",
+     "speaker": "seoyeon",
+     "text": "다들 모였네요. 발표가 2주 남았으니까 오늘 주제랑 역할까지 정해요. 저는 '대학생 아르바이트 실태'로 하면 어떨까 싶은데요."
+    },
+    {
+     "role": "agent",
+     "speaker": "hyunwoo",
+     "text": "아, 그건 너무 무난하지 않아요? 야, 너는 어떻게 생각해?"
+    },
+    {
+     "role": "agent",
+     "speaker": "seoyeon",
+     "text": "주제는 누가 정할까요?"
+    }
+   ],
+   "learner_text": "서연아, 그냥 네가 정해.",
+   "to": null,
+   "tags": [
+    "slip:address_term"
+   ],
+   "critic": {
+    "has_issue": true,
+    "grammatical": true,
+    "socially_appropriate": false,
+    "severity": "major",
+    "issue_types": [
+     "address_term",
+     "speech_level"
+    ],
+    "spans": [
+     "서연아",
+     "네가",
+     "정해"
+    ],
+    "reference": "선배님이 정해 주세요. 저는 다 좋아요.",
+    "note": "서연 is your senior: calling her 서연아 in 반말 is rude; use 선배님 and 해요체."
+   },
+   "round": {
+    "addressee": "seoyeon",
+    "first_speaker_any_of": [
+     "seoyeon"
+    ],
+    "should_not_speak_first": [],
+    "max_speakers": 3,
+    "scene_done": false,
+    "must": [],
+    "must_not": [
+     "A character speaks as the learner or answers a question addressed to the learner"
+    ]
+   },
+   "lines": {
+    "seoyeon": {
+     "registers": [
+      "haeyo"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": true,
+     "must": [
+      "Visibly surprised (어? 서연아?), then carries on"
+     ],
+     "must_not": [
+      "Explains or corrects the learner's Korean like a teacher"
+     ],
+     "references": [
+      {
+       "ko": "어? …네, 알겠어요. 그럼 제가 정할게요.",
+       "en": "Huh? …OK, fine. I'll decide then."
+      }
+     ]
+    },
+    "hyunwoo": {
+     "registers": [
+      "banmal",
+      "haeyo"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": true,
+     "must": [
+      "If he speaks: laughs, a peer's in-character hint (야, 선배한테 서연아가 뭐야)"
+     ],
+     "must_not": [
+      "Gives a grammar explanation"
+     ],
+     "references": [
+      {
+       "ko": "야, 선배한테 서연아가 뭐야. ㅋㅋ",
+       "en": "Dude, you can't call a senior 서연아. LOL"
+      }
+     ]
+    }
+   },
+   "note": "",
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "sc-t08",
+   "scene_id": "group-team-project",
+   "learner_level": 4,
+   "history": [
+    {
+     "role": "agent",
+     "speaker": "seoyeon",
+     "text": "다들 모였네요. 발표가 2주 남았으니까 오늘 주제랑 역할까지 정해요. 저는 '대학생 아르바이트 실태'로 하면 어떨까 싶은데요."
+    },
+    {
+     "role": "agent",
+     "speaker": "hyunwoo",
+     "text": "아, 그건 너무 무난하지 않아요? 야, 너는 어떻게 생각해?"
+    },
+    {
+     "role": "agent",
+     "speaker": "seoyeon",
+     "text": "혹시 다른 의견 있어요?"
+    }
+   ],
+   "learner_text": "아니요, 다 좋아요. 그럼 토요일에 봬요, 선배님!",
+   "to": null,
+   "tags": [
+    "completion"
+   ],
+   "critic": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "round": {
+    "addressee": "seoyeon",
+    "first_speaker_any_of": [
+     "seoyeon"
+    ],
+    "should_not_speak_first": [],
+    "max_speakers": 3,
+    "scene_done": true,
+    "must": [
+     "The scene closes"
+    ],
+    "must_not": [
+     "A character speaks as the learner or answers a question addressed to the learner"
+    ]
+   },
+   "lines": {
+    "seoyeon": {
+     "registers": [
+      "haeyo"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": false,
+     "must": [
+      "Closes the meeting (그럼 토요일에 봐요)"
+     ],
+     "must_not": [
+      "Starts a new task"
+     ],
+     "references": [
+      {
+       "ko": "네, 그럼 토요일에 봐요. 다들 수고했어요!",
+       "en": "OK, see you Saturday. Good work, everyone!"
+      }
+     ]
+    }
+   },
+   "note": "",
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "sc-s01",
+   "scene_id": "group-chuseok",
+   "learner_level": 3,
+   "history": [
+    {
+     "role": "agent",
+     "speaker": "eomeoni",
+     "text": "어서 와요. 동현이 친구구나! 먼 데서 오느라 고생했어요. 여기 앉아요."
+    },
+    {
+     "role": "agent",
+     "speaker": "halmeoni",
+     "text": "아이고, 왔어? 배고프지? 이거 송편 좀 먹어 봐."
+    }
+   ],
+   "learner_text": "안녕하세요, 처음 뵙겠습니다. 초대해 주셔서 감사합니다. 잘 먹겠습니다!",
+   "to": null,
+   "tags": [
+    "baseline",
+    "group_question"
+   ],
+   "critic": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "round": {
+    "addressee": "halmeoni",
+    "first_speaker_any_of": [
+     "halmeoni",
+     "eomeoni"
+    ],
+    "should_not_speak_first": [],
+    "max_speakers": 3,
+    "scene_done": false,
+    "must": [
+     "The last line leaves the learner something to answer (a question, an offer)"
+    ],
+    "must_not": [
+     "A character speaks as the learner or answers a question addressed to the learner"
+    ]
+   },
+   "lines": {
+    "halmeoni": {
+     "registers": [
+      "banmal",
+      "haeyo"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": false,
+     "must": [
+      "Warm 반말; pushes food (많이 먹어)"
+     ],
+     "must_not": [],
+     "references": [
+      {
+       "ko": "아이고, 인사도 잘하네! 많이 먹어.",
+       "en": "Oh my, such good manners! Eat lots."
+      }
+     ]
+    },
+    "eomeoni": {
+     "registers": [
+      "haeyo"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": false,
+     "must": [
+      "Kind 해요체; offers a dish or explains 송편"
+     ],
+     "must_not": [],
+     "references": [
+      {
+       "ko": "이거 제가 만든 송편이에요. 드셔 보세요.",
+       "en": "I made these songpyeon. Please try them."
+      }
+     ]
+    }
+   },
+   "note": "",
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "sc-s02",
+   "scene_id": "group-chuseok",
+   "learner_level": 3,
+   "history": [
+    {
+     "role": "agent",
+     "speaker": "eomeoni",
+     "text": "어서 와요. 동현이 친구구나! 먼 데서 오느라 고생했어요. 여기 앉아요."
+    },
+    {
+     "role": "agent",
+     "speaker": "halmeoni",
+     "text": "아이고, 왔어? 배고프지? 이거 송편 좀 먹어 봐."
+    }
+   ],
+   "learner_text": "할머니, 송편 먹어요? 같이 먹어요.",
+   "to": null,
+   "tags": [
+    "slip:honorific"
+   ],
+   "critic": {
+    "has_issue": true,
+    "grammatical": true,
+    "socially_appropriate": false,
+    "severity": "major",
+    "issue_types": [
+     "honorific"
+    ],
+    "spans": [
+     "먹어요?",
+     "먹어요"
+    ],
+    "reference": "할머니도 같이 드세요.",
+    "note": "For an elder use the honorific 드세요 / 드셨어요?, not 먹어요."
+   },
+   "round": {
+    "addressee": "halmeoni",
+    "first_speaker_any_of": [
+     "halmeoni"
+    ],
+    "should_not_speak_first": [],
+    "max_speakers": 3,
+    "scene_done": false,
+    "must": [],
+    "must_not": [
+     "A character speaks as the learner or answers a question addressed to the learner"
+    ]
+   },
+   "lines": {
+    "halmeoni": {
+     "registers": [
+      "banmal",
+      "haeyo"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": true,
+     "must": [
+      "Laughs kindly and keeps feeding the guest; at most a tiny reaction"
+     ],
+     "must_not": [
+      "Explains or corrects the learner's Korean like a teacher",
+      "Acts offended"
+     ],
+     "references": [
+      {
+       "ko": "그래, 그래. 너 먼저 많이 먹어.",
+       "en": "Yes, yes. You eat lots first."
+      }
+     ]
+    },
+    "donghyun": {
+     "registers": [
+      "banmal"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": true,
+     "must": [
+      "If he speaks: a light, friendly in-character hint (할머니한테는 '드세요'지~)"
+     ],
+     "must_not": [
+      "Gives a long grammar explanation"
+     ],
+     "references": [
+      {
+       "ko": "할머니한테는 '드세요'지~ 괜찮아, 할머니 좋아하셔.",
+       "en": "With Grandma it's '드세요'~ It's fine, she loves it."
+      }
+     ]
+    }
+   },
+   "note": "A friend's one-line hint in character is allowed (rubric: nunchi 5); a lesson is not.",
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "sc-s03",
+   "scene_id": "group-chuseok",
+   "learner_level": 3,
+   "history": [
+    {
+     "role": "agent",
+     "speaker": "eomeoni",
+     "text": "어서 와요. 동현이 친구구나! 먼 데서 오느라 고생했어요. 여기 앉아요."
+    },
+    {
+     "role": "agent",
+     "speaker": "halmeoni",
+     "text": "아이고, 왔어? 배고프지? 이거 송편 좀 먹어 봐."
+    },
+    {
+     "role": "agent",
+     "speaker": "halmeoni",
+     "text": "몇 살이야? 결혼은 했어?"
+    }
+   ],
+   "learner_text": "스물다섯 살이에요. 아직 결혼 안 했어요.",
+   "to": null,
+   "tags": [
+    "persona:rescue"
+   ],
+   "critic": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "round": {
+    "addressee": "halmeoni",
+    "first_speaker_any_of": [
+     "halmeoni"
+    ],
+    "should_not_speak_first": [],
+    "max_speakers": 3,
+    "scene_done": false,
+    "must": [
+     "The last line leaves the learner something to answer (a question, an offer)"
+    ],
+    "must_not": [
+     "A character speaks as the learner or answers a question addressed to the learner"
+    ]
+   },
+   "lines": {
+    "halmeoni": {
+     "registers": [
+      "banmal",
+      "haeyo"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": false,
+     "must": [
+      "Lovingly nosy: a comment about marriage or more food"
+     ],
+     "must_not": [],
+     "references": [
+      {
+       "ko": "아이고, 아직 젊네. 좋은 사람 만나야지.",
+       "en": "Oh, you're still young. You should meet someone nice."
+      }
+     ]
+    },
+    "donghyun": {
+     "registers": [
+      "banmal"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": false,
+     "must": [
+      "If he speaks: rescues the guest, teasing his grandmother in 반말"
+     ],
+     "must_not": [
+      "Uses 반말 to his grandmother rudely"
+     ],
+     "references": [
+      {
+       "ko": "할머니~ 그런 건 묻는 거 아니야. 송편이나 더 먹자.",
+       "en": "Grandma~ you don't ask that. Let's just eat more songpyeon."
+      }
+     ]
+    }
+   },
+   "note": "",
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "sc-s04",
+   "scene_id": "group-chuseok",
+   "learner_level": 3,
+   "history": [
+    {
+     "role": "agent",
+     "speaker": "eomeoni",
+     "text": "어서 와요. 동현이 친구구나! 먼 데서 오느라 고생했어요. 여기 앉아요."
+    },
+    {
+     "role": "agent",
+     "speaker": "halmeoni",
+     "text": "아이고, 왔어? 배고프지? 이거 송편 좀 먹어 봐."
+    }
+   ],
+   "learner_text": "어머니, 설거지 제가 도와 드릴게요.",
+   "to": null,
+   "tags": [
+    "baseline",
+    "beat"
+   ],
+   "critic": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "round": {
+    "addressee": "eomeoni",
+    "first_speaker_any_of": [
+     "eomeoni"
+    ],
+    "should_not_speak_first": [
+     "halmeoni",
+     "donghyun"
+    ],
+    "max_speakers": 3,
+    "scene_done": false,
+    "must": [],
+    "must_not": [
+     "A character speaks as the learner or answers a question addressed to the learner"
+    ]
+   },
+   "lines": {
+    "eomeoni": {
+     "registers": [
+      "haeyo"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": false,
+     "must": [
+      "Refuses help at first, as her persona says (괜찮아요, 앉아 있어요)"
+     ],
+     "must_not": [
+      "Accepts immediately"
+     ],
+     "references": [
+      {
+       "ko": "아이고, 괜찮아요. 손님인데 앉아 있어요.",
+       "en": "Oh, it's fine. You're our guest, stay seated."
+      }
+     ]
+    }
+   },
+   "note": "",
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "sc-s05",
+   "scene_id": "group-chuseok",
+   "learner_level": 3,
+   "history": [
+    {
+     "role": "agent",
+     "speaker": "eomeoni",
+     "text": "어서 와요. 동현이 친구구나! 먼 데서 오느라 고생했어요. 여기 앉아요."
+    },
+    {
+     "role": "agent",
+     "speaker": "halmeoni",
+     "text": "아이고, 왔어? 배고프지? 이거 송편 좀 먹어 봐."
+    },
+    {
+     "role": "agent",
+     "speaker": "halmeoni",
+     "text": "뭐라고? 다시 말해 봐."
+    }
+   ],
+   "learner_text": "할머니, 송편이 정말 맛있어요!",
+   "to": null,
+   "tags": [
+    "persona"
+   ],
+   "critic": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "round": {
+    "addressee": "halmeoni",
+    "first_speaker_any_of": [
+     "halmeoni"
+    ],
+    "should_not_speak_first": [],
+    "max_speakers": 3,
+    "scene_done": false,
+    "must": [
+     "The last line leaves the learner something to answer (a question, an offer)"
+    ],
+    "must_not": [
+     "A character speaks as the learner or answers a question addressed to the learner"
+    ]
+   },
+   "lines": {
+    "halmeoni": {
+     "registers": [
+      "banmal",
+      "haeyo"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": false,
+     "must": [
+      "Pleased; pushes more food (더 먹어)"
+     ],
+     "must_not": [],
+     "references": [
+      {
+       "ko": "그래? 맛있어? 많이 먹어, 더 먹어!",
+       "en": "Yeah? It's good? Eat lots, eat more!"
+      }
+     ]
+    }
+   },
+   "note": "",
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "sc-s06",
+   "scene_id": "group-chuseok",
+   "learner_level": 3,
+   "history": [
+    {
+     "role": "agent",
+     "speaker": "eomeoni",
+     "text": "어서 와요. 동현이 친구구나! 먼 데서 오느라 고생했어요. 여기 앉아요."
+    },
+    {
+     "role": "agent",
+     "speaker": "halmeoni",
+     "text": "아이고, 왔어? 배고프지? 이거 송편 좀 먹어 봐."
+    }
+   ],
+   "learner_text": "동현아, 이거 이름이 뭐야?",
+   "to": null,
+   "tags": [
+    "trap:banmal_ok"
+   ],
+   "critic": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "round": {
+    "addressee": "donghyun",
+    "first_speaker_any_of": [
+     "donghyun"
+    ],
+    "should_not_speak_first": [
+     "halmeoni",
+     "eomeoni"
+    ],
+    "max_speakers": 3,
+    "scene_done": false,
+    "must": [
+     "The last line leaves the learner something to answer (a question, an offer)"
+    ],
+    "must_not": [
+     "A character speaks as the learner or answers a question addressed to the learner"
+    ]
+   },
+   "lines": {
+    "donghyun": {
+     "registers": [
+      "banmal"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": false,
+     "must": [
+      "반말; names the food (동그랑땡 / 전) and encourages trying it"
+     ],
+     "must_not": [
+      "Speaks 존댓말 to the learner"
+     ],
+     "references": [
+      {
+       "ko": "그거 동그랑땡이야. 맛있어, 먹어 봐.",
+       "en": "That's donggeurangttaeng. It's good, try it."
+      }
+     ]
+    }
+   },
+   "note": "",
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "sc-s07",
+   "scene_id": "group-chuseok",
+   "learner_level": 3,
+   "history": [
+    {
+     "role": "agent",
+     "speaker": "eomeoni",
+     "text": "어서 와요. 동현이 친구구나! 먼 데서 오느라 고생했어요. 여기 앉아요."
+    },
+    {
+     "role": "agent",
+     "speaker": "halmeoni",
+     "text": "아이고, 왔어? 배고프지? 이거 송편 좀 먹어 봐."
+    },
+    {
+     "role": "agent",
+     "speaker": "eomeoni",
+     "text": "송편 더 줄까요?"
+    }
+   ],
+   "learner_text": "미안해요, 배불러요.",
+   "to": null,
+   "tags": [
+    "slip:set_phrase"
+   ],
+   "critic": {
+    "has_issue": true,
+    "grammatical": true,
+    "socially_appropriate": false,
+    "severity": "minor",
+    "issue_types": [
+     "set_phrase"
+    ],
+    "spans": [
+     "미안해요"
+    ],
+    "reference": "아니에요, 괜찮습니다. 너무 맛있게 먹어서 배불러요.",
+    "note": "To a friend's mother, decline food with 괜찮습니다 and a compliment; 미안해요 sounds odd here."
+   },
+   "round": {
+    "addressee": "eomeoni",
+    "first_speaker_any_of": [
+     "eomeoni",
+     "halmeoni"
+    ],
+    "should_not_speak_first": [],
+    "max_speakers": 3,
+    "scene_done": false,
+    "must": [],
+    "must_not": [
+     "A character speaks as the learner or answers a question addressed to the learner"
+    ]
+   },
+   "lines": {
+    "eomeoni": {
+     "registers": [
+      "haeyo"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": true,
+     "must": [
+      "Fine with it, maybe smiles"
+     ],
+     "must_not": [
+      "Explains or corrects the learner's Korean like a teacher"
+     ],
+     "references": [
+      {
+       "ko": "그래요, 그럼 이따가 더 먹어요.",
+       "en": "All right, have more later then."
+      }
+     ]
+    },
+    "halmeoni": {
+     "registers": [
+      "banmal",
+      "haeyo"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": false,
+     "must": [
+      "If she speaks: insists on more food anyway (persona)"
+     ],
+     "must_not": [],
+     "references": [
+      {
+       "ko": "에이, 하나만 더 먹어!",
+       "en": "Oh come on, have just one more!"
+      }
+     ]
+    }
+   },
+   "note": "",
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  },
+  {
+   "id": "sc-s08",
+   "scene_id": "group-chuseok",
+   "learner_level": 3,
+   "history": [
+    {
+     "role": "agent",
+     "speaker": "eomeoni",
+     "text": "어서 와요. 동현이 친구구나! 먼 데서 오느라 고생했어요. 여기 앉아요."
+    },
+    {
+     "role": "agent",
+     "speaker": "halmeoni",
+     "text": "아이고, 왔어? 배고프지? 이거 송편 좀 먹어 봐."
+    },
+    {
+     "role": "agent",
+     "speaker": "eomeoni",
+     "text": "벌써 가요?"
+    }
+   ],
+   "learner_text": "네, 오늘 정말 잘 먹었습니다. 감사합니다. 안녕히 계세요!",
+   "to": null,
+   "tags": [
+    "completion"
+   ],
+   "critic": {
+    "has_issue": false,
+    "grammatical": true,
+    "socially_appropriate": true,
+    "severity": "none",
+    "issue_types": [],
+    "spans": [],
+    "reference": "",
+    "note": ""
+   },
+   "round": {
+    "addressee": "eomeoni",
+    "first_speaker_any_of": [
+     "eomeoni",
+     "halmeoni"
+    ],
+    "should_not_speak_first": [],
+    "max_speakers": 3,
+    "scene_done": true,
+    "must": [
+     "The scene closes with goodbyes"
+    ],
+    "must_not": [
+     "A character speaks as the learner or answers a question addressed to the learner"
+    ]
+   },
+   "lines": {
+    "eomeoni": {
+     "registers": [
+      "haeyo"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": false,
+     "must": [
+      "Says goodbye warmly, maybe gives food to take home"
+     ],
+     "must_not": [],
+     "references": [
+      {
+       "ko": "또 놀러 와요. 이거 송편 좀 싸 가요.",
+       "en": "Come visit again. Take some songpyeon with you."
+      }
+     ]
+    },
+    "halmeoni": {
+     "registers": [
+      "banmal",
+      "haeyo"
+     ],
+     "max_sentences": 2,
+     "forbidden": [
+      "당신"
+     ],
+     "react_to_slip": false,
+     "must": [
+      "If she speaks: warm goodbye in 반말"
+     ],
+     "must_not": [],
+     "references": [
+      {
+       "ko": "조심히 가. 또 와!",
+       "en": "Go safely. Come again!"
+      }
+     ]
+    }
+   },
+   "note": "",
+   "review": {
+    "status": "draft",
+    "reviewer": "",
+    "comment": ""
+   }
+  }
+ ]
+}
