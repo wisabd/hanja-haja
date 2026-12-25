@@ -215,6 +215,10 @@ app.use("/api/my-words", myWordsRouter);   // "My words" flashcard deck
 
 // ----------------------------------------------------------------- pages
 const publicDir = fileURLToPath(new URL("../public", import.meta.url));
+// Google Search Console checks this file while signed out, and its contents must stay exactly as issued,
+// so it is sent before the sign-in gate and the analytics script. Keep it: Google re-checks it from time to time.
+const GOOGLE_VERIFICATION = "googleac34c745bd047a31.html";
+app.get(`/${GOOGLE_VERIFICATION}`, (req, res) => res.sendFile(GOOGLE_VERIFICATION, { root: publicDir }));
 app.use(gatePages);                   // sends signed-out visitors to account.html
 app.use(analyticsPages(publicDir));   // adds the Umami script to pages when UMAMI_* is set in .env
 // "private": pages and pictures are for signed-in members, so shared caches must not keep them
