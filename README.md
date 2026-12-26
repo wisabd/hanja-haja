@@ -29,9 +29,15 @@ The screenshots were taken from a local run against `tools/mock-claude.js`, a st
 
 ## Architecture
 
-![Architecture of 한자하자: browser, Express service on Render, Neon Postgres, Claude API, Resend, Umami, and the offline content build](docs/architecture/architecture.png)
+### System design
 
-The diagram's source is [`docs/architecture/architecture.html`](docs/architecture/architecture.html); `node docs/architecture/render.cjs` redraws the PNG.
+![System design of 한자하자: browser, Express service on Render, Neon Postgres, Claude API, Resend, Umami, and the offline content build](docs/architecture/architecture.png)
+
+### AI system design
+
+![AI system design of 한자하자: Explain my mistake RAG pipeline, 1:1 role-play orchestrator with parallel critic and level-guard reflection, multi-agent group scenes with a Haiku director and characters, model routing, cost guards, telemetry and evals](docs/architecture/ai-architecture.png)
+
+The sources are [`docs/architecture/architecture.html`](docs/architecture/architecture.html) and [`docs/architecture/ai-architecture.html`](docs/architecture/ai-architecture.html); `node docs/architecture/render.cjs` redraws both PNGs.
 
 ### A request, end to end
 

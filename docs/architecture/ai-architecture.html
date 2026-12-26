@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<!-- Source of docs/architecture/ai-architecture.png. Re-render: node docs/architecture/render.cjs -->
+<html lang="en"><head><meta charset="utf-8"><title>한자하자 AI system design</title>
+<style>
+:root{--paper:#faf6ec;--card:#fffdf8;--ink:#2a241f;--mute:#6b625a;--line:#d9cfbf;--seal:#c8323c;--blue:#2f4f9a;--jade:#2e6b4f;--gold:#a87412;--violet:#6a4c93}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);font:14px/1.35 "Noto Sans","Helvetica Neue",Arial,"WenQuanYi Zen Hei",sans-serif;color:var(--ink)}
+#c{position:relative;width:1640px;height:1345px}
+.box{position:absolute;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px}
+.zone{position:absolute;border:2px solid var(--ink);border-radius:18px;background:rgba(255,255,255,.35)}
+.zone>.t{position:absolute;top:-13px;left:18px;background:var(--paper);padding:0 8px;font-weight:700;font-size:16px}
+h3{margin:0 0 4px;font-size:14.5px}
+.k{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+ul,ol{margin:2px 0 0;padding-left:17px}li{margin:1px 0;font-size:12.5px}
+.ai{border-left:5px solid var(--seal)}.acc{border-left:5px solid var(--blue)}.dat{border-left:5px solid var(--jade)}.ops{border-left:5px solid var(--gold)}
+.ext{background:#f3ede1;border-style:dashed}
+.pr{border:1.5px dashed var(--violet);color:var(--violet);background:#f6f1fb}
+code{font:11.5px ui-monospace,Menlo,monospace;background:#f1eadc;padding:0 3px;border-radius:3px}
+.lab{position:absolute;font-size:11.5px;color:var(--mute);background:var(--paper);padding:0 4px;white-space:nowrap}
+.legend{position:absolute;left:30px;top:24px;font-size:12.5px;color:var(--mute)}
+.legend span{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 4px -2px 12px}
+h1{position:absolute;left:30px;top:8px;font-size:22px;margin:0}
+svg{position:absolute;inset:0;pointer-events:none}
+.code{border-left:5px solid #8a8076}.llm{border-left:5px solid var(--seal);background:#fff8f6}.db{border-left:5px solid var(--jade)}.obs{border-left:5px solid var(--blue)}
+.m{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:var(--seal);border-radius:4px;padding:0 5px;margin-left:4px;vertical-align:1px}
+.m.h{background:#d9774a}.why{font-size:12px;color:var(--mute);margin-top:4px}
+.box p{margin:2px 0;font-size:12.5px}
+</style></head><body><div id="c">
+<h1>한자하자 Let's Learn Hanja · AI system design (main branch, Dec 2026)</h1>
+<div class="legend" style="top:46px">Step type: <span style="background:#8a8076"></span>deterministic code <span style="background:var(--seal)"></span>Claude call <b class="m">Sonnet 5.5</b> <b class="m h">Haiku 5.5</b> &nbsp;<span style="background:var(--jade)"></span>Postgres <span style="background:var(--blue)"></span>telemetry &amp; evals <span style="background:var(--violet)"></span>open PR, not on main · plain API calls in Node, no agent framework</div>
+<div class="zone" style="left:20px;top:90px;width:1600px;height:255px"><div class="t">✦ Explain my mistake · retrieval-augmented generation</div></div>
+<div class="box code" style="left:40px;top:115px;width:280px;height:125px"><h3>1 · Trigger</h3><p>Learner picks a wrong option on <code>practice.html</code> → <code>POST /api/explain</code> {question, chosen option}</p></div>
+<div class="box db" style="left:362px;top:115px;width:280px;height:125px"><h3>2 · Cache</h3><p><code>explanations</code> keyed by question + wrong option: each pair is paid for once. Identical requests in flight share one call.</p></div>
+<div class="box code" style="left:684px;top:115px;width:280px;height:125px"><h3>3 · Retrieve (keyword)</h3><p>Index built once from Postgres: grammar patterns whose surface forms occur in the question/options, TOPIK words in it, 1–2 past Qs of the same type with answers</p></div>
+<div class="box llm" style="left:1006px;top:115px;width:280px;height:125px"><h3>4 · Generate <span class="m">Sonnet 5.5</span></h3><p>One call: retrieved context + the question picture → short explanation grounded in the app's own grammar list (<code>CLAUDE_MODEL</code>)</p></div>
+<div class="box obs" style="left:1328px;top:115px;width:280px;height:125px"><h3>5 · Store &amp; log</h3><p>Answer saved to the cache; the call's tokens, cost and latency to <code>ai_calls</code></p></div>
+<div class="box code" style="left:40px;top:255px;width:602px;height:72px"><p><b>Why this shape:</b> a closed set of questions, so caching makes the marginal cost ~0, and grounding in the app's 324 grammar patterns keeps the explanation consistent with what the learner studies.</p></div>
+<div class="box pr" style="left:684px;top:255px;width:924px;height:72px"><p><b>Open PR #7 · hybrid retrieval</b> <code>RETRIEVER=keyword|vector|hybrid</code> on pgvector. multilingual-e5-small embeddings precomputed offline, so the web server never loads the model. Recall@5 on 180 labelled queries: keyword 0.76 · vector 0.60 · <b>hybrid 0.82</b>.</p></div>
+<div class="zone" style="left:20px;top:375px;width:1600px;height:340px"><div class="t">1:1 role-play · orchestrator with a parallel critic and a reflection step · 25 scenarios</div></div>
+<div class="box code" style="left:40px;top:400px;width:220px;height:160px"><h3>Learner message</h3><p><code>POST /api/roleplay/…/messages</code></p><p>allowance check first: 30 messages per account per month (owners unlimited)</p></div>
+<div class="box code" style="left:300px;top:400px;width:230px;height:160px"><h3>Rule pre-check</h3><p><code>korean.js</code>: 당신/너/나, 반말 endings, missing -(으)시-, the scenario's forbidden phrases. Flags go to both calls.</p></div>
+<div class="box code" style="left:40px;top:575px;width:490px;height:115px"><h3>Fallbacks</h3><p>Critic fails → the learner still gets a rule-based note from the pre-check.<br>Persona fails → no reply and no turn is saved.<br>API errors → one actionable sentence (no key, no credit, rate limit).</p></div>
+<div class="box llm" style="left:570px;top:400px;width:300px;height:125px"><h3>Persona <span class="m">Sonnet 5.5</span></h3><p>The character's next line in Korean, JSON schema: reply, English, hard words, scene done. Reacts to slips with 눈치. <code>ROLEPLAY_MODEL</code></p></div>
+<div class="box llm" style="left:570px;top:545px;width:300px;height:145px"><h3>Critic <span class="m">Sonnet 5.5</span></h3><p>Culture &amp; Nuance Note, JSON schema: grammatical? socially appropriate? issue types, quoted words, a natural alternative. Sees the learner's recurring slips. <code>ROLEPLAY_CRITIC_MODEL</code></p></div>
+<div class="box code" style="left:910px;top:400px;width:260px;height:160px"><h3>Level guard (reflection)</h3><p>Reply checked against the TOPIK word lists for the learner's level. Too hard → <b>one</b> rewrite call, kept only if coverage improves.</p></div>
+<div class="box db" style="left:910px;top:610px;width:260px;height:80px"><h3>Memory</h3><p>Issue types per account → recurring slips fed back to the critic</p></div>
+<div class="box db" style="left:1210px;top:400px;width:398px;height:125px"><h3>Save &amp; respond</h3><p><code>roleplay_turns</code>: reply, note JSON, issue types, per-step models, tokens, <code>cost_usd</code>, <code>latency_ms</code>; learner can rate the note 👍/👎</p></div>
+<div class="box llm" style="left:1210px;top:545px;width:398px;height:145px"><h3>On demand <span class="m">Sonnet 5.5</span></h3><p><b>Help me say it:</b> learner's intent → a Korean line at their level + a tip.<br><b>Wrap-up:</b> goals met, focus points linked to grammar pages, TOPIK II "true intent" quiz, words to save to My words.</p></div>
+<div class="zone" style="left:20px;top:745px;width:1600px;height:315px"><div class="t">Group scenes · a small multi-agent system (4 scenes × 3 characters) built on the role-play parts</div></div>
+<div class="box code" style="left:40px;top:770px;width:220px;height:160px"><h3>Learner message</h3><p><code>POST /api/scenes/…</code>, optional "Talking to" pick. One message = one of the 30 a month, however many characters answer.</p></div>
+<div class="box code" style="left:300px;top:770px;width:230px;height:160px"><h3>Addressee + pre-check</h3><p>Who is spoken to: the pick → a name or title in the text → the last speaker. Rules judged against <i>that</i> person's speech level (반말 to a friend ok, to 할머니 not).</p></div>
+<div class="box code" style="left:40px;top:945px;width:490px;height:95px"><h3>Guard-rails in code</h3><p><code>cleanPlan</code>: only known speakers, no one twice in a row, ≤ <code>SCENES_MAX_SPEAKERS</code> (3). Characters never see each other's prompts, only the shared transcript.</p></div>
+<div class="box llm" style="left:570px;top:770px;width:300px;height:130px"><h3>Coach <span class="m">Sonnet 5.5</span></h3><p>The role-play critic, told who was addressed and how the learner should speak to each person at the table</p></div>
+<div class="box llm" style="left:570px;top:915px;width:300px;height:125px"><h3>Director <span class="m h">Haiku 5.5</span></h3><p>Plans the round (JSON): 1–3 speakers in order, each with an intent (answer, react, help, scene beat). Never writes dialogue.</p></div>
+<div class="box llm" style="left:910px;top:915px;width:260px;height:125px"><h3>Characters <span class="m h">Haiku 5.5</span></h3><p>One call per speaker, in order, so each hears the previous line. Own persona and speech style.</p></div>
+<div class="box db" style="left:1210px;top:770px;width:398px;height:270px"><h3>Respond, speak &amp; log</h3><p>Lines + Culture &amp; Nuance Note to the browser; each character speaks with its own Web Speech voice (gender, pitch, rate), free and on-device.</p><p><code>roleplay_turns</code> as in 1:1, plus <code>round</code> (the director's plan) for later analysis.</p><p style="color:var(--mute)">Coach and director run in parallel; characters run in sequence. Models: <code>SCENES_DIRECTOR_MODEL</code>, <code>SCENES_CHARACTER_MODEL</code>.</p><p style="color:var(--mute)">Hint and wrap-up reuse the 1:1 functions with the scene's transcript.</p></div>
+<div class="zone" style="left:20px;top:1090px;width:1600px;height:235px"><div class="t">Shared foundations</div></div>
+<div class="box llm" style="left:40px;top:1115px;width:374px;height:190px"><h3>One Claude client · <code>claude.js</code></h3><ul><li>every call in the app goes through it and is logged</li><li>structured outputs with JSON schemas</li><li>prompt caching on system prompts</li><li><code>max_tokens</code> per step (2k–8k)</li><li><code>ANTHROPIC_BASE_URL</code> → <code>tools/mock-claude.js</code> for tests, no API spend</li></ul></div>
+<div class="box code" style="left:438px;top:1115px;width:374px;height:190px"><h3>Model routing (env, no code change)</h3><ul><li>Explain, persona, critic, coach, hint, wrap-up: <b>Sonnet 5.5</b>; the learner learns from these</li><li>Director, characters: <b>Haiku 5.5</b>; short, frequent calls, ~20× cheaper</li><li>Rules before models: deterministic checks are free and catch the obvious slips</li></ul></div>
+<div class="box obs" style="left:836px;top:1115px;width:374px;height:190px"><h3>Cost guards &amp; telemetry</h3><ul><li>30 messages per account per month across 1:1 and group; owners unlimited</li><li>explanation cache; at most one rewrite</li><li>cost = tokens × list price per model (<code>telemetry.js</code>, <code>ROLEPLAY_PRICES</code>)</li><li><code>/admin/usage</code>: cost, tokens, latency per feature and day; CSV/JSON export</li></ul></div>
+<div class="box pr" style="left:1234px;top:1115px;width:374px;height:190px"><h3>Offline evals (open PRs)</h3><ul><li><b>#6 critic eval</b>: 97 labelled messages, rules vs Haiku 5.5 vs Sonnet 5.5, Opus 5.5 as blind judge, bootstrap CIs. Rules baseline: 73% accuracy, 57% recall. Model runs need API credit.</li><li><b>#7 retrieval eval</b>: Recall@5, 180 queries</li><li>👍/👎 and logged chats become new test cases</li></ul></div>
+<svg viewBox="0 0 1640 1345"><defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2a241f"/></marker></defs>
+<g stroke="#2a241f" stroke-width="2" fill="none" marker-end="url(#a)"><path d="M320,178 L360,178"/><path d="M642,178 L682,178"/><path d="M964,178 L1004,178"/><path d="M1286,178 L1326,178"/><path d="M260,480 L298,480"/><path d="M530,462 L568,462"/><path d="M530,500 L550,500 L550,617 L568,617"/><path d="M870,462 L908,462"/><path d="M1170,462 L1208,462"/><path d="M870,600 L1190,600 L1190,505 L1208,505"/><path d="M260,850 L298,850"/><path d="M530,835 L568,835"/><path d="M530,880 L550,880 L550,977 L568,977"/><path d="M870,977 L908,977"/><path d="M1170,977 L1208,977"/><path d="M870,835 L1208,835"/></g>
+<g stroke="#2e6b4f" stroke-width="2" stroke-dasharray="5 4" fill="none" marker-end="url(#a)"><path d="M908,665 L872,665"/></g></svg>
+<div class="lab" style="left:533px;top:444px">parallel</div><div class="lab" style="left:1176px;top:582px">note</div><div class="lab" style="left:1176px;top:444px">reply</div><div class="lab" style="left:533px;top:817px">parallel</div><div class="lab" style="left:880px;top:817px">note</div><div class="lab" style="left:876px;top:959px">plan</div><div class="lab" style="left:1176px;top:959px">lines</div>
+</div></body></html>
