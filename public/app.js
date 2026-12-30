@@ -268,10 +268,12 @@ const deck = { key: "", list: [], i: 0, flipped: false, sess: { known: 0, again:
 function buildDeck(params) {
   const root = params.get("root");
   const name = params.get("deck") || "I";
-  const key = root ? `root:${root}` : name;
+  const picked = params.get("words");               // a set chosen by the weekly plan: word keys separated by commas
+  const key = picked ? `words:${picked}` : root ? `root:${root}` : name;
   if (deck.key === key) return;
   let list;
-  if (root) {
+  if (picked) list = picked.split(",").map((k) => D.cards.get(k)).filter(Boolean);
+  else if (root) {
     const r = resolve(root);
     const keys = new Set();
     for (const w of (r && r.words) || []) { keys.add(w.id); (w.sub || []).forEach((s) => keys.add(s.id)); }
@@ -294,7 +296,9 @@ function cardsPage(params) {
   const deckRoot = root && resolve(root)?.id;
   const c = deck.list[deck.i];
   const nDue = dueList().length;
-  const picker = root
+  const picker = params.get("words")
+    ? `<span class="dname">이번 주 계획 · Weekly plan</span> <a class="muted" href="plan.html">back to the plan</a>`
+    : root
     ? `<span class="dname">${rootChip(deckRoot || root)} 가족 · family deck</span> <a class="muted" href="#/cards">all decks</a>`
     : `<select id="deck" aria-label="Deck">
         ${[["due", `복습 · Due today (${nDue})`], ["I", "TOPIK I"], ["II", "TOPIK II"], ["mine", `My words (${D.mine.length})`]].map(([v, l]) =>

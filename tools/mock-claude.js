@@ -87,12 +87,60 @@ function answer(body) {
   return null;
 }
 
+// Weekly plan (server/plan/agent.js): plays the tool loop like a cooperative model. It reads the learner data in the
+// prompt, looks things up, makes one mistake on purpose (more questions than allowed) and corrects it.
+function planStep(body) {
+  const names = body.tools.map((t) => t.name), first = body.messages[0].content;
+  const turn = body.messages.filter((m) => m.role === "assistant").length;
+  const data = JSON.parse(first.match(/<learner_data>\n([\s\S]*)\n<\/learner_data>/)[1]);
+  const results = () => body.messages[body.messages.length - 1].content.map((r) => r.content);
+  const calls = (...list) => list.map(([name, input], i) => ({ type: "tool_use", id: `toolu_mock_${turn}_${i}`, name, input }));
+  if (names.includes("finish_check")) {
+    const week = JSON.parse(first.match(/<this_week>\n([\s\S]*)\n<\/this_week>/)[1]);
+    const big = week.tasks.filter((t) => t.done < t.target && t.target > 3).sort((a, b) => b.minutes - a.minutes)[0];
+    if (/finished with every task/.test(first)) return calls(["add_root_recall", { root: "學", why: "You finished early, so here is one short recall." }], ["finish_check", { note: "You finished everything early, so I added one short recall." }]);
+    return calls(...(big ? [["shrink_task", { task: big.id, target: Math.max(big.done, Math.ceil(big.target / 2), 1), why: "There are only a few days left." }]] : []), ["finish_check", { note: "The week looks busy, so I made the biggest task smaller. Start with the questions." }]);
+  }
+  const skill = data.topik_questions.filter((s) => s.answered >= 5 && s.unanswered_left >= 8).sort((a, b) => a.percent_right - b.percent_right)[0] || data.topik_questions.find((s) => s.skill === "R1");
+  const slip = data.roleplay.slips_last_60_days[0], last = data.past_weeks[0], known = data.flashcards.known;
+  if (turn === 0) return calls(["find_new_words", { root: "學", limit: 8 }], ["find_grammar", { query: "reason", level: "II" }], ["list_scenarios", {}]);
+  if (turn === 1) {
+    const [words, grammar, scenes] = results().map((r) => JSON.parse(r));
+    const target = skill.percent_right == null ? null : Math.min(95, skill.percent_right + 10);
+    const done = new Set(data.roleplay.finished_scenarios.map((s) => s.id));
+    const scene = scenes.find((s) => s.id === "refuse-invitation" && !done.has(s.id)) || scenes.find((s) => !done.has(s.id));
+    return calls(
+      ["set_goal", target ? { headline: `${target}% right on ${skill.name}`, why: `You have ${skill.percent_right}% right after ${skill.answered} answers, your lowest type.`, metric: "accuracy", skill: skill.skill, target }
+        : { headline: `Learn ${words.length} words from the 學 family`, why: "This is your first week, so we start with one word family.", metric: "words_known", target: known + words.length }],
+      ["add_questions", { skill: skill.skill, count: 60, why: "Practice for the goal." }],
+      ...(words.length ? [["add_new_words", { title: "Words from the 學 family", keys: words.map((w) => w.key), why: "They share one root, so each one helps you remember the others." }]] : []),
+      ...(grammar.length ? [["add_grammar", { patterns: grammar.slice(0, 2).map((g) => g.id), why: "Ways to give a reason come up in most reading passages." }]] : []),
+      ...(data.flashcards.weak_words.length ? [["add_review_words", { title: "Hard words from your cards", keys: data.flashcards.weak_words.slice(0, 10).map((w) => w.key), why: "You graded these Again or Hard." }]] : []),
+      ...(scene ? [["add_roleplay", { scenario_id: scene.id, focus: slip ? `avoiding ${slip.type} slips` : "polite requests", why: slip ? `${slip.type.replace("_", " ")} came up ${slip.n} times in your conversations.` : "A short conversation to use the week's Korean." }]] : []),
+    );
+  }
+  if (turn === 2) return calls(["add_questions", { skill: skill.skill, count: 10, why: skill.answered ? `You have ${skill.percent_right}% right here, so this is where practice pays off most.` : "You haven't tried this type yet." }],
+    ["finish_plan", { review: last ? `You did ${last.percent_of_plan_done}% of last week's plan.` : "", changes: last ? [`Last week's result was ${last.result ?? "not measured"}, so this week's goal is built on that.`] : [], note: "Start with the questions while you're fresh, and keep the conversation for the weekend." }]);
+  return calls(["finish_plan", { review: "", changes: [], note: "Have a good week." }]);
+}
+
 http.createServer((req, res) => {
   let raw = "";
   req.on("data", (c) => { raw += c; });
   req.on("end", () => {
     if (!req.url.startsWith("/v1/messages")) { res.writeHead(404); return res.end("{}"); }
     const body = JSON.parse(raw || "{}");
+    if (body.tools?.some((t) => t.name === "finish_plan" || t.name === "finish_check")) {
+      const content = planStep(body);
+      console.log(`mock: ${body.model} → ${content.map((c) => c.name).join(", ")}`);
+      // an aim of "mock: cut off" makes the model stop halfway, to try the fallback to the rules
+      const cut = /"aim":"mock: cut off"/.test(body.messages[0].content) && body.messages.length > 3;
+      return setTimeout(() => {
+        res.writeHead(200, { "content-type": "application/json" });
+        res.end(JSON.stringify({ id: "msg_mock_" + Date.now(), type: "message", role: "assistant", model: body.model, content, stop_reason: cut ? "max_tokens" : "tool_use", stop_sequence: null,
+          usage: { input_tokens: 6000, output_tokens: 700, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 } }));
+      }, Number(process.env.MOCK_DELAY) || 300);
+    }
     const json = answer(body);
     const text = json ? JSON.stringify(json) : "(mock) The correct option matches the passage; the option you chose changes the meaning. Tip: read the options against the key sentence.";
     console.log(`mock: ${body.model} → ${json ? Object.keys(json).slice(0, 3).join(",") : "text"}`);

@@ -387,3 +387,76 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS signup_lang    text;
 -- Group scenes reuse roleplay_sessions / roleplay_turns (scenario_id 'group-…', server/scenes/scenarios.json).
 -- round = how the multi-agent round ran: { addressee, plan: { speakers: [{ id, intent }], beat, scene_done }, steps }
 ALTER TABLE roleplay_turns ADD COLUMN IF NOT EXISTS round jsonb;
+
+-- ------------------------------------------------- weekly plan (teaching agent, server/plan/, docs/GUIDE.md 9i)
+-- One row per learner who switched weekly plans on. running_since claims a run, so two requests never plan at once.
+CREATE TABLE IF NOT EXISTS plan_settings (
+  learner_id      uuid PRIMARY KEY REFERENCES learners(id) ON DELETE CASCADE,
+  minutes_per_day smallint NOT NULL DEFAULT 20 CHECK (minutes_per_day BETWEEN 5 AND 120),
+  level           smallint NOT NULL DEFAULT 3 CHECK (level BETWEEN 2 AND 4),
+  aim             text,                              -- the learner's own words, e.g. 'TOPIK 4 in April'
+  auto            boolean NOT NULL DEFAULT true,     -- plan again each week; false = stopped
+  running_since   timestamptz,
+  created_at      timestamptz NOT NULL DEFAULT now(),
+  updated_at      timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS learning_plans (
+  id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  learner_id  uuid NOT NULL REFERENCES learners(id) ON DELETE CASCADE,
+  week_no     int  NOT NULL,                         -- 1, 2, 3 … for this learner
+  status      text NOT NULL DEFAULT 'active' CHECK (status IN ('active','finished','stopped')),
+  planner     text NOT NULL CHECK (planner IN ('claude','rules')),
+  budget_min  int  NOT NULL,                         -- study minutes this week's tasks may add up to
+  goal        jsonb NOT NULL,                        -- { headline, why, metric, skill?, issue?, baseline, target }
+  review      text,                                  -- the planner's words on last week
+  changes     jsonb NOT NULL DEFAULT '[]',           -- what changed from last week's plan
+  note        text,                                  -- message to the learner
+  checks      jsonb NOT NULL DEFAULT '[]',           -- mid-week checks: [{ at, pace, planner, note, changes }]
+  result      jsonb,                                 -- measured when the week closes: { completion, goal: { value, n, met } }
+  starts_at   timestamptz NOT NULL DEFAULT now(),
+  ends_at     timestamptz NOT NULL,
+  checked_at  timestamptz,
+  finished_at timestamptz
+);
+CREATE UNIQUE INDEX IF NOT EXISTS learning_plans_one_active ON learning_plans (learner_id) WHERE status = 'active';
+CREATE INDEX IF NOT EXISTS learning_plans_learner_idx ON learning_plans (learner_id, starts_at DESC);
+
+-- items point at content by its permanent key (no foreign keys, so reseeding never breaks a plan). Progress is never
+-- stored while the week runs: it is measured from card_reviews, question_attempts, grammar_learned … (server/plan/data.js).
+CREATE TABLE IF NOT EXISTS plan_tasks (
+  id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  plan_id    uuid NOT NULL REFERENCES learning_plans(id) ON DELETE CASCADE,
+  position   int  NOT NULL,
+  kind       text NOT NULL CHECK (kind IN ('new_words','review_words','questions','grammar','roleplay','root')),
+  title      text NOT NULL,
+  why        text,
+  items      jsonb NOT NULL,                         -- [{ key, label, meaning? }]
+  detail     jsonb NOT NULL DEFAULT '{}',            -- { skill } for questions, { focus } for role-play
+  target     int  NOT NULL,                          -- how many items finish the task
+  minutes    int  NOT NULL,
+  status     text NOT NULL DEFAULT 'active' CHECK (status IN ('active','skipped','dropped')),   -- by the learner / by a check
+  added_by   text NOT NULL DEFAULT 'plan' CHECK (added_by IN ('plan','check')),
+  result     jsonb,                                  -- { done, correct } when the week closes
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS plan_tasks_plan_idx ON plan_tasks (plan_id, position);
+
+-- One row per run of the agent: every tool call it made, what it cost, and why it fell back to the rules if it did.
+CREATE TABLE IF NOT EXISTS plan_runs (
+  id            bigserial PRIMARY KEY,
+  learner_id    uuid NOT NULL REFERENCES learners(id) ON DELETE CASCADE,
+  plan_id       uuid REFERENCES learning_plans(id) ON DELETE CASCADE,
+  kind          text NOT NULL CHECK (kind IN ('plan','check')),
+  planner       text NOT NULL CHECK (planner IN ('claude','rules')),
+  used_ai       boolean NOT NULL DEFAULT false,      -- Claude was called, even if the rules finished the job
+  model         text,
+  steps         jsonb NOT NULL DEFAULT '[]',         -- [{ tool, input, ok, result }]
+  error         text,
+  input_tokens  int NOT NULL DEFAULT 0,
+  output_tokens int NOT NULL DEFAULT 0,
+  cost_usd      numeric(10,6) NOT NULL DEFAULT 0,
+  latency_ms    int NOT NULL DEFAULT 0,
+  created_at    timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS plan_runs_learner_idx ON plan_runs (learner_id, created_at DESC);

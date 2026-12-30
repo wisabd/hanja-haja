@@ -10,6 +10,8 @@ import { costOf } from "./roleplay/telemetry.js";
 
 const ctx = new AsyncLocalStorage();
 export const requestContext = (req, res, next) => ctx.run({ userId: req.user?.id || null }, next);
+// The same for work with no request behind it, such as the weekly plan scheduler
+export const runAs = (userId, fn) => ctx.run({ userId }, fn);
 export const logEnabled = () => !/^(off|false|0|no)$/i.test(process.env.RESEARCH_LOG || "on");
 
 // Never lets a logging problem break a request
@@ -32,7 +34,7 @@ export function logActivity(userId, kind, fields = {}) {
 }
 
 // Request bodies worth keeping for research. Auth bodies (passwords) are never stored.
-const KEEP_BODY = /^\/api\/(learners|explain|roleplay|scenes|my-words|events)\b/;
+const KEEP_BODY = /^\/api\/(learners|explain|roleplay|scenes|my-words|plan|events)\b/;
 const ASSET = /\.(js|css|png|jpe?g|webp|svg|json|mp3|ico|woff2?)$/i;
 function trimBody(body) {
   if (!body || typeof body !== "object") return null;

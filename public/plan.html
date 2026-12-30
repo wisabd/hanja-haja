@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>Weekly plan 이번 주 계획 · Let's Learn Hanja</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;900&display=swap" rel="stylesheet">
+<style>
+/* IDEA: a teacher's weekly sheet. One goal at the top with its number, the exercises as a list to tick off,
+   and beside it what changed since last week and why. Colours and type come from css/ink.css. */
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+main{padding:clamp(18px,3vw,36px) max(4vw,16px);max-width:1200px;margin:0 auto}
+button,input,select{font:inherit;color:inherit}
+h1{font:900 clamp(28px,3.6vw,40px)/1.2 var(--serif);margin:0 0 6px;text-wrap:balance}
+h2{font:900 21px/1.35 var(--serif);margin:0 0 12px}
+p{margin:0 0 10px}
+.muted{color:var(--mute)}.small{font-size:14px}
+.lede{color:var(--soft);max-width:68ch}
+.head{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:end;justify-content:space-between;margin-bottom:18px}
+.goal{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px 32px;align-items:center;padding:24px 26px}
+.goal h2{font-size:clamp(22px,2.6vw,28px);margin:4px 0 6px}
+.lab{font-size:13px;color:var(--mute);font-weight:500}
+.nums{display:flex;gap:26px;flex-wrap:wrap}
+.nums div b{display:block;font:900 30px/1.15 var(--serif);font-variant-numeric:tabular-nums}
+.nums .now b{color:var(--seal)}.nums .met b{color:var(--jade)}
+.two{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:22px;align-items:start;margin-top:26px}
+.side2{display:grid;gap:16px}
+.tasks{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.task{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 18px;display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:4px 14px;align-items:start}
+.task .k{font:600 24px/1.2 var(--serif);color:var(--seal);text-align:center}
+.task h3{font:700 17px/1.4 "Noto Sans KR",system-ui,sans-serif;margin:0}
+.task .why{color:var(--soft);font-size:15px;margin:2px 0 8px}
+.task .bar{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.task .bar .meter{flex:1;max-width:260px}
+.task .do{display:grid;gap:6px;justify-items:end}
+.task.fin{background:color-mix(in srgb,var(--jw) 45%,var(--card))}.task.fin .k{color:var(--jade)}.task.fin .meter i{background:var(--jade)}
+.task.off{opacity:.62}
+.items{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.items a,.items span{font-size:14px;border:1px solid var(--line);border-radius:6px;padding:2px 9px;color:var(--ink);text-decoration:none;background:var(--field)}
+.items a:hover{border-color:var(--ink)}
+.items .d{background:var(--jw);border-color:transparent}
+details summary{cursor:pointer;font-size:14px;color:var(--mute);min-height:28px}
+.link{border:0;background:none;color:var(--mute);text-decoration:underline;cursor:pointer;font-size:14px;padding:6px 0;min-height:32px}
+.link:hover{color:var(--ink)}
+.pnl p:last-child,.pnl ul:last-child{margin-bottom:0}
+#view .pnl h3{margin-bottom:8px;text-transform:none;letter-spacing:0;font-size:14px}
+ul.pl{margin:0 0 10px;padding-left:18px}ul.pl li{margin:4px 0}
+.weeks{width:100%;border-collapse:collapse;font-size:14.5px}
+.weeks th{font-weight:500;color:var(--mute);text-align:left;font-size:13px}
+.weeks td,.weeks th{padding:8px 10px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.weeks tr:last-child td{border-bottom:0}.weeks .n{white-space:nowrap;font-variant-numeric:tabular-nums}
+form.set{display:grid;gap:18px;max-width:620px}
+fieldset{border:0;padding:0;margin:0}legend,form.set label.t{font-weight:700;margin-bottom:6px;display:block;padding:0}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg label{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer}
+.seg input{accent-color:var(--seal);margin:0}
+.seg label:has(:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+input[type=text]{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--field)}
+.acts{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+.wait{display:flex;gap:14px;align-items:center}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--seal);animation:p 1.1s ease-in-out infinite alternate;flex:none}
+@keyframes p{from{opacity:.25}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.dot{animation:none}}
+.err{background:var(--tint);border-radius:8px;padding:10px 14px;margin:0 0 14px}
+.two+section,form+section,.wait+section,.gap{margin-top:26px}
+footer{padding:24px;text-align:center;font-size:14px;color:var(--mute);margin-top:40px}
+@media(max-width:900px){.two,.goal{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.task{grid-template-columns:28px minmax(0,1fr)}.task .do{grid-column:2;display:flex;gap:16px;align-items:center;margin-top:8px}}
+</style>
+<link rel="stylesheet" href="css/ink.css">
+</head>
+<body>
+<aside class="side" aria-label="Main">
+<a class="brand" href="index.html"><span class="seal" aria-hidden="true">漢</span><span><b>한자하자</b><small>Let's Learn Hanja</small></span></a>
+<button class="cmdk" type="button" data-cmdk aria-label="Search roots, words and pages">⌕ <span class="t">찾기 · Search</span><kbd>Ctrl K</kbd></button>
+<nav class="snav" aria-label="Sections">
+<a href="index.html"><i aria-hidden="true">家</i>처음 <span>Home</span></a>
+<a href="plan.html" aria-current="page"><i aria-hidden="true">計</i>계획 <span>Weekly plan</span></a>
+<a href="roots.html"><i aria-hidden="true">根</i>어근 <span>Roots</span></a>
+<a href="roots.html#/cards"><i aria-hidden="true">字</i>카드 <span>Cards</span></a>
+<a href="roots.html#/recall"><i aria-hidden="true">憶</i>회상 <span>Recall</span></a>
+<a href="grammar.html"><i aria-hidden="true">文</i>문법 <span>Grammar</span></a>
+<div class="sec">연습 · PRACTICE</div>
+<a href="practice.html"><i aria-hidden="true">試</i>시험 <span>TOPIK I · II</span></a>
+<a href="roleplay.html"><i aria-hidden="true">話</i>역할극 <span>Role-play</span></a>
+<a href="scenes.html"><i aria-hidden="true">群</i>실전 <span>Real-life scenarios</span></a>
+</nav>
+<div class="foot"><div id="acts"></div><div class="sfoot"><a href="index.html#pricing">Free to use</a> · © 한자하자</div></div>
+</aside>
+<main id="view" aria-live="polite"><p class="muted">Loading…</p></main>
+<footer>© 한자하자 Let's Learn Hanja · Progress is counted from your own cards, answers and conversations.</footer>
+<script src="js/plan.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/shell.js"></script>
+</body>
+</html>

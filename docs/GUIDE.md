@@ -33,6 +33,7 @@ TOPIK vocabulary by Hanja root, TOPIK I and II grammar, and TOPIK II past-paper 
 9g. [Role-play conversations with an etiquette coach](#9g-role-play-conversations-with-an-etiquette-coach)
 9g2. [Real-life scenarios: group conversations](#9g2-real-life-scenarios-group-conversations)
 9h. [Logs: sign-up emails, chat and activity logs, usage dashboard](#9h-logs-sign-up-emails-chat-and-activity-logs-usage-dashboard)
+9i. [Weekly plan: a teaching agent](#9i-weekly-plan-a-teaching-agent)
 10. [Every day after that](#10-every-day-after-that)
 11. [All the scripts](#11-all-the-scripts)
 12. [Changing the content (Excel → database)](#12-changing-the-content-excel--database)
@@ -598,6 +599,39 @@ Pricing doesn't change: the $1 step (9e) and role-play packs (9g) work as before
 
 **View and download: `/admin/usage`.** Sign in with your own account (the one in `FREE_EMAILS` or `ADMIN_EMAIL`) and open `https://YOUR-SITE/admin/usage`. It shows accounts, Claude calls, cost, tokens, median and p90 latency, cost per role-play message, the explanation cache-hit rate and 👍/👎; a per-day table; a per-feature-and-model table; the latest 50 calls; and every account with its last activity, answers, role-play messages and AI cost. Pick 24 h, 7, 30, 90 days or a year. CSV downloads at the bottom: **role-play chats** (every message, the character's reply and the coach's note), Claude calls, learner activity and accounts. Any other account sees a page saying which email it is signed in as and that it is not an owner account.
 
+---
+
+## 9i. Weekly plan: a teaching agent
+
+The page `plan.html` (sidebar: 計 계획 · Weekly plan) gives a learner one goal a week and the exercises for it. The learner chooses minutes a day, a TOPIK level and, if they like, an aim in their own words. After that it runs by itself each week until they press **Stop weekly plans**.
+
+**The week**
+
+1. **Close.** When seven days are over, the app measures the goal and every task from the learner's own cards, answers, grammar ticks and finished conversations.
+2. **Plan.** Claude gets those results with an overview of the learner's data, sets a new goal and picks 3 to 6 tasks. The learner sees what changed and why.
+3. **Check.** After three days the app compares progress with the days gone by. On track: nothing changes and Claude is not called. Far behind: tasks are made smaller or removed. Everything done: a little more is added.
+
+**What it does in the app:** puts new words in My words, makes hard cards due today, sets a group of unanswered TOPIK questions, assigns grammar patterns and a Hanja root to recall, and opens a role-play where the character steers toward the learner's weak point.
+
+**The next week's size** follows what was done: under 25% of the plan gives half the minutes, under 60% three quarters, 95% or more a little extra.
+
+**When it runs:** every 15 minutes the server looks for learners whose week is over or whose check is due, if they were seen in the last 14 days. Someone away longer gets a new plan when they come back. Opening the page or the home page also starts what is due.
+
+**Without Claude:** with no key, no credit or a failed run, a rule-based planner makes the week instead, so there is always a plan. The page says which one made it.
+
+**Settings (optional)**
+
+```ini
+# PLAN_MODEL=claude-sonnet-5-5     # default CLAUDE_MODEL
+# PLAN_EFFORT=medium               # low, medium or high
+# PLAN_AI_RUNS_PER_WEEK=4          # Claude runs per learner in 7 days; after that the rules plan. Owner accounts have no limit
+# PLAN_SCHEDULER=off               # only plan when the learner opens the app
+```
+
+**Cost:** normally one or two runs a week per active learner, each of a few Claude calls. The real cost shows up at `/admin/usage` as `weekly plan` and `weekly plan check`. The same page has a CSV of every run with each tool call the agent made (table `plan_runs`).
+
+**Tests:** `TEST_DATABASE_URL=postgres://… npm test` plays three weeks against the mock Claude. Use an empty database made for this, never the real one.
+
 ## 10. Every day after that
 
 You only need step 9. Open a terminal in the project folder and run:
@@ -624,6 +658,7 @@ Run each one in the project folder, in a terminal, with `npm run <name>` (or `np
 | `npm run db:setup` | `db:schema` then `db:seed` | First install, or to reset the content |
 | `npm start` | Starts the website and API on `PORT` (default 3000) | Every time you want to use the app |
 | `npm run dev` | Same as `start`, but restarts when you save a file in the code | While you're changing the code |
+| `npm test` | Tests the weekly plan against the mock Claude. Needs `TEST_DATABASE_URL`, a separate database (section 9i) | After changing `server/plan/` |
 | `npm run admin -- <command>` | Account admin: `grant`, `revoke`, `password`, `unmatched`, `link`, `pending`, `approve`, `reject` (section 9e) | When a payment needs a hand, or someone forgot their password |
 
 And one Python script, run from the project folder:
@@ -743,6 +778,7 @@ hanja-roots-app/
 │  ├─ roleplay/          role-play (section 9g): scenarios.json, agent.js (character, coach, wrap-up), billing.js (free beta, packs), telemetry.js (cost log, export),
 │  │                     korean.js (rule pre-check + TOPIK level guard), routes.js (/api/roleplay, /api/my-words)
 │  ├─ scenes/            Real-life scenarios (section 9g2): scenarios.json, swarm.js (director + characters + coach), routes.js (/api/scenes)
+│  ├─ plan/              weekly plan (section 9i): data.js (reads and measures), agent.js (Claude tool loop + rules), draft.js (checks and saves), service.js (the week, scheduler), routes.js (/api/plan)
 │  ├─ auth.js            accounts, sessions, Ko-fi webhook, the $1 access gate (section 9e)
 │  ├─ analytics.js       adds the Umami visitor script to pages (section 9d)
 │  └─ mail.js            owner emails with Approve / Reject buttons, via Resend (section 9f)
@@ -754,6 +790,7 @@ hanja-roots-app/
 │  ├─ practice.html      TOPIK II practice
 │  ├─ roleplay.html      role-play conversations with the etiquette coach
 │  ├─ scenes.html        Real-life scenarios: group conversations with several characters
+│  ├─ plan.html, js/plan.js   the weekly plan
 │  ├─ js/recall.js       active recall exercises (part of roots.html)
 │  ├─ js/learner.js      saves progress to the database
 │  ├─ js/nav.js          Sign in / Sign out buttons in the top bar
@@ -777,6 +814,7 @@ See `db/schema.sql` for every column.
 - **Accounts:** `users` (email, scrypt password hash, `pay_code`, `paid_at`), `sessions` (hashed session tokens), `payments` (every Ko-fi payment the webhook reported, and which account it unlocked), `transfer_claims` (Toss and Raast transfers learners reported, whether you approved them, and the hashed secret of the email's Approve / Reject link).
 - **Explanations:** `explanations` (one saved AI explanation per question + wrong option, with the grammar and words it was given).
 - **Role-play:** `roleplay_sessions` (each conversation: scenario, learner level, messages with their notes, wrap-up, tokens used), `roleplay_turns` (every learner message with its Culture & Nuance Note and issue types: used for the daily limit and recurring slips), `saved_words` (the My words deck), `users.roleplay_credits` (paid messages left), `roleplay_turns.paid_with` (`free`, `credit` or `owner`) and the beta log columns (`agent_text`, `model`, `critic_model`, tokens, `cost_usd`, `latency_ms`, `feedback`, `feedback_comment`), `roleplay_purchases` (message packs learners reported, your decision, and the hashed secret of the email's link).
+- **Weekly plan:** `plan_settings` (minutes, level, aim, on or off), `learning_plans` (goal, review, mid-week check, measured result), `plan_tasks` (the exercises), `plan_runs` (every run of the agent: tool calls, cost, latency, errors).
 
 Each account has one learner row, and its progress is saved in Postgres. Pages also keep a local copy, so they still work if the server is down. Progress a browser made before its owner signed up is moved into the new account.
 
@@ -831,6 +869,12 @@ POST /api/roleplay/purchase                 { method: "kofi"|"toss"|"raast", sen
 GET  /admin/roleplay/:token?do=approve|reject   confirm page from the owner's pack email (changes nothing)
 POST /admin/roleplay/:token                 form field do=approve|reject: adds the pack's messages on approve; link works once
 GET  /api/my-words                          saved words; POST { keys: [...], source? } adds; DELETE /api/my-words/:key removes
+
+GET  /api/plan                              settings, this week's plan with live progress, past weeks; starts a run if one is due (running: true)
+POST /api/plan/start                        { minutes: 10|20|40|60, level: 2|3|4, aim? } switch weekly plans on, or change the settings
+POST /api/plan/again                        make a new plan for this week now
+POST /api/plan/stop                         stop weekly plans
+POST /api/plan/tasks/:id/skip               { skipped: true | false } skip a task, or take it back
 
 GET  /api/learners/:id/progress             → { grammar: {"I|이/가": 1}, practice: {"35R5": {...}} }
 PUT  /api/learners/:id/grammar              { level, pattern, learned }
