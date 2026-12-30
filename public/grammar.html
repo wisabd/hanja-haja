@@ -82,7 +82,7 @@ h1{font:900 clamp(32px,4.4vw,50px)/1.1 "Noto Serif KR",serif;margin:14px 0 8px;t
 <div class="band">
 <span class="tag">TOPIK I · II · 문법</span>
 <h1>Grammar for TOPIK I and TOPIK II</h1>
-<p class="lede">Every pattern from your grammar sheets, with Korean example sentences and English translations. Hide the English to test yourself, and mark patterns as learned.</p>
+<p class="lede">Every pattern with Korean example sentences and English translations. Hide the English to test yourself, and mark patterns as learned.</p>
 <div class="lv" role="group" aria-label="Level" id="lv"><button data-l="I" aria-pressed="true">TOPIK I <small id="nI"></small></button><button data-l="II" aria-pressed="false">TOPIK II <small id="nII"></small></button></div>
 <div class="tools">
 <input type="search" id="q" placeholder="Search a pattern, meaning or sentence, e.g. 는 바람에, because, 비가" aria-label="Search grammar">
@@ -115,7 +115,6 @@ body.noRom .ex .rom{display:none}
 .lrn[aria-pressed=true]{background:var(--pine);border-color:var(--pine);color:#fff}
 details{font-size:14px;color:var(--soft)}
 summary{cursor:pointer;color:var(--blue);font-weight:500;min-height:32px;display:flex;align-items:center}
-.src{font-size:12px;color:var(--mute)}
 .more{display:block;margin:24px auto 0;border:1.5px solid var(--ink);background:none;border-radius:999px;padding:10px 24px;cursor:pointer;min-height:44px;font-weight:500}
 .empty{color:var(--mute);padding:30px 0}
 footer{border-top:1px solid var(--line);padding:24px;text-align:center;font-size:14px;color:var(--mute);margin-top:40px}
@@ -124,7 +123,7 @@ footer{border-top:1px solid var(--line);padding:24px;text-align:center;font-size
 <div class="grid" id="grid"><p class="empty">Loading the grammar list…</p></div>
 <button class="more" id="more" hidden>Show more</button>
 </div>
-<footer>© 한자하자 Let's Learn Hanja · Grammar from your TOPIK I and II grammar sheets and the TOPIK Essential 150 notes</footer>
+<footer>© 한자하자 Let's Learn Hanja</footer>
 
 <script>
 {
@@ -144,8 +143,7 @@ function card(e){const d=!!learned[id(e)];
   return `<article class="gc ${e.lv}${d?' done':''}"><div class="head"><div><h3>${esc(e.p)}</h3><div class="c">${esc(e.cat)}</div></div><button class="lrn" data-id="${esc(id(e))}" aria-pressed="${d}">${d?'Learned ✓':'Mark learned'}</button></div>
   <div class="m">${esc(e.m)}</div>
   ${e.ex.map(x=>`<div class="ex"><span class="ko" lang="ko">${esc(x.ko)}</span>${x.rom?`<span class="rom">${esc(x.rom)}</span>`:''}<span class="en">${esc(x.en)}${x.w?' <span class="w">· example written for this app</span>':''}</span></div>`).join('')}
-  ${e.note?`<details><summary>Usage notes</summary><p style="margin:6px 0 0">${esc(e.note)}</p></details>`:''}
-  <div class="src">Source: ${esc(e.src.join(', '))}</div></article>`}
+  ${e.note?`<details><summary>Usage notes</summary><p style="margin:6px 0 0">${esc(e.note)}</p></details>`:''}</article>`}
 function render(){const L=list();
   $('#grid').innerHTML=L.length?L.slice(0,shown).map(card).join(''):'<p class="empty">No patterns match. Try another word or category.</p>';
   $('#more').hidden=L.length<=shown;$('#more').textContent=`Show more (${L.length-shown} left)`;

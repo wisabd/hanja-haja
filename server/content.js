@@ -97,13 +97,14 @@ export async function buildDictionary() {
 
 export async function buildGrammar() {
   const { rows } = await pool.query(`
-    SELECT g.level, g.pattern, g.meaning, g.category, g.note, g.sources,
+    SELECT g.level, g.pattern, g.meaning, g.category, g.note,
            coalesce(json_agg(json_build_object('ko', e.ko, 'en', e.en, 'rom', e.rom, 'w', e.written_for_app) ORDER BY e.sort)
                     FILTER (WHERE e.ko IS NOT NULL), '[]') AS ex
     FROM grammar_patterns g LEFT JOIN grammar_examples e ON e.pattern_id = g.id
     GROUP BY g.id ORDER BY g.sort`);
   return rows.map((g) => ({
-    lv: g.level, p: g.pattern, m: g.meaning, cat: g.category, ...(g.note ? { note: g.note } : {}), src: g.sources,
+    lv: g.level, p: g.pattern, m: g.meaning, cat: g.category, ...(g.note ? { note: g.note } : {}),
+    src: [], // source names stay in the database; the empty list keeps grammar pages cached before this change working
     ex: g.ex.map((x) => ({ ko: x.ko, ...(x.rom ? { rom: x.rom } : {}), en: x.en, ...(x.w ? { w: 1 } : {}) })),
   }));
 }
