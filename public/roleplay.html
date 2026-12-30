@@ -156,6 +156,7 @@ body:not(.showEn) .agent .tr:not(.on){display:none}
 <button class="cmdk" type="button" data-cmdk aria-label="Search roots, words and pages">⌕ <span class="t">찾기 · Search</span><kbd>Ctrl K</kbd></button>
 <nav class="snav" aria-label="Sections">
 <a href="index.html"><i aria-hidden="true">家</i>처음 <span>Home</span></a>
+<a href="plan.html"><i aria-hidden="true">計</i>계획 <span>Weekly plan</span></a>
 <a href="roots.html"><i aria-hidden="true">根</i>어근 <span>Roots</span></a>
 <a href="roots.html#/cards"><i aria-hidden="true">字</i>카드 <span>Cards</span></a>
 <a href="roots.html#/recall"><i aria-hidden="true">憶</i>회상 <span>Recall</span></a>
@@ -228,10 +229,11 @@ async function picker() {
   try { S.data = await api("GET", "/api/roleplay/scenarios"); S.plan = S.data.plan; } catch (e) { view.innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
   drawPicker();
 }
+const PLANNED = new URLSearchParams(location.search).get("scenario");   // sent here by the weekly plan: that scenario comes first
 function drawPicker() {
   const d = S.data;
   const list = d.scenarios.filter((s) => S.cat === "all" || (S.cat === "kiip" ? s.kiip || s.cat === "kiip" : s.cat === S.cat))
-    .sort((a, b) => Math.abs(a.level - S.level) - Math.abs(b.level - S.level) || a.level - b.level);
+    .sort((a, b) => (b.id === PLANNED) - (a.id === PLANNED) || Math.abs(a.level - S.level) - Math.abs(b.level - S.level) || a.level - b.level);
   view.innerHTML = `
   <span class="tag">역할극 · Role-play with a coach</span>
   <h1>Practise real Korean conversations, and the manners that go with them</h1>
@@ -251,7 +253,7 @@ function card(s) {
   const h = S.data.history[s.id];
   return `<article class="sc l${s.level}">
     <h3 lang="ko">${esc(s.title_ko)}</h3><div class="en">${esc(s.title)}</div>
-    <div class="chips"><span class="chip lv${s.level}">TOPIK ${s.level}</span><span class="chip">${esc(SPEECH_SHORT[s.speech_level] || s.speech_level)}</span>${s.kiip ? '<span class="chip kiip">KIIP</span>' : ""}</div>
+    <div class="chips">${s.id === PLANNED ? '<span class="chip kiip">이번 주 계획 · Weekly plan</span>' : ""}<span class="chip lv${s.level}">TOPIK ${s.level}</span><span class="chip">${esc(SPEECH_SHORT[s.speech_level] || s.speech_level)}</span>${s.kiip ? '<span class="chip kiip">KIIP</span>' : ""}</div>
     <p>${esc(s.setting)}</p>
     <div class="who">You: ${esc(s.user_role.en)} · Them: ${esc(themEn(s))}</div>
     <div class="go"><span class="muted" style="font-size:13px">${h && h.finished ? `Done ×${h.finished}${h.best ? ` · manners ${h.best}/5` : ""}` : ""}</span>

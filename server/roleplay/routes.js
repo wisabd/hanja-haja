@@ -21,6 +21,13 @@ async function recurringSlips(userId) {
   return rows;
 }
 
+// What this week's plan wants practised in this scenario (server/plan/), for the character to steer towards
+async function planFocus(learnerId, scenarioId) {
+  const { rows: [t] } = await pool.query(`SELECT t.detail->>'focus' AS focus FROM plan_tasks t JOIN learning_plans p ON p.id = t.plan_id
+    WHERE p.learner_id = $1 AND p.status = 'active' AND t.kind = 'roleplay' AND t.status = 'active' AND t.items->0->>'key' = $2 LIMIT 1`, [learnerId, scenarioId]);
+  return t?.focus || null;
+}
+
 const publicScenario = (s) => ({
   id: s.id, cat: s.cat, level: s.level, kiip: !!s.kiip, title: s.title, title_ko: s.title_ko, setting: s.setting, task: s.task,
   user_role: s.user_role, agent: { name: s.agent.name, role_ko: s.agent.role_ko, role_en: s.agent.role_en, age: s.agent.age, higher: !!s.agent.higher },
@@ -160,6 +167,7 @@ roleplayRouter.post("/sessions/:id/turn", (req, res) => guarded(req, res, async 
       return res.status(409).json({ error: "session_full", message: "This conversation is long enough. Press “Finish & review” to see your wrap-up." });
 
     const recurring = (await recurringSlips(req.user.id)).map((r) => r.type);
+    row.focus = await planFocus(req.user.learner_id, row.scenario_id);
     const paidWith = await charge(req.user);
     const started = Date.now();
     const t = await takeTurn(row, text, recurring);   // a failed call saves no turn, so it doesn't count

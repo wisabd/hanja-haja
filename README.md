@@ -1,6 +1,6 @@
 # 한자하자 Let's Learn Hanja
 
-A TOPIK study app that teaches Korean vocabulary through the Hanja roots words share, with three Claude-powered features: **Explain my mistake**, a retrieval-augmented explainer for wrong answers on TOPIK II questions; **Role-play**, a conversation agent that plays a Korean character while a separate critic coaches etiquette and grammar; and **Real-life scenarios**, a small multi-agent system where several characters with their own personas talk with the learner, and with each other, in a group setting such as a team dinner.
+A TOPIK study app that teaches Korean vocabulary through the Hanja roots words share, with four Claude-powered features: **Weekly plan**, a teaching agent that reads a learner's results, sets a goal, assigns the exercises and changes the plan from what happened; **Explain my mistake**, a retrieval-augmented explainer for wrong answers on TOPIK II questions; **Role-play**, a conversation agent that plays a Korean character while a separate critic coaches etiquette and grammar; and **Real-life scenarios**, a small multi-agent system where several characters with their own personas talk with the learner, and with each other, in a group setting such as a team dinner.
 
 Node.js + Express, Postgres (Neon), plain JavaScript pages, Anthropic Claude API, deployed on Render.
 
@@ -22,6 +22,7 @@ Node.js + Express, Postgres (Neon), plain JavaScript pages, Anthropic Claude API
 | ![Explain my mistake](docs/screenshots/practice-explain.webp) **✦ Explain my mistake.** After a wrong answer, Claude explains it from retrieved grammar patterns and words, which link back to their pages. | ![Role-play picker](docs/screenshots/roleplay-picker.webp) **Role-play scenarios.** 25 scenes from TOPIK 2 to 4. One is free for 5 messages; the rest are premium. |
 | ![Role-play chat with a Culture & Nuance Note](docs/screenshots/roleplay-chat.webp) **Role-play turn.** The character answers in Korean; the critic's **Culture & Nuance Note** says what was too direct and what a Korean would say. | ![Role-play wrap-up](docs/screenshots/roleplay-wrapup.webp) **Wrap-up.** Scores, goals met, focus points and a TOPIK "true intent" quiz. |
 | ![Real-life scenarios picker](docs/screenshots/scenes-picker.webp) **Real-life scenarios.** Group scenes (team dinner, cafe with a friend's friend, group project, 추석 with a friend's family), each with 3 AI characters. | ![Group conversation at a team dinner](docs/screenshots/scenes-chat.webp) **A group round.** Two characters answer in turn; the note judges the learner's line against the person addressed (반말 to the department head). |
+| ![Weekly plan](docs/screenshots/weekly-plan.webp) **Weekly plan.** One measured goal, the exercises for it, the mid-week check, and what changed from last week. | |
 
 The screenshots were taken from a local run against `tools/mock-claude.js`, a stand-in for the Claude API, so the AI text in them is canned sample output rather than a live model answer.
 
@@ -68,6 +69,22 @@ learner message ──► addressee (JS: a name/title in the text, or the "Talki
 6. **Voices.** In the browser, each character reads its line aloud with free Web Speech text-to-speech, in a Korean voice matched to the character's gender with pitch and speed for age (`voice` in `scenarios.json`), one after another; the speaking character's avatar pulses. No audio goes through the server.
 7. **Storage.** Group scenes reuse `roleplay_sessions` / `roleplay_turns` (ids start with `group-`), so the monthly allowance, 👍/👎, the owner's CSV/JSON export and `/admin/usage` work unchanged. `roleplay_turns.round` keeps the director's plan and the steps run, for later evals (e.g. does the director spread turns fairly, do characters stay in their speech level).
 
+**The weekly teaching agent** (`server/plan/`)
+
+```
+week over ─► measure goal and tasks (SQL) ─► Claude tool loop: look up ─► set_goal ─► add tasks ─► finish_plan
+                    ▲                                    │ each call checked by code; refusals go back to Claude
+                    │                                    ▼
+         learner studies ◄── one transaction: My words, due cards, question set, role-play focus, plan
+                    └─ day 3: on track → no model call · behind → shrink or drop · done early → add
+```
+1. **Read.** SQL builds an overview: accuracy per question type, weak and due cards, grammar, role-play slips, and how the last plans turned out.
+2. **Decide.** Claude works through a set of tools: look up unstudied words, grammar or scenarios, set one measurable goal, add tasks, finish.
+3. **Check.** Code validates each call. Unknown words, answered questions or more minutes than the week has are refused with a reason, and Claude corrects itself.
+4. **Act.** Nothing is written until the plan is finished. Then one transaction adds words to the learner's deck, makes cards due, sets the question group and gives the role-play character its focus.
+5. **Measure and adapt.** Progress is read from the learner's real activity, never reported by the model. The result, and how much of the plan was done, shape the next week.
+6. **Fall back.** If Claude fails or a learner's weekly allowance of runs is used, a rule-based planner writes the plan with the same checks.
+
 ---
 
 ## Why it is built this way
@@ -96,6 +113,8 @@ learner message ──► addressee (JS: a name/title in the text, or the "Talki
 **One Claude client for the whole app** (`server/claude.js`). Model choice, prompt caching of the long system prompts (they repeat every turn), the server-side fallback and error handling live in one place. API errors become one sentence the owner can act on (no key, no credit, rate limit). Setting `ANTHROPIC_BASE_URL` points the app at `tools/mock-claude.js`, so everything can be run and tested without a key or credit.
 
 **Real-life scenarios: a director plus one agent per character.** One prompt that writes three characters at once tends to blur their voices and speech levels, and nothing records why a character spoke. Splitting the round into a planner (who speaks and why) and per-character writers keeps each persona's prompt small and stable (so it caches), makes the turn-taking a logged, inspectable decision, and lets each role use the cheapest model that does it well. Haiku 5.5 runs the director and the characters (short, frequent calls of a few hundred tokens); the coach stays on the role-play critic model, because its judgement is what the learner learns from. Characters run in sequence rather than in parallel so they can react to each other; the coach runs in parallel with the whole chain. One learner message counts as one message against the monthly allowance however many characters answer, so a group scene never costs the learner more than 1:1 role-play.
+
+**Weekly plan: the model decides, code measures.** Choosing what a learner needs next is a judgement across many weak signals, which suits a model with tools. Whether the goal was reached is a fact, so SQL answers it. Keeping them apart means the agent can't grade its own work. The rule-based planner is both the fallback and a baseline to compare Claude's plans with, and `plan_runs` keeps every tool call for that comparison. The mid-week check calls Claude only when a learner is off track, so a steady week costs one run.
 
 **Models.** Claude Sonnet 5.5 is the default, for Korean nuance in both the character and the critic. Each role has its own setting (`ROLEPLAY_MODEL`, `ROLEPLAY_CRITIC_MODEL`), so the character can move to Haiku 5.5 to cut cost while the critic stays on Sonnet. PR #6 adds an eval that compares rules, Haiku and Sonnet as the critic.
 
@@ -172,12 +191,14 @@ Settings are changed later under Render → the service → **Environment**. Adm
 | `NODE_ENV`, `TRUST_PROXY` | set by `render.yaml` | `production`, and `1` so secure cookies and client IPs work behind Render's proxy |
 | `RESEND_API_KEY`, `ADMIN_EMAIL` | optional | email the owner about each new sign-up (`NOTIFY_SIGNUPS=false` stops it) |
 | `ADMIN_TIMEZONE`, `APP_URL`, `MAIL_FROM` | optional | time zone in emails, link base (Render fills it), sender |
-| `ANTHROPIC_API_KEY` | for AI | turns on Explain my mistake and Role-play |
+| `ANTHROPIC_API_KEY` | for AI | turns on Explain my mistake, Role-play and Claude's weekly plans |
 | `CLAUDE_MODEL` | optional | default model, `claude-sonnet-5-5` |
 | `ROLEPLAY_MODEL`, `ROLEPLAY_CRITIC_MODEL` | optional | character and critic models (each defaults to the one before) |
 | `ROLEPLAY_MONTHLY_MESSAGES` | | free messages per account per calendar month, shared by Role-play and Real-life scenarios (default `30`; "Help me say it" counts, the wrap-up doesn't) |
 | `SCENES_DIRECTOR_MODEL`, `SCENES_CHARACTER_MODEL` | optional | Real-life scenarios director and characters (default `claude-haiku-5-5`); the coach uses `ROLEPLAY_CRITIC_MODEL` |
 | `SCENES_MAX_SPEAKERS` | optional | most characters who answer one learner message (1–3, default `3`) |
+| `PLAN_MODEL`, `PLAN_EFFORT` | optional | weekly plan model (default `CLAUDE_MODEL`) and effort (default `medium`) |
+| `PLAN_AI_RUNS_PER_WEEK`, `PLAN_SCHEDULER` | optional | Claude runs per learner in 7 days (default `4`, then the rules plan); `off` plans only when the learner opens the app |
 | `FREE_EMAILS` | optional | comma-separated owner accounts with no role-play limit (the `ADMIN_EMAIL` account counts too) |
 | `UMAMI_WEBSITE_ID`, `UMAMI_SCRIPT_URL` | optional | visitor analytics |
 

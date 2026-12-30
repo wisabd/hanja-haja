@@ -62,6 +62,7 @@ h1{font:900 clamp(30px,4.4vw,46px)/1.05 "Noto Serif KR",serif;margin:0;text-wrap
 <button class="cmdk" type="button" data-cmdk aria-label="Search roots, words and pages">⌕ <span class="t">찾기 · Search</span><kbd>Ctrl K</kbd></button>
 <nav class="snav" aria-label="Sections">
 <a href="index.html"><i aria-hidden="true">家</i>처음 <span>Home</span></a>
+<a href="plan.html"><i aria-hidden="true">計</i>계획 <span>Weekly plan</span></a>
 <a href="roots.html"><i aria-hidden="true">根</i>어근 <span>Roots</span></a>
 <a href="roots.html#/cards"><i aria-hidden="true">字</i>카드 <span>Cards</span></a>
 <a href="roots.html#/recall"><i aria-hidden="true">憶</i>회상 <span>Recall</span></a>
@@ -113,6 +114,7 @@ main{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:20px;
 .opts.short{grid-template-columns:repeat(4,minmax(0,1fr))}.opts.short .opt{justify-content:center}
 .verdict{margin-top:14px;font-weight:700;min-height:1.6em}
 .verdict.ok{color:var(--jade)}.verdict.bad{color:var(--seal)}
+.planned a{color:var(--seal)}
 .wbox{display:grid;gap:10px}
 .wbox label{font-size:14px;color:var(--mute)}
 .wbox input,.wbox textarea{width:100%;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:10px 12px;font-size:16px}
@@ -185,7 +187,9 @@ const save=()=>{try{localStorage.setItem('hr-topik2-practice',JSON.stringify(st)
 let f={src:'official',ex:'all',s:'R',type:'all',show:'all'};
 try{Object.assign(f,JSON.parse(localStorage.getItem('topik2-filter')||'{}'))}catch(e){}
 {const u=new URLSearchParams(location.search);for(const k of ['src','ex','s'])if(u.get(k))f[k]=u.get(k);if(u.get('src')||u.get('ex'))f.type='all';}
-const saveF=()=>{try{localStorage.setItem('topik2-filter',JSON.stringify(f))}catch(e){}};
+// ?ids=35R5,P1R2: a set chosen by the weekly plan, shown on its own without touching the saved filter
+const PICK=(new URLSearchParams(location.search).get('ids')||'').split(',').filter(Boolean);
+const saveF=()=>{if(PICK.length)return;try{localStorage.setItem('topik2-filter',JSON.stringify(f))}catch(e){}};
 const ord=n=>n>900?'Practice set '+(n-900):n===83?'83rd':n+'th';
 const nm=n=>n>900?'Practice set '+(n-900):ord(n)+' TOPIK II';
 const rich=s=>esc(s).replace(/\[\[([\s\S]+?)\]\]/g,'<u>$1</u>');
@@ -212,7 +216,9 @@ function types(){const ts=[...new Set(Q.filter(q=>q.s===f.s&&inSrc(q)).map(q=>q.
   $('#fType').innerHTML='<option value="all">All types</option>'+ts.map(t=>{const[b,s]=t.split('|');return`<option value="${esc(t)}">${esc(b.replace(/^\d+\.\s*/,''))}${b.includes(s)||b.toLowerCase().includes(s.toLowerCase())?'':' – '+esc(s)}</option>`}).join('');
   if(![...$('#fType').options].some(o=>o.value===f.type))f.type='all';$('#fType').value=f.type;}
 function build(keepId){
-  list=Q.filter(q=>q.s===f.s&&inSrc(q)&&(f.ex==='all'||q.ex==+f.ex)&&(f.type==='all'||q.b+'|'+q.t===f.type)&&(f.show==='all'||(f.show==='new'?!st[q.id]:status(q)===(f.show==='wrong'?'bad':'ok'))));
+  if(PICK.length){list=PICK.map(id=>Q.find(q=>q.id===id)).filter(Boolean);if(list[0])f.s=list[0].s;
+    const b=document.querySelector('.bar');if(b)b.innerHTML=`<p class="planned" style="margin:0"><b>이번 주 계획 · Weekly plan:</b> ${list.length} question${list.length===1?'':'s'}. <a href="plan.html">Back to the plan</a> · <a href="practice.html">All questions</a></p>`}
+  else list=Q.filter(q=>q.s===f.s&&inSrc(q)&&(f.ex==='all'||q.ex==+f.ex)&&(f.type==='all'||q.b+'|'+q.t===f.type)&&(f.show==='all'||(f.show==='new'?!st[q.id]:status(q)===(f.show==='wrong'?'bad':'ok'))));
   idx=Math.max(0,keepId?list.findIndex(q=>q.id===keepId):0);if(idx<0)idx=0;
   render();sheet();stats();saveF();
 }

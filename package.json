@@ -12,7 +12,8 @@
     "db:setup": "node db/migrate.js && node db/seed.js",
     "admin": "node tools/admin.js",
     "start:server": "node server/index.js",
-    "db:prepare": "node db/prepare.js"
+    "db:prepare": "node db/prepare.js",
+    "test": "node --test \"test/*.test.js\""
   },
   "engines": {
     "node": "22.x"

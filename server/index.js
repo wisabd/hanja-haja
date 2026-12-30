@@ -6,6 +6,8 @@ import { buildDictionary, buildGrammar, buildQuestions, buildStats } from "./con
 import { explain, NotConfiguredError } from "./explain.js";
 import { roleplayRouter, myWordsRouter } from "./roleplay/routes.js";
 import { scenesRouter } from "./scenes/routes.js";
+import { planRouter } from "./plan/routes.js";
+import { startScheduler } from "./plan/service.js";
 import { analyticsPages } from "./analytics.js";
 import { mailEnabled, appUrl } from "./mail.js";
 import { requestContext, activityLogger, logEnabled } from "./research.js";
@@ -237,6 +239,7 @@ app.post("/api/events", (req, res) => res.status(204).end());
 // ------------------------------------------------------ role-play conversations
 app.use("/api/roleplay", roleplayRouter);
 app.use("/api/scenes", scenesRouter);       // Real-life scenarios: group conversations with several AI characters
+app.use("/api/plan", planRouter);          // weekly plan (teaching agent)
 app.use("/api/my-words", myWordsRouter);   // "My words" flashcard deck
 
 // ----------------------------------------------------------------- pages
@@ -257,6 +260,7 @@ app.use((err, req, res, next) => {
 });
 
 const port = Number(process.env.PORT) || 3000;
+startScheduler();
 app.listen(port, () => {
   console.log(`Let's Learn Hanja is running at http://localhost:${port}`);
   console.log(`Access: free with an account. Role-play: ${MONTHLY_MESSAGES} messages per account per month (owner accounts unlimited)`);

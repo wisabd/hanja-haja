@@ -13,7 +13,7 @@
   const me = await json("/api/auth/me");
   const user = me && me.user;
   if (!user || !user.hasAccess) return;
-  const [prog, mine, gsum] = await Promise.all([json(`/api/learners/${user.learnerId}/progress`), json("/api/my-words"), json("/api/grammar-summary")]);
+  const [prog, mine, gsum, week] = await Promise.all([json(`/api/learners/${user.learnerId}/progress`), json("/api/my-words"), json("/api/grammar-summary"), json("/api/plan")]);
 
   // local review data
   const synced = window.HHSync && await window.HHSync.ready();       // from the database, merged with this browser's copy
@@ -49,6 +49,15 @@
   const hello = hour < 12 ? "좋은 아침이에요" : hour < 18 ? "안녕하세요" : "좋은 저녁이에요";
   const name = user.name ? `, ${esc(user.name)} 님` : "";
 
+  // this week's plan: the goal and the next open tasks, or an invitation to start one
+  const wp = week && week.settings && week.settings.auto && week.plan;
+  const wOpen = wp ? wp.tasks.filter((x) => x.status === "active") : [];
+  const wNext = wOpen.filter((x) => !x.finished).slice(0, 3);
+  const planPanel = !week ? "" : `<div class="pnl recall wplan"><h3><span>계획 · Weekly plan</span>${wp ? `<span>${wOpen.length - wOpen.filter((x) => !x.finished).length}/${wOpen.length} tasks</span>` : ""}</h3>
+    ${week.running ? `<p style="margin:10px 0 0">Your next plan is being made. <a href="plan.html">Open it →</a></p>`
+      : wp ? `<p style="margin:10px 0 0"><strong>${esc(wp.goal.headline)}</strong></p>${wNext.length ? `<div class="rsteps">${wNext.map((x) => `<a href="plan.html"><b>${Math.min(x.done, x.target)}/${x.target}</b><span><strong>${esc(x.title)}</strong><small>${x.minutes} min</small></span></a>`).join("")}</div>` : `<p class="muted" style="margin:6px 0 0">Everything is done for this week.</p>`}`
+      : `<p style="margin:10px 0 12px">Get one goal a week and the exercises for it, chosen from your own results.</p><a class="btn" href="plan.html">Make my first plan</a>`}</div>`;
+
   box.innerHTML = `
     <div class="thead"><div><h1>${hello}${name}.</h1>
       <p class="muted">${due ? `${due} card${due === 1 ? " is" : "s are"} due for review today.` : ids.length ? "Nothing is due today. Learn a new root, or practise TOPIK." : "Grade a few flashcards and they come back here when it's time to review them."}</p></div>
@@ -65,6 +74,7 @@
         ${pct === null ? `<p class="muted">No answers marked yet.</p><a class="btn" href="practice.html">Start practising</a>`
           : `<div class="big">${pct}<small>%</small></div><p class="muted">${ps.correct} of ${ps.marked} answers right · <a href="practice.html">keep going →</a></p>`}</div>
     </div>
+    ${planPanel}
     <div class="pnl recall"><h3><span>회상 · Active recall</span></h3><div class="rsteps">
       <a href="roots.html#/recall"><b>${nWrite || "–"}</b><span><strong>Meaning → Korean</strong><small>${nWrite ? "words to write today" : known ? "nothing to write today" : "opens once you know some cards"}</small></span></a>
       <a href="roots.html#/recall?mode=guess"><b>10</b><span><strong>Guess from roots</strong><small>new words to work out</small></span></a>
@@ -74,7 +84,7 @@
       <div class="pnl"><h3><span>공부한 날 · Study days, last 6 months</span><span>${studied} days</span></h3><div class="heat" aria-label="${studied} study days in the last 26 weeks">${cells}</div></div>
       <div class="pnl"><h3><span>문법 · Grammar learned</span><span>${gl.length}/${gTotal}</span></h3>
         <div class="big">${gl.length} <small>patterns</small></div><div class="meter"><i style="width:${Math.round((gl.length / gTotal) * 100)}%"></i></div>
-        <p class="muted">${Array.isArray(mine) && mine.length ? `${mine.length} words saved from role-play · <a href="roots.html#/cards?deck=mine">study them →</a>` : `<a href="grammar.html">Open the grammar →</a>`}</p></div>
+        <p class="muted">${Array.isArray(mine) && mine.length ? `${mine.length} words in My words · <a href="roots.html#/cards?deck=mine">study them →</a>` : `<a href="grammar.html">Open the grammar →</a>`}</p></div>
     </div>`;
   box.hidden = false;
   document.body.classList.add("signed-in");

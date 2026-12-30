@@ -71,7 +71,7 @@ const PERSONA_SCHEMA = {
   },
 };
 
-function personaSystem(s, level) {
+function personaSystem(s, level, focus) {
   return `You are playing a character in a Korean conversation role-play inside 한자하자 (Let's Learn Hanja), an app for learners moving from TOPIK 2 to TOPIK 4. A separate coach gives the learner feedback; your only job is to be a believable person in the scene.
 
 <scenario>
@@ -85,7 +85,7 @@ How to play:
 - Never correct the learner, translate, explain grammar or switch to English. If the learner writes English or something you can't follow, react as the character would: a short puzzled question, or say your last point again more simply.
 - 눈치 cues: the learner's message may come with a <precheck> block of likely etiquette slips (당신 or 반말 to a superior, a missing honorific, a blunt "no", 수고하세요 to a boss). If a slip is real, react the way a real person would: a brief pause, mild surprise or a slightly cooler tone (어? …, 아… 네.), then carry on. Keep it subtle; never lecture. When the learner is polite and appropriate, be warm.
 - When the learner has completed the task, or the scene has run about 10 learner turns, close the scene naturally in character and set scene_done to true. Otherwise scene_done is false.
-- reply_en is a natural English translation of your reply. hard_words lists up to 3 words in your reply that a TOPIK ${level} learner may not know, with short English meanings (empty if none).`;
+- reply_en is a natural English translation of your reply. hard_words lists up to 3 words in your reply that a TOPIK ${level} learner may not know, with short English meanings (empty if none).${focus ? `\n- This week the learner is practising: ${focus}. Without mentioning it, steer the scene so that they need it at least once or twice.` : ""}`;
 }
 
 function historyMessages(session) {
@@ -111,7 +111,7 @@ async function runPersona(s, session, learnerText, flags) {
   const res = await callClaude({
     model: PERSONA_MODEL,
     max_tokens: 3000,
-    system: [{ type: "text", text: personaSystem(s, session.learner_level), cache_control: { type: "ephemeral" } }],
+    system: [{ type: "text", text: personaSystem(s, session.learner_level, session.focus), cache_control: { type: "ephemeral" } }],
     output_config: { effort: process.env.ROLEPLAY_EFFORT || "low", format: { type: "json_schema", schema: PERSONA_SCHEMA } },
     messages,
   }, { what: "roleplay persona" });
