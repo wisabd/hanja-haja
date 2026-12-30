@@ -149,6 +149,24 @@ CREATE TABLE IF NOT EXISTS card_reviews (
 );
 CREATE INDEX IF NOT EXISTS card_reviews_due_idx ON card_reviews (learner_id, due);
 
+-- Active recall (roots.html#/recall), scheduled apart from the flashcards because producing a word is harder than
+-- recognising it. mode 'produce' = see the meaning, write the Korean (item_key = words.key);
+-- mode 'root' = write a root's words from memory (item_key = roots.key). "Guess from roots" introduces new words,
+-- so its grade goes straight to card_reviews.
+CREATE TABLE IF NOT EXISTS recall_reviews (
+  learner_id  uuid NOT NULL REFERENCES learners(id) ON DELETE CASCADE,
+  mode        text NOT NULL CHECK (mode IN ('produce','root')),
+  item_key    text NOT NULL,                         -- no foreign key, so reseeding never drops a learner's reviews
+  grade       smallint NOT NULL CHECK (grade BETWEEN 1 AND 4),   -- 1 again, 2 hard, 3 good, 4 easy
+  interval_days int NOT NULL DEFAULT 0,
+  due         date NOT NULL,                         -- these three are the learner's local dates
+  first_day   date NOT NULL,                         -- limits how many new words start per day
+  last_day    date NOT NULL,
+  reviews     int  NOT NULL DEFAULT 1,
+  updated_at  timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (learner_id, mode, item_key)
+);
+
 -- Days the learner opened the app (their local date), for the streak and the study heatmap.
 CREATE TABLE IF NOT EXISTS study_days (
   learner_id uuid NOT NULL REFERENCES learners(id) ON DELETE CASCADE,

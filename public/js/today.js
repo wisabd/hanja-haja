@@ -23,6 +23,10 @@
   const due = ids.filter((k) => srs[k].due <= t).length;
   const known = ids.filter((k) => srs[k].g >= 3).length;
   const newToday = ids.filter((k) => srs[k].n === 1 && srs[k].due > t).length;
+  const recall = synced ? synced.recall : ls("hh-recall", {});
+  const plan = window.HHSync ? window.HHSync.producePlan(srs, recall) : { due: [], fresh: [] };
+  const nWrite = plan.due.length + plan.fresh.length;
+  const rootDone = Object.keys(recall).some((k) => k.startsWith("root|") && recall[k].last === t);
   const days = new Set(synced ? synced.days : ls("hh-days", []));
   let streak = 0;
   for (const d = new Date(); days.has(day(d)); d.setDate(d.getDate() - 1)) streak++;
@@ -61,6 +65,11 @@
         ${pct === null ? `<p class="muted">No answers marked yet.</p><a class="btn" href="practice.html">Start practising</a>`
           : `<div class="big">${pct}<small>%</small></div><p class="muted">${ps.correct} of ${ps.marked} answers right · <a href="practice.html">keep going →</a></p>`}</div>
     </div>
+    <div class="pnl recall"><h3><span>회상 · Active recall</span></h3><div class="rsteps">
+      <a href="roots.html#/recall"><b>${nWrite || "–"}</b><span><strong>Meaning → Korean</strong><small>${nWrite ? "words to write today" : known ? "nothing to write today" : "opens once you know some cards"}</small></span></a>
+      <a href="roots.html#/recall?mode=guess"><b>10</b><span><strong>Guess from roots</strong><small>new words to work out</small></span></a>
+      <a href="roots.html#/recall?mode=root"><b>${rootDone ? "✓" : "1"}</b><span><strong>Root of the day</strong><small>${rootDone ? "done for today" : "write its words from memory"}</small></span></a>
+    </div></div>
     <div class="tgrid two">
       <div class="pnl"><h3><span>공부한 날 · Study days, last 6 months</span><span>${studied} days</span></h3><div class="heat" aria-label="${studied} study days in the last 26 weeks">${cells}</div></div>
       <div class="pnl"><h3><span>문법 · Grammar learned</span><span>${gl.length}/${gTotal}</span></h3>

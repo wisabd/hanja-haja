@@ -8,6 +8,7 @@ TOPIK vocabulary by Hanja root, TOPIK I and II grammar, and TOPIK II past-paper 
 |---|---|---|
 | `http://localhost:3000/` | Home page, live counts, most-used roots | `/api/stats`, `/api/grammar` |
 | `http://localhost:3000/roots.html` | Browse roots, root and word pages, search, flashcards | `/api/roots`, `/api/cards`, `/api/hanja-index` |
+| `http://localhost:3000/roots.html#/recall` | Active recall: write the Korean from its meaning, guess new words from their roots, write a root's words from memory | same, plus `/api/learners/:id/recall` |
 | `http://localhost:3000/grammar.html` | 324 grammar patterns, mark as learned | `/api/grammar` |
 | `http://localhost:3000/practice.html` | 832 official TOPIK II questions (35th–96th tests) plus 832 questions in 8 practice sets written for this app, with "Explain my mistake" | `/api/questions`, `/api/explain` |
 
@@ -753,6 +754,7 @@ hanja-roots-app/
 │  ├─ practice.html      TOPIK II practice
 │  ├─ roleplay.html      role-play conversations with the etiquette coach
 │  ├─ scenes.html        Real-life scenarios: group conversations with several characters
+│  ├─ js/recall.js       active recall exercises (part of roots.html)
 │  ├─ js/learner.js      saves progress to the database
 │  ├─ js/nav.js          Sign in / Sign out buttons in the top bar
 │  └─ assets/            cards/, scenes/ (TOPIK I), cards2/, scenes2/ (TOPIK II), questions/
@@ -771,7 +773,7 @@ See `db/schema.sql` for every column.
 - **Dictionary:** `roots` (1,239 rows, 1,202 Hanja), `words` (4,333 TOPIK I + II words, every one with a picture card), `word_parts` (how each word splits into roots), `root_words` (which root lists a word appears in), `phrases` (example sentences and scene pictures).
 - **Grammar:** `grammar_patterns` (324), `grammar_examples`.
 - **Practice:** `exam_questions` (832 official questions with the official answer key and model answers for writing, plus practice-set questions with `source = 'practice'`, a listening `script` and a short `rationale`).
-- **Progress:** `learners` (one per account, `user_id`), `grammar_learned`, `question_attempts`.
+- **Progress:** `learners` (one per account, `user_id`), `grammar_learned`, `question_attempts`, `card_reviews` (flashcard review dates), `recall_reviews` (active recall review dates: `produce` = meaning to Korean, `root` = a root's words from memory), `study_days`.
 - **Accounts:** `users` (email, scrypt password hash, `pay_code`, `paid_at`), `sessions` (hashed session tokens), `payments` (every Ko-fi payment the webhook reported, and which account it unlocked), `transfer_claims` (Toss and Raast transfers learners reported, whether you approved them, and the hashed secret of the email's Approve / Reject link).
 - **Explanations:** `explanations` (one saved AI explanation per question + wrong option, with the grammar and words it was given).
 - **Role-play:** `roleplay_sessions` (each conversation: scenario, learner level, messages with their notes, wrap-up, tokens used), `roleplay_turns` (every learner message with its Culture & Nuance Note and issue types: used for the daily limit and recurring slips), `saved_words` (the My words deck), `users.roleplay_credits` (paid messages left), `roleplay_turns.paid_with` (`free`, `credit` or `owner`) and the beta log columns (`agent_text`, `model`, `critic_model`, tokens, `cost_usd`, `latency_ms`, `feedback`, `feedback_comment`), `roleplay_purchases` (message packs learners reported, your decision, and the hashed secret of the email's link).
