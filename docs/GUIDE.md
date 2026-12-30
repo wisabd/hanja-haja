@@ -494,6 +494,8 @@ The `npm run admin -- pending|approve|reject` commands keep working alongside th
 2. **Two Claude calls at the same time:**
    - the **character** writes the next line in Korean, at the learner's level, and reacts to real slips with a little 눈치 (a pause, mild surprise) instead of correcting;
    - the **coach** writes the **Culture & Nuance Note** under the learner's message: grammatical?, socially appropriate for this person?, up to 3 issues, what a Korean would say instead, grammar links, and a 1–5 눈치 score. If the coach call fails, the learner still sees the pre-check hints.
+
+   The coach is **not called when there is nothing to judge** (`server/roleplay/routine.js`, no AI): a plain 네, "네, 알겠습니다", 감사합니다 or a first 안녕하세요, spelled exactly, in the right speech level, where it fits the line before it. The learner sees a short "Quick check ✓" instead. 아니요, 괜찮아요, 죄송합니다, 수고하세요, a bare 네 to a boss, thanks for a complaint and two such answers in a row still go to the coach. `npm run admin -- rp-stats` counts the skipped ones.
 3. **Level guard:** the character's line is checked against the app's TOPIK word lists (TOPIK I only for level 2 learners; words outside both lists count as hard). If too much of it is above the level, it is rewritten once in simpler Korean.
 4. **Memory:** every note is saved per account (`roleplay_turns`). The picker shows each learner's recurring slips, and the coach is told about them.
 
@@ -509,6 +511,7 @@ ROLEPLAY_CRITIC_MODEL=                  # the coach, hints and wrap-up (default:
 ROLEPLAY_MONTHLY_MESSAGES=30            # free messages per account per calendar month
 ROLEPLAY_SESSION_TURNS=30               # longest conversation
 # ROLEPLAY_LEVEL_GUARD=off              # never rewrite the character's lines
+# ROLEPLAY_COACH_SKIP=off               # call the coach for every message, even a plain 네
 ```
 
 For much lower cost, set `ROLEPLAY_MODEL=claude-haiku-5-5` (about 20 times cheaper per token); keeping the coach on Sonnet (`ROLEPLAY_CRITIC_MODEL=claude-sonnet-5-5`) keeps the etiquette feedback sharp.
@@ -573,7 +576,7 @@ ROLEPLAY_PACK_PKR=850
 
 The page `scenes.html` (sidebar: 群 실전 · Real-life scenarios) puts the learner in a group: a team dinner, a cafe with a friend's friend, a university group project, or 추석 at a friend's family home. Three AI characters, each with their own persona and speech style, talk with the learner and react to each other. It needs the same `ANTHROPIC_API_KEY` as role-play and nothing else.
 
-- **Who answers:** a "director" call (Claude Haiku 5.5) picks 1 to 3 speakers and what each should do; each character then writes its own line (Haiku 5.5), in order, so they can answer each other. The Culture & Nuance Note comes from the role-play coach, judged against the person the learner addressed. How it works in detail: README, "A group round".
+- **Who answers:** a "director" call (Claude Haiku 5.5) picks 1 to 3 speakers and what each should do; each character then writes its own line (Haiku 5.5), in order, so they can answer each other. The Culture & Nuance Note comes from the role-play coach, judged against the person the learner addressed. A plain 네 or 감사합니다 skips the coach as in 9g, but only if it is right for everyone who just spoke. How it works in detail: README, "A group round".
 - **Who the learner is talking to:** the "Talking to" buttons above the text box, or a name/title in the message (부장님, 지수야), or else whoever spoke last.
 - **Limits:** one learner message is one message of the monthly allowance shared with role-play (`ROLEPLAY_MONTHLY_MESSAGES`), however many characters answer. "Help me say it" counts; the wrap-up is free; owner accounts have no limit.
 - **Logs:** conversations are saved in `roleplay_sessions` / `roleplay_turns` like role-play (scenario ids start with `group-`), so `npm run admin -- rp-export csv` and `/admin/usage` include them. The `round` column keeps the director's plan for each message.

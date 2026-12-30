@@ -22,6 +22,7 @@
 import { readFileSync } from "node:fs";
 import { callClaude, jsonOf } from "../claude.js";
 import { precheck, getVocab, levelCheck } from "../roleplay/korean.js";
+import { isRoutine, routineNote, sinceLearner } from "../roleplay/routine.js";
 import { speechLabel, levelStyle, runCritic, fallbackNote, hint as roleplayHint, wrapUp as roleplayWrapUp, CRITIC_MODEL } from "../roleplay/agent.js";
 
 export const SCENES = JSON.parse(readFileSync(new URL("./scenarios.json", import.meta.url), "utf8"));
@@ -216,7 +217,16 @@ export async function takeGroupTurn(session, learnerText, recurring = [], to = n
   const convoWithLearner = transcriptOf(scene, [...session.messages, learnerLine]);
 
   // the coach and the director + characters run side by side; the learner waits for the slower of the two
-  const coachP = runCritic(coachAs, session, learnerText, flags, recurring, transcriptOf(scene, session.messages, 10));
+  // A plain 네 or 감사합니다 skips the coach only if it is right for everyone who just spoke, since the learner may be
+  // answering any of them.
+  const justSaid = sinceLearner(session.messages);
+  const heard = justSaid.map((m) => m.text).join("\n");
+  const earlier = session.messages.filter((m) => m.role === "learner");
+  const routine = [...new Set([addressee, ...justSaid.map((m) => m.speaker)])].every((id) => {
+    const as = coachScenario(scene, id);
+    return isRoutine(as, learnerText, precheck(as, learnerText), heard, earlier);
+  });
+  const coachP = routine ? { note: routineNote() } : runCritic(coachAs, session, learnerText, flags, recurring, transcriptOf(scene, session.messages, 10));
   const castP = (async () => {
     let plan, director = null;
     try { director = await runDirector(scene, session, learnerText, addressee, flags); add(director, "director"); plan = cleanPlan(scene, director.plan, addressee); }
@@ -247,7 +257,7 @@ export async function takeGroupTurn(session, learnerText, recurring = [], to = n
   const [coach, cast] = await Promise.allSettled([coachP, castP]);
   if (cast.status === "rejected") throw cast.reason;   // no replies, no turn
   let note, criticModel = null;
-  if (coach.status === "fulfilled") { add(coach.value, "coach"); note = coach.value.note; criticModel = coach.value.model; }
+  if (coach.status === "fulfilled") { add(coach.value, "coach"); note = coach.value.note; criticModel = coach.value.model || null; }
   else { console.warn("scene coach failed, using pre-check only:", coach.reason?.message); note = fallbackNote(flags); }
 
   const usage = calls.reduce((t, c) => ({

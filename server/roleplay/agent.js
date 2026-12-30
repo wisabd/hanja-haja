@@ -3,7 +3,8 @@
 // Each learner turn:
 //   1. precheck      rule-based Korean checks (korean.js): 당신/너/나, 반말 endings, missing -(으)시- …
 //   2. in parallel   persona  — the character's next line, in Korean, reacting with 눈치 to slips
-//                    critic   — the "Culture & Nuance Note" (grammatical? socially appropriate? natural alternative)
+//                    critic   — the "Culture & Nuance Note" (grammatical? socially appropriate? natural alternative);
+//                               not called for a plain 네 or 감사합니다 with nothing to judge (routine.js)
 //   3. level guard   the persona's line is checked against the app's TOPIK word lists; if too much of it is
 //                    above the learner's level it is rewritten once (reflection step)
 //   4. memory        the note and its issue types are saved per account (roleplay_turns), so later chats and
@@ -11,6 +12,7 @@
 import { readFileSync } from "node:fs";
 import { MODEL, callClaude, jsonOf } from "../claude.js";
 import { precheck, getVocab, levelCheck } from "./korean.js";
+import { isRoutine, routineNote, sinceLearner } from "./routine.js";
 
 export const SCENARIOS = JSON.parse(readFileSync(new URL("./scenarios.json", import.meta.url), "utf8"));
 export const scenarioById = new Map(SCENARIOS.map((s) => [s.id, s]));
@@ -232,9 +234,11 @@ export async function takeTurn(session, learnerText, recurring = []) {
   const calls = [];   // every Claude call of this turn, for the cost log
   const add = (u, model, step) => { if (u) { calls.push({ step, model, usage: u }); usage.input_tokens += (u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0); usage.output_tokens += u.output_tokens || 0; } };
 
+  const heard = sinceLearner(session.messages).map((m) => m.text).join("\n");
+  const routine = isRoutine(s, learnerText, flags, heard, session.messages.filter((m) => m.role === "learner"));
   const [persona, critic] = await Promise.allSettled([
     runPersona(s, session, learnerText, flags),
-    runCritic(s, session, learnerText, flags, recurring),
+    routine ? { note: routineNote() } : runCritic(s, session, learnerText, flags, recurring),
   ]);
   if (persona.status === "rejected") throw persona.reason;   // no reply, no turn
   add(persona.value.usage, persona.value.model, "persona");
@@ -267,7 +271,7 @@ export async function takeTurn(session, learnerText, recurring = []) {
     level: { coverage: Math.round(check.coverage * 100), rewritten },
     note, flags, issueTypes, usage, calls,
     model: persona.value.model,
-    criticModel: critic.status === "fulfilled" ? critic.value.model : null,
+    criticModel: critic.value?.model || null,
   };
 }
 
