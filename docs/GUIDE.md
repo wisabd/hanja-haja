@@ -840,6 +840,7 @@ hanja-roots-app/
 │  └─ mail.js            owner emails with Approve / Reject buttons, via Resend (section 9f)
 ├─ public/               the website
 │  ├─ index.html         home page (open to everyone)
+│  ├─ guide.html         services and how to use them (open to everyone; update its numbers and button names when the app changes)
 │  ├─ account.html       sign in / create account / pay $1 / change password
 │  ├─ roots.html, app.js, style.css   roots, words, search, flashcards
 │  ├─ grammar.html       grammar

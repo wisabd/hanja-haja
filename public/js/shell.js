@@ -66,7 +66,7 @@
   const PAGES = [
     ["家", "처음 · Home", "index.html"], ["計", "계획 · Weekly plan", "plan.html"], ["力", "실력 · My skills", "skills.html"], ["根", "어근 · Browse roots", `${R}#/`], ["字", "카드 · Flashcards", `${R}#/cards`],
     ["復", "복습 · Cards due today", `${R}#/cards?deck=due`], ["憶", "회상 · Active recall", `${R}#/recall`], ["文", "문법 · Grammar", "grammar.html"], ["讀", "읽기 · Read anything in Korean", "read.html"],
-    ["試", "시험 · TOPIK practice", "practice.html"], ["話", "역할극 · Role-play", "roleplay.html"], ["群", "실전 상황 · Real-life scenarios (group)", "scenes.html"], ["人", "계정 · Account", "account.html"],
+    ["試", "시험 · TOPIK practice", "practice.html"], ["話", "역할극 · Role-play", "roleplay.html"], ["群", "실전 상황 · Real-life scenarios (group)", "scenes.html"], ["案", "안내 · Services and guide", "guide.html"], ["人", "계정 · Account", "account.html"],
   ];
   const bg = document.createElement("div");
   bg.className = "pal-bg";
