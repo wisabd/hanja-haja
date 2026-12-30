@@ -104,15 +104,30 @@ const UPSERT_REVIEW = `INSERT INTO card_reviews (learner_id, word_key, grade, in
     due = EXCLUDED.due, reviews = EXCLUDED.reviews, updated_at = now()
   WHERE EXCLUDED.reviews >= card_reviews.reviews`;   // a stale tab or an old local copy never overwrites newer reviews
 
-// → { cards: { wordKey: { g, ivl, due, n } }, days: ["2026-12-12", ...] } (days: the last 400)
+// ---- active recall: same grades, own schedule. Items are named "produce|<word key>" or "root|<root key>".
+const RECALL_KEY = /^(produce|root)\|(.{1,100})$/s;
+const recallRow = (name, v) => {
+  const k = RECALL_KEY.exec(name), r = k && reviewRow(k[2], v);
+  return r && DAY.test(v.first) && DAY.test(v.last) ? [k[1], ...r, v.first, v.last] : null;
+};
+const UPSERT_RECALL = `INSERT INTO recall_reviews (learner_id, mode, item_key, grade, interval_days, due, reviews, first_day, last_day)
+  SELECT $1, * FROM unnest($2::text[], $3::text[], $4::smallint[], $5::int[], $6::date[], $7::int[], $8::date[], $9::date[])
+  ON CONFLICT (learner_id, mode, item_key) DO UPDATE SET grade = EXCLUDED.grade, interval_days = EXCLUDED.interval_days,
+    due = EXCLUDED.due, reviews = EXCLUDED.reviews, last_day = EXCLUDED.last_day, updated_at = now()
+  WHERE EXCLUDED.reviews >= recall_reviews.reviews`;
+
+// → { cards: { wordKey: { g, ivl, due, n } }, recall: { "produce|wordKey": { g, ivl, due, n, first, last } }, days: ["2026-12-12", ...] } (days: the last 400)
 app.get("/api/learners/:id/reviews", learner, async (req, res, next) => {
   try {
-    const [c, d] = await Promise.all([
+    const [c, d, a] = await Promise.all([
       pool.query("SELECT word_key, grade, interval_days, to_char(due, 'YYYY-MM-DD') AS due, reviews FROM card_reviews WHERE learner_id = $1", [req.params.id]),
       pool.query("SELECT to_char(day, 'YYYY-MM-DD') AS day FROM study_days WHERE learner_id = $1 ORDER BY day DESC LIMIT 400", [req.params.id]),
+      pool.query(`SELECT mode, item_key, grade, interval_days, to_char(due, 'YYYY-MM-DD') AS due, reviews,
+        to_char(first_day, 'YYYY-MM-DD') AS first, to_char(last_day, 'YYYY-MM-DD') AS last FROM recall_reviews WHERE learner_id = $1`, [req.params.id]),
     ]);
     res.json({
       cards: Object.fromEntries(c.rows.map((r) => [r.word_key, { g: r.grade, ivl: r.interval_days, due: r.due, n: r.reviews }])),
+      recall: Object.fromEntries(a.rows.map((r) => [`${r.mode}|${r.item_key}`, { g: r.grade, ivl: r.interval_days, due: r.due, n: r.reviews, first: r.first, last: r.last }])),
       days: d.rows.map((r) => r.day).reverse(),
     });
   } catch (e) { next(e); }
@@ -123,6 +138,17 @@ app.put("/api/learners/:id/reviews/:word", learner, async (req, res, next) => {
   const row = reviewRow(req.params.word, req.body);
   if (!row) return res.status(400).json({ error: "g (1-4), ivl, due (YYYY-MM-DD) and n required" });
   try { await pool.query(UPSERT_REVIEW, [req.params.id, ...row]); res.json({ ok: true }); } catch (e) { next(e); }
+});
+
+// body: { items: { "produce|wordKey": { g, ivl, due, n, first, last } } } — one graded item, or everything a browser saved offline
+app.post("/api/learners/:id/recall", learner, async (req, res, next) => {
+  const items = Object.entries((req.body && req.body.items) || {}).slice(0, 5000);
+  const rows = items.map(([k, v]) => recallRow(k, v)).filter(Boolean);
+  if (!rows.length) return res.status(400).json({ error: "items: { \"produce|word\" or \"root|root\": { g (1-4), ivl, due, n, first, last } } required" });
+  try {
+    await pool.query(UPSERT_RECALL, [req.params.id, ...rows[0].map((_, i) => rows.map((r) => r[i]))]);
+    res.json({ ok: true, items: rows.length });
+  } catch (e) { next(e); }
 });
 
 // body: { cards: { wordKey: { g, ivl, due, n } }, days: [...] } — uploads what this browser saved before it was signed in

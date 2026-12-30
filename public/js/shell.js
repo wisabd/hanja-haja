@@ -33,10 +33,15 @@
       const srvDays = new Set(srv.days);
       const upDays = (mine ? lsGet("hh-days", []) : [today()]).filter((d) => !srvDays.has(d));
       if (Object.keys(up).length || upDays.length) await post(`${base}/reviews/import`, "POST", { cards: up, days: upDays });
+      const localRecall = mine ? lsGet("hh-recall", {}) : {};
+      const upRecall = {};
+      for (const [k, v] of Object.entries(localRecall)) if (!srv.recall[k] || (v && v.n > srv.recall[k].n)) upRecall[k] = v;
+      if (Object.keys(upRecall).length) await post(`${base}/recall`, "POST", { items: upRecall });
+      const recall = { ...srv.recall, ...upRecall };
       const cards = { ...srv.cards, ...up };
       const days = [...new Set([...srv.days, ...upDays, today()])].sort().slice(-400);
-      lsSet("hh-srs", cards); lsSet("hh-days", days); lsSet("hh-owner", id);
-      return { id, cards, days };
+      lsSet("hh-srs", cards); lsSet("hh-recall", recall); lsSet("hh-days", days); lsSet("hh-owner", id);
+      return { id, cards, recall, days };
     } catch (e) {
       console.warn("Reviews will stay on this device only:", e.message);
       return null;
@@ -45,12 +50,22 @@
   window.HHSync = {
     ready: () => sync,
     saveReview: (word, v) => sync.then((s) => s && post(`/api/learners/${s.id}/reviews/${encodeURIComponent(word)}`, "PUT", v)).catch(() => {}),
+    saveRecall: (name, v) => sync.then((s) => s && post(`/api/learners/${s.id}/recall`, "POST", { items: { [name]: v } })).catch(() => {}),
+    // Words to write from their meaning today: the ones due, then up to 10 a day that the learner already knows
+    // as flashcards (Good or Easy) but has not produced yet. Used by the Recall page and the Today dashboard.
+    producePlan(srs, recall) {
+      const t = today(), mine = Object.entries(recall).filter(([k]) => k.startsWith("produce|"));
+      const due = mine.filter(([, v]) => v.due <= t).map(([k]) => k.slice(8));
+      const started = mine.filter(([, v]) => v.first === t).length;
+      const fresh = Object.keys(srs).filter((k) => srs[k].g >= 3 && !recall[`produce|${k}`]).slice(0, Math.max(0, 10 - started));
+      return { due, fresh };
+    },
   };
 
   // ---- palette
   const PAGES = [
     ["家", "처음 · Home", "index.html"], ["根", "어근 · Browse roots", `${R}#/`], ["字", "카드 · Flashcards", `${R}#/cards`],
-    ["復", "복습 · Cards due today", `${R}#/cards?deck=due`], ["文", "문법 · Grammar", "grammar.html"],
+    ["復", "복습 · Cards due today", `${R}#/cards?deck=due`], ["憶", "회상 · Active recall", `${R}#/recall`], ["文", "문법 · Grammar", "grammar.html"],
     ["試", "시험 · TOPIK practice", "practice.html"], ["話", "역할극 · Role-play", "roleplay.html"], ["群", "실전 상황 · Real-life scenarios (group)", "scenes.html"], ["人", "계정 · Account", "account.html"],
   ];
   const bg = document.createElement("div");

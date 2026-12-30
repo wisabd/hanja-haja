@@ -60,7 +60,7 @@ async function load() {
   D.mine = await fetch("/api/my-words").then((r) => (r.ok ? r.json() : [])).catch(() => []);
   // card reviews saved in the database (js/shell.js merges this browser's copy into them)
   const synced = window.HHSync && await window.HHSync.ready();
-  if (synced) SRS = synced.cards;
+  if (synced) { SRS = synced.cards; RECALL = synced.recall; }
   for (const c of cards) {
     c._cho = choseong(c.hangul);
     c._mean = (c.meaning || "").toLowerCase();
@@ -136,6 +136,7 @@ function rootPage(key, focusWord) {
         <div class="chiprow"><span class="chipx">${words.length} words</span>${nI ? `<span class="chipx">TOPIK I · ${nI}</span>` : ""}${nII ? `<span class="chipx">TOPIK II · ${nII}</span>` : ""}
           <span class="chipx r">${known} of ${words.length} known</span>${r.standalone ? `<span class="chipx" title="also used as a word on its own">also a word</span>` : ""}${r.alt ? `<span class="chipx">also spelled ${r.alt.map(esc).join(", ")}</span>` : ""}</div>
         <div class="racts"><a class="btn ink" href="#/cards?root=${enc(r.id)}">이 가족 카드로 공부 · Study ${words.length} cards</a>
+          <a class="btn" href="#/recall?mode=root&root=${enc(r.id)}">기억해서 쓰기 · Write from memory</a>
           ${siblings.length ? `<span class="muted">same sound ${esc(r.hangul)}:</span> ${siblings.map((s) => rootChip(s.id)).join(" ")}` : ""}</div>
       </div>
     </div>
@@ -249,11 +250,14 @@ const GRADES = [
   [3, "알아요", "Good", (p) => `${Math.max(3, Math.round(p * 2.2))} days`],
   [4, "쉬움", "Easy", (p) => `${Math.max(7, Math.round(p * 3.5))} days`],
 ];
-function grade(id, g) {
-  const prev = (SRS[id] && SRS[id].ivl) || 0;
-  const ivl = g === 1 ? 0 : g === 2 ? 1 : g === 3 ? Math.max(3, Math.round(prev * 2.2)) : Math.max(7, Math.round(prev * 3.5));
+function nextReview(prev, g, minDays = 0) {        // prev: the saved review or undefined
+  const p = (prev && prev.ivl) || 0;
+  const ivl = Math.max(minDays, g === 1 ? 0 : g === 2 ? 1 : g === 3 ? Math.max(3, Math.round(p * 2.2)) : Math.max(7, Math.round(p * 3.5)));
   const d = new Date(); d.setDate(d.getDate() + ivl);
-  SRS[id] = { due: dayStr(d), ivl, g, n: ((SRS[id] && SRS[id].n) || 0) + 1 };
+  return { due: dayStr(d), ivl, g, n: ((prev && prev.n) || 0) + 1 };
+}
+function grade(id, g) {
+  SRS[id] = nextReview(SRS[id], g);
   try { localStorage.setItem(SRS_KEY, JSON.stringify(SRS)); } catch { /* storage off */ }
   if (window.HHSync) window.HHSync.saveReview(id, SRS[id]);
 }
@@ -402,17 +406,19 @@ function render() {
   else if (parts[0] === "w") html = wordPage(parts[1]);
   else if (parts[0] === "s") html = searchPage(parts.slice(1).join("/"));
   else if (parts[0] === "cards") html = cardsPage(params);
+  else if (parts[0] === "recall") html = recallPage(params);      // js/recall.js
   else html = browse(parts[0] === "b" ? parts[1] : undefined);
   view.innerHTML = html;
   if (parts[0] !== "s" && document.activeElement !== qInput) qInput.value = "";
-  const onCards = parts[0] === "cards";
+  const sec = ["cards", "recall"].includes(parts[0]) ? parts[0] : "roots";
   document.querySelectorAll("#subnav a").forEach((a) =>
-    a.classList.toggle("on", (a.getAttribute("href") === "#/cards") === onCards));
-  document.querySelectorAll(".snav a[data-sec]").forEach((a) =>        // sidebar: Roots vs Cards
-    a.toggleAttribute("aria-current", (a.dataset.sec === "cards") === onCards));
+    a.classList.toggle("on", a.getAttribute("href") === (sec === "roots" ? "#/" : `#/${sec}`)));
+  document.querySelectorAll(".snav a[data-sec]").forEach((a) =>        // sidebar: Roots, Cards or Recall
+    a.toggleAttribute("aria-current", a.dataset.sec === sec));
   document.querySelectorAll(".snav a[aria-current]").forEach((a) => a.setAttribute("aria-current", "page"));
   if (parts[0] === "cards") wireCards();
   if (!["r", "cards"].includes(parts[0])) window.scrollTo(0, 0);
+  if (parts[0] === "recall") wireRecall();
 }
 
 let typing;
