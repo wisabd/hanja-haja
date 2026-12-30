@@ -35,6 +35,7 @@ TOPIK vocabulary by Hanja root, TOPIK I and II grammar, and TOPIK II past-paper 
 9h. [Logs: sign-up emails, chat and activity logs, usage dashboard](#9h-logs-sign-up-emails-chat-and-activity-logs-usage-dashboard)
 9i. [Weekly plan: a teaching agent](#9i-weekly-plan-a-teaching-agent)
 9j. [My skills: the learner model](#9j-my-skills-the-learner-model)
+9k. [Read anything in Korean](#9k-read-anything-in-korean)
 10. [Every day after that](#10-every-day-after-that)
 11. [All the scripts](#11-all-the-scripts)
 12. [Changing the content (Excel → database)](#12-changing-the-content-excel--database)
@@ -660,6 +661,30 @@ The page `skills.html` (sidebar: 力 실력 · My skills) shows how well a learn
 
 **Does it predict?** `/admin/usage/skills` (owner only) or `npm run skills -- eval` plays all answers back in order, compares the score before each answer with what happened, and compares the error with simply using the learner's own average. It also tries other half-lives. To change one, edit `HALF_LIFE_DAYS`; the scores rebuild at the next start.
 
+## 9k. Read anything in Korean
+
+The page `read.html` (sidebar: 讀 읽기 · Read anything) takes up to 5,000 characters of Korean and marks each word: **you know**, **guess from roots**, or **to learn**. Tapping a word opens its meaning and roots; for a word the learner could guess, the roots come first. One button turns the chosen words into flashcards in My words.
+
+**Finding the words** (`server/read/analyse.js`, no AI service). [garu-ko](https://github.com/ongjin/garu), a small Korean analyser that runs inside the server, separates words from their endings. The result is matched to the dictionary, joining pieces (`최저` + `임금`) and undoing helper verbs (`도와주다`) where needed. `node tools/read-eval.js` checks it: 96% of the dictionary's words are found in their own example sentence, and most of the rest sit inside a longer word. garu-ko's word data comes partly from the National Institute of Korean Language (CC BY-SA 2.0 KR, see `node_modules/garu-ko/models/NOTICE.md`).
+
+**Choosing the mark** (`server/read/classify.js`)
+- *Know:* the learner model says strong, or the last flashcard grade was Good or Easy and the model doesn't say weak, or the word belongs to the level picked under "I already know". A failed card beats the picked level.
+- *Guess:* never practised, and every part is known from at least one other word the learner knows.
+- *Learn:* everything else.
+
+**Words outside the dictionary.** `server/read/hanja-words.txt` (from libhangul, BSD licence, made by `tools/build_hanja_words.js`) gives the Hanja of 141,730 words, only where the sound points at one spelling. Against the app's own Hanja words that rule is right 1,256 times out of 1,257. A native Korean word can still match a Hanja word by accident. Meanings for these words come from Claude, when the learner asks.
+
+**What Claude gets.** Nothing, until the learner presses Send on a list that shows the exact sentences. It then gets those words with their sentences, never the whole text. Numbers, links, email addresses and recognised names are replaced by ○○ on the server; the analyser can miss a name, and the page says so. Each learner has 10 look-ups a day, each of up to 40 words. Owner accounts have no limit.
+
+**What is saved.** The pasted text is not stored, and `/api/read` is left out of the activity log's request bodies. A card keeps its sentence only if the learner ticks the box, with the same details hidden. "Saved from your reading" on the page deletes them.
+
+```
+# READ_MODEL=claude-sonnet-5-5     # default CLAUDE_MODEL
+# READ_LOOKUPS_PER_DAY=10
+```
+
+Not done: photos and web links; grades on words outside the dictionary don't yet count for their roots in the learner model.
+
 ## 10. Every day after that
 
 You only need step 9. Open a terminal in the project folder and run:
@@ -686,7 +711,7 @@ Run each one in the project folder, in a terminal, with `npm run <name>` (or `np
 | `npm run db:setup` | `db:schema` then `db:seed` | First install, or to reset the content |
 | `npm start` | Starts the website and API on `PORT` (default 3000) | Every time you want to use the app |
 | `npm run dev` | Same as `start`, but restarts when you save a file in the code | While you're changing the code |
-| `npm test` | Tests the weekly plan and the learner model against the mock Claude. Needs `TEST_DATABASE_URL`, a separate database (section 9i) | After changing `server/plan/` or `server/skills/` |
+| `npm test` | Tests the weekly plan, the learner model and Read anything against the mock Claude. Needs `TEST_DATABASE_URL`, a separate database (section 9i) | After changing `server/plan/`, `server/skills/` or `server/read/` |
 | `npm run skills -- <command>` | The learner model (section 9j): `eval` checks its predictions, `rebuild` works the scores out again, `catch-up` goes through earlier activity again | When you want the numbers, or after changing the model |
 | `npm run admin -- <command>` | Account admin: `grant`, `revoke`, `password`, `unmatched`, `link`, `pending`, `approve`, `reject` (section 9e) | When a payment needs a hand, or someone forgot their password |
 
@@ -809,6 +834,7 @@ hanja-roots-app/
 │  ├─ scenes/            Real-life scenarios (section 9g2): scenarios.json, swarm.js (director + characters + coach), routes.js (/api/scenes)
 │  ├─ plan/              weekly plan (section 9i): data.js (reads and measures), agent.js (Claude tool loop + rules), draft.js (checks and saves), service.js (the week, scheduler), routes.js (/api/plan)
 │  ├─ skills/            learner model (section 9j): model.js (the formula and weights), evidence.js (what each exercise says), store.js (saves it), history.js (earlier activity), grammar.js, evaluate.js, routes.js (/api/skills)
+│  ├─ read/              Read anything (section 9k): analyse.js (finds the words), classify.js (know / guess / learn), private.js (hides details), lookup.js (Claude), routes.js (/api/read)
 │  ├─ auth.js            accounts, sessions, Ko-fi webhook, the $1 access gate (section 9e)
 │  ├─ analytics.js       adds the Umami visitor script to pages (section 9d)
 │  └─ mail.js            owner emails with Approve / Reject buttons, via Resend (section 9f)
@@ -822,6 +848,7 @@ hanja-roots-app/
 │  ├─ scenes.html        Real-life scenarios: group conversations with several characters
 │  ├─ plan.html, js/plan.js   the weekly plan
 │  ├─ skills.html, js/skills.js   My skills
+│  ├─ read.html, js/read.js   Read anything in Korean
 │  ├─ js/recall.js       active recall exercises (part of roots.html)
 │  ├─ js/learner.js      saves progress to the database
 │  ├─ js/nav.js          Sign in / Sign out buttons in the top bar
@@ -848,6 +875,7 @@ See `db/schema.sql` for every column.
 - **Weekly plan:** `plan_settings` (minutes, level, aim, on or off), `learning_plans` (goal, review, mid-week check, measured result), `plan_tasks` (the exercises), `plan_runs` (every run of the agent: tool calls, cost, latency, errors).
 
 - **Learner model:** `question_skills` (what a question tests), `learner_evidence` (every answer as evidence, with the score predicted just before it), `learner_skills` (the current state per skill).
+- **Read anything:** `reading_cards` (words outside the dictionary, and sentences learners chose to keep), `reading_lookups` (look-ups used per day). The pasted text is never stored.
 
 Each account has one learner row, and its progress is saved in Postgres. Pages also keep a local copy, so they still work if the server is down. Progress a browser made before its owner signed up is moved into the new account.
 
@@ -910,6 +938,10 @@ POST /api/plan/stop                         stop weekly plans
 POST /api/plan/tasks/:id/skip               { skipped: true | false } skip a task, or take it back
 
 GET  /api/skills                            scores per word, root, grammar pattern and politeness level: counts, weakest, strongest
+
+POST /api/read                              { text, level?: "none"|"I"|"II" } → { words, spans, counts, level, lookups }
+POST /api/read/lookup                       { level, items: [{ form, sentence, key? }] } → meanings from Claude; 429 past the daily limit, 503 without a key
+GET  /api/read/cards                        cards made from reading; POST { keep, items } adds; DELETE /api/read/cards/:key removes
 
 GET  /api/learners/:id/progress             → { grammar: {"I|이/가": 1}, practice: {"35R5": {...}} }
 PUT  /api/learners/:id/grammar              { level, pattern, learned }

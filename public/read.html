@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>Read anything 읽기 · Let's Learn Hanja</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;900&display=swap" rel="stylesheet">
+<style>
+/* IDEA: a page of text a teacher has marked in ink. The text is the hero; each kind of word has its own line (solid,
+   dashed, double) so the marks work without colour. The tapped word opens beside it. Colours and type: css/ink.css. */
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+main{padding:clamp(18px,3vw,36px) max(4vw,16px);max-width:1240px;margin:0 auto}
+h1{font:900 clamp(28px,3.6vw,40px)/1.2 var(--serif);margin:0 0 6px;text-wrap:balance}
+h2{font:900 21px/1.35 var(--serif);margin:0 0 6px}
+p{margin:0 0 10px}
+.muted{color:var(--mute)}.small{font-size:14px}
+.lede{color:var(--soft);max-width:68ch}
+textarea{width:100%;min-height:220px;resize:vertical;padding:16px 18px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);font:18px/1.8 "Noto Sans KR",system-ui,sans-serif}
+select{min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);font:inherit;font-size:15px;max-width:100%}
+.row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:12px 0}
+.row .end{margin-left:auto}
+.link{border:0;background:none;padding:8px 2px;min-height:40px;font:inherit;font-size:15px;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:default}
+.err{background:var(--tint);border-radius:8px;padding:10px 14px;margin:12px 0}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start;margin-top:14px}
+.text{font-size:20px;line-height:2.15;white-space:pre-wrap;overflow-wrap:anywhere;padding:20px 24px}
+.w{display:inline;border:0;background:none;padding:0 0 1px;margin:0;font:inherit;color:inherit;cursor:pointer;border-radius:2px;border-bottom:3px solid var(--jade)}
+.w.guess{border-bottom:3px dashed var(--gold)}
+.w.learn{border-bottom:4px double var(--red)}
+.w:hover{background:var(--wash)}.w.on{background:var(--hl)}
+.w.know{border-bottom-width:2px;border-bottom-color:color-mix(in srgb,var(--jade) 75%,transparent)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px;margin:0 0 4px}
+.legend .w{cursor:default;padding-bottom:0}.legend b{font:900 19px var(--serif);font-variant-numeric:tabular-nums;margin-left:4px}
+.btn{font-family:inherit}
+.lv{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.grid .side2{position:sticky;top:18px}
+.one .big{font:900 34px/1.25 var(--serif);margin:0;overflow-wrap:anywhere}
+.one .big small{font:600 20px var(--serif);color:var(--mute);margin-left:8px}
+.one .mean{font-size:18px;margin:6px 0 10px}
+.parts{list-style:none;margin:10px 0;padding:0}
+.parts li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line);align-items:center}
+.parts .h{font:600 28px/1.1 var(--serif);text-align:center}
+.parts li.no .h{color:var(--red)}
+.parts a{color:var(--ink)}
+.cards{margin-top:20px;padding:20px 22px}
+.pick{list-style:none;margin:12px 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 30px}
+.pick label{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:center;min-height:44px;padding:6px 0;border-bottom:1px solid var(--line);cursor:pointer}
+input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:var(--seal)}
+.pick span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pick em{font-style:normal;color:var(--mute);font-size:14px;margin-left:8px}
+.keep{display:flex;gap:10px;align-items:flex-start;max-width:68ch;margin:14px 0;cursor:pointer}.keep input{flex:none;margin-top:3px}
+.ask{margin-top:20px;padding:20px 22px}
+.sent2{margin:10px 0;padding:0;list-style:none;max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:8px;background:var(--field)}
+.sent2 li{padding:9px 14px;border-bottom:1px solid var(--line);font-size:15px}.sent2 li:last-child{border:0}
+.saved{margin-top:30px}.saved summary{cursor:pointer;font-weight:700;min-height:32px}
+.saved li{display:flex;gap:10px 14px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.saved ul{list-style:none;margin:8px 0;padding:0}
+.saved li>span{flex:1}
+footer{padding:24px;text-align:center;font-size:14px;color:var(--mute);margin-top:40px}
+@media(max-width:1200px){.grid{grid-template-columns:minmax(0,1fr) 300px}}
+@media(max-width:800px){.grid{grid-template-columns:minmax(0,1fr)}.pick{grid-template-columns:minmax(0,1fr)}
+  .row .lv{margin-left:0;width:100%}
+  .grid .side2{position:fixed;inset:auto 0 0 0;z-index:30;max-height:56vh;overflow:auto;border-radius:14px 14px 0 0;box-shadow:0 -10px 40px rgba(40,30,15,.25)}
+  .grid .side2.idle{display:none}body.sheet{padding-bottom:50vh}.text{padding:14px 16px;font-size:19px}}
+@media(min-width:801px){.close{display:none!important}}
+</style>
+<link rel="stylesheet" href="css/ink.css">
+</head>
+<body>
+<aside class="side" aria-label="Main">
+<a class="brand" href="index.html"><span class="seal" aria-hidden="true">漢</span><span><b>한자하자</b><small>Let's Learn Hanja</small></span></a>
+<button class="cmdk" type="button" data-cmdk aria-label="Search roots, words and pages">⌕ <span class="t">찾기 · Search</span><kbd>Ctrl K</kbd></button>
+<nav class="snav" aria-label="Sections">
+<a href="index.html"><i aria-hidden="true">家</i>처음 <span>Home</span></a>
+<a href="plan.html"><i aria-hidden="true">計</i>계획 <span>Weekly plan</span></a>
+<a href="skills.html"><i aria-hidden="true">力</i>실력 <span>My skills</span></a>
+<a href="roots.html"><i aria-hidden="true">根</i>어근 <span>Roots</span></a>
+<a href="roots.html#/cards"><i aria-hidden="true">字</i>카드 <span>Cards</span></a>
+<a href="roots.html#/recall"><i aria-hidden="true">憶</i>회상 <span>Recall</span></a>
+<a href="grammar.html"><i aria-hidden="true">文</i>문법 <span>Grammar</span></a>
+<a href="read.html" aria-current="page"><i aria-hidden="true">讀</i>읽기 <span>Read anything</span></a>
+<div class="sec">연습 · PRACTICE</div>
+<a href="practice.html"><i aria-hidden="true">試</i>시험 <span>TOPIK I · II</span></a>
+<a href="roleplay.html"><i aria-hidden="true">話</i>역할극 <span>Role-play</span></a>
+<a href="scenes.html"><i aria-hidden="true">群</i>실전 <span>Real-life scenarios</span></a>
+</nav>
+<div class="foot"><div id="acts"></div><div class="sfoot"><a href="index.html#pricing">Free to use</a> · © 한자하자</div></div>
+</aside>
+<main>
+<h1>읽기 · Read anything in Korean</h1>
+<p class="lede">Paste a news article, a contract or a message. You'll see which words you know, which you can guess from their Hanja roots, and which to learn.</p>
+<div id="view"></div>
+</main>
+<footer>© 한자하자 Let's Learn Hanja · Text you paste is not saved.</footer>
+<script src="js/read.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/shell.js"></script>
+</body>
+</html>

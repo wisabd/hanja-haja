@@ -504,5 +504,26 @@ CREATE TABLE IF NOT EXISTS learner_skills (
   PRIMARY KEY (learner_id, skill_type, skill_key)
 );
 
+-- ------------------------------------------------- Read anything (server/read/, docs/GUIDE.md 9k)
+-- The pasted text is never stored. A row here is a card the learner asked for: always for a word outside the dictionary
+-- (word_key 'read:…', with its own meaning), and for a dictionary word only when they chose to keep its sentence.
+CREATE TABLE IF NOT EXISTS reading_cards (
+  learner_id uuid NOT NULL REFERENCES learners(id) ON DELETE CASCADE,
+  word_key   text NOT NULL,                          -- words.key, or 'read:' + the word
+  form       text NOT NULL,
+  meaning    text,                                   -- null = a dictionary word, which has its own
+  hanja      text,
+  sentence   text,                                   -- null unless the learner ticked "keep the sentence"; numbers and names hidden
+  created_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (learner_id, word_key)
+);
+-- How many times a learner asked Claude about words today (READ_LOOKUPS_PER_DAY)
+CREATE TABLE IF NOT EXISTS reading_lookups (
+  learner_id uuid NOT NULL REFERENCES learners(id) ON DELETE CASCADE,
+  day        date NOT NULL DEFAULT current_date,
+  n          int  NOT NULL DEFAULT 0,
+  PRIMARY KEY (learner_id, day)
+);
+
 -- small facts about this database: the loaded seed version, the learner model's settings
 CREATE TABLE IF NOT EXISTS app_meta (key text PRIMARY KEY, value text NOT NULL);

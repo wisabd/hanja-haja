@@ -33,7 +33,8 @@ export function logActivity(userId, kind, fields = {}) {
       fields.detail === undefined ? null : JSON.stringify(fields.detail)]));
 }
 
-// Request bodies worth keeping for research. Auth bodies (passwords) are never stored.
+// Request bodies worth keeping for research. Auth bodies (passwords) are never stored, nor is /api/read: learners paste
+// contracts and private messages there. Do not add it.
 const KEEP_BODY = /^\/api\/(learners|explain|roleplay|scenes|my-words|plan|events)\b/;
 const ASSET = /\.(js|css|png|jpe?g|webp|svg|json|mp3|ico|woff2?)$/i;
 function trimBody(body) {

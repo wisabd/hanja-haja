@@ -58,6 +58,11 @@ async function load() {
   D.hanjaIndex = hanjaIndex;
   // "My words": words saved from role-play conversations (empty if not signed in)
   D.mine = await fetch("/api/my-words").then((r) => (r.ok ? r.json() : [])).catch(() => []);
+  // cards made on the Read anything page: words outside the dictionary, and the sentences the learner chose to keep
+  for (const r of await fetch("/api/read/cards").then((x) => (x.ok ? x.json() : [])).catch(() => [])) {
+    if (r.own) D.cards.set(r.key, { id: r.key, hangul: r.form, meaning: r.meaning, ...(r.hanja ? { hanja: r.hanja } : {}), ...(r.roots.length ? { roots: r.roots } : {}) });
+    if (r.sentence && D.cards.has(r.key)) D.cards.get(r.key).found = r.sentence;
+  }
   // card reviews saved in the database (js/shell.js merges this browser's copy into them)
   const synced = window.HHSync && await window.HHSync.ready();
   if (synced) { SRS = synced.cards; RECALL = synced.recall; }
@@ -186,6 +191,7 @@ function wordPage(key) {
     <div class="line"><span class="hj" style="font-size:1.4em">${esc(c.hanja || "")}</span>
       <span class="mean">${esc(c.meaning)}</span>${lvl(c.level)}</div>
     ${img(c.card, c.hangul)}
+    ${c.found ? `<p>${esc(c.found)}<br><span class="muted">from your reading</span></p>` : ""}
     ${(c.examples || []).map((e) => `<p>${esc(e.ko)}<br><span class="muted">${esc(e.en)}</span></p>${img(e.scene, e.ko)}`).join("")}
     ${c.roots ? `<h2>Roots</h2><div class="chips">${c.roots.map((k) => rootChip(resolve(k)?.id || k, c.id)).join("")}</div>` : ""}`;
 }
@@ -296,7 +302,9 @@ function cardsPage(params) {
   const deckRoot = root && resolve(root)?.id;
   const c = deck.list[deck.i];
   const nDue = dueList().length;
-  const picker = params.get("words")
+  const picker = params.get("from") === "reading"
+    ? `<span class="dname">읽기 · From your reading</span> <a class="muted" href="read.html">read something else</a>`
+    : params.get("words")
     ? `<span class="dname">이번 주 계획 · Weekly plan</span> <a class="muted" href="plan.html">back to the plan</a>`
     : root
     ? `<span class="dname">${rootChip(deckRoot || root)} 가족 · family deck</span> <a class="muted" href="#/cards">all decks</a>`
@@ -316,6 +324,7 @@ function cardsPage(params) {
        <div class="mn">${esc(c.meaning)}</div>
        ${c.roots ? `<div class="parts">${rootParts(c, deckRoot)}</div>` : ""}
        ${pic ? `<img class="pic" src="${esc(pic)}" alt="${esc(ex ? ex.ko : c.hangul)}" loading="lazy">` : ""}
+       ${c.found ? `<p class="sent">${esc(c.found)}<small>from your reading</small></p>` : ""}
        ${ex ? `<p class="sent">${esc(ex.ko)}<small>${esc(ex.en)}</small></p>` : ""}`
     : `<div class="w han front">${esc(c.hangul)}</div><div class="hint">Do you know it? Tap or press Space to check.</div>`;
   const s = SRS[c.id];
