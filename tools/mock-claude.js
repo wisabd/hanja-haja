@@ -12,6 +12,12 @@ function answer(body) {
   const req = body.output_config?.format?.schema?.required || [];
   const lastUser = [...(body.messages || [])].reverse().find((m) => m.role === "user");
   const said = typeof lastUser?.content === "string" ? lastUser.content : (lastUser?.content || []).map((c) => c.text || "").join("\n");
+  // Read anything: word look-ups (server/read/lookup.js)
+  if (req.includes("words")) {
+    const KNOWN = { "임차인": ["tenant", "賃借人"], "임대인": ["landlord", "賃貸人"], "퇴실하다": ["to move out", "退室"], "퇴실": ["moving out", "退室"], "납부하다": ["to pay (a bill)", "納付"], "납부": ["payment", "納付"], "관리비": ["maintenance fee", "管理費"], "인상하다": ["to raise (a price)", "引上"], "파손하다": ["to damage", "破損"] };
+    return { words: JSON.parse(said).items.map((x) => ({ id: x.id, ...(x.senses ? { kind: "word", meaning: x.senses.split(/[,;]/)[0], hanja: "" } : /^(민지|지영)/.test(x.word) ? { kind: "name", meaning: "", hanja: "" }
+      : { kind: "word", meaning: KNOWN[x.word]?.[0] || `(mock) ${x.word}`, hanja: KNOWN[x.word]?.[1] || "" }) })) };
+  }
   // Real-life scenarios: the director's plan and each character's line (server/scenes/swarm.js)
   if (req.includes("speakers")) {
     const ids = body.output_config.format.schema.properties.speakers.items.properties.id.enum;

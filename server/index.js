@@ -11,6 +11,7 @@ import { startScheduler } from "./plan/service.js";
 import { cardEvent, recallEvent, sawAnswer, sawCards } from "./skills/evidence.js";
 import { catchUp } from "./skills/history.js";
 import { skillsRouter } from "./skills/routes.js";
+import { readRouter } from "./read/routes.js";
 import { analyticsPages } from "./analytics.js";
 import { mailEnabled, appUrl } from "./mail.js";
 import { requestContext, activityLogger, logEnabled } from "./research.js";
@@ -256,6 +257,7 @@ app.use("/api/roleplay", roleplayRouter);
 app.use("/api/scenes", scenesRouter);       // Real-life scenarios: group conversations with several AI characters
 app.use("/api/plan", planRouter);          // weekly plan (teaching agent)
 app.use("/api/skills", skillsRouter);      // what the learner knows, from the learner model
+app.use("/api/read", readRouter);          // Read anything: pasted text → words you know, can guess, or should learn
 app.use("/api/my-words", myWordsRouter);   // "My words" flashcard deck
 
 // ----------------------------------------------------------------- pages
