@@ -6,6 +6,7 @@ import { _test as explainInternals } from "../explain.js";
 import { SCENARIOS, scenarioById, speechLabel, takeTurn, hint, wrapUp, PERSONA_MODEL } from "./agent.js";
 import { getVocab, levelCheck } from "./korean.js";
 import { isOwner } from "../auth.js";
+import { sawMessage } from "../skills/evidence.js";
 import { planFor, canUse, charge, LimitReached, limitMessage } from "./billing.js";
 import { logColumns, exportRows, toCsv, betaStats } from "./telemetry.js";
 
@@ -181,6 +182,7 @@ roleplayRouter.post("/sessions/:id/turn", (req, res) => guarded(req, res, async 
         output_tokens = output_tokens + $4, model = $5, updated_at = now() WHERE id = $1`,
       [row.id, JSON.stringify([learnerMsg, agentMsg]), t.usage.input_tokens, t.usage.output_tokens, t.model]);
     res.json({ learner: learnerMsg, agent: agentMsg, scene_done: done, plan: await planFor(req.user) });
+    sawMessage(turnId);      // the learner model, after the reply is on its way
   } catch (err) { sendError(res, err, "roleplay turn"); }
 }));
 

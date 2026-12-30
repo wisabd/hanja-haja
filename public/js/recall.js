@@ -7,11 +7,12 @@
 
 const RECALL_KEY = "hh-recall";
 let RECALL = (() => { try { return JSON.parse(localStorage.getItem(RECALL_KEY) || "{}"); } catch { return {}; } })();
-function saveRecall(name, g, minDays) {
+// detail: how it went before the learner graded it, for the learner model (server/skills/evidence.js)
+function saveRecall(name, g, minDays, detail) {
   const old = RECALL[name], t = dayStr();
   RECALL[name] = { ...nextReview(old, g, minDays), first: (old && old.first) || t, last: t };
   try { localStorage.setItem(RECALL_KEY, JSON.stringify(RECALL)); } catch { /* storage off */ }
-  if (window.HHSync) window.HHSync.saveRecall(name, RECALL[name]);
+  if (window.HHSync) window.HHSync.saveRecall(name, RECALL[name], detail);
 }
 
 const rc = { key: "", list: [], i: 0, shown: false, typed: "", hint: false, missed: [], skip: new Set() };
@@ -196,8 +197,9 @@ function checkRoot() {
   const studied = fam.filter((c) => SRS[c.id]).length;
   const share = rc.found.length / Math.max(studied, Math.min(5, fam.length));
   const name = `root|${rc.r.id}`;
-  saveRecall(name, share >= 0.9 ? 4 : share >= 0.6 ? 3 : share >= 0.3 ? 2 : 1, 1);      // never twice on the same day
   rc.missed = rest.filter((c) => SRS[c.id]);
+  saveRecall(name, share >= 0.9 ? 4 : share >= 0.6 ? 3 : share >= 0.3 ? 2 : 1, 1,       // never twice on the same day
+    { share: Math.min(1, share), found: rc.found.map((c) => c.id), missed: rc.missed.map((c) => c.id) });
   rc.result = { missed: rc.missed, fresh: rest.filter((c) => !SRS[c.id]).sort(byLevel), due: RECALL[name].due };
   rc.shown = true; render();
 }
@@ -251,7 +253,7 @@ function nextRoot() {
 function gradeRecall(g) {
   const c = rc.list[rc.i];
   if (!c || !rc.shown) return;
-  if (rc.mode === "produce") saveRecall(`produce|${c.id}`, g); else grade(c.id, g);
+  if (rc.mode === "produce") saveRecall(`produce|${c.id}`, g, 0, { right: sameWord(c, rc.typed), hint: rc.hint }); else grade(c.id, g);
   if (g === 1) { rc.again++; rc.list.splice(Math.min(rc.i + 4, rc.list.length), 0, c); }
   else if (g >= 3) rc.known++;
   Object.assign(rc, { i: rc.i + 1, shown: false, typed: "", hint: false });

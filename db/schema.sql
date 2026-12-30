@@ -460,3 +460,49 @@ CREATE TABLE IF NOT EXISTS plan_runs (
   created_at    timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS plan_runs_learner_idx ON plan_runs (learner_id, created_at DESC);
+
+-- ------------------------------------------------- learner model (server/skills/, docs/GUIDE.md 9j)
+-- Which word or grammar pattern a TOPIK question tests. Content (seed/question_skills.json), checked question by question.
+-- Questions that test reading or listening as a whole have no rows. The shares of one question add up to 1 at most.
+CREATE TABLE IF NOT EXISTS question_skills (
+  question_id text NOT NULL,                         -- exam_questions.id
+  skill_type  text NOT NULL CHECK (skill_type IN ('word','grammar')),
+  skill_key   text NOT NULL,                         -- words.key, or 'II|-는 바람에'
+  share       real NOT NULL CHECK (share > 0 AND share <= 1),
+  PRIMARY KEY (question_id, skill_type, skill_key)
+);
+
+-- Every answer as a piece of evidence about one skill. Rows are only ever added, so learner_skills can be rebuilt from
+-- them (npm run skills -- rebuild). event_key names the answer, so the same answer sent twice counts once.
+CREATE TABLE IF NOT EXISTS learner_evidence (
+  id          bigserial PRIMARY KEY,
+  learner_id  uuid NOT NULL REFERENCES learners(id) ON DELETE CASCADE,
+  event_key   text NOT NULL,                         -- 'flashcard|가게|5' = the fifth grade of that card
+  source      text NOT NULL CHECK (source IN ('flashcard','recall','topik','roleplay')),
+  item        text NOT NULL,                         -- what was answered: word, root, question or conversation
+  skill_type  text NOT NULL CHECK (skill_type IN ('word','root','grammar','politeness')),
+  skill_key   text NOT NULL,                         -- words.key, roots.key, 'II|-는 바람에', or haeyo / haeyo_hon / hapsyo / banmal
+  outcome     double precision NOT NULL CHECK (outcome BETWEEN 0 AND 1),
+  weight      double precision NOT NULL CHECK (weight > 0),
+  direct      boolean NOT NULL,                      -- false = passed on from a word to its roots
+  repeat      boolean NOT NULL DEFAULT false,        -- the same item again within 12 hours: counts a quarter
+  predicted   double precision,                      -- the score just before this answer; null when added later from the logs
+  prior_evidence double precision,                   -- how much evidence that score rested on
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (learner_id, event_key, skill_type, skill_key)
+);
+CREATE INDEX IF NOT EXISTS learner_evidence_item_idx ON learner_evidence (learner_id, source, item, created_at);
+
+-- The current state, one row per learner and skill. good and bad are as of last_seen and fade from then on.
+CREATE TABLE IF NOT EXISTS learner_skills (
+  learner_id uuid NOT NULL REFERENCES learners(id) ON DELETE CASCADE,
+  skill_type text NOT NULL,
+  skill_key  text NOT NULL,
+  good       double precision NOT NULL DEFAULT 0,
+  bad        double precision NOT NULL DEFAULT 0,
+  last_seen  timestamptz NOT NULL,
+  PRIMARY KEY (learner_id, skill_type, skill_key)
+);
+
+-- small facts about this database: the loaded seed version, the learner model's settings
+CREATE TABLE IF NOT EXISTS app_meta (key text PRIMARY KEY, value text NOT NULL);

@@ -167,5 +167,5 @@ export function levelCheck(v, text, learnerLevel, whitelist = []) {
     .sort((a, b) => (b.level === "II") - (a.level === "II") || !!b.hanja - !!a.hanja)
     .slice(0, 8)
     .map((w) => ({ key: w.key, hangul: w.hangul, meaning: w.meaning, level: w.level, hanja: w.hanja }));
-  return { coverage, target, tooHard: content >= 4 && off >= 2 && coverage < target, hard: [...new Set(hard)], unknown: [...new Set(unknown)], glossary };
+  return { coverage, target, tooHard: content >= 4 && off >= 2 && coverage < target, hard: [...new Set(hard)], unknown: [...new Set(unknown)], glossary, found: [...found.values()].filter((w) => !NO_GLOSS.has(w.hangul)) };
 }

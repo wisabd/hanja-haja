@@ -21,6 +21,7 @@ const [roots, words, parts, rootWords, phrases, vocab, grammar, official] = awai
   ["roots", "words", "word_parts", "root_words", "phrases", "vocab", "grammar", "questions"].map(load));
 // practice sets written for this app (optional file; see docs/GUIDE.md section 9c)
 const questions = [...official.map((q) => ({ ...q, source: "official" })), ...(await loadIf("practice_questions"))];
+const questionSkills = await loadIf("question_skills");     // which word or grammar each question tests (docs/GUIDE.md 9j)
 
 // ---- merge the TOPIK vocabulary lists (pictures, extra words) into the dictionary words
 const vocabBy = new Map(vocab.map((v) => [`${v.level}|${v.list_no}`, v]));
@@ -49,7 +50,7 @@ const client = await pool.connect();
 try {
   await client.query("BEGIN");
   await client.query("SET CONSTRAINTS ALL DEFERRED");
-  await client.query("TRUNCATE root_words, phrases, word_parts, words, roots, grammar_examples, grammar_patterns, exam_questions RESTART IDENTITY");
+  await client.query("TRUNCATE root_words, phrases, word_parts, words, roots, grammar_examples, grammar_patterns, exam_questions, question_skills RESTART IDENTITY");
 
   await insert(client, "roots", ["key", "hangul", "hanja", "gloss", "homophone_order", "standalone", "alt_spellings", "see_root"],
     roots.map((r) => [r.key, r.hangul, r.hanja, r.gloss, r.homophone_order, r.standalone, r.alt, r.see]));
@@ -74,6 +75,8 @@ try {
     questions.map((q) => [q.id, q.exam, q.section, q.number, q.block, q.qtype, q.topic, q.theme, q.instruction,
       q.passage, q.stem, q.options ?? [], q.answer, q.written_answer, q.model_answer, q.ocr, q.image,
       q.source ?? "official", q.script ?? null, q.rationale ?? null]));
+
+  await insert(client, "question_skills", ["question_id", "skill_type", "skill_key", "share"], questionSkills.map((x) => [x.question, x.type, x.key, x.share]));
 
   await client.query("COMMIT");
   const { rows: [c] } = await client.query(`SELECT

@@ -34,6 +34,7 @@ TOPIK vocabulary by Hanja root, TOPIK I and II grammar, and TOPIK II past-paper 
 9g2. [Real-life scenarios: group conversations](#9g2-real-life-scenarios-group-conversations)
 9h. [Logs: sign-up emails, chat and activity logs, usage dashboard](#9h-logs-sign-up-emails-chat-and-activity-logs-usage-dashboard)
 9i. [Weekly plan: a teaching agent](#9i-weekly-plan-a-teaching-agent)
+9j. [My skills: the learner model](#9j-my-skills-the-learner-model)
 10. [Every day after that](#10-every-day-after-that)
 11. [All the scripts](#11-all-the-scripts)
 12. [Changing the content (Excel → database)](#12-changing-the-content-excel--database)
@@ -632,6 +633,33 @@ The page `plan.html` (sidebar: 計 계획 · Weekly plan) gives a learner one go
 
 **Tests:** `TEST_DATABASE_URL=postgres://… npm test` plays three weeks against the mock Claude. Use an empty database made for this, never the real one.
 
+## 9j. My skills: the learner model
+
+The page `skills.html` (sidebar: 力 실력 · My skills) shows how well a learner knows each word, Hanja root, grammar pattern and politeness level. The scores come from plain arithmetic in `server/skills/`. No AI is called.
+
+**Evidence.** Every answer adds one row per skill to `learner_evidence`, with an outcome from 0 to 1 and a weight. Rows are only ever added.
+
+| Exercise | Outcome | Weight |
+|---|---|---|
+| Flashcard | Again 0, Hard 0.5, Good or Easy 1 | 0.5 (self-graded) |
+| Recall, meaning to Korean | what was typed: wrong 0, right after a hint 0.5, right 1 | 1 |
+| Recall, a root's words | the share remembered counts for the root; each word written 1, each studied word missed 0 | 1, and 0.3 for a missed word |
+| TOPIK question | 0 or 1, for the word or pattern the question tests | 0.5, split if it tests two |
+| Role-play, politeness | speech level, honorific, humble form or address slip in the coach's note 0, otherwise 1 | 1 |
+| Role-play, words and grammar | found by text matching: used without criticism 1, named in a mistake 0 | 0.5 |
+
+- A word's answer also counts 0.3 of its weight for each of its Hanja roots.
+- The same card or question again within 12 hours counts a quarter, because the learner has just seen the answer.
+- A role-play line copied from "Help me say it" doesn't count, nor does a message the coach failed to judge.
+
+**The score.** `mastery = (good + 1) / (good + bad + 2)`, where `good` and `bad` are the weighted sums and both halve every 30 days. With under 0.8 of evidence left, the page says "not sure yet" instead of a percentage. That includes words with long review gaps: a well-known card not due for two months has little recent evidence. The numbers above are starting guesses in `server/skills/model.js`.
+
+**Which question tests what** is in `seed/question_skills.json` (table `question_skills`): grammar for reading questions 1 to 4, the key word for questions 5 to 8, 19, 23 and 42. Each link was set by going through the questions one by one. Questions that test understanding of a whole text or recording have no link and give no evidence.
+
+**Earlier activity.** After each start the server reads the activity log and saved conversations and adds answers that aren't counted yet. An answer never counts twice.
+
+**Does it predict?** `/admin/usage/skills` (owner only) or `npm run skills -- eval` plays all answers back in order, compares the score before each answer with what happened, and compares the error with simply using the learner's own average. It also tries other half-lives. To change one, edit `HALF_LIFE_DAYS`; the scores rebuild at the next start.
+
 ## 10. Every day after that
 
 You only need step 9. Open a terminal in the project folder and run:
@@ -658,7 +686,8 @@ Run each one in the project folder, in a terminal, with `npm run <name>` (or `np
 | `npm run db:setup` | `db:schema` then `db:seed` | First install, or to reset the content |
 | `npm start` | Starts the website and API on `PORT` (default 3000) | Every time you want to use the app |
 | `npm run dev` | Same as `start`, but restarts when you save a file in the code | While you're changing the code |
-| `npm test` | Tests the weekly plan against the mock Claude. Needs `TEST_DATABASE_URL`, a separate database (section 9i) | After changing `server/plan/` |
+| `npm test` | Tests the weekly plan and the learner model against the mock Claude. Needs `TEST_DATABASE_URL`, a separate database (section 9i) | After changing `server/plan/` or `server/skills/` |
+| `npm run skills -- <command>` | The learner model (section 9j): `eval` checks its predictions, `rebuild` works the scores out again, `catch-up` goes through earlier activity again | When you want the numbers, or after changing the model |
 | `npm run admin -- <command>` | Account admin: `grant`, `revoke`, `password`, `unmatched`, `link`, `pending`, `approve`, `reject` (section 9e) | When a payment needs a hand, or someone forgot their password |
 
 And one Python script, run from the project folder:
@@ -779,6 +808,7 @@ hanja-roots-app/
 │  │                     korean.js (rule pre-check + TOPIK level guard), routes.js (/api/roleplay, /api/my-words)
 │  ├─ scenes/            Real-life scenarios (section 9g2): scenarios.json, swarm.js (director + characters + coach), routes.js (/api/scenes)
 │  ├─ plan/              weekly plan (section 9i): data.js (reads and measures), agent.js (Claude tool loop + rules), draft.js (checks and saves), service.js (the week, scheduler), routes.js (/api/plan)
+│  ├─ skills/            learner model (section 9j): model.js (the formula and weights), evidence.js (what each exercise says), store.js (saves it), history.js (earlier activity), grammar.js, evaluate.js, routes.js (/api/skills)
 │  ├─ auth.js            accounts, sessions, Ko-fi webhook, the $1 access gate (section 9e)
 │  ├─ analytics.js       adds the Umami visitor script to pages (section 9d)
 │  └─ mail.js            owner emails with Approve / Reject buttons, via Resend (section 9f)
@@ -791,6 +821,7 @@ hanja-roots-app/
 │  ├─ roleplay.html      role-play conversations with the etiquette coach
 │  ├─ scenes.html        Real-life scenarios: group conversations with several characters
 │  ├─ plan.html, js/plan.js   the weekly plan
+│  ├─ skills.html, js/skills.js   My skills
 │  ├─ js/recall.js       active recall exercises (part of roots.html)
 │  ├─ js/learner.js      saves progress to the database
 │  ├─ js/nav.js          Sign in / Sign out buttons in the top bar
@@ -815,6 +846,8 @@ See `db/schema.sql` for every column.
 - **Explanations:** `explanations` (one saved AI explanation per question + wrong option, with the grammar and words it was given).
 - **Role-play:** `roleplay_sessions` (each conversation: scenario, learner level, messages with their notes, wrap-up, tokens used), `roleplay_turns` (every learner message with its Culture & Nuance Note and issue types: used for the daily limit and recurring slips), `saved_words` (the My words deck), `users.roleplay_credits` (paid messages left), `roleplay_turns.paid_with` (`free`, `credit` or `owner`) and the beta log columns (`agent_text`, `model`, `critic_model`, tokens, `cost_usd`, `latency_ms`, `feedback`, `feedback_comment`), `roleplay_purchases` (message packs learners reported, your decision, and the hashed secret of the email's link).
 - **Weekly plan:** `plan_settings` (minutes, level, aim, on or off), `learning_plans` (goal, review, mid-week check, measured result), `plan_tasks` (the exercises), `plan_runs` (every run of the agent: tool calls, cost, latency, errors).
+
+- **Learner model:** `question_skills` (what a question tests), `learner_evidence` (every answer as evidence, with the score predicted just before it), `learner_skills` (the current state per skill).
 
 Each account has one learner row, and its progress is saved in Postgres. Pages also keep a local copy, so they still work if the server is down. Progress a browser made before its owner signed up is moved into the new account.
 
@@ -875,6 +908,8 @@ POST /api/plan/start                        { minutes: 10|20|40|60, level: 2|3|4
 POST /api/plan/again                        make a new plan for this week now
 POST /api/plan/stop                         stop weekly plans
 POST /api/plan/tasks/:id/skip               { skipped: true | false } skip a task, or take it back
+
+GET  /api/skills                            scores per word, root, grammar pattern and politeness level: counts, weakest, strongest
 
 GET  /api/learners/:id/progress             → { grammar: {"I|이/가": 1}, practice: {"35R5": {...}} }
 PUT  /api/learners/:id/grammar              { level, pattern, learned }
