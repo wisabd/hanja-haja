@@ -88,4 +88,7 @@
     </div>`;
   box.hidden = false;
   document.body.classList.add("signed-in");
+  // the numbers above, for looks that lay the page out differently (js/store.js)
+  window.HHToday = { due, write: nWrite, rootDone, tasks: wp ? wOpen.filter((x) => !x.finished).length : null, pct, last, srs };
+  document.dispatchEvent(new Event("hh-today"));
 })();
