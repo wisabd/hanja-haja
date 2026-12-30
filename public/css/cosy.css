@@ -1,5 +1,5 @@
 /* 포근 (Cosy): the yellow look, over css/ink.css. Everything here is inside html[data-style=cosy],
-   which js/style.js sets unless this browser chose the old look, so css/ink.css alone is still the old look.
+   which every page sets on its <html> tag, so these rules win over each page's own and css/ink.css.
    A yellow top with round corners, cream page, white rows, dark brown buttons. Nanum Gothic, with Noto Sans KR 900 for Hanja. */
 html[data-style=cosy]{
   &:root:root:root{
@@ -85,7 +85,3 @@ html[data-style=cosy]{
 /* on the signed-in home page the question hangs from the top bar as one yellow shape */
 html[data-style=cosy] body.signed-in .cz-sample{display:none}
 html[data-style=cosy] body.signed-in .side{border-radius:0}
-/* the link between the two looks, in both of them */
-.restyle{margin:0;padding:10px 20px 22px;text-align:center}
-.restyle button{min-height:44px;padding:8px 14px;border:0;background:none;color:var(--mute);font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.restyle button:hover{color:var(--ink)}

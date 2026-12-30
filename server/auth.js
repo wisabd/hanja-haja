@@ -198,7 +198,7 @@ authRouter.post("/password", async (req, res, next) => {
 // ---------------------------------------------------------------- gate
 // Pages anyone can open. Everything else needs a signed-in account.
 const OPEN = new Set(["/", "/index", "/index.html", "/account", "/account.html", "/favicon.svg", "/js/account.js", "/js/nav.js",
-  "/css/ink.css", "/css/cosy.css", "/js/style.js", "/js/cosy.js", "/js/shell.js", "/js/today.js"]);   // the shared theme and sidebar, used on the open pages too
+  "/css/ink.css", "/css/cosy.css", "/js/cosy.js", "/js/shell.js", "/js/today.js"]);   // the shared theme and sidebar, used on the open pages too
 export function gatePages(req, res, next) {
   if (OPEN.has(req.path) || hasAccess(req)) return next();
   const html = req.accepts(["html", "json"]) === "html" && !/\.(js|css|png|jpe?g|webp|svg|json|mp3)$/i.test(req.path);

@@ -1,4 +1,4 @@
-// 포근: the parts of the yellow look that CSS can't do. Loaded by js/style.js, except in browsers that chose the old look.
+// 포근: the parts of the yellow look that CSS can't do.
 // Home asks how many minutes you have (5, 10 or 20) and lays out that much study from your own reviews.
 (() => {
   "use strict";
