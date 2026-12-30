@@ -1,6 +1,5 @@
-// 포근: the parts of the yellow look that CSS can't do. Loaded by js/style.js only when that look is on.
+// 포근: the parts of the yellow look that CSS can't do. Loaded by js/style.js, except in browsers that chose the old look.
 // Home asks how many minutes you have (5, 10 or 20) and lays out that much study from your own reviews.
-// Every page: a way back to the normal look.
 (() => {
   "use strict";
   const KEY = "hh-minutes", TIMES = [5, 10, 20];
@@ -76,8 +75,6 @@
   }
 
   function start() {
-    document.body.insertAdjacentHTML("beforeend", `<p class="unstyle">You're trying the yellow look. <button type="button">기본 디자인으로 · Back to the usual look</button></p>`);
-    document.querySelector(".unstyle button").addEventListener("click", () => { const to = new URL(location.href); to.searchParams.set("style", "ink"); location.href = to; });   // keeps the page's own query and #/…
     const hero = document.querySelector(".hero");
     if (hero) hero.after(Object.assign(document.createElement("section"), { className: "wrap cz-sample" }));
     const sample = document.querySelector(".cz-sample");
