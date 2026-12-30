@@ -6,7 +6,7 @@
   const enc = encodeURIComponent;
   const TYPES = [
     { id: "word", title: "단어 · Words", link: (x) => `roots.html#/w/${enc(x.key)}`, empty: 'Grade a few <a href="roots.html#/cards">flashcards</a> to see your words here.',
-      act: (w) => `<a class="btn ink" href="roots.html#/cards?words=${w.map((x) => enc(x.key)).join(",")}">Review these ${w.length > 1 ? `${w.length} words` : "word"}</a>` },
+      act: (w) => `<a class="btn ink" href="roots.html#/cards?words=${w.map((x) => enc(x.key)).join(",")}">Review ${w.length > 1 ? `these ${w.length} words` : "this word"}</a>` },
     { id: "root", title: "어근 · Hanja roots", link: (x) => `roots.html#/r/${enc(x.key)}`, empty: "Every word you answer also counts a little for its roots.",
       act: (w) => `<a class="btn" href="roots.html#/recall?mode=root&root=${enc(w[0].key)}">Recall the ${esc(w[0].hanja)} words</a>` },
     { id: "grammar", title: "문법 · Grammar", link: (x) => { const i = x.key.indexOf("|"); return `grammar.html?lv=${x.key.slice(0, i)}&p=${enc(x.key.slice(i + 1))}`; },
