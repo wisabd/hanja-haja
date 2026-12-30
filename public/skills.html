@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>My skills 실력 · Let's Learn Hanja</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;900&display=swap" rel="stylesheet">
+<style>
+/* IDEA: a report card written in ink. Four subjects, each with a tally and the lines that need work first; the bar is the
+   chance of getting it right. Colours and type come from css/ink.css. */
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+main{padding:clamp(18px,3vw,36px) max(4vw,16px);max-width:1200px;margin:0 auto}
+h1{font:900 clamp(28px,3.6vw,40px)/1.2 var(--serif);margin:0 0 6px;text-wrap:balance}
+h2{font:900 21px/1.35 var(--serif);margin:0}
+p{margin:0 0 10px}
+.muted{color:var(--mute)}.small{font-size:14px}
+.lede{color:var(--soft);max-width:68ch}
+.subj{margin-top:18px;padding:20px 22px}
+.subj header{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:baseline;justify-content:space-between;margin-bottom:6px}
+.tally{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14.5px;color:var(--soft)}
+.tally b{font:900 20px/1.2 var(--serif);font-variant-numeric:tabular-nums;margin-right:4px;color:var(--ink)}
+.tally .strong b{color:var(--jade)}.tally .weak b{color:var(--red)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 36px;margin-top:12px}
+.cols.one{grid-template-columns:minmax(0,1fr)}
+#view .subj h3{font:700 15px "Noto Sans KR",system-ui,sans-serif;text-transform:none;letter-spacing:0;color:var(--ink);margin:6px 0 2px}
+.rows{list-style:none;margin:0;padding:0}
+.rows li{display:grid;grid-template-columns:minmax(0,1fr) 90px 44px;gap:12px;align-items:center;min-height:44px;padding:6px 0;border-bottom:1px solid var(--line)}
+.rows li:last-child{border-bottom:0}
+.rows .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rows a{color:var(--ink);font-weight:700;text-decoration:none}.rows a:hover{text-decoration:underline}
+.rows .m{color:var(--mute);font-size:14px;margin-left:8px}
+.rows .p{text-align:right;font-variant-numeric:tabular-nums;font-size:14.5px}
+.rows .strong .meter i{background:var(--jade)}.rows .learning .meter i{background:var(--gold)}
+.rows .unsure .m,.rows .unsure .p{color:var(--mute)}.rows .unsure{grid-template-columns:minmax(0,1fr) auto}
+.acts{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:14px}
+details{margin-top:22px}details summary{cursor:pointer;font-weight:700;min-height:32px}
+details ul{margin:8px 0;padding-left:20px;max-width:72ch}details li{margin:5px 0}
+.err{background:var(--tint);border-radius:8px;padding:10px 14px;margin:0 0 14px}
+footer{padding:24px;text-align:center;font-size:14px;color:var(--mute);margin-top:40px}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.rows li{grid-template-columns:minmax(0,1fr) 64px 40px}}
+</style>
+<link rel="stylesheet" href="css/ink.css">
+</head>
+<body>
+<aside class="side" aria-label="Main">
+<a class="brand" href="index.html"><span class="seal" aria-hidden="true">漢</span><span><b>한자하자</b><small>Let's Learn Hanja</small></span></a>
+<button class="cmdk" type="button" data-cmdk aria-label="Search roots, words and pages">⌕ <span class="t">찾기 · Search</span><kbd>Ctrl K</kbd></button>
+<nav class="snav" aria-label="Sections">
+<a href="index.html"><i aria-hidden="true">家</i>처음 <span>Home</span></a>
+<a href="plan.html"><i aria-hidden="true">計</i>계획 <span>Weekly plan</span></a>
+<a href="skills.html" aria-current="page"><i aria-hidden="true">力</i>실력 <span>My skills</span></a>
+<a href="roots.html"><i aria-hidden="true">根</i>어근 <span>Roots</span></a>
+<a href="roots.html#/cards"><i aria-hidden="true">字</i>카드 <span>Cards</span></a>
+<a href="roots.html#/recall"><i aria-hidden="true">憶</i>회상 <span>Recall</span></a>
+<a href="grammar.html"><i aria-hidden="true">文</i>문법 <span>Grammar</span></a>
+<div class="sec">연습 · PRACTICE</div>
+<a href="practice.html"><i aria-hidden="true">試</i>시험 <span>TOPIK I · II</span></a>
+<a href="roleplay.html"><i aria-hidden="true">話</i>역할극 <span>Role-play</span></a>
+<a href="scenes.html"><i aria-hidden="true">群</i>실전 <span>Real-life scenarios</span></a>
+</nav>
+<div class="foot"><div id="acts"></div><div class="sfoot"><a href="index.html#pricing">Free to use</a> · © 한자하자</div></div>
+</aside>
+<main id="view" aria-live="polite"><p class="muted">Loading…</p></main>
+<footer>© 한자하자 Let's Learn Hanja · Scores come from your own answers.</footer>
+<script src="js/skills.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/shell.js"></script>
+</body>
+</html>

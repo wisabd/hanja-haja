@@ -22,7 +22,7 @@ Node.js + Express, Postgres (Neon), plain JavaScript pages, Anthropic Claude API
 | ![Explain my mistake](docs/screenshots/practice-explain.webp) **✦ Explain my mistake.** After a wrong answer, Claude explains it from retrieved grammar patterns and words, which link back to their pages. | ![Role-play picker](docs/screenshots/roleplay-picker.webp) **Role-play scenarios.** 25 scenes from TOPIK 2 to 4. One is free for 5 messages; the rest are premium. |
 | ![Role-play chat with a Culture & Nuance Note](docs/screenshots/roleplay-chat.webp) **Role-play turn.** The character answers in Korean; the critic's **Culture & Nuance Note** says what was too direct and what a Korean would say. | ![Role-play wrap-up](docs/screenshots/roleplay-wrapup.webp) **Wrap-up.** Scores, goals met, focus points and a TOPIK "true intent" quiz. |
 | ![Real-life scenarios picker](docs/screenshots/scenes-picker.webp) **Real-life scenarios.** Group scenes (team dinner, cafe with a friend's friend, group project, 추석 with a friend's family), each with 3 AI characters. | ![Group conversation at a team dinner](docs/screenshots/scenes-chat.webp) **A group round.** Two characters answer in turn; the note judges the learner's line against the person addressed (반말 to the department head). |
-| ![Weekly plan](docs/screenshots/weekly-plan.webp) **Weekly plan.** One measured goal, the exercises for it, the mid-week check, and what changed from last week. | |
+| ![Weekly plan](docs/screenshots/weekly-plan.webp) **Weekly plan.** One measured goal, the exercises for it, the mid-week check, and what changed from last week. | ![My skills](docs/screenshots/skills.webp) **My skills.** What the learner model knows about each word, root, pattern and politeness level, weakest first (sample data). |
 
 The screenshots were taken from a local run against `tools/mock-claude.js`, a stand-in for the Claude API, so the AI text in them is canned sample output rather than a live model answer.
 
@@ -84,6 +84,12 @@ week over ─► measure goal and tasks (SQL) ─► Claude tool loop: look up �
 4. **Act.** Nothing is written until the plan is finished. Then one transaction adds words to the learner's deck, makes cards due, sets the question group and gives the role-play character its focus.
 5. **Measure and adapt.** Progress is read from the learner's real activity, never reported by the model. The result, and how much of the plan was done, shape the next week.
 6. **Fall back.** If Claude fails or a learner's weekly allowance of runs is used, a rule-based planner writes the plan with the same checks.
+
+**The learner model** (`server/skills/`, no AI)
+
+1. **Evidence.** Each flashcard grade, typed recall, TOPIK answer and role-play message becomes rows of (skill, outcome 0 to 1, weight). A word's result passes a share on to its Hanja roots. Rows are append-only and named after the answer, so a resend never counts twice.
+2. **Score.** `(good + 1) / (good + bad + 2)`, a Beta estimate whose evidence halves every 30 days. The fading doesn't depend on arrival order, so offline answers and a full rebuild give exactly the same score.
+3. **Proof.** The score before each answer is saved. `/admin/usage/skills` replays all answers and reports calibration and squared error against the learner's own average, per exercise and for other half-lives.
 
 ---
 

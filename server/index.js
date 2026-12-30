@@ -8,6 +8,9 @@ import { roleplayRouter, myWordsRouter } from "./roleplay/routes.js";
 import { scenesRouter } from "./scenes/routes.js";
 import { planRouter } from "./plan/routes.js";
 import { startScheduler } from "./plan/service.js";
+import { cardEvent, recallEvent, sawAnswer, sawCards } from "./skills/evidence.js";
+import { catchUp } from "./skills/history.js";
+import { skillsRouter } from "./skills/routes.js";
 import { analyticsPages } from "./analytics.js";
 import { mailEnabled, appUrl } from "./mail.js";
 import { requestContext, activityLogger, logEnabled } from "./research.js";
@@ -101,6 +104,8 @@ app.get("/api/learners/:id/progress", learner, async (req, res, next) => {
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const reviewRow = (k, v) => (typeof k === "string" && k.length <= 100 && v && Number.isInteger(v.g) && v.g >= 1 && v.g <= 4
   && Number.isInteger(v.ivl) && v.ivl >= 0 && v.ivl <= 3650 && DAY.test(v.due) && Number.isInteger(v.n) && v.n >= 1 ? [k, v.g, v.ivl, v.due, v.n] : null);
+// reviews sent later carry no time of their own: the due date minus the interval is the day the card was graded
+const reviewedOn = (due, days) => new Date(Date.parse(`${due}T12:00:00Z`) - days * 86400e3);
 const UPSERT_REVIEW = `INSERT INTO card_reviews (learner_id, word_key, grade, interval_days, due, reviews) VALUES ($1,$2,$3,$4,$5,$6)
   ON CONFLICT (learner_id, word_key) DO UPDATE SET grade = EXCLUDED.grade, interval_days = EXCLUDED.interval_days,
     due = EXCLUDED.due, reviews = EXCLUDED.reviews, updated_at = now()
@@ -139,16 +144,23 @@ app.get("/api/learners/:id/reviews", learner, async (req, res, next) => {
 app.put("/api/learners/:id/reviews/:word", learner, async (req, res, next) => {
   const row = reviewRow(req.params.word, req.body);
   if (!row) return res.status(400).json({ error: "g (1-4), ivl, due (YYYY-MM-DD) and n required" });
-  try { await pool.query(UPSERT_REVIEW, [req.params.id, ...row]); res.json({ ok: true }); } catch (e) { next(e); }
+  try {
+    const { rowCount } = await pool.query(UPSERT_REVIEW, [req.params.id, ...row]);
+    if (rowCount) await sawCards(req.params.id, [cardEvent(row[0], row[1], row[4])]);
+    res.json({ ok: true });
+  } catch (e) { next(e); }
 });
 
-// body: { items: { "produce|wordKey": { g, ivl, due, n, first, last } } } — one graded item, or everything a browser saved offline
+// body: { items: { "produce|wordKey": { g, ivl, due, n, first, last } }, detail? } — one graded item, or everything a browser saved offline.
+// detail, with one item: how the answer went before the learner graded it (server/skills/evidence.js, recallEvent)
 app.post("/api/learners/:id/recall", learner, async (req, res, next) => {
   const items = Object.entries((req.body && req.body.items) || {}).slice(0, 5000);
   const rows = items.map(([k, v]) => recallRow(k, v)).filter(Boolean);
   if (!rows.length) return res.status(400).json({ error: "items: { \"produce|word\" or \"root|root\": { g (1-4), ivl, due, n, first, last } } required" });
   try {
-    await pool.query(UPSERT_RECALL, [req.params.id, ...rows[0].map((_, i) => rows.map((r) => r[i]))]);
+    const { rows: kept } = await pool.query(`${UPSERT_RECALL} RETURNING mode, item_key`, [req.params.id, ...rows[0].map((_, i) => rows.map((r) => r[i]))]);
+    const saved = new Set(kept.map((k) => `${k.mode}|${k.item_key}`)), alone = rows.length === 1;
+    await sawCards(req.params.id, rows.filter((r) => saved.has(`${r[0]}|${r[1]}`)).map((r) => recallEvent(r[0], r[1], r[2], r[5], alone ? undefined : reviewedOn(r[4], r[3]), alone ? req.body.detail : null)));
     res.json({ ok: true, items: rows.length });
   } catch (e) { next(e); }
 });
@@ -160,8 +172,10 @@ app.post("/api/learners/:id/reviews/import", learner, async (req, res, next) => 
   try {
     if (rows.length) {
       const cols = rows[0].length;
-      await pool.query(UPSERT_REVIEW.replace("VALUES ($1,$2,$3,$4,$5,$6)", "SELECT $1, * FROM unnest($2::text[], $3::smallint[], $4::int[], $5::date[], $6::int[])"),
+      const { rows: kept } = await pool.query(`${UPSERT_REVIEW} RETURNING word_key`.replace("VALUES ($1,$2,$3,$4,$5,$6)", "SELECT $1, * FROM unnest($2::text[], $3::smallint[], $4::int[], $5::date[], $6::int[])"),
         [req.params.id, ...Array.from({ length: cols }, (_, i) => rows.map((r) => r[i]))]);
+      const saved = new Set(kept.map((k) => k.word_key));
+      await sawCards(req.params.id, rows.filter((r) => saved.has(r[0])).map((r) => cardEvent(r[0], r[1], r[4], reviewedOn(r[3], r[2]))));
     }
     if (days.length) await pool.query("INSERT INTO study_days (learner_id, day) SELECT $1, unnest($2::date[]) ON CONFLICT DO NOTHING", [req.params.id, days]);
     res.json({ ok: true, cards: rows.length, days: days.length });
@@ -199,6 +213,7 @@ app.put("/api/learners/:id/practice/:qid", learner, async (req, res, next) => {
     await pool.query(`INSERT INTO question_attempts (learner_id, question_id, choice, correct, state) VALUES ($1,$2,$3,$4,$5)
       ON CONFLICT (learner_id, question_id) DO UPDATE SET choice = $3, correct = $4, state = $5, updated_at = now()`,
       [req.params.id, req.params.qid, choice, correct, state]);
+    if (q.section !== "W" && correct !== null) await sawAnswer(req.params.id, { id: req.params.qid, correct, t: state.t });
     res.json({ ok: true, correct });
   } catch (e) { next(e); }
 });
@@ -240,6 +255,7 @@ app.post("/api/events", (req, res) => res.status(204).end());
 app.use("/api/roleplay", roleplayRouter);
 app.use("/api/scenes", scenesRouter);       // Real-life scenarios: group conversations with several AI characters
 app.use("/api/plan", planRouter);          // weekly plan (teaching agent)
+app.use("/api/skills", skillsRouter);      // what the learner knows, from the learner model
 app.use("/api/my-words", myWordsRouter);   // "My words" flashcard deck
 
 // ----------------------------------------------------------------- pages
@@ -262,6 +278,7 @@ app.use((err, req, res, next) => {
 const port = Number(process.env.PORT) || 3000;
 startScheduler();
 app.listen(port, () => {
+  catchUp().catch((e) => console.error("learner model, earlier activity:", e.message));   // in the background; safe to repeat
   console.log(`Let's Learn Hanja is running at http://localhost:${port}`);
   console.log(`Access: free with an account. Role-play: ${MONTHLY_MESSAGES} messages per account per month (owner accounts unlimited)`);
   console.log(mailEnabled() ? `Owner emails: on (to ${process.env.ADMIN_EMAIL}, links point to ${appUrl()})` : "Owner emails: off (set RESEND_API_KEY and ADMIN_EMAIL to get an email for each sign-up)");

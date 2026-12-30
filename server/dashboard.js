@@ -4,6 +4,7 @@
 import express from "express";
 import { pool } from "../db/pool.js";
 import { isOwner, ownerEmails } from "./auth.js";
+import { ENOUGH, evaluate } from "./skills/evaluate.js";
 
 export const dashboardRouter = express.Router();
 dashboardRouter.use((req, res, next) => {
@@ -84,13 +85,8 @@ async function load(days) {
 const tile = (label, value, sub = "") => `<div class="tile"><div class="l">${esc(label)}</div><div class="v">${value}</div>${sub ? `<div class="s">${sub}</div>` : ""}</div>`;
 const bar = (v, max) => `<span class="bar" style="width:${max > 0 ? Math.max(1, Math.round((v / max) * 100)) : 0}%"></span>`;
 
-function page(d, days) {
-  const { tot, perDay, byFeature, rp, ex, recent, signups, acct } = d;
-  const maxCost = Math.max(0, ...perDay.map((r) => Number(r.cost)));
-  const maxCalls = Math.max(0, ...perDay.map((r) => r.calls));
-  const pick = [1, 7, 30, 90, 365].map((x) => `<a href="?days=${x}" ${x === days ? 'aria-current="page"' : ""}>${x === 1 ? "24 h" : x === 365 ? "1 year" : `${x} days`}</a>`).join("");
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>Usage · 한자하자</title><link rel="icon" href="/favicon.svg">
+const head = (title) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>${title} · 한자하자</title><link rel="icon" href="/favicon.svg">
 <style>
 :root{--paper:#F6F0E6;--card:#FFFAF2;--line:#E3D6C3;--ink:#2B2118;--soft:#6B5D4F;--red:#C8343B;--pine:#2F7D4F;--gold:#B0862B}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 "Noto Sans KR",system-ui,sans-serif}
@@ -105,8 +101,15 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{padding:7px 10p
 th{background:#F1E8DA;font-weight:600;position:sticky;top:0}th:first-child,td:first-child,td.t{text-align:left}tr:last-child td{border-bottom:0}
 td.b{width:140px;text-align:left}.bar{display:inline-block;height:9px;border-radius:5px;background:var(--gold);vertical-align:middle}.bar.c{background:#7A93B8}
 .bad{color:var(--red);font-weight:600}.ok{color:var(--pine)}.dl a{margin-right:14px;color:#7A4B1D}
-</style></head><body><main>
-<div class="top"><div><h1>Usage and cost</h1><div class="muted">Claude calls, sign-ups and learner activity. Times in ${esc(TZ())}. Costs are estimates from list prices.</div></div>
+</style></head><body><main>`;
+
+function page(d, days) {
+  const { tot, perDay, byFeature, rp, ex, recent, signups, acct } = d;
+  const maxCost = Math.max(0, ...perDay.map((r) => Number(r.cost)));
+  const maxCalls = Math.max(0, ...perDay.map((r) => r.calls));
+  const pick = [1, 7, 30, 90, 365].map((x) => `<a href="?days=${x}" ${x === days ? 'aria-current="page"' : ""}>${x === 1 ? "24 h" : x === 365 ? "1 year" : `${x} days`}</a>`).join("");
+  return `${head("Usage")}
+<div class="top"><div><h1>Usage and cost</h1><div class="muted">Claude calls, sign-ups and learner activity. Times in ${esc(TZ())}. Costs are estimates from list prices. <a href="/admin/usage/skills">How well the learner model predicts</a></div></div>
 <nav class="pick">${pick}</nav></div>
 
 <div class="tiles">
@@ -148,13 +151,46 @@ ${signups.length ? signups.map((u) => `<tr><td>${esc(when(u.created_at))}</td><t
 </tbody></table></div>
 
 <h2>Download (CSV, last ${days === 1 ? "24 hours" : `${days} days`})</h2>
-<p class="dl"><a href="/admin/usage/export/ai_calls.csv?days=${days}">Claude calls</a><a href="/admin/usage/export/activity.csv?days=${days}">Learner activity</a><a href="/admin/usage/export/plans.csv?days=${days}">Weekly plans</a><a href="/admin/usage/export/accounts.csv">Accounts</a><a href="/admin/usage/export/chats.csv?days=${days}"><b>Role-play chats</b> (every message, reply and coach note, by learner)</a></p>
+<p class="dl"><a href="/admin/usage/export/ai_calls.csv?days=${days}">Claude calls</a><a href="/admin/usage/export/activity.csv?days=${days}">Learner activity</a><a href="/admin/usage/export/plans.csv?days=${days}">Weekly plans</a><a href="/admin/usage/export/evidence.csv?days=${days}">Learner model evidence</a><a href="/admin/usage/export/accounts.csv">Accounts</a><a href="/admin/usage/export/chats.csv?days=${days}"><b>Role-play chats</b> (every message, reply and coach note, by learner)</a></p>
 </main></body></html>`;
 }
 
 dashboardRouter.get("/", async (req, res, next) => {
   try { const days = daysOf(req.query); res.type("html").send(page(await load(days), days)); }
   catch (e) { next(e); }
+});
+
+// ------------------------------------------------------------------ learner model
+const pc = (v) => (v == null ? "–" : `${Math.round(v * 100)}%`), er = (v) => (v == null ? "–" : v.toFixed(3));
+function skillsPage(e) {
+  const a = e.all, better = a.brier != null && a.brier < a.baseline;
+  const verdict = a.judged < ENOUGH ? `Only ${n(a.judged)} answers so far could be predicted. From about ${ENOUGH} the numbers start to mean something.`
+    : better ? "The model predicts answers better than each learner's own average does." : "Each learner's own average still predicts as well or better, so the weights or the half-life need tuning.";
+  return `${head("Learner model")}
+<div class="top"><div><h1>Learner model</h1><div class="muted"><a href="/admin/usage">Usage and cost</a> · Every answer is played back in order: the model gives its score first, then sees what happened.</div></div></div>
+<p><b>${esc(verdict)}</b></p>
+<div class="tiles">
+${tile("Evidence", n(e.evidence), `from ${n(e.learners)} learner${e.learners === 1 ? "" : "s"}`)}
+${tile("Answers predicted", n(a.judged), `${n(a.answers - a.judged)} more were the first on a skill`)}
+${tile("Model's error", er(a.brier), "mean squared error, lower is better")}
+${tile("Learner's average", er(a.baseline), "the error of the simplest rival")}
+</div>
+<h2>When the model says 80%, are they right 80% of the time?</h2>
+<div class="wrap"><table><thead><tr><th>Model's score</th><th>Average score</th><th>Were right</th><th></th><th>Answers</th></tr></thead><tbody>
+${a.bins.length ? a.bins.map((b) => `<tr><td>${b.from} to ${b.from + 10}%</td><td>${pc(b.predicted)}</td><td>${pc(b.right)}</td><td class="b">${bar(b.right, 1)}</td><td>${n(b.n)}</td></tr>`).join("") : '<tr><td colspan="5" class="t muted">Nothing to compare yet.</td></tr>'}
+</tbody></table></div>
+<h2>Per exercise</h2>
+<div class="wrap"><table><thead><tr><th>Exercise</th><th>Answers predicted</th><th>Were right</th><th>Model's error</th><th>Learner's average</th></tr></thead><tbody>
+${e.sources.map((s) => `<tr><td>${esc(s.source)}</td><td>${n(s.judged)}</td><td>${pc(s.right)}</td><td class="${s.brier != null && s.brier < s.baseline ? "ok" : ""}">${er(s.brier)}</td><td>${er(s.baseline)}</td></tr>`).join("")}
+</tbody></table></div>
+<h2>Other half-lives</h2>
+<p class="muted">How fast old answers stop counting. If another one stays clearly better with more answers, change HALF_LIFE_DAYS in server/skills/model.js; the scores rebuild at the next start.</p>
+<div class="wrap"><table><thead><tr><th>Half-life</th><th>Model's error</th><th></th></tr></thead><tbody>
+${e.halfLives.map((h) => `<tr><td>${h.days === Infinity ? "no fading" : `${h.days} days`}</td><td>${er(h.brier)}</td><td class="t">${h.current ? "in use" : ""}</td></tr>`).join("")}
+</tbody></table></div></main></body></html>`;
+}
+dashboardRouter.get("/skills", async (req, res, next) => {
+  try { res.type("html").send(skillsPage(await evaluate())); } catch (e) { next(e); }
 });
 
 // ------------------------------------------------------------------ CSV
@@ -184,6 +220,9 @@ const EXPORTS = {
   plans: (days) => pool.query(`SELECT r.id, r.created_at, u.email, r.kind, p.week_no, r.planner, r.model, r.error, r.steps, p.goal, p.result, p.budget_min,
       r.input_tokens, r.output_tokens, r.cost_usd, r.latency_ms FROM plan_runs r JOIN learners l ON l.id = r.learner_id LEFT JOIN users u ON u.id = l.user_id
       LEFT JOIN learning_plans p ON p.id = r.plan_id WHERE r.created_at > now() - make_interval(days => $1) ORDER BY r.id`, [days]),
+  // every piece of evidence in the learner model, with what it predicted beforehand
+  evidence: (days) => pool.query(`SELECT e.id, e.created_at, u.email, e.source, e.item, e.skill_type, e.skill_key, e.outcome, e.weight, e.direct, e.repeat, e.predicted, e.prior_evidence
+    FROM learner_evidence e JOIN learners l ON l.id = e.learner_id LEFT JOIN users u ON u.id = l.user_id WHERE e.created_at > now() - make_interval(days => $1) ORDER BY e.id`, [days]),
   accounts: () => pool.query(`SELECT email, name, created_at, signup_country, signup_lang, signup_agent, paid_at FROM users ORDER BY created_at`),
 };
 dashboardRouter.get("/export/:name.csv", async (req, res, next) => {

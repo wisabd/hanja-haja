@@ -10,6 +10,7 @@ import { getVocab, levelCheck } from "../roleplay/korean.js";
 import { speechLabel } from "../roleplay/agent.js";
 import { planFor, canUse, charge, LimitReached, limitMessage } from "../roleplay/billing.js";
 import { logColumns } from "../roleplay/telemetry.js";
+import { sawMessage } from "../skills/evidence.js";
 import { SCENES, sceneById, takeGroupTurn, groupHint, groupWrapUp, CHARACTER_MODEL, DIRECTOR_MODEL, COACH_MODEL } from "./swarm.js";
 
 export const scenesRouter = express.Router();
@@ -141,6 +142,7 @@ scenesRouter.post("/sessions/:id/turn", (req, res) => guarded(req, res, async ()
         output_tokens = output_tokens + $4, updated_at = now() WHERE id = $1`,
       [row.id, JSON.stringify([learnerMsg, ...lines]), t.usage.input_tokens, t.usage.output_tokens]);
     res.json({ learner: learnerMsg, replies: lines.map(({ intent, ...m }) => m), scene_done: t.sceneDone, plan: await planFor(req.user) });
+    sawMessage(turnId);      // the learner model, after the reply is on its way
   } catch (err) { sendError(res, err, "scene turn"); }
 }));
 

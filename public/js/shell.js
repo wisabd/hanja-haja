@@ -50,7 +50,7 @@
   window.HHSync = {
     ready: () => sync,
     saveReview: (word, v) => sync.then((s) => s && post(`/api/learners/${s.id}/reviews/${encodeURIComponent(word)}`, "PUT", v)).catch(() => {}),
-    saveRecall: (name, v) => sync.then((s) => s && post(`/api/learners/${s.id}/recall`, "POST", { items: { [name]: v } })).catch(() => {}),
+    saveRecall: (name, v, detail) => sync.then((s) => s && post(`/api/learners/${s.id}/recall`, "POST", { items: { [name]: v }, detail })).catch(() => {}),
     // Words to write from their meaning today: the ones due, then up to 10 a day that the learner already knows
     // as flashcards (Good or Easy) but has not produced yet. Used by the Recall page and the Today dashboard.
     producePlan(srs, recall) {
@@ -64,7 +64,7 @@
 
   // ---- palette
   const PAGES = [
-    ["家", "처음 · Home", "index.html"], ["計", "계획 · Weekly plan", "plan.html"], ["根", "어근 · Browse roots", `${R}#/`], ["字", "카드 · Flashcards", `${R}#/cards`],
+    ["家", "처음 · Home", "index.html"], ["計", "계획 · Weekly plan", "plan.html"], ["力", "실력 · My skills", "skills.html"], ["根", "어근 · Browse roots", `${R}#/`], ["字", "카드 · Flashcards", `${R}#/cards`],
     ["復", "복습 · Cards due today", `${R}#/cards?deck=due`], ["憶", "회상 · Active recall", `${R}#/recall`], ["文", "문법 · Grammar", "grammar.html"],
     ["試", "시험 · TOPIK practice", "practice.html"], ["話", "역할극 · Role-play", "roleplay.html"], ["群", "실전 상황 · Real-life scenarios (group)", "scenes.html"], ["人", "계정 · Account", "account.html"],
   ];

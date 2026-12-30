@@ -11,6 +11,7 @@
     "db:seed": "node db/seed.js",
     "db:setup": "node db/migrate.js && node db/seed.js",
     "admin": "node tools/admin.js",
+    "skills": "node tools/skills.js",
     "start:server": "node server/index.js",
     "db:prepare": "node db/prepare.js",
     "test": "node --test \"test/*.test.js\""
