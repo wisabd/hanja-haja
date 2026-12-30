@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ko" data-style="cosy">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>Services and guide 안내 · Let's Learn Hanja</title>
+<meta name="description" content="Everything 한자하자 offers for learning Korean: Hanja roots, picture flashcards, TOPIK questions, role-play and weekly plans, and how to use each one.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;900&display=swap" rel="stylesheet">
+<style>
+/* IDEA: the contents page and manual of the app. First every service in one line, then a first day in four steps, then each
+   service with what it is on the left and how to use it on the right. Colours and type: css/ink.css and css/cosy.css.
+   Facts here (numbers, limits, button names) are plain text: change them when the app changes. */
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+main{padding:clamp(18px,3vw,36px) max(4vw,16px);max-width:1200px;margin:0 auto}
+h1{font:900 clamp(28px,3.6vw,40px)/1.25 var(--serif);margin:0 0 8px;text-wrap:balance}
+h2{font:900 26px/1.35 var(--serif);margin:52px 0 6px;text-wrap:balance}
+p{margin:0 0 10px}
+.lede{color:var(--soft);max-width:66ch;font-size:17px}
+.join{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:18px 0 0;color:var(--soft)}
+.ovs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:32px}
+.grp h3{font:800 20px/1.4 var(--serif);margin:0 0 12px}.grp h3 span{display:block;font-size:15px;font-weight:400;letter-spacing:0;color:var(--mute)}
+.ov{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ov a{display:flex;gap:14px;align-items:flex-start;padding:12px 16px 12px 12px;border-radius:22px;background:var(--card);color:var(--ink);text-decoration:none}
+.ov a:hover{background:var(--hl)}
+.ov b,.sv h3 b{flex:none;width:48px;height:48px;display:grid;place-items:center;border-radius:16px;background:var(--cup);font-size:25px;font-weight:900;color:var(--ink)}
+.ov strong{display:block;font-size:16.5px}.ov small{display:block;font-size:14.5px;line-height:1.5;color:var(--soft)}
+.first{list-style:none;counter-reset:n;margin:18px 0 0;padding:26px clamp(20px,3vw,34px);border-radius:32px;background:var(--sun);color:#2B2114;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 28px}
+.first li{counter-increment:n}.first li::before{content:counter(n);display:grid;place-items:center;width:34px;height:34px;border-radius:17px;background:#2B2114;color:#FFD43B;font:800 17px var(--serif);margin-bottom:10px}
+.first strong{display:block;font-size:17px}.first a{color:inherit;text-underline-offset:3px}.first p{margin:4px 0 0;font-size:15px;color:#4F3F16}
+.gh{margin-bottom:16px}
+.sv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 44px;padding:24px 28px;margin-bottom:14px;scroll-margin-top:16px}
+#main .sv h3{display:flex;gap:14px;align-items:center;justify-content:flex-start;margin:0 0 12px;font:800 20px/1.35 var(--serif)!important}
+.sv p{color:var(--soft);max-width:56ch}.sv .note{font-size:14.5px;color:var(--mute);margin:0}
+.sv ol{margin:4px 0 16px;padding-left:22px}.sv li{margin:0 0 8px;padding-left:4px}.sv li::marker{font-weight:800}
+.sv:target{outline:3px solid var(--sun)}
+.know{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 44px;margin:16px 0 0}
+.know dt{font-weight:800}.know dd{margin:2px 0 0;color:var(--soft);max-width:56ch}
+footer{padding:24px;text-align:center;font-size:14px;color:var(--mute);margin-top:40px}
+@media(max-width:1000px){.ovs{grid-template-columns:minmax(0,1fr)}.first{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.sv,.know{grid-template-columns:minmax(0,1fr)}.sv{padding:20px}}
+@media(max-width:480px){.first{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+<link rel="stylesheet" href="css/ink.css">
+<link rel="stylesheet" href="css/cosy.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&family=Noto+Sans+KR:wght@900&display=swap">
+<script src="js/cosy.js" defer></script>
+</head>
+<body>
+<aside class="side" aria-label="Main">
+<a class="brand" href="index.html"><span class="seal" aria-hidden="true">漢</span><span><b>한자하자</b><small>Let's Learn Hanja</small></span></a>
+<button class="cmdk" type="button" data-cmdk aria-label="Search roots, words and pages">⌕ <span class="t">찾기 · Search</span><kbd>Ctrl K</kbd></button>
+<nav class="snav" aria-label="Sections">
+<a href="index.html"><i aria-hidden="true">家</i>처음 <span>Home</span></a>
+<a href="plan.html"><i aria-hidden="true">計</i>계획 <span>Weekly plan</span></a>
+<a href="skills.html"><i aria-hidden="true">力</i>실력 <span>My skills</span></a>
+<a href="roots.html"><i aria-hidden="true">根</i>어근 <span>Roots</span></a>
+<a href="roots.html#/cards"><i aria-hidden="true">字</i>카드 <span>Cards</span></a>
+<a href="roots.html#/recall"><i aria-hidden="true">憶</i>회상 <span>Recall</span></a>
+<a href="grammar.html"><i aria-hidden="true">文</i>문법 <span>Grammar</span></a>
+<a href="read.html"><i aria-hidden="true">讀</i>읽기 <span>Read anything</span></a>
+<div class="sec">연습 · PRACTICE</div>
+<a href="practice.html"><i aria-hidden="true">試</i>시험 <span>TOPIK I · II</span></a>
+<a href="roleplay.html"><i aria-hidden="true">話</i>역할극 <span>Role-play</span></a>
+<a href="scenes.html"><i aria-hidden="true">群</i>실전 <span>Real-life scenarios</span></a>
+<a href="guide.html" aria-current="page"><i aria-hidden="true">案</i>안내 <span>Guide</span></a>
+</nav>
+<div class="foot"><div id="acts"></div><div class="sfoot"><a href="index.html#pricing">Free to use</a> · © 한자하자</div></div>
+</aside>
+<main id="main">
+<h1>안내 · What you can do here</h1>
+<p class="lede">한자하자 teaches Korean vocabulary through the Hanja roots that words share, then helps you use it in TOPIK questions and real conversations. Everything is free. Here is each service in one line; tap one to see how it works.</p>
+<p class="join" id="join" hidden><a class="btn ink" href="account.html#signup">Join free</a><span>You need an account to open the services, so your progress is saved.</span></p>
+<div class="ovs">
+<section class="grp"><h3>배우기 <span>Learn words and grammar</span></h3><ul class="ov">
+<li><a href="#roots"><b class="han" aria-hidden="true">根</b><span><strong>어근 · Hanja roots</strong><small>Learn one root and read the whole family of words built from it.</small></span></a></li>
+<li><a href="#cards"><b class="han" aria-hidden="true">字</b><span><strong>카드 · Picture flashcards</strong><small>Study all 4,333 TOPIK words with pictures, and review them on the right day.</small></span></a></li>
+<li><a href="#recall"><b class="han" aria-hidden="true">憶</b><span><strong>회상 · Recall</strong><small>Write words from memory instead of only recognising them.</small></span></a></li>
+<li><a href="#grammar"><b class="han" aria-hidden="true">文</b><span><strong>문법 · Grammar</strong><small>Look up 324 TOPIK I and II patterns with example sentences.</small></span></a></li>
+</ul></section>
+<section class="grp"><h3>연습하기 <span>Practise for the exam and for real life</span></h3><ul class="ov">
+<li><a href="#topik"><b class="han" aria-hidden="true">試</b><span><strong>시험 · TOPIK II questions</strong><small>Answer 832 past-paper questions and 832 practice questions.</small></span></a></li>
+<li><a href="#roleplay"><b class="han" aria-hidden="true">話</b><span><strong>역할극 · Role-play</strong><small>Talk with a Korean character and get notes on your grammar and manners.</small></span></a></li>
+<li><a href="#scenes"><b class="han" aria-hidden="true">群</b><span><strong>실전 · Real-life scenarios</strong><small>Join a group conversation with three Korean characters.</small></span></a></li>
+<li><a href="#read"><b class="han" aria-hidden="true">讀</b><span><strong>읽기 · Read anything</strong><small>Paste any Korean text and see which words you know.</small></span></a></li>
+</ul></section>
+<section class="grp"><h3>계획하기 <span>Plan and follow your progress</span></h3><ul class="ov">
+<li><a href="#today"><b class="han" aria-hidden="true">家</b><span><strong>처음 · Home</strong><small>Say how many minutes you have, and get a study list that fits.</small></span></a></li>
+<li><a href="#plan"><b class="han" aria-hidden="true">計</b><span><strong>계획 · Weekly plan</strong><small>Get one goal a week, with exercises chosen from your own results.</small></span></a></li>
+<li><a href="#skills"><b class="han" aria-hidden="true">力</b><span><strong>실력 · My skills</strong><small>See which words, roots, grammar and politeness levels are strong or weak.</small></span></a></li>
+</ul></section>
+</div>
+
+<h2>처음이라면 · If you're new, start here</h2>
+<ol class="first">
+<li><strong><a href="roots.html">Open one root</a></strong><p>Try 學 or 生 and read its words.</p></li>
+<li><strong><a href="roots.html#/cards">Grade ten cards</a></strong><p>Choose TOPIK I or II. They come back when it's time to review.</p></li>
+<li><strong><a href="roleplay.html">Try one conversation</a></strong><p>Start with ordering at a café.</p></li>
+<li><strong><a href="plan.html">Make a weekly plan</a></strong><p>After that, just open Home each day and choose your minutes.</p></li>
+</ol>
+
+<h2 class="gh">배우기 · Learn words and grammar</h2>
+<article class="pnl sv" id="roots">
+<div><h3><b class="han" aria-hidden="true">根</b><span>어근 · Hanja roots</span></h3><p>Korean words share parts. 學 (학) means learning, and it is in 학교, 학생, 대학교 and 과학. Over 1,200 roots, each with all its TOPIK words.</p></div>
+<div><ol><li>Pick a root from the list, or search in Korean, Hanja or English.</li><li>Read its word family. Tap a word for its meaning, example and other roots.</li><li>Tap another root to move to the next family.</li></ol><a class="btn" href="roots.html">Open Hanja roots</a></div>
+</article>
+<article class="pnl sv" id="cards">
+<div><h3><b class="han" aria-hidden="true">字</b><span>카드 · Picture flashcards</span></h3><p>Each card has a picture, the Hanja and an example sentence. The app decides when you see it again.</p></div>
+<div><ol><li>Choose a deck: TOPIK I, TOPIK II, My words, or what is due today.</li><li>Try to remember the word, then show the answer.</li><li>Grade yourself <b>Again</b>, <b>Hard</b>, <b>Good</b> or <b>Easy</b>. Harder words come back sooner.</li></ol><a class="btn" href="roots.html#/cards">Open Picture flashcards</a></div>
+</article>
+<article class="pnl sv" id="recall">
+<div><h3><b class="han" aria-hidden="true">憶</b><span>회상 · Recall</span></h3><p>There are three exercises: write the Korean from its meaning, guess a new word from its roots, and list the words of today's root.</p></div>
+<div><ol><li>Start with <b>Root of the day</b> if you're new. It takes about two minutes.</li><li>Use <b>Guess from roots</b> to meet new words. Your grade adds each one to your cards.</li><li>Once you know some cards, <b>Meaning → Korean</b> asks you to write them.</li></ol><a class="btn" href="roots.html#/recall">Open Recall</a></div>
+</article>
+<article class="pnl sv" id="grammar">
+<div><h3><b class="han" aria-hidden="true">文</b><span>문법 · Grammar</span></h3><p>Every pattern has its meaning, Korean examples and an English translation.</p></div>
+<div><ol><li>Choose TOPIK I or II, then a category, or search for a pattern.</li><li>Turn on <b>Hide English</b> and try to understand the examples first.</li><li>Press <b>Mark learned</b> when you know it. <b>Not learned yet</b> then shows what's left.</li></ol><a class="btn" href="grammar.html">Open Grammar</a></div>
+</article>
+<h2 class="gh">연습하기 · Practise for the exam and for real life</h2>
+<article class="pnl sv" id="topik">
+<div><h3><b class="han" aria-hidden="true">試</b><span>시험 · TOPIK II questions</span></h3><p>Listening, reading and writing, with the answer after each one. The app shows which question types you get wrong most.</p><p class="note">Past papers don't include the listening audio. Practice sets are read aloud by your device.</p></div>
+<div><ol><li>Choose <b>Past papers</b> or <b>Practice sets</b>, then a section and a question type.</li><li>Answer. If you're wrong, press <b>✦ Explain my mistake</b> for the reason and the grammar behind it.</li><li>Set <b>Show</b> to <b>Got wrong</b> to go back over your mistakes.</li></ol><a class="btn" href="practice.html">Open TOPIK II questions</a></div>
+</article>
+<article class="pnl sv" id="roleplay">
+<div><h3><b class="han" aria-hidden="true">話</b><span>역할극 · Role-play</span></h3><p>There are 25 situations, from ordering at a café to apologising to your boss. After each message, a coach says if it was correct, if it was polite enough for that person, and what a Korean would say.</p><p class="note">You get 30 messages a month, shared with Real-life scenarios.</p></div>
+<div><ol><li>Choose your level and a situation.</li><li>Type or speak in Korean. If you're stuck, press <b>Help me say it</b> and write it in English.</li><li>Press <b>Finish &amp; review</b> to see your goals, what to practise and new words to save.</li></ol><a class="btn" href="roleplay.html">Open Role-play</a></div>
+</article>
+<article class="pnl sv" id="scenes">
+<div><h3><b class="han" aria-hidden="true">群</b><span>실전 · Real-life scenarios</span></h3><p>Try a team dinner, a café with a friend's friend, a group project or 추석 with a friend's family. The characters answer you and each other, so you change your politeness for each person.</p><p class="note">However many characters answer, it uses one message.</p></div>
+<div><ol><li>Choose a scene and read who is there.</li><li>Pick a person next to <b>Talking to</b>, or use their name in your message.</li><li>Read the coach's note, then finish for your review.</li></ol><a class="btn" href="scenes.html">Open Real-life scenarios</a></div>
+</article>
+<article class="pnl sv" id="read">
+<div><h3><b class="han" aria-hidden="true">讀</b><span>읽기 · Read anything</span></h3><p>Each word is marked: you know it, you can guess it from its roots, or it's new. It works for news, notices and messages of up to 5,000 characters.</p><p class="note">The text you paste is not saved.</p></div>
+<div><ol><li>Paste your text and choose the level you already know.</li><li>Tap a word to see its meaning and roots.</li><li>Choose the words you want and make them into cards.</li></ol><a class="btn" href="read.html">Open Read anything</a></div>
+</article>
+<h2 class="gh">계획하기 · Plan and follow your progress</h2>
+<article class="pnl sv" id="today">
+<div><h3><b class="han" aria-hidden="true">家</b><span>처음 · Home</span></h3><p>Choose 5, 10 or 20 minutes. Home picks from your due reviews, today's root, TOPIK questions and conversation.</p></div>
+<div><ol><li>Choose your minutes.</li><li>Press <b>Start</b>, or tap any item on the list.</li><li>Come back tomorrow. Home shows the days you studied this week.</li></ol><a class="btn" href="index.html">Open Home</a></div>
+</article>
+<article class="pnl sv" id="plan">
+<div><h3><b class="han" aria-hidden="true">計</b><span>계획 · Weekly plan</span></h3><p>The plan looks at your cards, TOPIK answers and conversations. It checks how you're doing mid-week and builds the next week on your results.</p></div>
+<div><ol><li>Choose your time a day and your level. Add what you're working towards if you like.</li><li>Open each task from the plan. It is ticked off as you study.</li><li>Skip a task you don't want, or stop the plans at any time.</li></ol><a class="btn" href="plan.html">Open Weekly plan</a></div>
+</article>
+<article class="pnl sv" id="skills">
+<div><h3><b class="han" aria-hidden="true">力</b><span>실력 · My skills</span></h3><p>Each score estimates how likely you are to get it right next time. It comes only from your own answers.</p></div>
+<div><ol><li>Study for a few days first, so there are enough answers to score.</li><li>Look at <b>Work on these first</b>.</li><li>Press the button under the list to practise those.</li></ol><a class="btn" href="skills.html">Open My skills</a></div>
+</article>
+
+<h2>알아 두기 · Good to know</h2>
+<dl class="know">
+<div><dt>What are the limits?</dt><dd>Role-play and Real-life scenarios share 30 messages a month. Help me say it uses one; the review at the end doesn't. In Read anything, you can ask Claude to look up new words 10 times a day.</dd></div>
+<div><dt>How do I find something fast?</dt><dd>Press Ctrl K (⌘K on a Mac), or tap 찾기 at the top. Search for a word, a root or a page. First consonants work too: ㅎㄱ finds 학교.</dd></div>
+<div><dt>Where is AI used?</dt><dd>Claude, an AI model, writes the conversations, the coach's notes, the mistake explanations and most weekly plans, and looks up words in Read anything when you ask. It can be wrong, so check anything that looks odd.</dd></div>
+<div><dt>What is saved?</dt><dd>Your progress, answers and conversations are saved with your account and used to improve the app. Sign in on another device and your progress is there.</dd></div>
+<div><dt>Why is there no sound or microphone?</dt><dd>Voices come from your own device and need a Korean voice installed. Speaking works best in Chrome or Edge.</dd></div>
+</dl>
+</main>
+<footer>© 한자하자 Let's Learn Hanja</footer>
+<script>
+// visitors see the sign-up line; learners don't need it
+fetch("/api/auth/me").then(r=>r.json()).then(({user})=>{document.getElementById("join").hidden=!!user}).catch(()=>{});
+</script>
+<script src="js/nav.js"></script>
+<script src="js/shell.js"></script>
+</body>
+</html>
