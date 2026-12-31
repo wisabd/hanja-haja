@@ -42,7 +42,9 @@ function readCookie(req, name) {
   const raw = req.headers.cookie || "";
   for (const part of raw.split(";")) {
     const i = part.indexOf("=");
-    if (i > 0 && part.slice(0, i).trim() === name) return decodeURIComponent(part.slice(i + 1).trim());
+    if (i > 0 && part.slice(0, i).trim() === name) {
+      try { return decodeURIComponent(part.slice(i + 1).trim()); } catch { return null; }   // a broken cookie is no session
+    }
   }
   return null;
 }
@@ -130,8 +132,9 @@ authRouter.post("/signup", async (req, res, next) => {
   if (password.length < 8) return res.status(400).json({ error: "Use a password of at least 8 characters." });
   if (password.length > 200) return res.status(400).json({ error: "That password is too long." });
   if (!signupLimit(req.ip)) return res.status(429).json({ error: "Too many sign-ups from this network. Try again later." });
-  const client = await pool.connect();
+  let client;
   try {
+    client = await pool.connect();       // inside try: a database that is down must be an error page, not a crash
     await client.query("BEGIN");
     const hash = await hashPassword(password);
     // pay codes are 1 in a billion; ON CONFLICT on email alone, so a code clash would be a plain error
@@ -155,8 +158,8 @@ authRouter.post("/signup", async (req, res, next) => {
       const m = signupMail({ ...user, keptProgress: !!adopted, total: n });
       notifyOwner(m.subject, m.html, m.text);
     }
-  } catch (e) { await client.query("ROLLBACK").catch(() => {}); next(e); }
-  finally { client.release(); }
+  } catch (e) { await client?.query("ROLLBACK").catch(() => {}); next(e); }
+  finally { client?.release(); }
 });
 
 authRouter.post("/login", async (req, res, next) => {

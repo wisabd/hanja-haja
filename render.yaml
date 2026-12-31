@@ -35,6 +35,8 @@ services:
         sync: false
       - key: ROLEPLAY_MONTHLY_MESSAGES  # free role-play messages per account per calendar month (default 30)
         value: "30"
+      - key: AI_DAILY_BUDGET_USD       # most the whole app may spend on Claude per day (UTC), in US dollars; "off" = no cap
+        value: "5"
       - key: FREE_EMAILS           # your own email: that account has no role-play limit (register it first)
         sync: false
       - key: UMAMI_WEBSITE_ID      # optional visitor analytics

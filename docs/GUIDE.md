@@ -603,6 +603,8 @@ Pricing doesn't change: the $1 step (9e) and role-play packs (9g) work as before
 | `ai_calls` | Every Claude API call: account, feature (`explain`, `roleplay persona`, `roleplay critic`, …), model, tokens in/out/cache, estimated cost, latency, error |
 | `activity_log` | Every page a signed-in learner opens (also in-page views like a root page), every answer, grammar tick, explanation request (with `cached`), role-play action, sign-up and sign-in, with the request body (never passwords) |
 
+**A daily cap on AI spending.** `AI_DAILY_BUDGET_USD` (default 5) is the most the whole app may spend on Claude in one day, UTC. When it is reached, AI features tell learners to come back tomorrow, the weekly plan uses its rules, and you get one email. Your own account is included. `off` removes the cap. The figure is an estimate from list prices (table `ai_spend`), and calls already running can take it slightly over, so also set a spend limit in the Claude Console.
+
 **View and download: `/admin/usage`.** Sign in with your own account (the one in `FREE_EMAILS` or `ADMIN_EMAIL`) and open `https://YOUR-SITE/admin/usage`. It shows accounts, Claude calls, cost, tokens, median and p90 latency, cost per role-play message, the explanation cache-hit rate and 👍/👎; a per-day table; a per-feature-and-model table; the latest 50 calls; and every account with its last activity, answers, role-play messages and AI cost. Pick 24 h, 7, 30, 90 days or a year. CSV downloads at the bottom: **role-play chats** (every message, the character's reply and the coach's note), Claude calls, learner activity and accounts. Any other account sees a page saying which email it is signed in as and that it is not an owner account.
 
 ---
