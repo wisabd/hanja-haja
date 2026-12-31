@@ -1,0 +1,219 @@
+[
+ {
+  "id": "beginner-u1",
+  "unit": "u1",
+  "cat": "beginner",
+  "level": 1,
+  "title": "Meeting a classmate",
+  "title_ko": "인사해요",
+  "setting": "The first day of a Korean class. Sujin, who helps in the class, sits down next to you.",
+  "task": "Say hello, give your name and country, and say what you do.",
+  "user_role": {
+   "ko": "학생",
+   "en": "New student"
+  },
+  "agent": {
+   "name": "수진",
+   "role_ko": "반 친구",
+   "role_en": "Class helper",
+   "age": 27,
+   "higher": false,
+   "persona": "Park Sujin (박수진), an office worker who helps in the class. Kind and patient. Asks the learner's name, then their country, then whether they are a student. If asked, says 저는 회사원이에요."
+  },
+  "relationship": "Two adults meeting for the first time. Both use polite 해요체 and name + 씨.",
+  "targets": [
+   {
+    "ko": "저는 …이에요 / 예요",
+    "en": "I'm …"
+   },
+   {
+    "ko": "저는 … 사람이에요",
+    "en": "I'm from …"
+   },
+   {
+    "ko": "수진 씨는요?",
+    "en": "And you, Sujin?"
+   },
+   {
+    "ko": "만나서 반가워요",
+    "en": "Nice to meet you"
+   }
+  ],
+  "etiquette": [
+   "Greeting with 안녕하세요",
+   "Name + 씨 for other people"
+  ],
+  "opening": "안녕하세요! 저는 박수진이에요. 이름이 뭐예요?",
+  "opening_en": "Hello! I'm Park Sujin. What's your name?",
+  "speech_level": "haeyo",
+  "forbidden": [
+   {
+    "term": "너",
+    "why": "너 is only for close friends. Use the name + 씨, or leave “you” out."
+   }
+  ]
+ },
+ {
+  "id": "beginner-u2",
+  "unit": "u2",
+  "cat": "beginner",
+  "level": 1,
+  "title": "Asking the way",
+  "title_ko": "어디에 있어요?",
+  "setting": "The information desk in a subway station. You need a restroom, a bank and somewhere to eat.",
+  "task": "Ask where the restroom is, ask if there is a bank or a restaurant, and say thank you.",
+  "user_role": {
+   "ko": "손님",
+   "en": "Visitor"
+  },
+  "agent": {
+   "name": "지민",
+   "role_ko": "안내 직원",
+   "role_en": "Information desk staff",
+   "age": 30,
+   "higher": false,
+   "persona": "Friendly and clear. Knows only this map: the restroom (화장실) is inside the station; the bank (은행) is in front of the station; the restaurant (식당) is next to the bank. Answers only what is asked."
+  },
+  "relationship": "Staff and visitor, strangers. Both use polite 해요체.",
+  "targets": [
+   {
+    "ko": "화장실이 어디에 있어요?",
+    "en": "Where is the restroom?"
+   },
+   {
+    "ko": "은행이 있어요?",
+    "en": "Is there a bank?"
+   },
+   {
+    "ko": "식당은 어디에 있어요?",
+    "en": "And where is the restaurant?"
+   },
+   {
+    "ko": "감사합니다",
+    "en": "Thank you"
+   }
+  ],
+  "etiquette": [
+   "Saying 감사합니다 after help"
+  ],
+  "opening": "안녕하세요! 여기는 지하철역이에요.",
+  "opening_en": "Hello! This is the subway station.",
+  "speech_level": "haeyo",
+  "forbidden": [
+   {
+    "term": "너",
+    "why": "너 is only for close friends. Use the name + 씨, or leave “you” out."
+   }
+  ]
+ },
+ {
+  "id": "beginner-u3",
+  "unit": "u3",
+  "cat": "beginner",
+  "level": 1,
+  "title": "Ordering at a restaurant",
+  "title_ko": "이거 주세요",
+  "setting": "A small restaurant at lunchtime. The staff come to greet you.",
+  "task": "Say how many people you are, order food and a drink with a number, and ask the price.",
+  "user_role": {
+   "ko": "손님",
+   "en": "Customer"
+  },
+  "agent": {
+   "name": "직원",
+   "role_ko": "식당 직원",
+   "role_en": "Restaurant staff",
+   "age": 25,
+   "higher": false,
+   "persona": "Cheerful. The menu has only 비빔밥 (spicy), 불고기 (not spicy), 빵, 물, 커피 and 콜라. If asked the price, say it in digits, for example 10,000원이에요."
+  },
+  "relationship": "Staff and customer, strangers. Both use polite 해요체.",
+  "targets": [
+   {
+    "ko": "두 명이에요",
+    "en": "There are two of us"
+   },
+   {
+    "ko": "메뉴 주세요",
+    "en": "The menu, please"
+   },
+   {
+    "ko": "비빔밥 하나 주세요",
+    "en": "One bibimbap, please"
+   },
+   {
+    "ko": "콜라 두 잔 주세요",
+    "en": "Two glasses of cola, please"
+   },
+   {
+    "ko": "얼마예요?",
+    "en": "How much is it?"
+   }
+  ],
+  "etiquette": [
+   "Polite requests with 주세요"
+  ],
+  "opening": "어서 오세요! 몇 분이세요?",
+  "opening_en": "Welcome! How many people?",
+  "speech_level": "haeyo",
+  "forbidden": [
+   {
+    "term": "너",
+    "why": "너 is only for close friends. Use the name + 씨, or leave “you” out."
+   }
+  ]
+ },
+ {
+  "id": "beginner-u4",
+  "unit": "u4",
+  "cat": "beginner",
+  "level": 1,
+  "title": "Talking about your day",
+  "title_ko": "오늘 뭐 해요?",
+  "setting": "Sujin from your Korean class phones you to chat.",
+  "task": "Say what you are doing today and at the weekend, and ask Sujin one question.",
+  "user_role": {
+   "ko": "반 친구",
+   "en": "Classmate"
+  },
+  "agent": {
+   "name": "수진",
+   "role_ko": "친구",
+   "role_en": "Friend from class",
+   "age": 27,
+   "higher": false,
+   "persona": "Park Sujin (박수진). Curious and warm. Asks about today, then the weekend, then whether the learner exercises. Today she is meeting a friend and watching a movie; at the weekend she goes to the park."
+  },
+  "relationship": "Friendly classmates who still use polite 해요체 and name + 씨.",
+  "targets": [
+   {
+    "ko": "오늘 집에 있어요",
+    "en": "I'm at home today"
+   },
+   {
+    "ko": "한국어를 공부해요",
+    "en": "I study Korean"
+   },
+   {
+    "ko": "주말에 친구를 만나요",
+    "en": "I meet friends at the weekend"
+   },
+   {
+    "ko": "수진 씨는 뭐 해요?",
+    "en": "What are you doing, Sujin?"
+   }
+  ],
+  "etiquette": [
+   "Name + 씨 when asking back"
+  ],
+  "opening": "안녕하세요! 수진이에요. 오늘 뭐 해요?",
+  "opening_en": "Hello! It's Sujin. What are you doing today?",
+  "speech_level": "haeyo",
+  "forbidden": [
+   {
+    "term": "너",
+    "why": "너 is only for close friends. Use the name + 씨, or leave “you” out."
+   }
+  ]
+ }
+]

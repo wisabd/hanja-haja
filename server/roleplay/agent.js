@@ -13,9 +13,11 @@ import { readFileSync } from "node:fs";
 import { MODEL, callClaude, jsonOf } from "../claude.js";
 import { precheck, getVocab, levelCheck } from "./korean.js";
 import { isRoutine, routineNote, sinceLearner } from "./routine.js";
+import { LESSON_SCENARIOS, lessonCheck, lessonKorean, withoutNames } from "../lessons/lessons.js";
 
 export const SCENARIOS = JSON.parse(readFileSync(new URL("./scenarios.json", import.meta.url), "utf8"));
-export const scenarioById = new Map(SCENARIOS.map((s) => [s.id, s]));
+// The Beginner path's chats (s.unit set) run on the same agent, but stay off the picker and out of the weekly plan.
+export const scenarioById = new Map([...SCENARIOS, ...LESSON_SCENARIOS].map((s) => [s.id, s]));
 
 export const PERSONA_MODEL = process.env.ROLEPLAY_MODEL || MODEL;
 export const CRITIC_MODEL = process.env.ROLEPLAY_CRITIC_MODEL || PERSONA_MODEL;
@@ -29,11 +31,12 @@ const SPEECH = {
 export const speechLabel = (code) => SPEECH[code] || code;
 
 const LEVEL_STYLE = {
+  1: "Absolute beginner: one or two very short sentences of 2 to 5 words, in the -아/어요 or 이에요/예요 style. No past or future tense and no connectors.",
   2: "TOPIK 2: short, simple sentences; everyday TOPIK I words; common endings and connectors (-아/어요, -고, -아/어서, -(으)ㄹ까요?, -(으)세요). Avoid Sino-Korean words outside daily life.",
   3: "TOPIK 3: everyday and social vocabulary; common connectors (-는데, -(으)니까, -기 때문에, -(으)면서, -(으)ㄹ 것 같다). Short spoken turns, no rare idioms.",
   4: "TOPIK 4: natural adult speech including workplace and social-issue vocabulary; connectors such as -는 반면에, -(으)ㄹ 뿐만 아니라, -다고 하다, -는 바람에. Still spoken, not written style.",
 };
-export const levelStyle = (n) => LEVEL_STYLE[Math.min(4, Math.max(2, n))];
+export const levelStyle = (n) => LEVEL_STYLE[Math.min(4, Math.max(1, n))];
 
 // The scenario block both prompts share, in the shape of the person's spec
 export function scenarioBlock(s) {
@@ -52,6 +55,9 @@ export function scenarioBlock(s) {
     character_notes: s.agent.persona,
   }, null, 2);
 }
+
+// Beginner path chats: what the learner has been taught so far, for every prompt that writes Korean for them
+const taught = (s) => (s.unit ? `\n\n<taught_so_far>\n${lessonKorean(s.unit)}\n</taught_so_far>` : "");
 
 const flagsText = (flags) => flags.length
   ? flags.map((f) => `- [${f.level}] ${f.type}: "${f.term}" — ${f.message}`).join("\n")
@@ -74,20 +80,21 @@ const PERSONA_SCHEMA = {
 };
 
 function personaSystem(s, level, focus) {
-  return `You are playing a character in a Korean conversation role-play inside 한자하자 (Let's Learn Hanja), an app for learners moving from TOPIK 2 to TOPIK 4. A separate coach gives the learner feedback; your only job is to be a believable person in the scene.
+  return `You are playing a character in a Korean conversation role-play inside 한자하자 (Let's Learn Hanja), ${s.unit ? "an app for Korean learners. This learner is an absolute beginner who has just finished a short lesson" : "an app for learners moving from TOPIK 2 to TOPIK 4"}. A separate coach gives the learner feedback; your only job is to be a believable person in the scene.
 
 <scenario>
 ${scenarioBlock(s)}
-</scenario>
+</scenario>${taught(s)}
 
 How to play:
 - Stay in character the whole time as ${s.agent.name}. Speak only Korean, the way a real ${s.agent.role_en.toLowerCase()} aged ${s.agent.age} would speak to the learner in this relationship. (An elder or senior may naturally use 반말 to the learner; a clerk uses service honorifics.)
-- One short spoken turn: 1 to 3 sentences. Ask or do one thing at a time and keep moving the scene toward the learner's task. Push back or complicate things once, as the character notes say, so the learner has to practise; let them succeed when they handle it well.
+${s.unit ? `- One very short spoken turn: 1 or 2 sentences, with at most one question. Build your lines from the words, phrases and patterns in <taught_so_far>; names and numbers are fine too. Never complicate the scene. If the learner answers with one word, accept it and go on.`
+    : `- One short spoken turn: 1 to 3 sentences. Ask or do one thing at a time and keep moving the scene toward the learner's task. Push back or complicate things once, as the character notes say, so the learner has to practise; let them succeed when they handle it well.`}
 - Pitch your Korean for the learner: ${levelStyle(level)}
 - Never correct the learner, translate, explain grammar or switch to English. If the learner writes English or something you can't follow, react as the character would: a short puzzled question, or say your last point again more simply.
 - 눈치 cues: the learner's message may come with a <precheck> block of likely etiquette slips (당신 or 반말 to a superior, a missing honorific, a blunt "no", 수고하세요 to a boss). If a slip is real, react the way a real person would: a brief pause, mild surprise or a slightly cooler tone (어? …, 아… 네.), then carry on. Keep it subtle; never lecture. When the learner is polite and appropriate, be warm.
-- When the learner has completed the task, or the scene has run about 10 learner turns, close the scene naturally in character and set scene_done to true. Otherwise scene_done is false.
-- reply_en is a natural English translation of your reply. hard_words lists up to 3 words in your reply that a TOPIK ${level} learner may not know, with short English meanings (empty if none).${focus ? `\n- This week the learner is practising: ${focus}. Without mentioning it, steer the scene so that they need it at least once or twice.` : ""}`;
+- When the learner has completed the task, or the scene has run about ${s.unit ? 5 : 10} learner turns, close the scene naturally in character and set scene_done to true. Otherwise scene_done is false.
+- reply_en is a natural English translation of your reply. hard_words lists up to 3 words in your reply that ${s.unit ? "are not in <taught_so_far>" : `a TOPIK ${level} learner may not know`}, with short English meanings (empty if none).${focus ? `\n- This week the learner is practising: ${focus}. Without mentioning it, steer the scene so that they need it at least once or twice.` : ""}`;
 }
 
 function historyMessages(session) {
@@ -147,11 +154,11 @@ const CRITIC_SCHEMA = {
 };
 
 function criticSystem(s, level, recurring) {
-  return `You are an expert Korean teacher and Korean etiquette (예절) coach for learners moving from TOPIK 2 to TOPIK 4. You review ONE message a learner wrote during a role-play and write a short "Culture & Nuance Note". The learner's explanation language is English.
+  return `You are an expert Korean teacher and Korean etiquette (예절) coach for ${s.unit ? "absolute beginners" : "learners moving from TOPIK 2 to TOPIK 4"}. You review ONE message a learner wrote during a role-play and write a short "Culture & Nuance Note". The learner's explanation language is English.
 
 <scenario>
 ${scenarioBlock(s)}
-</scenario>
+</scenario>${taught(s)}
 
 Judge the learner's message in context: the conversation so far, who is speaking to whom (age, rank, closeness), and the required speech level. Check:
 1. Grammar: particles (은/는 vs 이/가, 을/를, 에/에서), conjugation, tense, connectors, spelling and spacing (띄어쓰기).
@@ -172,7 +179,12 @@ Rules for the note:
 - natural_alternative: what a native speaker in the learner's role would say here, keeping the learner's intent, at TOPIK ${level} level and in the right speech level. Empty string if the message is already natural. alternative_en: its English meaning.
 - targets_used: copy exactly the Korean part of any target expressions the learner used or closely paraphrased in this message.
 - grammar_points: up to 3 grammar patterns behind the issues or the alternative, written as a grammar list writes them (e.g. "-(으)시-", "-는데요", "-(으)ㄹ 것 같다").
-- nunchi: 1 to 5, how socially smooth this message was for this relationship (5 = exactly right).`;
+- nunchi: 1 to 5, how socially smooth this message was for this relationship (5 = exactly right).${s.unit ? `
+
+This learner has only had the lessons in <taught_so_far>, so be gentle. This overrides the rules above:
+- Give at most ONE issue, the one that helps most, and only if it is about something in <taught_so_far> or would really confuse or offend. Let everything else pass without a mention, including spacing, missing particles that Koreans also drop, and one-word answers.
+- Explain it in one short sentence of plain English with no grammar terms beyond the ones they were taught.
+- natural_alternative uses only <taught_so_far>. Always write a short, specific praise.` : ""}`;
 }
 
 function transcript(session, upto = 8) {
@@ -219,7 +231,7 @@ async function rewriteForLevel(s, level, out, words) {
   const res = await callClaude({
     model: PERSONA_MODEL,
     max_tokens: 2000,
-    system: `You simplify one line of Korean dialogue for a TOPIK ${level} learner. Keep the meaning, the character (${s.agent.role_en}, ${s.agent.name}), the speech level and the tone, and keep it 1 to 3 short spoken sentences. ${levelStyle(level)}`,
+    system: `You simplify one line of Korean dialogue for a TOPIK ${level} learner. Keep the meaning, the character (${s.agent.role_en}, ${s.agent.name}), the speech level and the tone, and keep it 1 to 3 short spoken sentences. ${levelStyle(level)}${taught(s)}`,
     output_config: { effort: "low", format: { type: "json_schema", schema: REWRITE_SCHEMA } },
     messages: [{ role: "user", content: `Line: ${out.reply}\n\nThese words are probably above the learner's level; replace them with simpler everyday words or rephrase: ${words.join(", ")}` }],
   }, { what: "roleplay level rewrite" });
@@ -250,13 +262,15 @@ export async function takeTurn(session, learnerText, recurring = []) {
   // level guard (reflection): at most one rewrite
   const vocab = await getVocab();
   const whitelist = [s.agent.name, s.agent.role_ko, ...s.targets.map((t) => t.ko)];
-  let check = levelCheck(vocab, out.reply, session.learner_level, whitelist);
+  // a Beginner path chat is measured against what its lessons taught, not the whole TOPIK I list
+  const measure = (text) => ({ ...levelCheck(vocab, s.unit ? withoutNames(s.unit, text) : text, session.learner_level, whitelist), ...(s.unit ? lessonCheck(s.unit, text) : {}) });
+  let check = measure(out.reply);
   let rewritten = false;
   if (check.tooHard && process.env.ROLEPLAY_LEVEL_GUARD !== "off") {
     try {
       const r = await rewriteForLevel(s, session.learner_level, out, [...check.hard, ...check.unknown].slice(0, 8));
       add(r.usage, r.model, "rewrite");
-      const again = levelCheck(vocab, r.out.reply, session.learner_level, whitelist);
+      const again = measure(r.out.reply);
       if (again.coverage >= check.coverage) { out = { ...out, ...r.out }; check = again; rewritten = true; }
     } catch (e) { console.warn("level rewrite failed, keeping the original line:", e.message); }
   }
@@ -285,7 +299,7 @@ export async function hint(session, wish, { scenario = scenarioById.get(session.
   const res = await callClaude({
     model: CRITIC_MODEL,
     max_tokens: 3000,
-    system: `You help a Korean learner (TOPIK ${session.learner_level}) say what they want in a role-play. Give ONE natural Korean line they could say next, as ${s.user_role.en}, with the right speech level (${speechLabel(s.speech_level)}), 호칭 and etiquette for this relationship (${s.relationship}). Prefer the scenario's target expressions when they fit. Keep it at their level. tip: one short English sentence on the etiquette or grammar point in your line.\n\n<scenario>\n${scenarioBlock(s)}\n</scenario>`,
+    system: `You help a Korean learner (TOPIK ${session.learner_level}) say what they want in a role-play. Give ONE natural Korean line they could say next, as ${s.user_role.en}, with the right speech level (${speechLabel(s.speech_level)}), 호칭 and etiquette for this relationship (${s.relationship}). Prefer the scenario's target expressions when they fit. Keep it at their level${s.unit ? ", built only from <taught_so_far>" : ""}. tip: one short English sentence on the etiquette or grammar point in your line.\n\n<scenario>\n${scenarioBlock(s)}\n</scenario>${taught(s)}`,
     output_config: { effort: "low", format: { type: "json_schema", schema: HINT_SCHEMA } },
     messages: [{ role: "user", content: `<conversation_so_far>\n${convo ?? transcript(session)}\n</conversation_so_far>\n\nWhat I want to say: ${wish || "(I don't know what to say next. Suggest a good next line.)"}` }],
   }, { what: "roleplay hint" });
@@ -330,7 +344,7 @@ export async function wrapUp(session, notes, { scenario = scenarioById.get(sessi
   const res = await callClaude({
     model: CRITIC_MODEL,
     max_tokens: 8000,
-    system: `You are a warm, precise Korean teacher and etiquette coach. A learner (TOPIK ${session.learner_level}, aiming for TOPIK 4) just finished a role-play. Write their wrap-up in English, quoting Korean.
+    system: `You are a warm, precise Korean teacher and etiquette coach. A learner (${s.unit ? "an absolute beginner" : `TOPIK ${session.learner_level}, aiming for TOPIK 4`}) just finished a role-play. Write their wrap-up in English, quoting Korean.
 
 <scenario>
 ${scenarioBlock(s)}
@@ -342,7 +356,9 @@ ${scenarioBlock(s)}
 - focus: up to 3 things to practise, most useful first, each with a short explanation, a model Korean sentence for this situation (example_ko/example_en), and the grammar pattern as a grammar list writes it (e.g. "-(으)시-", "-는데요"), or "" if none.
 - etiquette_score and grammar_score: 1 to 5.
 - intent_quiz: exactly 2 TOPIK II listening-style mini dialogues (2 to 4 short lines, Korean, 남자:/여자: speakers) built on this scenario's cultural scripts (indirect refusals, apologies, cushion phrases, honorific situations). Ask what the speaker really means or why they said it; 4 options in English, answer is 1-4, why explains the cultural cue in one sentence.
-- next_step: one sentence suggesting what to practise next.${extra}`,
+- next_step: one sentence suggesting what to practise next.${s.unit ? `
+
+This learner is an absolute beginner who has only had the lessons below, so this overrides the list above: summary is one or two warm sentences; goals has only the learner task; at most 1 focus point, taken from the lessons; example_ko uses only taught Korean; intent_quiz is an empty array.${taught(s)}` : ""}${extra}`,
     output_config: { effort: "medium", format: { type: "json_schema", schema: SUMMARY_SCHEMA } },
     messages: [{ role: "user", content: `<conversation>\n${convo ?? transcript(session, 60)}\n</conversation>\n\n<notes_per_learner_message>\n${notesText || "(none)"}\n</notes_per_learner_message>\n\nWrite the wrap-up.` }],
   }, { what: "roleplay wrap-up" });

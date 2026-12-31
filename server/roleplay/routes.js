@@ -5,6 +5,7 @@ import { NotConfiguredError } from "../claude.js";
 import { _test as explainInternals } from "../explain.js";
 import { SCENARIOS, scenarioById, speechLabel, takeTurn, hint, wrapUp, PERSONA_MODEL } from "./agent.js";
 import { getVocab, levelCheck } from "./korean.js";
+import { withoutNames } from "../lessons/lessons.js";
 import { isOwner } from "../auth.js";
 import { sawMessage } from "../skills/evidence.js";
 import { planFor, canUse, charge, LimitReached, limitMessage } from "./billing.js";
@@ -30,7 +31,7 @@ async function planFocus(learnerId, scenarioId) {
 }
 
 const publicScenario = (s) => ({
-  id: s.id, cat: s.cat, level: s.level, kiip: !!s.kiip, title: s.title, title_ko: s.title_ko, setting: s.setting, task: s.task,
+  id: s.id, ...(s.unit ? { unit: s.unit } : {}), cat: s.cat, level: s.level, kiip: !!s.kiip, title: s.title, title_ko: s.title_ko, setting: s.setting, task: s.task,
   user_role: s.user_role, agent: { name: s.agent.name, role_ko: s.agent.role_ko, role_en: s.agent.role_en, age: s.agent.age, higher: !!s.agent.higher },
   relationship: s.relationship, speech_level: s.speech_level, speech_label: speechLabel(s.speech_level),
   forbidden: s.forbidden, targets: s.targets, etiquette: s.etiquette,
@@ -79,14 +80,14 @@ roleplayRouter.get("/scenarios", async (req, res, next) => {
 // ---- start: the character's opening line comes from the scenario, so starting costs nothing
 roleplayRouter.post("/sessions", async (req, res, next) => {
   const { scenarioId } = req.body || {};
-  const level = Number(req.body?.level);
   const s = scenarioById.get(scenarioId);
-  if (!s || ![2, 3, 4].includes(level)) return res.status(400).json({ error: "scenarioId and level (2, 3 or 4) required" });
+  const level = s?.unit ? 1 : Number(req.body?.level);     // Beginner path chats have one level
+  if (!s || (!s.unit && ![2, 3, 4].includes(level))) return res.status(400).json({ error: "scenarioId and level (2, 3 or 4) required" });
   try {
     if (!(await canUse(req.user)))
       return res.status(429).json({ error: "limit", message: limitMessage(), plan: await planFor(req.user) });
     const vocab = await getVocab();
-    const words = levelCheck(vocab, s.opening, level, [s.agent.name]).glossary;
+    const words = levelCheck(vocab, s.unit ? withoutNames(s.unit, s.opening) : s.opening, level, [s.agent.name]).glossary;
     const first = { role: "agent", text: s.opening, en: s.opening_en, words, at: new Date().toISOString() };
     const { rows: [row] } = await pool.query(
       "INSERT INTO roleplay_sessions (user_id, scenario_id, learner_level, messages, model) VALUES ($1,$2,$3,$4,$5) RETURNING *",

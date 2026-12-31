@@ -36,6 +36,7 @@ TOPIK vocabulary by Hanja root, TOPIK I and II grammar, and TOPIK II past-paper 
 9i. [Weekly plan: a teaching agent](#9i-weekly-plan-a-teaching-agent)
 9j. [My skills: the learner model](#9j-my-skills-the-learner-model)
 9k. [Read anything in Korean](#9k-read-anything-in-korean)
+9l. [Beginner path: first lessons](#9l-beginner-path-first-lessons)
 10. [Every day after that](#10-every-day-after-that)
 11. [All the scripts](#11-all-the-scripts)
 12. [Changing the content (Excel → database)](#12-changing-the-content-excel--database)
@@ -688,6 +689,20 @@ The page `read.html` (sidebar: 讀 읽기 · Read anything) takes up to 5,000 ch
 
 Not done: photos and web links; grades on words outside the dictionary don't yet count for their roots in the learner model.
 
+## 9l. Beginner path: first lessons
+
+The page `lessons.html` (sidebar: 初 첫걸음 · Beginner path) has four Level 1 units for someone who can read Hangul but knows little else: meeting someone, where things are, ordering food, and my day. Each unit has 15 words, two grammar points, a conversation, one Hanja root, a quiz of 8 questions and an easy chat.
+
+**Content.** `server/lessons/units.json` holds the lessons and `server/lessons/scenarios.json` the chats. All of it was written for this app. To change a lesson, edit the file and run `npm test`: `test/lessons.test.js` checks that examples, conversations and chat phrases use only Korean taught by that unit, that words, grammar and roots exist in the dictionary, and that every quiz answer is valid.
+
+**The quiz.** 75% (6 of 8) finishes a unit; no unit is locked. The page shows the reason after each answer and the server marks the picks again before saving the best score in `lesson_progress`.
+
+**The chat** runs on the role-play agent (section 9g) with `unit` set on the scenario. The character and coach are told what the learner has been taught so far, the coach gives at most one correction, and the level guard compares the character's line with the taught words instead of the TOPIK lists. Messages count towards the monthly allowance. These chats don't appear on the role-play page or in weekly plans.
+
+Words are read aloud by the browser's Korean voice. "Add words to my cards" puts them in My words; 저 (I) and 개 (the counter) are left out because the dictionary's cards for them show another meaning.
+
+Not done: Hangul lessons, Level 2, and quiz answers don't count in My skills yet.
+
 ## 10. Every day after that
 
 You only need step 9. Open a terminal in the project folder and run:
@@ -838,6 +853,7 @@ hanja-roots-app/
 │  ├─ plan/              weekly plan (section 9i): data.js (reads and measures), agent.js (Claude tool loop + rules), draft.js (checks and saves), service.js (the week, scheduler), routes.js (/api/plan)
 │  ├─ skills/            learner model (section 9j): model.js (the formula and weights), evidence.js (what each exercise says), store.js (saves it), history.js (earlier activity), grammar.js, evaluate.js, routes.js (/api/skills)
 │  ├─ read/              Read anything (section 9k): analyse.js (finds the words), classify.js (know / guess / learn), private.js (hides details), lookup.js (Claude), routes.js (/api/read)
+│  ├─ lessons/           Beginner path (section 9l): units.json, scenarios.json, lessons.js (what is taught by when, quiz marking), routes.js (/api/lessons)
 │  ├─ auth.js            accounts, sessions, Ko-fi webhook, the $1 access gate (section 9e)
 │  ├─ analytics.js       adds the Umami visitor script to pages (section 9d)
 │  └─ mail.js            owner emails with Approve / Reject buttons, via Resend (section 9f)
@@ -853,6 +869,7 @@ hanja-roots-app/
 │  ├─ plan.html, js/plan.js   the weekly plan
 │  ├─ skills.html, js/skills.js   My skills
 │  ├─ read.html, js/read.js   Read anything in Korean
+│  ├─ lessons.html, js/lessons.js   Beginner path
 │  ├─ js/recall.js       active recall exercises (part of roots.html)
 │  ├─ js/learner.js      saves progress to the database
 │  ├─ js/nav.js          Sign in / Sign out buttons in the top bar
@@ -880,6 +897,7 @@ See `db/schema.sql` for every column.
 
 - **Learner model:** `question_skills` (what a question tests), `learner_evidence` (every answer as evidence, with the score predicted just before it), `learner_skills` (the current state per skill).
 - **Read anything:** `reading_cards` (words outside the dictionary, and sentences learners chose to keep), `reading_lookups` (look-ups used per day). The pasted text is never stored.
+- **Beginner path:** `lesson_progress` (best quiz score and tries per unit).
 
 Each account has one learner row, and its progress is saved in Postgres. Pages also keep a local copy, so they still work if the server is down. Progress a browser made before its owner signed up is moved into the new account.
 
@@ -946,6 +964,9 @@ GET  /api/skills                            scores per word, root, grammar patte
 POST /api/read                              { text, level?: "none"|"I"|"II" } → { words, spans, counts, level, lookups }
 POST /api/read/lookup                       { level, items: [{ form, sentence, key? }] } → meanings from Claude; 429 past the daily limit, 503 without a key
 GET  /api/read/cards                        cards made from reading; POST { keep, items } adds; DELETE /api/read/cards/:key removes
+
+GET  /api/lessons                           the units with this learner's quiz results and chats
+POST /api/lessons/:id/quiz                  { picks: [0, ["저는", …], …] } → { score, total, passed, best }
 
 GET  /api/learners/:id/progress             → { grammar: {"I|이/가": 1}, practice: {"35R5": {...}} }
 PUT  /api/learners/:id/grammar              { level, pattern, learned }
