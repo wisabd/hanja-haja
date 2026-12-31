@@ -37,7 +37,7 @@ html[data-style=cosy]{
   .rctabs a,.rsteps a{border:0;border-radius:22px}.rsteps a{background:var(--cup)}
   .pnl h3{font-size:16px!important;letter-spacing:-.02em;text-transform:none;color:var(--ink)}
   .btn,.pill,.grades button,.rcf button,.rcx button,select,.deckbar button,.nav-row button{border-radius:30px!important}
-  .btn.ink,.pill.red,.pill.dark,.nav-row .flipb,.rcf .ink,.grades .g3,#bAuth{background:var(--dark)!important;color:var(--on-dark)!important;border-color:var(--dark)!important;text-align:center;justify-content:center}
+  .btn.ink,.pill.red,.pill.dark,.nav-row .flipb,.rcf .ink,.grades .g3,#bAuth,#bSend,#bReset{background:var(--dark)!important;color:var(--on-dark)!important;border-color:var(--dark)!important;text-align:center;justify-content:center}
   .btn.ink kbd,.nav-row .flipb kbd{color:inherit}
   .hero .pill.dark{background:var(--sun)!important;border-color:var(--sun)!important;color:#2B2114!important}
   .meter{height:10px;background:var(--sand)}.meter i,.heat i.on{background:var(--sun)}

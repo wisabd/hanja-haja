@@ -151,7 +151,7 @@ ${signups.length ? signups.map((u) => `<tr><td>${esc(when(u.created_at))}</td><t
 </tbody></table></div>
 
 <h2>Download (CSV, last ${days === 1 ? "24 hours" : `${days} days`})</h2>
-<p class="dl"><a href="/admin/usage/export/ai_calls.csv?days=${days}">Claude calls</a><a href="/admin/usage/export/activity.csv?days=${days}">Learner activity</a><a href="/admin/usage/export/plans.csv?days=${days}">Weekly plans</a><a href="/admin/usage/export/evidence.csv?days=${days}">Learner model evidence</a><a href="/admin/usage/export/accounts.csv">Accounts</a><a href="/admin/usage/export/chats.csv?days=${days}"><b>Role-play chats</b> (every message, reply and coach note, by learner)</a></p>
+<p class="dl"><a href="/admin/usage/export/ai_calls.csv?days=${days}">Claude calls</a><a href="/admin/usage/export/activity.csv?days=${days}">Learner activity</a><a href="/admin/usage/export/plans.csv?days=${days}">Weekly plans</a><a href="/admin/usage/export/evidence.csv?days=${days}">Learner model evidence</a><a href="/admin/usage/export/accounts.csv">Accounts</a><a href="/admin/usage/export/deleted_totals.csv">Totals from deleted accounts</a><a href="/admin/usage/export/chats.csv?days=${days}"><b>Role-play chats</b> (every message, reply and coach note, by learner)</a></p>
 </main></body></html>`;
 }
 
@@ -223,6 +223,7 @@ const EXPORTS = {
   // every piece of evidence in the learner model, with what it predicted beforehand
   evidence: (days) => pool.query(`SELECT e.id, e.created_at, u.email, e.source, e.item, e.skill_type, e.skill_key, e.outcome, e.weight, e.direct, e.repeat, e.predicted, e.prior_evidence
     FROM learner_evidence e JOIN learners l ON l.id = e.learner_id LEFT JOIN users u ON u.id = l.user_id WHERE e.created_at > now() - make_interval(days => $1) ORDER BY e.id`, [days]),
+  deleted_totals: () => pool.query("SELECT kind, key, n FROM deleted_totals ORDER BY kind, n DESC, key"),
   accounts: () => pool.query(`SELECT email, name, created_at, signup_country, signup_lang, signup_agent, paid_at FROM users ORDER BY created_at`),
 };
 dashboardRouter.get("/export/:name.csv", async (req, res, next) => {

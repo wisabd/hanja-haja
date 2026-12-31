@@ -222,6 +222,23 @@ CREATE TABLE IF NOT EXISTS sessions (
 );
 CREATE INDEX IF NOT EXISTS sessions_user_idx ON sessions (user_id);
 
+-- Password-reset links sent by email. Only the SHA-256 of the link's secret is stored; each works once, for an hour.
+CREATE TABLE IF NOT EXISTS password_resets (
+  token_hash text PRIMARY KEY,
+  user_id    uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  expires_at timestamptz NOT NULL
+);
+CREATE INDEX IF NOT EXISTS password_resets_user_idx ON password_resets (user_id);
+
+-- What is kept from deleted accounts: running totals over all of them, e.g. ('coach issues', 'honorific', 41).
+-- Never add text, dates or anything per person here.
+CREATE TABLE IF NOT EXISTS deleted_totals (
+  kind text NOT NULL,
+  key  text NOT NULL,
+  n    bigint NOT NULL,
+  PRIMARY KEY (kind, key)
+);
+
 -- Every payment Ko-fi reports through its webhook. user_id is filled when it is matched
 -- to an account (by the HH- code in the message, or by email).
 CREATE TABLE IF NOT EXISTS payments (

@@ -14,7 +14,7 @@ import { skillsRouter } from "./skills/routes.js";
 import { readRouter } from "./read/routes.js";
 import { lessonsRouter } from "./lessons/routes.js";
 import { analyticsPages } from "./analytics.js";
-import { mailEnabled, appUrl } from "./mail.js";
+import { mailEnabled, learnerMailEnabled, appUrl } from "./mail.js";
 import { requestContext, activityLogger, logEnabled } from "./research.js";
 import { dashboardRouter } from "./dashboard.js";
 import { loadUser, authRouter, gateApi, gatePages, requireJson } from "./auth.js";
@@ -292,6 +292,7 @@ app.listen(port, () => {
   console.log(`Access: free with an account. Role-play: ${MONTHLY_MESSAGES} messages per account per month (owner accounts unlimited)`);
   console.log(DAILY_BUDGET === null ? "AI spending cap: off" : `AI spending cap: $${DAILY_BUDGET} a day for the whole app (AI_DAILY_BUDGET_USD)`);
   console.log(mailEnabled() ? `Owner emails: on (to ${process.env.ADMIN_EMAIL}, links point to ${appUrl()})` : "Owner emails: off (set RESEND_API_KEY and ADMIN_EMAIL to get an email for each sign-up)");
+  console.log(learnerMailEnabled() ? `Password reset by email: on (from ${process.env.MAIL_FROM})` : "Password reset by email: off (set RESEND_API_KEY and MAIL_FROM, an address on a domain verified in Resend)");
   console.log(logEnabled() ? `Logs: on (every Claude call, role-play chat and learner action is saved; view and download at ${appUrl()}/admin/usage for the accounts in FREE_EMAILS or ADMIN_EMAIL)` : "Logs: off (RESEARCH_LOG=off)");
   console.log(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN
     ? `AI features (Explain my mistake, Role-play): on, model ${process.env.ROLEPLAY_MODEL || process.env.CLAUDE_MODEL || "claude-sonnet-5-5"}`

@@ -21,6 +21,7 @@ try {
     const u = await user(a); const pw = crypto.randomBytes(9).toString("base64url");
     await pool.query("UPDATE users SET password_hash = $1 WHERE id = $2", [await hashPassword(pw), u.id]);
     await pool.query("DELETE FROM sessions WHERE user_id = $1", [u.id]);
+    await pool.query("DELETE FROM password_resets WHERE user_id = $1", [u.id]);
     console.log(`Temporary password for ${u.email}: ${pw}\nAsk them to change it under Account > Change password.`);
   } else if (cmd === "rp-usage") {
     const one = a ? await user(a) : null;

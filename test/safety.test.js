@@ -62,7 +62,7 @@ test("a broken session cookie is treated as signed out", async () => {
   const s = await serve(4140);
   const r = await s.call("/api/auth/me", { cookie: "hh_session=%" });
   assert.equal(r.status, 200);
-  assert.deepEqual(await r.json(), { user: null });
+  assert.equal((await r.json()).user, null);
   assert.ok(s.alive());
 });
 

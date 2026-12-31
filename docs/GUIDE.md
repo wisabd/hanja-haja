@@ -449,7 +449,7 @@ npm run admin -- approve someone@example.com      # you found their Toss/Raast t
 npm run admin -- reject someone@example.com       # no transfer arrived: they're asked to check and resend
 ```
 
-The app only emails you, the owner (section 9f), never learners, so "forgot password" is the `password` command above: the learner contacts you and you give them the temporary password.
+Learners reset a forgotten password themselves once email to learners is set up (section 9f2). Until then, use the `password` command above and give them the temporary password.
 
 ### Costs
 
@@ -484,6 +484,20 @@ Emails are sent with **Resend** (<https://resend.com>), free for up to 100 email
 5. Test: sign up a test account, open the Raast or Toss tab, press **I've sent it**. The email arrives in a few seconds (check Spam the first time and mark it "Not spam"). If nothing comes, Render's **Logs** show `Owner email failed (...)` with Resend's reason.
 
 The `npm run admin -- pending|approve|reject` commands keep working alongside the emails.
+
+## 9f2. Password reset by email, and account deletion
+
+**Password reset.** "Forgot your password?" appears on the sign-in page when `RESEND_API_KEY` and `MAIL_FROM` are both set:
+
+1. In Resend open **Domains → Add domain**, enter `hanjahaja.com`, and press **Sign in to Cloudflare** so Resend adds the DNS records. Wait until it says **Verified**.
+2. On Render → **Environment**, set `MAIL_FROM` to `한자하자 <hello@hanjahaja.com>` and check that `APP_URL` is `https://hanjahaja.com`.
+3. After the restart the log shows `Password reset by email: on`. Try it with a test account.
+
+A link works once, for an hour, and only its SHA-256 is stored. Using it signs out every device. The page gives the same answer whether or not an email has an account. One address can ask 3 times an hour.
+
+**Account deletion.** Learners can delete their account on the account page, with their password. Progress, answers, conversations, plans and activity go with it. What stays is about nobody in particular: running totals over all deleted accounts (messages per scenario, coach issues by type, ratings, right and wrong answers per question; table `deleted_totals`, CSV on `/admin/usage`), the cost of past Claude calls with only their day, and old payment amounts. The owner's account can't be deleted there, because someone else could then register its email and open `/admin/usage`. **You also have to delete that person from files you exported and from your sign-up emails.** Backups hold the data until they expire.
+
+*Why conversations aren't kept.* Korea's Personal Information Protection Act tells operators to destroy personal data without delay once its purpose is over (Article 21), and stops applying only when a person can no longer be recognised, reasonably considering time, cost and technology (Article 58-2). In the 이루다 case (2021) Korea's privacy commission said data of members who had left had to be removed from the training database. The GDPR gives a right to erasure (Article 17), and the EU regulators' opinion on anonymisation says removing direct identifiers is not enough in itself. Learners write about their own lives in role-play, and no tool finds every such detail. This is a reading of the sources, not legal advice.
 
 ## 9g. Role-play conversations with an etiquette coach
 
