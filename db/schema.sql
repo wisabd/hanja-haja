@@ -525,5 +525,18 @@ CREATE TABLE IF NOT EXISTS reading_lookups (
   PRIMARY KEY (learner_id, day)
 );
 
+-- ------------------------------------------------- Beginner path (server/lessons/, docs/GUIDE.md 9l)
+-- One row per learner and unit once its quiz has been tried. The unit's chat is counted from roleplay_sessions.
+CREATE TABLE IF NOT EXISTS lesson_progress (
+  learner_id uuid NOT NULL REFERENCES learners(id) ON DELETE CASCADE,
+  unit_id    text NOT NULL,                          -- server/lessons/units.json id
+  best       smallint NOT NULL,                      -- most right answers in one try
+  total      smallint NOT NULL,                      -- questions in the quiz at the time
+  tries      int  NOT NULL DEFAULT 1,
+  passed_at  timestamptz,                            -- first time the quiz was passed
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (learner_id, unit_id)
+);
+
 -- small facts about this database: the loaded seed version, the learner model's settings
 CREATE TABLE IF NOT EXISTS app_meta (key text PRIMARY KEY, value text NOT NULL);

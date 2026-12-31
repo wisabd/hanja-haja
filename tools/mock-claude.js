@@ -41,6 +41,12 @@ function answer(body) {
   }
   if (req.includes("scene_done")) {
     n++;
+    // Beginner path chats: short taught Korean, with one line that is too hard now and then so the level guard has work
+    if (/<taught_so_far>/.test((body.system || []).map((x) => x.text || x).join(""))) {
+      const LINES = [["네, 반가워요!", "Nice to meet you!"], ["아, 그래요? 좋아요!", "Oh, really? Great!"], ["직업이 무엇인지 말씀해 주시겠어요?", "Could you tell me what your occupation is?"]];
+      const [reply, reply_en] = LINES[n % 3];
+      return { reply, reply_en, hard_words: [], scene_done: n % 5 === 0 };
+    }
     const rude = /당신|싫어요|\b너\b|수고하세요/.test(said);
     return {
       reply: rude ? "어? …아, 네. 그래요? 음, 알겠어요. 그럼 이유를 좀 말해 줄 수 있어요?" : n % 3 === 0

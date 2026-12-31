@@ -159,6 +159,7 @@ body:not(.showEn) .agent .tr:not(.on){display:none}
 <button class="cmdk" type="button" data-cmdk aria-label="Search roots, words and pages">⌕ <span class="t">찾기 · Search</span><kbd>Ctrl K</kbd></button>
 <nav class="snav" aria-label="Sections">
 <a href="index.html"><i aria-hidden="true">家</i>처음 <span>Home</span></a>
+<a href="lessons.html"><i aria-hidden="true">初</i>첫걸음 <span>Beginner path</span></a>
 <a href="plan.html"><i aria-hidden="true">計</i>계획 <span>Weekly plan</span></a>
 <a href="skills.html"><i aria-hidden="true">力</i>실력 <span>My skills</span></a>
 <a href="roots.html"><i aria-hidden="true">根</i>어근 <span>Roots</span></a>
@@ -227,6 +228,11 @@ function leftText() {
   return `${p.left} of ${p.limit} message${p.limit === 1 ? "" : "s"} left this month`;
 }
 
+// Chats from the Beginner path (lessons.html): English on from the start, phrases to tap, and the way back to the unit
+const lesson = () => C?.session?.scenario.unit;
+const enOn = () => (lesson() ? localStorage.getItem("hr-rp-en-lesson") !== "0" : S.showEn);
+const backLink = () => (lesson() ? `<a href="lessons.html#/${lesson()}/chat" class="muted" style="font-size:14px">← Back to the lesson</a>` : '<a href="#/" class="muted" style="font-size:14px">← All scenarios</a>');
+const levelName = () => (lesson() ? "Beginner path" : `TOPIK ${C.session.level}`);
 const themEn = (s) => /\d/.test(s.agent.role_en) ? s.agent.role_en : `${s.agent.role_en}, ${s.agent.age}`;
 
 // ------------------------------------------------------------------- picker
@@ -244,6 +250,7 @@ function drawPicker() {
   <span class="tag">역할극 · Role-play with a coach</span>
   <h1>Practise real Korean conversations, and the manners that go with them</h1>
   <p class="lede">Pick a situation. A Korean character answers you at your level, and after each of your messages a coach adds a short <b>Culture &amp; Nuance Note</b>: is it grammatical, is it polite enough for <i>this</i> person, and what a Korean would say instead. Finish to see your goals, what to practise and the new words to save.</p>
+  <p class="muted">Just starting? The <a href="lessons.html">Beginner path</a> has short lessons with easier chats.</p>
   <div class="beta">Conversations are saved with your account to improve the app. Rate each note with 👍 or 👎 to help.</div>
   ${d.enabled ? "" : '<div class="notice"><b>Role-play is not switched on yet.</b> The site owner needs to add an Anthropic API key. You can look through the scenarios meanwhile.</div>'}
   <div class="row" style="margin-top:20px">
@@ -285,11 +292,11 @@ const usedTargets = () => {
 const targetUsed = (t, used) => { const k = t.ko.replace(/\s+/g, ""); return [...used].some((u) => k.includes(u) || u.includes(k.split("/")[0].replace(/…/g, ""))); };
 function drawChat() {
   const s = C.session.scenario, used = usedTargets();
-  document.body.classList.toggle("showEn", S.showEn);
+  document.body.classList.toggle("showEn", enOn());
   view.innerHTML = `<div class="chat">
   <aside class="brief">
-    <a href="#/" class="muted" style="font-size:14px">← All scenarios</a>
-    <h2 lang="ko">${esc(s.title_ko)}</h2><div class="muted" style="margin-top:-8px">${esc(s.title)} · TOPIK ${C.session.level}</div>
+    ${backLink()}
+    <h2 lang="ko">${esc(s.title_ko)}</h2><div class="muted" style="margin-top:-8px">${esc(s.title)} · ${levelName()}</div>
     <details class="bd" ${matchMedia("(max-width:860px)").matches && C.session.messages.length > 1 ? "" : "open"}><summary>Scene, goal and phrases to use</summary><div style="display:grid;gap:10px;margin-top:8px">
     <div>${esc(s.setting)}</div>
     <div><b>Your goal:</b> ${esc(s.task)}</div>
@@ -300,7 +307,7 @@ function drawChat() {
       ${s.forbidden.length ? `<h4>Avoid</h4><ul>${s.forbidden.map((f) => `<li><b lang="ko">${esc(f.term)}</b>: ${esc(f.why)}</li>`).join("")}</ul>` : ""}</details>
     </div></details>
     <div class="opts">
-      <label><input type="checkbox" id="oEn" ${S.showEn ? "checked" : ""}> Show English under replies</label>
+      <label><input type="checkbox" id="oEn" ${enOn() ? "checked" : ""}> Show English under replies</label>
       ${canSay() ? `<label><input type="checkbox" id="oSay" ${S.speak ? "checked" : ""}> Read replies aloud</label>` : ""}
       <label><input type="checkbox" id="oNotes" ${S.notes === "issues" ? "checked" : ""}> Only show notes with something to fix</label>
     </div>
@@ -314,6 +321,7 @@ function drawChat() {
         <div class="row"><input id="wish" placeholder="e.g. I'm sorry, I already have plans" style="flex:1"><button class="pill" id="askHint">Suggest</button></div>
         <div id="hintOut"></div>
       </div>
+      ${lesson() ? `<div class="tools" aria-label="Phrases from the lesson">${s.targets.map((t) => `<button class="mini" lang="ko" data-use="${esc(t.ko)}" title="${esc(t.en)}">${esc(t.ko)}</button>`).join("")}</div>` : ""}
       <textarea id="txt" lang="ko" placeholder="한국어로 답해 보세요… (Enter to send, Shift+Enter for a new line)" aria-label="Your message"></textarea>
       <div class="row" style="justify-content:space-between">
         <div class="row" style="gap:8px">
@@ -377,7 +385,7 @@ function wireChat() {
   $("#hintBtn").onclick = () => { const h = $("#hint"); h.hidden = !h.hidden; if (!h.hidden) $("#wish").focus(); };
   $("#askHint").onclick = askHint;
   $("#wish").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); askHint(); } });
-  $("#oEn").onchange = (e) => { S.showEn = e.target.checked; localStorage.setItem("hr-rp-en", S.showEn ? "1" : "0"); document.body.classList.toggle("showEn", S.showEn); };
+  $("#oEn").onchange = (e) => { if (lesson()) { localStorage.setItem("hr-rp-en-lesson", e.target.checked ? "1" : "0"); document.body.classList.toggle("showEn", e.target.checked); return; } S.showEn = e.target.checked; localStorage.setItem("hr-rp-en", S.showEn ? "1" : "0"); document.body.classList.toggle("showEn", S.showEn); };
   $("#oSay") && ($("#oSay").onchange = (e) => { S.speak = e.target.checked; localStorage.setItem("hr-rp-speak", S.speak ? "1" : "0"); });
   $("#oNotes").onchange = (e) => { S.notes = e.target.checked ? "issues" : "all"; localStorage.setItem("hr-rp-notes", S.notes); $("#log").innerHTML = C.session.messages.map(msg).join(""); };
   if (Rec && $("#mic")) {
@@ -449,8 +457,8 @@ function drawWrap() {
   const s = C.session.scenario, w = C.session.summary || {};
   window.scrollTo(0, 0);
   view.innerHTML = `<div class="wrap">
-    <a href="#/" class="muted" style="font-size:14px">← All scenarios</a>
-    <div><span class="tag">Wrap-up 마무리</span><h1 lang="ko" style="margin-bottom:0">${esc(s.title_ko)}</h1><div class="muted">${esc(s.title)} · TOPIK ${C.session.level}</div></div>
+    ${backLink()}
+    <div><span class="tag">Wrap-up 마무리</span><h1 lang="ko" style="margin-bottom:0">${esc(s.title_ko)}</h1><div class="muted">${esc(s.title)} · ${levelName()}</div></div>
     <div class="card"><div class="scores"><div class="score"><b>${w.etiquette_score ?? "–"}</b><span>/5 manners &amp; 눈치</span></div><div class="score"><b>${w.grammar_score ?? "–"}</b><span>/5 grammar</span></div></div>
       <p>${esc(w.summary)}</p></div>
     <div class="card"><h2>Goals</h2>${(w.goals || []).map((g) => `<div class="goal"><span class="${g.met ? "y" : "n"}" style="font-weight:700">${g.met ? "✓" : "○"}</span><div><b>${esc(g.goal)}</b><div class="muted" style="font-size:14.5px">${esc(g.evidence)}</div></div></div>`).join("")}</div>
@@ -465,7 +473,7 @@ function drawWrap() {
       <div class="wl">${w.words.map((x) => `<label><input type="checkbox" value="${esc(x.key)}" ${S.mine.has(x.key) ? "checked disabled" : x.level === "II" ? "checked" : ""}><span lang="ko">${esc(x.hangul)}</span>${x.hanja ? ` <span class="muted">${esc(x.hanja)}</span>` : ""} <span class="muted">· ${esc(x.meaning)}</span></label>`).join("")}</div>
       <div class="row" style="margin-top:12px"><button class="pill red" id="saveW">Save to My words</button><span id="saveMsg" class="muted"></span></div></div>` : ""}
     ${w.next_step ? `<div class="card"><b>Next:</b> ${esc(w.next_step)}</div>` : ""}
-    <div class="row"><button class="pill red" data-start="${esc(s.id)}">Try this scene again</button><a class="pill" href="#/">Choose another scenario</a></div>
+    <div class="row"><button class="pill red" data-start="${esc(s.id)}">Try this scene again</button>${lesson() ? '<a class="pill" href="lessons.html">Back to the units</a>' : '<a class="pill" href="#/">Choose another scenario</a>'}</div>
     <details class="card"><summary>Show the conversation</summary><div class="log" style="margin-top:12px">${C.session.messages.map(msg).join("")}</div></details>
   </div>`;
   const qs = w.intent_quiz || [];
@@ -521,7 +529,7 @@ document.addEventListener("click", async (e) => {
   const en = t.closest("[data-en]");
   if (en) { en.closest(".msg").querySelector(".tr")?.classList.toggle("on"); return; }
   const use = t.closest("[data-use]");
-  if (use) { const x = $("#txt"); if (x) { x.value = use.dataset.use; x.focus(); } return; }
+  if (use) { const x = $("#txt"); if (x) { x.value = use.dataset.use.replace(" / 예요", ""); x.focus(); const gap = x.value.indexOf("…"); if (gap >= 0) x.setSelectionRange(gap, gap + 1); } return; }
   const wb = t.closest("[data-w]");
   document.querySelectorAll(".wpop").forEach((p) => { if (!p.parentElement.contains(t)) p.remove(); });
   if (wb) {

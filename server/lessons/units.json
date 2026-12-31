@@ -1,0 +1,1453 @@
+[
+ {
+  "id": "u1",
+  "n": 1,
+  "icon": "學",
+  "title": "Meeting someone",
+  "title_ko": "인사해요",
+  "can": "Say hello, give your name and country, and say what you do.",
+  "names": [
+   "수진",
+   "박수진",
+   "아담",
+   "캐나다",
+   "미국"
+  ],
+  "words": [
+   {
+    "ko": "안녕하세요",
+    "en": "hello"
+   },
+   {
+    "ko": "저",
+    "en": "I, me (polite)",
+    "card": false
+   },
+   {
+    "ko": "이름",
+    "en": "name"
+   },
+   {
+    "ko": "어느",
+    "en": "which"
+   },
+   {
+    "ko": "나라",
+    "en": "country"
+   },
+   {
+    "ko": "사람",
+    "en": "person"
+   },
+   {
+    "ko": "한국",
+    "en": "Korea"
+   },
+   {
+    "ko": "친구",
+    "en": "friend"
+   },
+   {
+    "ko": "학생",
+    "en": "student"
+   },
+   {
+    "ko": "대학생",
+    "en": "university student"
+   },
+   {
+    "ko": "선생님",
+    "en": "teacher"
+   },
+   {
+    "ko": "회사원",
+    "en": "office worker"
+   },
+   {
+    "ko": "의사",
+    "en": "doctor"
+   },
+   {
+    "ko": "네",
+    "en": "yes"
+   },
+   {
+    "ko": "아니요",
+    "en": "no"
+   }
+  ],
+  "phrases": [
+   {
+    "ko": "이름이 뭐예요?",
+    "en": "What's your name?"
+   },
+   {
+    "ko": "어느 나라 사람이에요?",
+    "en": "What country are you from?"
+   },
+   {
+    "ko": "수진 씨는요?",
+    "en": "And you, Sujin?"
+   },
+   {
+    "ko": "만나서 반가워요.",
+    "en": "Nice to meet you."
+   }
+  ],
+  "grammar": [
+   {
+    "title": "A is B",
+    "ko": "이에요 / 예요",
+    "use": "Put it straight after a noun to say what someone or something is. The same words are a question if your voice goes up at the end.",
+    "table": [
+     [
+      "Noun ends in a consonant",
+      "이에요",
+      "학생 → 학생이에요"
+     ],
+     [
+      "Noun ends in a vowel",
+      "예요",
+      "의사 → 의사예요"
+     ]
+    ],
+    "examples": [
+     {
+      "ko": "학생이에요.",
+      "en": "I'm a student."
+     },
+     {
+      "ko": "의사예요.",
+      "en": "I'm a doctor."
+     },
+     {
+      "ko": "한국 사람이에요?",
+      "en": "Are you Korean?"
+     },
+     {
+      "ko": "네, 한국 사람이에요.",
+      "en": "Yes, I'm Korean."
+     }
+    ],
+    "note": "Korean leaves out “I” and “you” when it is clear who you mean, so 학생이에요 can mean I am, you are, or they are a student.",
+    "refs": [
+     {
+      "level": "I",
+      "pattern": "이에요/예요"
+     }
+    ]
+   },
+   {
+    "title": "Say who you are talking about",
+    "ko": "은 / 는",
+    "use": "Put it after the person or thing your sentence is about: “As for me, …”.",
+    "table": [
+     [
+      "Noun ends in a consonant",
+      "은",
+      "선생님 → 선생님은"
+     ],
+     [
+      "Noun ends in a vowel",
+      "는",
+      "저 → 저는"
+     ]
+    ],
+    "examples": [
+     {
+      "ko": "저는 회사원이에요.",
+      "en": "I'm an office worker."
+     },
+     {
+      "ko": "선생님은 한국 사람이에요.",
+      "en": "The teacher is Korean."
+     },
+     {
+      "ko": "수진 씨는 의사예요?",
+      "en": "Sujin, are you a doctor?"
+     }
+    ],
+    "note": "씨 after a first name is polite, like 수진 씨. Use it for other people, never for yourself.",
+    "refs": [
+     {
+      "level": "I",
+      "pattern": "은/는"
+     }
+    ]
+   }
+  ],
+  "dialogue": {
+   "place": "The first day of a Korean class.",
+   "lines": [
+    {
+     "who": "수진",
+     "ko": "안녕하세요! 저는 박수진이에요.",
+     "en": "Hello! I'm Park Sujin."
+    },
+    {
+     "who": "아담",
+     "ko": "안녕하세요! 저는 아담이에요.",
+     "en": "Hello! I'm Adam."
+    },
+    {
+     "who": "수진",
+     "ko": "아담 씨는 어느 나라 사람이에요?",
+     "en": "What country are you from, Adam?"
+    },
+    {
+     "who": "아담",
+     "ko": "저는 캐나다 사람이에요.",
+     "en": "I'm Canadian."
+    },
+    {
+     "who": "수진",
+     "ko": "아담 씨는 학생이에요?",
+     "en": "Are you a student?"
+    },
+    {
+     "who": "아담",
+     "ko": "네, 대학생이에요. 수진 씨는요?",
+     "en": "Yes, I'm a university student. And you?"
+    },
+    {
+     "who": "수진",
+     "ko": "저는 회사원이에요.",
+     "en": "I'm an office worker."
+    },
+    {
+     "who": "아담",
+     "ko": "만나서 반가워요!",
+     "en": "Nice to meet you!"
+    }
+   ]
+  },
+  "root": {
+   "key": "학-學",
+   "read": "학",
+   "hanja": "學",
+   "means": "learning",
+   "text": "You already know two words with 학 in them. When you hear 학 in a new word, think of learning or school.",
+   "words": [
+    {
+     "ko": "학생",
+     "how": "learning + person",
+     "en": "student"
+    },
+    {
+     "ko": "대학생",
+     "how": "big + learning + person",
+     "en": "university student"
+    },
+    {
+     "ko": "학교",
+     "how": "learning + school",
+     "en": "school"
+    },
+    {
+     "ko": "방학",
+     "how": "let go + learning",
+     "en": "school vacation"
+    }
+   ]
+  },
+  "quiz": [
+   {
+    "type": "choice",
+    "q": "What does this word mean?",
+    "options": [
+     "teacher",
+     "doctor",
+     "office worker",
+     "friend"
+    ],
+    "answer": 0,
+    "why": "선생님 is a teacher. It is also a polite way to speak to one.",
+    "ko": "선생님"
+   },
+   {
+    "type": "choice",
+    "q": "Which word means “office worker”?",
+    "options": [
+     "의사",
+     "회사원",
+     "대학생",
+     "사람"
+    ],
+    "answer": 1,
+    "why": "회사원 is someone who works at a company."
+   },
+   {
+    "type": "choice",
+    "q": "Fill the gap.",
+    "options": [
+     "은",
+     "는",
+     "이에요",
+     "예요"
+    ],
+    "answer": 1,
+    "why": "저 ends in a vowel, so it takes 는.",
+    "ko": "저___ 대학생이에요."
+   },
+   {
+    "type": "choice",
+    "q": "Fill the gap.",
+    "options": [
+     "은",
+     "는",
+     "이에요",
+     "예요"
+    ],
+    "answer": 0,
+    "why": "선생님 ends in the consonant ㅁ, so it takes 은.",
+    "ko": "선생님___ 한국 사람이에요."
+   },
+   {
+    "type": "choice",
+    "q": "Fill the gap.",
+    "options": [
+     "은",
+     "는",
+     "이에요",
+     "예요"
+    ],
+    "answer": 3,
+    "why": "의사 ends in a vowel, so it takes 예요.",
+    "ko": "저는 의사___."
+   },
+   {
+    "type": "order",
+    "q": "Put the words in order.",
+    "en": "I'm Canadian.",
+    "tokens": [
+     "저는",
+     "캐나다",
+     "사람이에요"
+    ],
+    "why": "The word that says what you are comes last: … 사람이에요."
+   },
+   {
+    "type": "choice",
+    "q": "In the conversation, what does Adam do?",
+    "options": [
+     "He is a teacher.",
+     "He is an office worker.",
+     "He is a university student.",
+     "He is a doctor."
+    ],
+    "answer": 2,
+    "why": "He says 네, 대학생이에요."
+   },
+   {
+    "type": "choice",
+    "q": "학 (學) means learning. Which word has it?",
+    "options": [
+     "한국",
+     "친구",
+     "학교",
+     "나라"
+    ],
+    "answer": 2,
+    "why": "학교 is a school, a place for learning."
+   }
+  ]
+ },
+ {
+  "id": "u2",
+  "n": 2,
+  "icon": "室",
+  "title": "Where is it?",
+  "title_ko": "어디에 있어요?",
+  "can": "Ask where a place is, and say where things are.",
+  "names": [
+   "지민",
+   "아담"
+  ],
+  "words": [
+   {
+    "ko": "어디",
+    "en": "where"
+   },
+   {
+    "ko": "여기",
+    "en": "here"
+   },
+   {
+    "ko": "저기",
+    "en": "over there"
+   },
+   {
+    "ko": "있다",
+    "en": "to be there; to have",
+    "form": "있어요"
+   },
+   {
+    "ko": "없다",
+    "en": "to not be there; to not have",
+    "form": "없어요"
+   },
+   {
+    "ko": "은행",
+    "en": "bank"
+   },
+   {
+    "ko": "식당",
+    "en": "restaurant"
+   },
+   {
+    "ko": "교실",
+    "en": "classroom"
+   },
+   {
+    "ko": "화장실",
+    "en": "restroom, toilet"
+   },
+   {
+    "ko": "지하철역",
+    "en": "subway station"
+   },
+   {
+    "ko": "가방",
+    "en": "bag"
+   },
+   {
+    "ko": "책",
+    "en": "book"
+   },
+   {
+    "ko": "앞",
+    "en": "front; in front of"
+   },
+   {
+    "ko": "옆",
+    "en": "side; next to"
+   },
+   {
+    "ko": "안",
+    "en": "inside; in"
+   }
+  ],
+  "phrases": [
+   {
+    "ko": "저기요.",
+    "en": "Excuse me. (to get someone's attention)"
+   },
+   {
+    "ko": "감사합니다.",
+    "en": "Thank you."
+   },
+   {
+    "ko": "안녕히 가세요.",
+    "en": "Goodbye. (to someone who is leaving)"
+   }
+  ],
+  "grammar": [
+   {
+    "title": "There is, I have",
+    "ko": "이/가 있어요 · 없어요",
+    "use": "Name the thing, add 이 or 가, then 있어요 if it is there or 없어요 if it isn't. The same sentence also means “I have” or “I don't have”.",
+    "table": [
+     [
+      "Noun ends in a consonant",
+      "이",
+      "책 → 책이 있어요"
+     ],
+     [
+      "Noun ends in a vowel",
+      "가",
+      "친구 → 친구가 있어요"
+     ]
+    ],
+    "examples": [
+     {
+      "ko": "화장실이 있어요?",
+      "en": "Is there a restroom?"
+     },
+     {
+      "ko": "책이 없어요.",
+      "en": "There's no book. / I don't have a book."
+     },
+     {
+      "ko": "저는 한국 친구가 있어요.",
+      "en": "I have a Korean friend."
+     }
+    ],
+    "note": "Use 이/가 when you first bring a thing up. Once you are both talking about it, 은/는 is natural: 화장실은 저기에 있어요.",
+    "refs": [
+     {
+      "level": "I",
+      "pattern": "이/가"
+     },
+     {
+      "level": "I",
+      "pattern": "있어요"
+     },
+     {
+      "level": "I",
+      "pattern": "없어요"
+     }
+    ]
+   },
+   {
+    "title": "Say where it is",
+    "ko": "place + 에 있어요",
+    "use": "Put 에 after the place. Words like 앞, 옆 and 안 come after the noun, so “next to the bank” is 은행 옆.",
+    "table": [
+     [
+      "At a place",
+      "에",
+      "교실에 있어요"
+     ],
+     [
+      "In front, beside, inside",
+      "앞에 · 옆에 · 안에",
+      "은행 옆에 있어요"
+     ]
+    ],
+    "examples": [
+     {
+      "ko": "은행이 어디에 있어요?",
+      "en": "Where is the bank?"
+     },
+     {
+      "ko": "은행은 지하철역 앞에 있어요.",
+      "en": "The bank is in front of the subway station."
+     },
+     {
+      "ko": "책은 가방 안에 있어요.",
+      "en": "The book is in the bag."
+     }
+    ],
+    "note": "It doesn't change for consonants and vowels: it is always 에.",
+    "refs": [
+     {
+      "level": "I",
+      "pattern": "에"
+     }
+    ]
+   }
+  ],
+  "dialogue": {
+   "place": "On the street. Adam stops someone to ask the way.",
+   "lines": [
+    {
+     "who": "아담",
+     "ko": "저기요. 지하철역이 어디에 있어요?",
+     "en": "Excuse me. Where is the subway station?"
+    },
+    {
+     "who": "지민",
+     "ko": "저기 은행이 있어요. 지하철역은 은행 옆에 있어요.",
+     "en": "There's a bank over there. The station is next to the bank."
+    },
+    {
+     "who": "아담",
+     "ko": "지하철역 앞에 식당이 있어요?",
+     "en": "Is there a restaurant in front of the station?"
+    },
+    {
+     "who": "지민",
+     "ko": "네, 있어요.",
+     "en": "Yes, there is."
+    },
+    {
+     "who": "아담",
+     "ko": "화장실은 어디에 있어요?",
+     "en": "And where is the restroom?"
+    },
+    {
+     "who": "지민",
+     "ko": "화장실은 지하철역 안에 있어요.",
+     "en": "The restroom is inside the station."
+    },
+    {
+     "who": "아담",
+     "ko": "감사합니다!",
+     "en": "Thank you!"
+    },
+    {
+     "who": "지민",
+     "ko": "네, 안녕히 가세요.",
+     "en": "You're welcome. Goodbye."
+    }
+   ]
+  },
+  "root": {
+   "key": "실-室",
+   "read": "실",
+   "hanja": "室",
+   "means": "room",
+   "text": "A word that ends in 실 is very often a room. The first part tells you what the room is for.",
+   "words": [
+    {
+     "ko": "교실",
+     "how": "teaching + room",
+     "en": "classroom"
+    },
+    {
+     "ko": "화장실",
+     "how": "makeup + room",
+     "en": "restroom, toilet"
+    },
+    {
+     "ko": "사무실",
+     "how": "office work + room",
+     "en": "office"
+    },
+    {
+     "ko": "미용실",
+     "how": "beauty + room",
+     "en": "hair salon"
+    }
+   ]
+  },
+  "quiz": [
+   {
+    "type": "choice",
+    "q": "What does this word mean?",
+    "options": [
+     "bank",
+     "restaurant",
+     "restroom",
+     "classroom"
+    ],
+    "answer": 2,
+    "why": "화장실 is the restroom.",
+    "ko": "화장실"
+   },
+   {
+    "type": "choice",
+    "q": "Which word means “next to”?",
+    "options": [
+     "앞",
+     "옆",
+     "안",
+     "저기"
+    ],
+    "answer": 1,
+    "why": "옆 is the side of something, so 은행 옆 is next to the bank."
+   },
+   {
+    "type": "choice",
+    "q": "Fill the gap.",
+    "options": [
+     "이",
+     "가",
+     "에",
+     "은"
+    ],
+    "answer": 1,
+    "why": "친구 ends in a vowel, so it takes 가.",
+    "ko": "친구___ 있어요."
+   },
+   {
+    "type": "choice",
+    "q": "Fill the gap.",
+    "options": [
+     "가",
+     "는",
+     "에",
+     "예요"
+    ],
+    "answer": 2,
+    "why": "A place takes 에 before 있어요.",
+    "ko": "은행이 어디___ 있어요?"
+   },
+   {
+    "type": "choice",
+    "q": "You don't have a book. What do you say?",
+    "options": [
+     "책이 있어요.",
+     "책이에요.",
+     "책이 없어요.",
+     "책이 어디에 있어요?"
+    ],
+    "answer": 2,
+    "why": "없어요 is the opposite of 있어요."
+   },
+   {
+    "type": "order",
+    "q": "Put the words in order.",
+    "en": "The book is in the bag.",
+    "tokens": [
+     "책은",
+     "가방",
+     "안에",
+     "있어요"
+    ],
+    "why": "안 comes after 가방, then 에."
+   },
+   {
+    "type": "choice",
+    "q": "In the conversation, where is the restroom?",
+    "options": [
+     "Next to the bank",
+     "Inside the station",
+     "In front of the restaurant",
+     "In the classroom"
+    ],
+    "answer": 1,
+    "why": "지민 says 화장실은 지하철역 안에 있어요."
+   },
+   {
+    "type": "choice",
+    "q": "실 (室) means room. 사무 means office work. What is 사무실?",
+    "options": [
+     "a classroom",
+     "an office",
+     "a hair salon",
+     "a bank"
+    ],
+    "answer": 1,
+    "why": "Office work + room = office.",
+    "ko": "사무실"
+   }
+  ]
+ },
+ {
+  "id": "u3",
+  "n": 3,
+  "icon": "食",
+  "title": "Ordering food",
+  "title_ko": "이거 주세요",
+  "can": "Say how many people you are, order food and drinks, and ask the price.",
+  "names": [
+   "직원",
+   "아담"
+  ],
+  "words": [
+   {
+    "ko": "메뉴",
+    "en": "menu"
+   },
+   {
+    "ko": "물",
+    "en": "water"
+   },
+   {
+    "ko": "커피",
+    "en": "coffee"
+   },
+   {
+    "ko": "콜라",
+    "en": "cola"
+   },
+   {
+    "ko": "빵",
+    "en": "bread"
+   },
+   {
+    "ko": "비빔밥",
+    "en": "bibimbap, rice mixed with vegetables"
+   },
+   {
+    "ko": "불고기",
+    "en": "bulgogi, grilled marinated beef"
+   },
+   {
+    "ko": "하나",
+    "en": "one"
+   },
+   {
+    "ko": "둘",
+    "en": "two"
+   },
+   {
+    "ko": "셋",
+    "en": "three"
+   },
+   {
+    "ko": "개",
+    "en": "(counter for things)",
+    "card": false
+   },
+   {
+    "ko": "잔",
+    "en": "glass, cup (counter for drinks)"
+   },
+   {
+    "ko": "명",
+    "en": "(counter for people)"
+   },
+   {
+    "ko": "맛있다",
+    "en": "to be delicious",
+    "form": "맛있어요"
+   },
+   {
+    "ko": "맵다",
+    "en": "to be spicy",
+    "form": "매워요"
+   }
+  ],
+  "phrases": [
+   {
+    "ko": "어서 오세요.",
+    "en": "Welcome. (staff to customers)"
+   },
+   {
+    "ko": "몇 분이세요?",
+    "en": "How many people? (staff to customers)"
+   },
+   {
+    "ko": "이거 주세요.",
+    "en": "This one, please."
+   },
+   {
+    "ko": "얼마예요?",
+    "en": "How much is it?"
+   }
+  ],
+  "grammar": [
+   {
+    "title": "Ask for something",
+    "ko": "noun + 주세요",
+    "use": "Say what you want, then 주세요. It means “please give me”, and it is polite enough for any shop or restaurant.",
+    "table": [
+     [
+      "One thing",
+      "주세요",
+      "물 주세요"
+     ],
+     [
+      "Two things",
+      "하고",
+      "커피하고 빵 주세요"
+     ]
+    ],
+    "examples": [
+     {
+      "ko": "메뉴 주세요.",
+      "en": "The menu, please."
+     },
+     {
+      "ko": "물 주세요.",
+      "en": "Water, please."
+     },
+     {
+      "ko": "비빔밥하고 불고기 주세요.",
+      "en": "Bibimbap and bulgogi, please."
+     }
+    ],
+    "note": "하고 means “and” between two nouns. It is the same after a consonant or a vowel.",
+    "refs": [
+     {
+      "level": "I",
+      "pattern": "-(으)세요"
+     },
+     {
+      "level": "I",
+      "pattern": "하고"
+     }
+    ]
+   },
+   {
+    "title": "Say how many",
+    "ko": "한 · 두 · 세 + counter",
+    "use": "The thing comes first, then the number, then a counter. 하나, 둘 and 셋 get shorter in front of a counter.",
+    "table": [
+     [
+      "하나 → 한",
+      "한 개",
+      "빵 한 개"
+     ],
+     [
+      "둘 → 두",
+      "두 잔",
+      "커피 두 잔"
+     ],
+     [
+      "셋 → 세",
+      "세 명",
+      "학생 세 명"
+     ]
+    ],
+    "examples": [
+     {
+      "ko": "커피 한 잔 주세요.",
+      "en": "One coffee, please."
+     },
+     {
+      "ko": "빵 세 개 주세요.",
+      "en": "Three pieces of bread, please."
+     },
+     {
+      "ko": "두 명이에요.",
+      "en": "There are two of us."
+     }
+    ],
+    "note": "When you order dishes, 하나, 둘 and 셋 also work without a counter: 비빔밥 하나 주세요.",
+    "refs": [
+     {
+      "level": "I",
+      "pattern": "Sino-Korean and native Korean numbers"
+     }
+    ]
+   }
+  ],
+  "dialogue": {
+   "place": "A small restaurant at lunchtime. Adam is with a friend.",
+   "lines": [
+    {
+     "who": "직원",
+     "ko": "어서 오세요. 몇 분이세요?",
+     "en": "Welcome. How many people?"
+    },
+    {
+     "who": "아담",
+     "ko": "두 명이에요. 메뉴 주세요.",
+     "en": "Two. The menu, please."
+    },
+    {
+     "who": "직원",
+     "ko": "네, 여기 있어요.",
+     "en": "Sure, here you are."
+    },
+    {
+     "who": "아담",
+     "ko": "비빔밥은 매워요?",
+     "en": "Is the bibimbap spicy?"
+    },
+    {
+     "who": "직원",
+     "ko": "네, 조금 매워요.",
+     "en": "Yes, it's a little spicy.",
+     "gloss": [
+      {
+       "ko": "조금",
+       "en": "a little"
+      }
+     ]
+    },
+    {
+     "who": "아담",
+     "ko": "비빔밥 하나하고 불고기 하나 주세요.",
+     "en": "One bibimbap and one bulgogi, please."
+    },
+    {
+     "who": "아담",
+     "ko": "콜라 두 잔 주세요.",
+     "en": "And two glasses of cola, please."
+    },
+    {
+     "who": "직원",
+     "ko": "네, 알겠습니다.",
+     "en": "Certainly.",
+     "gloss": [
+      {
+       "ko": "알겠습니다",
+       "en": "understood, certainly"
+      }
+     ]
+    }
+   ]
+  },
+  "root": {
+   "key": "식-食",
+   "read": "식",
+   "hanja": "食",
+   "means": "food, eating",
+   "text": "You met 식당 in unit 2. 식 is about food and eating, so it is on signs and menus all over Korea.",
+   "words": [
+    {
+     "ko": "식당",
+     "how": "eating + hall",
+     "en": "restaurant"
+    },
+    {
+     "ko": "음식",
+     "how": "drinking + eating",
+     "en": "food"
+    },
+    {
+     "ko": "한식",
+     "how": "Korea + food",
+     "en": "Korean food"
+    },
+    {
+     "ko": "간식",
+     "how": "between + eating",
+     "en": "snack"
+    }
+   ]
+  },
+  "quiz": [
+   {
+    "type": "choice",
+    "q": "What does this word mean?",
+    "options": [
+     "to be delicious",
+     "to be spicy",
+     "to be there",
+     "to not be there"
+    ],
+    "answer": 1,
+    "why": "맵다 is to be spicy. In a sentence it becomes 매워요.",
+    "ko": "맵다"
+   },
+   {
+    "type": "choice",
+    "q": "Which counter do you use for cups of coffee?",
+    "options": [
+     "명",
+     "개",
+     "잔",
+     "분"
+    ],
+    "answer": 2,
+    "why": "잔 counts glasses and cups: 커피 한 잔."
+   },
+   {
+    "type": "choice",
+    "q": "Fill the gap: two coffees, please.",
+    "options": [
+     "둘",
+     "두",
+     "하나",
+     "세"
+    ],
+    "answer": 1,
+    "why": "둘 becomes 두 in front of a counter.",
+    "ko": "커피 ___ 잔 주세요."
+   },
+   {
+    "type": "choice",
+    "q": "Fill the gap: coffee and bread, please.",
+    "options": [
+     "는",
+     "가",
+     "에",
+     "하고"
+    ],
+    "answer": 3,
+    "why": "하고 joins two nouns.",
+    "ko": "커피___ 빵 주세요."
+   },
+   {
+    "type": "choice",
+    "q": "The staff ask 몇 분이세요? There are three of you. What do you say?",
+    "options": [
+     "세 개예요.",
+     "세 명이에요.",
+     "세 잔 주세요.",
+     "셋 있어요?"
+    ],
+    "answer": 1,
+    "why": "명 is the counter for people."
+   },
+   {
+    "type": "order",
+    "q": "Put the words in order.",
+    "en": "One bibimbap and one bulgogi, please.",
+    "tokens": [
+     "비빔밥",
+     "하나하고",
+     "불고기",
+     "하나",
+     "주세요"
+    ],
+    "why": "The dish comes before the number, and 주세요 comes last.",
+    "also": [
+     [
+      "불고기",
+      "하나하고",
+      "비빔밥",
+      "하나",
+      "주세요"
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "In the conversation, what do they order to drink?",
+    "options": [
+     "Two glasses of water",
+     "One coffee",
+     "Two glasses of cola",
+     "One cola"
+    ],
+    "answer": 2,
+    "why": "Adam says 콜라 두 잔 주세요."
+   },
+   {
+    "type": "choice",
+    "q": "간 means between and 식 (食) means eating. What is 간식?",
+    "options": [
+     "a restaurant",
+     "a snack",
+     "Korean food",
+     "a menu"
+    ],
+    "answer": 1,
+    "why": "Something you eat between meals: a snack.",
+    "ko": "간식"
+   }
+  ]
+ },
+ {
+  "id": "u4",
+  "n": 4,
+  "icon": "日",
+  "title": "My day",
+  "title_ko": "오늘 뭐 해요?",
+  "can": "Say what you do today, every day and at the weekend.",
+  "names": [
+   "수진",
+   "아담"
+  ],
+  "words": [
+   {
+    "ko": "오늘",
+    "en": "today"
+   },
+   {
+    "ko": "매일",
+    "en": "every day"
+   },
+   {
+    "ko": "아침",
+    "en": "morning; breakfast"
+   },
+   {
+    "ko": "저녁",
+    "en": "evening; dinner"
+   },
+   {
+    "ko": "주말",
+    "en": "weekend"
+   },
+   {
+    "ko": "집",
+    "en": "home, house"
+   },
+   {
+    "ko": "공원",
+    "en": "park"
+   },
+   {
+    "ko": "영화",
+    "en": "movie"
+   },
+   {
+    "ko": "한국어",
+    "en": "Korean (language)"
+   },
+   {
+    "ko": "가다",
+    "en": "to go",
+    "form": "가요"
+   },
+   {
+    "ko": "보다",
+    "en": "to see, to watch",
+    "form": "봐요"
+   },
+   {
+    "ko": "먹다",
+    "en": "to eat",
+    "form": "먹어요"
+   },
+   {
+    "ko": "만나다",
+    "en": "to meet",
+    "form": "만나요"
+   },
+   {
+    "ko": "공부하다",
+    "en": "to study",
+    "form": "공부해요"
+   },
+   {
+    "ko": "운동하다",
+    "en": "to exercise",
+    "form": "운동해요"
+   }
+  ],
+  "phrases": [
+   {
+    "ko": "오늘 뭐 해요?",
+    "en": "What are you doing today?"
+   },
+   {
+    "ko": "주말에 뭐 해요?",
+    "en": "What do you do at the weekend?"
+   }
+  ],
+  "grammar": [
+   {
+    "title": "Say what you do",
+    "ko": "-아요 / -어요 / 해요",
+    "use": "Take 다 off the verb and look at the last vowel. This polite ending works for today, every day and plans for later.",
+    "table": [
+     [
+      "Last vowel ㅏ or ㅗ",
+      "-아요",
+      "가다 → 가요, 보다 → 봐요"
+     ],
+     [
+      "Any other vowel",
+      "-어요",
+      "먹다 → 먹어요"
+     ],
+     [
+      "하다 verbs",
+      "해요",
+      "공부하다 → 공부해요"
+     ]
+    ],
+    "examples": [
+     {
+      "ko": "매일 운동해요.",
+      "en": "I exercise every day."
+     },
+     {
+      "ko": "친구가 집에 가요.",
+      "en": "My friend is going home."
+     },
+     {
+      "ko": "오늘 공부해요?",
+      "en": "Are you studying today?"
+     }
+    ],
+    "note": "You already know two of these: 있어요 and 맛있어요 are 있다 and 맛있다 with -어요.",
+    "refs": [
+     {
+      "level": "I",
+      "pattern": "-아/어요"
+     }
+    ]
+   },
+   {
+    "title": "Mark what you do it to",
+    "ko": "을 / 를",
+    "use": "Put it after the thing you eat, watch, study or meet.",
+    "table": [
+     [
+      "Noun ends in a consonant",
+      "을",
+      "빵 → 빵을 먹어요"
+     ],
+     [
+      "Noun ends in a vowel",
+      "를",
+      "영화 → 영화를 봐요"
+     ]
+    ],
+    "examples": [
+     {
+      "ko": "저는 한국어를 공부해요.",
+      "en": "I study Korean."
+     },
+     {
+      "ko": "아침에 빵을 먹어요.",
+      "en": "I eat bread in the morning."
+     },
+     {
+      "ko": "주말에 친구를 만나요.",
+      "en": "I meet friends at the weekend."
+     }
+    ],
+    "note": "에 from unit 2 is back with two new jobs: a time (아침에, 주말에) and where you are going (공원에 가요). 오늘 and 매일 don't take 에.",
+    "refs": [
+     {
+      "level": "I",
+      "pattern": "을/를"
+     },
+     {
+      "level": "I",
+      "pattern": "에"
+     }
+    ]
+   }
+  ],
+  "dialogue": {
+   "place": "A phone call between Sujin and Adam.",
+   "lines": [
+    {
+     "who": "수진",
+     "ko": "아담 씨, 매일 운동해요?",
+     "en": "Adam, do you exercise every day?"
+    },
+    {
+     "who": "아담",
+     "ko": "네, 아침에 공원에 가요. 수진 씨는요?",
+     "en": "Yes, I go to the park in the morning. And you?"
+    },
+    {
+     "who": "수진",
+     "ko": "저는 저녁에 운동해요. 아담 씨, 오늘 뭐 해요?",
+     "en": "I exercise in the evening. What are you doing today?"
+    },
+    {
+     "who": "아담",
+     "ko": "오늘 집에 있어요. 한국어를 공부해요.",
+     "en": "I'm at home today. I'm studying Korean."
+    },
+    {
+     "who": "수진",
+     "ko": "주말에 뭐 해요?",
+     "en": "What are you doing at the weekend?"
+    },
+    {
+     "who": "아담",
+     "ko": "친구를 만나요. 영화를 봐요. 수진 씨는요?",
+     "en": "I'm meeting a friend. We're watching a movie. And you?"
+    },
+    {
+     "who": "수진",
+     "ko": "저는 친구하고 불고기를 먹어요.",
+     "en": "I'm having bulgogi with a friend.",
+     "gloss": [
+      {
+       "ko": "친구하고",
+       "en": "with a friend"
+      }
+     ]
+    },
+    {
+     "who": "아담",
+     "ko": "불고기는 맛있어요!",
+     "en": "Bulgogi is delicious!"
+    }
+   ]
+  },
+  "root": {
+   "key": "일-日",
+   "read": "일",
+   "hanja": "日",
+   "means": "day, sun",
+   "text": "The character 日 began as a picture of the sun. In most words it means day, and it ends every day of the week.",
+   "words": [
+    {
+     "ko": "매일",
+     "how": "every + day",
+     "en": "every day"
+    },
+    {
+     "ko": "생일",
+     "how": "born + day",
+     "en": "birthday"
+    },
+    {
+     "ko": "휴일",
+     "how": "rest + day",
+     "en": "holiday, day off"
+    },
+    {
+     "ko": "일요일",
+     "how": "sun + day of the week",
+     "en": "Sunday"
+    }
+   ]
+  },
+  "quiz": [
+   {
+    "type": "choice",
+    "q": "What does this word mean?",
+    "options": [
+     "today",
+     "weekend",
+     "morning",
+     "every day"
+    ],
+    "answer": 3,
+    "why": "매일 is every day.",
+    "ko": "매일"
+   },
+   {
+    "type": "choice",
+    "q": "Which word means “to meet”?",
+    "options": [
+     "보다",
+     "만나다",
+     "먹다",
+     "가다"
+    ],
+    "answer": 1,
+    "why": "만나다 is to meet. In a sentence it becomes 만나요."
+   },
+   {
+    "type": "choice",
+    "q": "How do you say 먹다 in the polite style?",
+    "options": [
+     "먹아요",
+     "먹해요",
+     "먹어요",
+     "먹예요"
+    ],
+    "answer": 2,
+    "why": "The vowel in 먹 is ㅓ, so it takes -어요.",
+    "ko": "먹다"
+   },
+   {
+    "type": "choice",
+    "q": "How do you say 보다 in the polite style?",
+    "options": [
+     "봐요",
+     "보어요",
+     "보해요",
+     "보에요"
+    ],
+    "answer": 0,
+    "why": "The vowel in 보 is ㅗ, so it takes -아요, and 보아요 is shortened to 봐요.",
+    "ko": "보다"
+   },
+   {
+    "type": "choice",
+    "q": "Fill the gap.",
+    "options": [
+     "을",
+     "를",
+     "에",
+     "은"
+    ],
+    "answer": 1,
+    "why": "영화 ends in a vowel, and it is the thing you watch, so it takes 를.",
+    "ko": "영화___ 봐요."
+   },
+   {
+    "type": "order",
+    "q": "Put the words in order.",
+    "en": "I go to the park in the morning.",
+    "tokens": [
+     "아침에",
+     "공원에",
+     "가요"
+    ],
+    "why": "The time usually comes first, and the verb always comes last.",
+    "also": [
+     [
+      "공원에",
+      "아침에",
+      "가요"
+     ]
+    ]
+   },
+   {
+    "type": "choice",
+    "q": "In the conversation, what is Adam doing today?",
+    "options": [
+     "Meeting a friend",
+     "Watching a movie",
+     "Going to the park with Sujin",
+     "Studying Korean at home"
+    ],
+    "answer": 3,
+    "why": "He says 오늘 집에 있어요. 한국어를 공부해요."
+   },
+   {
+    "type": "choice",
+    "q": "생 means born and 일 (日) means day. What is 생일?",
+    "options": [
+     "a birthday",
+     "a holiday",
+     "Sunday",
+     "every day"
+    ],
+    "answer": 0,
+    "why": "The day you were born: your birthday.",
+    "ko": "생일"
+   }
+  ]
+ }
+]
