@@ -424,6 +424,7 @@ function noteCard(n, m) {
   const fine = n.severity === "none" && !(n.issues || []).length;
   const yn = (v, yes, no) => v === null || v === undefined ? "" : `<span class="${v ? "y" : "n"}">${v ? "✓" : "✗"} ${v ? yes : no}</span>`;
   const dots = n.nunchi ? `<span class="dots" title="눈치: how smooth this was socially (${n.nunchi}/5)">${"●".repeat(n.nunchi)}${"○".repeat(5 - n.nunchi)}</span>` : "";
+  if (n.rule_based) return `<div class="note good"><h5><span>Quick check</span></h5><div>✓ Natural and right for this person.</div></div>`;
   if (fine) return `<div class="note good"><h5><span>Culture &amp; Nuance Note</span>${dots}</h5><div>✓ Natural and right for this person.${n.praise ? " " + esc(n.praise) : ""}</div>${rateRow(m)}</div>`;
   return `<div class="note ${n.severity === "major" ? "major" : ""}">
     <h5><span>${n.fallback ? "Quick check (the coach is unavailable right now)" : "Culture &amp; Nuance Note"}</span>${dots}</h5>

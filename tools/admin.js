@@ -36,7 +36,7 @@ try {
     console.log(`Role-play ${days ? `last ${days} days` : "so far"}:
   learners ${st.learners}, conversations ${st.conversations}, messages ${st.messages}, hints ${st.hints}, wrap-ups ${st.wrapups}
   cost about $${st.cost_usd.toFixed(2)} (${st.cost_per_message ? `$${st.cost_per_message.toFixed(4)} per message` : "n/a per message"}), tokens in ${st.input_tokens}, out ${st.output_tokens}
-  reply time median ${st.latency_p50 ?? "-"} ms, 90% under ${st.latency_p90 ?? "-"} ms; coach failed ${st.coach_failures} times
+  reply time median ${st.latency_p50 ?? "-"} ms, 90% under ${st.latency_p90 ?? "-"} ms; coach failed ${st.coach_failures} times, not needed for ${st.coach_skipped} simple messages
   notes rated 👍 ${st.thumbs_up} / 👎 ${st.thumbs_down} (${rate})`);
   } else if (cmd === "rp-export") {
     const format = a === "json" ? "json" : "csv";

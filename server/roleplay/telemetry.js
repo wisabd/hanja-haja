@@ -85,7 +85,8 @@ export async function betaStats({ days = null } = {}) {
       (percentile_cont(0.5) WITHIN GROUP (ORDER BY latency_ms) FILTER (WHERE kind = 'turn'))::int AS latency_p50,
       (percentile_cont(0.9) WITHIN GROUP (ORDER BY latency_ms) FILTER (WHERE kind = 'turn'))::int AS latency_p90,
       count(*) FILTER (WHERE feedback = 1)::int AS thumbs_up, count(*) FILTER (WHERE feedback = -1)::int AS thumbs_down,
-      count(*) FILTER (WHERE kind = 'turn' AND critic_model IS NULL AND model IS NOT NULL)::int AS coach_failures
+      count(*) FILTER (WHERE kind = 'turn' AND critic_model IS NULL AND model IS NOT NULL AND note->>'rule_based' IS NULL)::int AS coach_failures,
+      count(*) FILTER (WHERE kind = 'turn' AND note->>'rule_based' = 'true')::int AS coach_skipped
     FROM roleplay_turns WHERE ($1::int IS NULL OR created_at > now() - make_interval(days => $1::int))`, [days]);
   return s;
 }

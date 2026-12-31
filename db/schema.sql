@@ -330,7 +330,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS roleplay_purchases_one_pending ON roleplay_pur
 -- Culture & Nuance Note 👍/👎 (feedback 1 / -1). Export with `npm run admin -- rp-export`.
 ALTER TABLE roleplay_turns ADD COLUMN IF NOT EXISTS agent_text         text;          -- the character's reply (or the hint's Korean line)
 ALTER TABLE roleplay_turns ADD COLUMN IF NOT EXISTS model              text;          -- model that wrote the reply
-ALTER TABLE roleplay_turns ADD COLUMN IF NOT EXISTS critic_model       text;          -- model that wrote the note (null when the coach failed)
+ALTER TABLE roleplay_turns ADD COLUMN IF NOT EXISTS critic_model       text;          -- model that wrote the note (null when the coach failed or wasn't needed: note.rule_based)
 ALTER TABLE roleplay_turns ADD COLUMN IF NOT EXISTS input_tokens       int NOT NULL DEFAULT 0;
 ALTER TABLE roleplay_turns ADD COLUMN IF NOT EXISTS output_tokens      int NOT NULL DEFAULT 0;
 ALTER TABLE roleplay_turns ADD COLUMN IF NOT EXISTS cache_read_tokens  int NOT NULL DEFAULT 0;
