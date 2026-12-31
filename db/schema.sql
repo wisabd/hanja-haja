@@ -361,6 +361,22 @@ CREATE TABLE IF NOT EXISTS ai_calls (
 );
 CREATE INDEX IF NOT EXISTS ai_calls_created_idx ON ai_calls (created_at);
 
+-- What the app has spent on Claude each day (UTC), for the daily cap (server/budget.js). Kept even when the research log is off.
+CREATE TABLE IF NOT EXISTS ai_spend (
+  day       date PRIMARY KEY,
+  cost_usd  numeric(12,6) NOT NULL DEFAULT 0,
+  calls     int NOT NULL DEFAULT 0,
+  told      boolean NOT NULL DEFAULT false       -- the owner has been emailed that the cap was reached
+);
+
+-- Role-play messages being answered right now: each holds a place in the monthly allowance (server/roleplay/billing.js)
+CREATE TABLE IF NOT EXISTS message_holds (
+  id          bigserial PRIMARY KEY,
+  user_id     uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at  timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS message_holds_user_idx ON message_holds (user_id);
+
 -- Everything a signed-in learner does: pages opened, answers given, explanations asked, role-play actions, sign-up / sign-in.
 -- detail holds the request body for learning actions (never passwords). question_attempts keeps only the latest
 -- answer per question; this keeps every one.

@@ -161,6 +161,7 @@ roleplayRouter.post("/sessions/:id/turn", (req, res) => guarded(req, res, async 
   const text = typeof req.body?.text === "string" ? req.body.text.trim() : "";
   if (!text) return res.status(400).json({ error: "text required" });
   if (text.length > MAX_CHARS) return res.status(400).json({ error: "too_long", message: `Keep each message under ${MAX_CHARS} characters.` });
+  let hold;
   try {
     const row = await loadSession(req, res);
     if (!row) return;
@@ -170,7 +171,8 @@ roleplayRouter.post("/sessions/:id/turn", (req, res) => guarded(req, res, async 
 
     const recurring = (await recurringSlips(req.user.id)).map((r) => r.type);
     row.focus = await planFocus(req.user.learner_id, row.scenario_id);
-    const paidWith = await charge(req.user);
+    hold = await charge(req.user);
+    const paidWith = hold.paidWith;
     const started = Date.now();
     const t = await takeTurn(row, text, recurring);   // a failed call saves no turn, so it doesn't count
     const log = logColumns({ calls: t.calls, latencyMs: Date.now() - started, agentText: t.reply, model: t.model, criticModel: t.criticModel });
@@ -185,15 +187,18 @@ roleplayRouter.post("/sessions/:id/turn", (req, res) => guarded(req, res, async 
     res.json({ learner: learnerMsg, agent: agentMsg, scene_done: done, plan: await planFor(req.user) });
     sawMessage(turnId);      // the learner model, after the reply is on its way
   } catch (err) { sendError(res, err, "roleplay turn"); }
+  finally { await hold?.release(); }
 }));
 
 // ---- "Help me say it": English (or half-Korean) wish → one suggested Korean line
 roleplayRouter.post("/sessions/:id/hint", (req, res) => guarded(req, res, async () => {
   const wish = typeof req.body?.wish === "string" ? req.body.wish.trim().slice(0, MAX_CHARS) : "";
+  let hold;
   try {
     const row = await loadSession(req, res);
     if (!row) return;
-    const paidWith = await charge(req.user);
+    hold = await charge(req.user);
+    const paidWith = hold.paidWith;
     const started = Date.now();
     const h = await hint(row, wish);
     await insertTurn(row.id, req.user.id, "hint", { learner_text: wish, paid_with: paidWith,
@@ -202,6 +207,7 @@ roleplayRouter.post("/sessions/:id/hint", (req, res) => guarded(req, res, async 
       [row.id, h.usage?.input_tokens || 0, h.usage?.output_tokens || 0]);
     res.json({ korean: h.korean, english: h.english, tip: h.tip, plan: await planFor(req.user) });
   } catch (err) { sendError(res, err, "roleplay hint"); }
+  finally { await hold?.release(); }
 }));
 
 // ---- wrap-up: goals met, strengths, what to practise (linked to grammar), intent quiz, words to save

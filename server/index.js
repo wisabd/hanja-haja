@@ -19,6 +19,7 @@ import { requestContext, activityLogger, logEnabled } from "./research.js";
 import { dashboardRouter } from "./dashboard.js";
 import { loadUser, authRouter, gateApi, gatePages, requireJson } from "./auth.js";
 import { MONTHLY_MESSAGES } from "./roleplay/billing.js";
+import { DAILY_BUDGET } from "./budget.js";
 
 const app = express();
 if (process.env.TRUST_PROXY) app.set("trust proxy", Number(process.env.TRUST_PROXY) || process.env.TRUST_PROXY);
@@ -276,8 +277,12 @@ app.use(express.static(publicDir, { extensions: ["html"], maxAge: "1h", setHeade
 app.use("/api", (req, res) => res.status(404).json({ error: "not found" }));
 app.use((err, req, res, next) => {
   console.error(err);
+  if (res.headersSent) return next(err);      // the answer has already gone out, so it can't be replaced
   res.status(500).json({ error: "server error", detail: process.env.NODE_ENV === "production" ? undefined : err.message });
 });
+
+// Last safety net: a promise nobody caught is logged instead of stopping the server for everyone.
+process.on("unhandledRejection", (e) => console.error("unhandled rejection:", e));
 
 const port = Number(process.env.PORT) || 3000;
 startScheduler();
@@ -285,6 +290,7 @@ app.listen(port, () => {
   catchUp().catch((e) => console.error("learner model, earlier activity:", e.message));   // in the background; safe to repeat
   console.log(`Let's Learn Hanja is running at http://localhost:${port}`);
   console.log(`Access: free with an account. Role-play: ${MONTHLY_MESSAGES} messages per account per month (owner accounts unlimited)`);
+  console.log(DAILY_BUDGET === null ? "AI spending cap: off" : `AI spending cap: $${DAILY_BUDGET} a day for the whole app (AI_DAILY_BUDGET_USD)`);
   console.log(mailEnabled() ? `Owner emails: on (to ${process.env.ADMIN_EMAIL}, links point to ${appUrl()})` : "Owner emails: off (set RESEND_API_KEY and ADMIN_EMAIL to get an email for each sign-up)");
   console.log(logEnabled() ? `Logs: on (every Claude call, role-play chat and learner action is saved; view and download at ${appUrl()}/admin/usage for the accounts in FREE_EMAILS or ADMIN_EMAIL)` : "Logs: off (RESEARCH_LOG=off)");
   console.log(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN

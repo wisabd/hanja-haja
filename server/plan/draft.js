@@ -31,6 +31,9 @@ export class Draft {
   // existing = tasks already in the plan (mid-week check); goal is then fixed
   constructor({ learner, budget, messagesLeft, tasks = [], goal = null, check = false }) {
     Object.assign(this, { learner, budget, messagesLeft, tasks: tasks.map((t) => ({ ...t })), goal, check, added: [], done: false });
+    // At the mid-week check the learner may already have skipped every task behind the goal. Then the check
+    // must not insist on one: the goal is fixed, and a learner who is behind gets no new work.
+    this.needsGoalTask = !check || this.live.some((t) => this.serves(t));
   }
   get live() { return [...this.tasks.filter((t) => t.status === "active"), ...this.added]; }
   get minutes() { return this.live.reduce((n, t) => n + t.minutes, 0); }
@@ -147,13 +150,19 @@ export class Draft {
     return `"${t.title}" now needs ${n}. ${this.state()}`;
   }
 
+  // Is the goal measured by this kind of task?
+  serves(t) {
+    return { accuracy: t.kind === "questions" && t.detail.skill === this.goal?.skill, slips: t.kind === "roleplay", words_known: t.kind.endsWith("_words") }[this.goal?.metric] || false;
+  }
+
   finish({ review, changes, note }) {
     if (!this.goal) refuse("Call set_goal first.");
     if (!this.live.length) refuse("The plan has no tasks yet.");
-    if (this.goal.metric === "accuracy" && !this.live.some((t) => t.kind === "questions" && t.detail.skill === this.goal.skill))
+    const missing = this.needsGoalTask && !this.live.some((t) => this.serves(t));
+    if (missing && this.goal.metric === "accuracy")
       refuse(`The goal is accuracy on ${this.goal.skill}, but no task practises it. Add questions of that type.`);
-    if (this.goal.metric === "slips" && !this.live.some((t) => t.kind === "roleplay")) refuse("The goal is measured in role-play, but the plan has no role-play.");
-    if (this.goal.metric === "words_known" && !this.live.some((t) => t.kind.endsWith("_words"))) refuse("The goal is about words, but the plan has no word task.");
+    if (missing && this.goal.metric === "slips") refuse("The goal is measured in role-play, but the plan has no role-play.");
+    if (missing && this.goal.metric === "words_known") refuse("The goal is about words, but the plan has no word task.");
     this.review = typeof review === "string" && review.trim() ? review.trim().slice(0, 500) : null;
     this.changes = (Array.isArray(changes) ? changes : []).filter((c) => typeof c === "string" && c.trim()).map((c) => c.trim().slice(0, 200)).slice(0, 4);
     this.note = text(note, 400, "note");

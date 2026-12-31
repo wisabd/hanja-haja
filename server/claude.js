@@ -5,6 +5,7 @@
 // - Turns API errors into a sentence the learner (or the owner) can act on.
 import Anthropic from "@anthropic-ai/sdk";
 import { logAiCall } from "./research.js";
+import { startCall } from "./budget.js";
 
 export const MODEL = process.env.CLAUDE_MODEL || "claude-sonnet-5-5";
 
@@ -15,6 +16,17 @@ export class NotConfiguredError extends Error {}
 
 export async function callClaude(params, { what = "request" } = {}) {
   const model = params.model || MODEL;
+  const endCall = await startCall();      // throws when today's spending cap is reached (budget.js)
+  let spent = null;
+  try {
+    const res = await send(params, model, what);
+    spent = { model: res.model || model, usage: res.usage };
+    if (res.stop_reason === "refusal") throw Object.assign(new Error("Claude declined this request."), { expose: true, status: 502 });
+    return res;
+  } finally { await endCall(spent); }
+}
+
+async function send(params, model, what) {
   const t0 = performance.now();
   let res;
   try {
@@ -42,7 +54,6 @@ export async function callClaude(params, { what = "request" } = {}) {
     throw err;
   }
   logAiCall({ feature: what, model: res.model || model, usage: res.usage, latencyMs: performance.now() - t0, error: res.stop_reason === "refusal" ? "refusal" : null });
-  if (res.stop_reason === "refusal") throw Object.assign(new Error("Claude declined this request."), { expose: true, status: 502 });
   return res;
 }
 
