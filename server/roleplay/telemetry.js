@@ -69,9 +69,11 @@ export async function exportRows({ days = null } = {}) {
   }));
 }
 
+// A spreadsheet runs a cell that starts with = + - or @ as a formula, and learners choose some of this text: a ' in front keeps it text
+export const plain = (v, s) => (typeof v === "string" && /^[=+\-@\t\r]/.test(s) && isNaN(s) ? `'${s}` : s);
 const csvCell = (v) => {
   if (v === null || v === undefined) return "";
-  const s = typeof v === "object" ? JSON.stringify(v) : String(v);
+  const s = plain(v, typeof v === "object" ? JSON.stringify(v) : String(v));
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 export const toCsv = (rows) => "﻿" + [EXPORT_COLUMNS.join(","), ...rows.map((r) => EXPORT_COLUMNS.map((c) => csvCell(r[c])).join(","))].join("\r\n") + "\r\n";

@@ -64,14 +64,19 @@ async function startSession(req, res, userId) {
 function limiter(max, windowMs) {
   const hits = new Map();
   setInterval(() => { const now = Date.now(); for (const [k, v] of hits) if (v.reset < now) hits.delete(k); }, windowMs).unref();
-  return (key) => {
+  const allow = (key) => {
     const now = Date.now();
     let h = hits.get(key);
     if (!h || h.reset < now) { h = { n: 0, reset: now + windowMs }; hits.set(key, h); }
     return ++h.n <= max;
   };
+  allow.full = (key) => { const h = hits.get(key); return !!h && h.reset >= Date.now() && h.n >= max; };   // looks without counting
+  return allow;
 }
 const loginLimit = limiter(10, 15 * 60 * 1000);
+// Wrong passwords from one address, whichever accounts they were for: stops one guess each on hundreds of accounts.
+// Only wrong ones count, so a class or office behind one address can all sign in.
+const wrongLimit = limiter(50, 15 * 60 * 1000);
 const signupLimit = limiter(20, 60 * 60 * 1000);
 const forgotIpLimit = limiter(20, 60 * 60 * 1000);
 const forgotEmailLimit = limiter(3, 60 * 60 * 1000);
@@ -169,11 +174,11 @@ authRouter.post("/signup", async (req, res, next) => {
 authRouter.post("/login", async (req, res, next) => {
   const email = String(req.body?.email || "").trim().toLowerCase();
   const password = String(req.body?.password || "");
-  if (!loginLimit(`${req.ip}|${email}`)) return res.status(429).json({ error: "Too many attempts. Wait 15 minutes and try again." });
+  if (wrongLimit.full(req.ip) || !loginLimit(`${req.ip}|${email}`)) return res.status(429).json({ error: "Too many attempts. Wait 15 minutes and try again." });
   try {
     const { rows: [u] } = await pool.query("SELECT id, password_hash FROM users WHERE email = $1", [email]);
     const ok = await verifyPassword(password.slice(0, 200), u ? u.password_hash : DUMMY_HASH);
-    if (!u || !ok) return res.status(401).json({ error: "Email or password is incorrect." });
+    if (!u || !ok) { wrongLimit(req.ip); return res.status(401).json({ error: "Email or password is incorrect." }); }
     await startSession(req, res, u.id);
     res.json({ ok: true });
     logActivity(u.id, "login");

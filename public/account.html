@@ -51,26 +51,23 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset
 <script src="js/cosy.js" defer></script>
 </head>
 <body>
-<aside class="side" aria-label="Main">
+<aside class="side" aria-label="Header">
 <a class="brand" href="index.html"><span class="seal" aria-hidden="true">漢</span><span><b>한자하자</b><small>Let's Learn Hanja</small></span></a>
-<button class="cmdk" type="button" data-cmdk aria-label="Search roots, words and pages"><span class="t">찾기 <small lang="en">Search</small></span><kbd>Ctrl K</kbd></button>
-<nav class="snav" aria-label="Sections">
-<a href="index.html"><i aria-hidden="true">家</i>처음 <span>Home</span></a>
-<a href="lessons.html"><i aria-hidden="true">初</i>첫걸음 <span>Beginner path</span></a>
-<a href="plan.html"><i aria-hidden="true">計</i>계획 <span>Weekly plan</span></a>
-<a href="skills.html"><i aria-hidden="true">力</i>실력 <span>My skills</span></a>
-<a href="roots.html"><i aria-hidden="true">根</i>어근 <span>Roots</span></a>
-<a href="roots.html#/cards"><i aria-hidden="true">字</i>카드 <span>Cards</span></a>
-<a href="roots.html#/recall"><i aria-hidden="true">憶</i>회상 <span>Recall</span></a>
-<a href="grammar.html"><i aria-hidden="true">文</i>문법 <span>Grammar</span></a>
-<a href="read.html"><i aria-hidden="true">讀</i>읽기 <span>Read anything</span></a>
-<div class="sec">연습 · PRACTICE</div>
-<a href="practice.html"><i aria-hidden="true">試</i>시험 <span>TOPIK I · II</span></a>
-<a href="roleplay.html"><i aria-hidden="true">話</i>역할극 <span>Role-play</span></a>
-<a href="scenes.html"><i aria-hidden="true">群</i>실전 <span>Real-life scenarios</span></a>
-<a href="guide.html"><i aria-hidden="true">案</i>안내 <span>Guide</span></a>
+<nav class="tabs5" aria-label="Main">
+<a class="t-home" href="index.html"><i aria-hidden="true"></i>홈 <span lang="en">Home</span></a>
+<a class="t-learn" href="roots.html"><i aria-hidden="true"></i>학습 <span lang="en">Learn</span></a>
+<a class="t-topik" href="practice.html"><i aria-hidden="true"></i>시험 <span lang="en">TOPIK</span></a>
+<a class="t-talk" href="roleplay.html"><i aria-hidden="true"></i>회화 <span lang="en">Speak</span></a>
+<a class="t-my" href="plan.html" aria-current="true"><i aria-hidden="true"></i>MY <span lang="en">Me</span></a>
 </nav>
-<div class="foot"><div id="acts"></div><div class="sfoot">© 한자하자</div></div>
+<button class="cmdk" type="button" data-cmdk aria-label="Search roots, words and pages"><span class="t">찾기 <small lang="en">Search</small></span><kbd>Ctrl K</kbd></button>
+<nav class="snav" aria-label="Pages in this section">
+<a href="plan.html" data-sec="plan">주간 계획 <span lang="en">Weekly plan</span></a>
+<a href="skills.html" data-sec="skills">내 실력 <span lang="en">My skills</span></a>
+<a href="account.html" data-sec="account" aria-current="page">계정 <span lang="en">Account</span></a>
+<a href="guide.html" data-sec="guide">이용 안내 <span lang="en">Guide</span></a>
+</nav>
+<div class="foot"><div id="acts"><a class="pill out" href="account.html">Sign in</a><a class="pill red" href="account.html#signup">Join free</a></div><div class="sfoot"><a href="index.html#pricing">Free to use</a> · © 한자하자</div></div>
 </aside>
 
 <main>
@@ -125,11 +122,11 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset
 <h1 id="hello">Welcome</h1>
 <p class="sub">Everything is open and free. 모든 기능을 무료로 이용하세요.</p>
 <div class="links">
-<a href="roots.html"><b>Roots 어근</b><br><span>1,202 Hanja and the words built from them</span></a>
+<a href="roots.html"><b>Roots 한자</b><br><span>1,202 Hanja and the words built from them</span></a>
 <a href="roots.html#/cards"><b>Words 단어</b><br><span>Picture flashcards for TOPIK I and II</span></a>
 <a href="grammar.html"><b>Grammar 문법</b><br><span>Patterns with example sentences</span></a>
 <a href="practice.html"><b>TOPIK I · II</b><br><span>Past-paper and practice questions</span></a>
-<a href="roleplay.html"><b>Role-play 역할극</b><br><span>Practise real conversations: 30 messages a month</span></a>
+<a href="roleplay.html"><b>Role-play 1:1 대화</b><br><span>Practise real conversations: 30 messages a month</span></a>
 </div>
 <details><summary>Change password</summary>
 <form id="fPw" novalidate class="card" style="margin-top:12px">
@@ -160,7 +157,9 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset
 
 <script>
 const $ = (s) => document.querySelector(s);
-const next = (() => { const n = new URLSearchParams(location.search).get("next") || ""; return /^\/(?!\/)/.test(n) ? n : ""; })();
+const next = (() => { const n = new URLSearchParams(location.search).get("next") || "";
+  // only a page of this site: browsers read "/\other.com" as another site, so let the browser itself work out where it leads
+  try { const u = new URL(n, location.origin); return n.startsWith("/") && u.origin === location.origin ? u.href : ""; } catch { return ""; } })();
 const post = (url, body) => fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
   .then(async (r) => ({ ok: r.ok, status: r.status, data: await r.json().catch(() => ({})) }));
 // The reset link's secret is taken out of the address bar at once, so it isn't left in the history

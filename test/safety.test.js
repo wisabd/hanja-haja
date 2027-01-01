@@ -131,3 +131,46 @@ test("the mid-week check works when every task behind the goal was skipped", asy
     assert.equal(now.checks[0].pace, "behind");
   }
 });
+
+test("odd requests get a plain 4xx answer, never a hang or a server error", async () => {
+  const s = await serve(4193), cookie = await s.join("odd");
+  const { user } = await (await s.call("/api/auth/me", { cookie })).json(), mine = `/api/learners/${user.learnerId}`;
+  const send = (path, method, body) => fetch(`http://localhost:4193${path}`, { method, headers: { cookie, "content-type": "application/json" }, body: typeof body === "string" ? body : JSON.stringify(body), signal: AbortSignal.timeout(5000) }).then((r) => r.status);
+  const card = { g: 3, ivl: 1, due: "2027-01-05", n: 1 };
+  assert.equal(await send(`${mine}/reviews/import`, "POST", { days: 5 }), 200, "days that aren't a list are ignored");
+  assert.equal(await send(`${mine}/reviews/import`, "POST", { days: ["2027-02-31", "2027-01-02"], cards: { a: card, b: { ...card, due: "2027-99-99" } } }), 200);
+  const kept = await (await s.call(`${mine}/reviews`, { cookie })).json();
+  assert.deepEqual([Object.keys(kept.cards), kept.days], [["a"], ["2027-01-02"]], "one bad row doesn't lose the good ones");
+  assert.equal(await send(`${mine}/days`, "POST", { day: "2027-02-31" }), 400);
+  assert.equal(await send(`${mine}/reviews/x`, "PUT", { ...card, n: 99999999999 }), 400);
+  assert.equal(await send(`${mine}/grammar`, "PUT", { level: "I", pattern: "a\u0000b", learned: true }), 400);
+  assert.equal(await send(`${mine}/days`, "POST", "{broken"), 400);
+  assert.equal(await send(`${mine}/days`, "POST", { day: "x".repeat(300000) }), 413);
+  assert.ok(s.alive());
+});
+
+test("one address can't try a password on many accounts, and a right one isn't counted", async () => {
+  const s = await serve(4194), email = `safety-${process.pid}-many@example.com`;
+  await s.join("many");
+  const login = (e, password) => s.call("/api/auth/login", { body: { email: e, password } }).then((r) => r.status);
+  for (let i = 0; i < 5; i++) assert.equal(await login(email, "password1"), 200);
+  const wrong = await Promise.all(Array.from({ length: 50 }, (_, i) => login(`nobody${i}@example.com`, "password1")));
+  assert.ok(wrong.every((x) => x === 401));
+  assert.equal(await login("nobody99@example.com", "password1"), 429);
+});
+
+test("every page carries the browser protections", async () => {
+  const s = await serve(4195);
+  for (const path of ["/", "/account.html", "/api/auth/me"]) {
+    const h = (await s.call(path)).headers;
+    assert.equal(h.get("x-content-type-options"), "nosniff");
+    assert.match(h.get("content-security-policy"), /frame-ancestors 'self'/);
+    assert.ok(h.get("referrer-policy"));
+  }
+});
+
+test("text a learner chose can't run as a formula in the owner's spreadsheet", async () => {
+  const { plain } = await import("../server/roleplay/telemetry.js");
+  for (const x of ["=1+1", "+cmd", "-2+3", "@SUM(A1)"]) assert.equal(plain(x, x), `'${x}`);
+  for (const x of ["학교", "-0.5", "a=b"]) assert.equal(plain(x, x), x);
+});
