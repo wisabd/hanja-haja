@@ -5,7 +5,7 @@
   if (!document.getElementById("acts-css")) {
     const st = document.createElement("style"); st.id = "acts-css";
     st.textContent = `#acts{display:flex;gap:10px;align-items:center;margin-left:auto}
-#acts a,#acts button{display:inline-flex;align-items:center;min-height:40px;padding:8px 16px;border-radius:999px;font:500 14px "Noto Sans KR",system-ui,sans-serif;text-decoration:none;cursor:pointer}
+#acts a,#acts button{display:inline-flex;align-items:center;min-height:40px;padding:8px 16px;border-radius:999px;font:500 14px "IBM Plex Sans KR",system-ui,sans-serif;text-decoration:none;cursor:pointer}
 #acts .o{border:1.5px solid var(--ink,#2B2520);color:var(--ink,#2B2520);background:none}
 #acts .r{background:var(--red,#C8343B);color:#fff;border:0;font-weight:700}
 #acts button.o{border-color:var(--line,#EADFC8);color:var(--mute,#6B5E4F)}`;

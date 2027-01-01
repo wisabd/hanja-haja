@@ -113,13 +113,13 @@
     if (q) {
       const { roots, words } = find(q, await load());
       if (input.value.trim().normalize("NFC") !== q) return;          // typed on meanwhile
-      if (words.length) html += `<div class="grp">단어 · WORDS</div>` + words.map((c) =>
+      if (words.length) html += `<div class="grp">단어</div>` + words.map((c) =>
         `<a href="${R}#/w/${enc(c.id)}"><b>${esc((c.hanja || "")[0] || "·")}</b>${esc(c.hangul)} · ${esc(c.meaning)}<em>${esc(c.hanja || "")}${c.level ? ` · TOPIK ${esc(c.level)}` : ""}</em></a>`).join("");
-      if (roots.length) html += `<div class="grp">어근 · ROOTS</div>` + roots.map((r) =>
+      if (roots.length) html += `<div class="grp">어근</div>` + roots.map((r) =>
         `<a href="${R}#/r/${enc(r.id)}"><b>${esc(r.hanja || r.hangul)}</b>${esc(r.hangul)} · ${esc(r.gloss)}<em>${(r.words || []).length} words</em></a>`).join("");
-      html += `<div class="grp">찾기 · SEARCH</div><a href="${R}#/s/${enc(q)}"><b>⌕</b>All results for “${esc(q)}”</a>`;
+      html += `<div class="grp">찾기</div><a href="${R}#/s/${enc(q)}"><b>尋</b>All results for “${esc(q)}”</a>`;
     }
-    if (pages.length) html += `<div class="grp">페이지 · PAGES</div>` + pages.map((p) => `<a href="${p[2]}"><b>${p[0]}</b>${esc(p[1])}</a>`).join("");
+    if (pages.length) html += `<div class="grp">페이지</div>` + pages.map((p) => `<a href="${p[2]}"><b>${p[0]}</b>${esc(p[1])}</a>`).join("");
     res.innerHTML = html || `<div class="none">Nothing found.</div>`;
     links = [...res.querySelectorAll("a")];
     sel = 0; mark();

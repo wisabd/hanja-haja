@@ -138,15 +138,15 @@ function rootPage(key, focusWord) {
       <div class="glyph han" aria-hidden="true">${esc(glyph)}${r.hanja ? `<span class="seal">${esc(r.hanja)}</span>` : ""}</div>
       <div class="rinfo">
         <h1><span class="s">${esc(r.hangul)}</span> ${esc(r.gloss)}</h1>
-        <div class="chiprow"><span class="chipx">${words.length} words</span>${nI ? `<span class="chipx">TOPIK I · ${nI}</span>` : ""}${nII ? `<span class="chipx">TOPIK II · ${nII}</span>` : ""}
+        <div class="chiprow"><span class="chipx">${words.length} word${words.length === 1 ? "" : "s"}</span>${nI ? `<span class="chipx">TOPIK I · ${nI}</span>` : ""}${nII ? `<span class="chipx">TOPIK II · ${nII}</span>` : ""}
           <span class="chipx r">${known} of ${words.length} known</span>${r.standalone ? `<span class="chipx" title="also used as a word on its own">also a word</span>` : ""}${r.alt ? `<span class="chipx">also spelled ${r.alt.map(esc).join(", ")}</span>` : ""}</div>
-        <div class="racts"><a class="btn ink" href="#/cards?root=${enc(r.id)}">이 가족 카드로 공부 · Study ${words.length} cards</a>
-          <a class="btn" href="#/recall?mode=root&root=${enc(r.id)}">기억해서 쓰기 · Write from memory</a>
+        <div class="racts"><a class="btn ink" href="#/cards?root=${enc(r.id)}">이 가족 카드로 공부 <small lang="en">Study ${words.length} cards</small></a>
+          <a class="btn" href="#/recall?mode=root&root=${enc(r.id)}">기억해서 쓰기 <small lang="en">Write from memory</small></a>
           ${siblings.length ? `<span class="muted">same sound ${esc(r.hangul)}:</span> ${siblings.map((s) => rootChip(s.id)).join(" ")}` : ""}</div>
       </div>
     </div>
     <div class="rgrid">
-      ${words.length > 1 ? `<div class="pnl graph"><h3><span>가족 그림 · Family graph</span><span>${Math.min(words.length, 14)} words</span></h3>${familyGraph(r)}
+      ${words.length > 1 ? `<div class="pnl graph"><h3><span>가족 그림 <small lang="en">Family graph</small></span><span>${Math.min(words.length, 14)} words</span></h3>${familyGraph(r)}
         <p class="gcap">Words built on ${esc(glyph)} (inside), and the other roots they use (outside).</p></div>` : ""}
       <ol class="entries">${entries || `<li class="muted">No words.</li>`}</ol>
     </div>`;
@@ -159,7 +159,7 @@ function familyGraph(r) {
   const outer = new Map();
   ws.forEach((w, i) => {
     const a = (i / ws.length) * Math.PI * 2 - Math.PI / 2;
-    w._x = cx + Math.cos(a) * 118; w._y = cy + Math.sin(a) * 132;
+    w._x = cx + Math.cos(a) * (i % 2 ? 124 : 106); w._y = cy + Math.sin(a) * (i % 2 ? 146 : 118);
     for (const k of w.alsoIn || []) {
       const o = resolve(k);
       if (!o || o.id === r.id) continue;
@@ -235,7 +235,7 @@ function searchPage(q) {
   if (!roots.length && !words.length) return `<p class="muted">Nothing found for “${esc(q)}”.</p>`;
   return `${roots.length ? `<h2>Roots</h2><ul class="hits">${roots.map((r) =>
       `<li><a class="k" href="#/r/${enc(r.id)}">${rootLabel(r)}</a><span class="muted">${esc(r.gloss)}</span>
-       <span class="lvl">${(r.words || []).length} words</span></li>`).join("")}</ul>` : ""}
+       <span class="lvl">${(r.words || []).length} word${(r.words || []).length === 1 ? "" : "s"}</span></li>`).join("")}</ul>` : ""}
     ${words.length ? `<h2>Words</h2><ul class="hits">${words.map((c) =>
       `<li><a class="k" href="#/w/${enc(c.id)}">${esc(c.hangul)}</a>
        <span class="hj">${esc(c.hanja || "")}</span><span>${esc(c.meaning)}</span>${lvl(c.level)}</li>`).join("")}</ul>` : ""}`;
@@ -303,11 +303,11 @@ function cardsPage(params) {
   const c = deck.list[deck.i];
   const nDue = dueList().length;
   const picker = params.get("from") === "reading"
-    ? `<span class="dname">읽기 · From your reading</span> <a class="muted" href="read.html">read something else</a>`
+    ? `<span class="dname">읽기 <small lang="en">From your reading</small></span> <a class="muted" href="read.html">read something else</a>`
     : params.get("words")
-    ? `<span class="dname">이번 주 계획 · Weekly plan</span> <a class="muted" href="plan.html">back to the plan</a>`
+    ? `<span class="dname">이번 주 계획 <small lang="en">Weekly plan</small></span> <a class="muted" href="plan.html">back to the plan</a>`
     : root
-    ? `<span class="dname">${rootChip(deckRoot || root)} 가족 · family deck</span> <a class="muted" href="#/cards">all decks</a>`
+    ? `<span class="dname">${rootChip(deckRoot || root)} 가족 <small lang="en">family deck</small></span> <a class="muted" href="#/cards">all decks</a>`
     : `<select id="deck" aria-label="Deck">
         ${[["due", `복습 · Due today (${nDue})`], ["I", "TOPIK I"], ["II", "TOPIK II"], ["mine", `My words (${D.mine.length})`]].map(([v, l]) =>
           `<option value="${v}" ${deck.key === v ? "selected" : ""}>${l}</option>`).join("")}
@@ -331,8 +331,8 @@ function cardsPage(params) {
   const prev = (s && s.ivl) || 0;
   const controls = deck.flipped
     ? `<div class="grades" role="group" aria-label="How well did you know it?">${GRADES.map(([g, ko, en, ivl]) =>
-        `<button type="button" class="g${g}" data-g="${g}">${ko} · ${en}<small>${g} · ${ivl(prev)}</small></button>`).join("")}</div>`
-    : `<div class="nav-row"><button id="prev" type="button">← Prev</button><button id="flip" type="button" class="flipb">Show answer <kbd>Space</kbd></button><button id="next" type="button">Next →</button></div>`;
+        `<button type="button" class="g${g}" data-g="${g}">${ko} <span lang="en">${en}</span><small>${ivl(prev)}</small></button>`).join("")}</div>`
+    : `<div class="nav-row"><button id="prev" type="button">Prev</button><button id="flip" type="button" class="flipb">Show answer <kbd>Space</kbd></button><button id="next" type="button">Next</button></div>`;
 
   // other words that share this card's roots
   const same = [];
@@ -343,24 +343,24 @@ function cardsPage(params) {
     }
   }
   const pct = Math.round(((deck.i + 1) / deck.list.length) * 100);
-  return `<div class="deckbar">${picker}<button id="shuffle" type="button">⟲ Shuffle</button>
+  return `<div class="deckbar">${picker}<button id="shuffle" type="button">Shuffle</button>
       <div class="meter grow" aria-hidden="true"><i style="width:${pct}%"></i></div><span class="muted">${deck.i + 1} / ${deck.list.length}</span></div>
     <div class="fc">
-      <aside class="pnl sess"><h3>이번 공부 · Session</h3>
+      <aside class="pnl sess"><h3>이번 공부 <small lang="en">Session</small></h3>
         <div class="kv"><span>익힘 Known</span><b>${deck.sess.known}</b></div><div class="kv"><span>다시 Again</span><b class="red">${deck.sess.again}</b></div>
         <div class="kv"><span>복습 Due today</span><b>${nDue}</b></div>
-        <h3 class="mt">단축키 · Keys</h3>
+        <h3 class="mt">단축키 <small lang="en">Keys</small></h3>
         <div class="kv"><span>Show answer</span><kbd>Space</kbd></div><div class="kv"><span>Grade</span><kbd>1–4</kbd></div><div class="kv"><span>Prev / next</span><kbd>← →</kbd></div><div class="kv"><span>Search</span><kbd>Ctrl K</kbd></div>
       </aside>
       <div class="fmain">
         <div class="card ${c.level === "II" ? "II" : ""}${deck.flipped ? " back" : ""}" id="card">
-          ${c.level ? `<span class="seal stamp" aria-label="TOPIK ${esc(c.level)}">TOPIK<br>${c.level === "II" ? "Ⅱ" : "Ⅰ"}</span>` : ""}
+          ${c.level ? `<span class="seal stamp" aria-label="TOPIK ${esc(c.level)}">TOPIK <br>${c.level === "II" ? "Ⅱ" : "Ⅰ"}</span>` : ""}
           ${s ? `<span class="srsn muted">${srsState(c.id) === "known" ? "익힘 known" : "학습 중 learning"} · seen ${s.n}×</span>` : ""}
           ${face}
         </div>
         ${controls}
       </div>
-      <aside class="pnl same"><h3>같은 뿌리 · Same roots</h3>
+      <aside class="pnl same"><h3>같은 뿌리 <small lang="en">Same roots</small></h3>
         ${same.slice(0, 6).map(({ r, w }) => `<a class="srow" href="#/w/${enc(w.id)}"><b class="han">${esc(r.hanja || r.hangul)}</b><span>${esc(w.hangul)}</span><em>${esc((w.meaning || "").split(/[,;]/)[0])}</em></a>`).join("") || `<p class="muted">No other words share these roots.</p>`}
       </aside>
     </div>`;
