@@ -47,6 +47,7 @@ TOPIK vocabulary by Hanja root, TOPIK I and II grammar, and TOPIK II past-paper 
 15. [Database tables](#15-database-tables)
 16. [API reference](#16-api-reference)
 17. [Put the app online (Render + Neon)](#17-put-the-app-online-render--neon)
+18. [Checks before merging](#18-checks-before-merging)
 
 ---
 
@@ -761,6 +762,7 @@ Run each one in the project folder, in a terminal, with `npm run <name>` (or `np
 | `npm start` | Starts the website and API on `PORT` (default 3000) | Every time you want to use the app |
 | `npm run dev` | Same as `start`, but restarts when you save a file in the code | While you're changing the code |
 | `npm test` | Tests the weekly plan, the learner model and Read anything against the mock Claude. Needs `TEST_DATABASE_URL`, a separate database (section 9i) | After changing `server/plan/`, `server/skills/` or `server/read/` |
+| `npm run check` | Every check a pull request must pass (section 18): code, pages, database setup, start-up and all the tests. Makes its own database, so there is nothing to set up | Before you push a change |
 | `npm run skills -- <command>` | The learner model (section 9j): `eval` checks its predictions, `rebuild` works the scores out again, `catch-up` goes through earlier activity again | When you want the numbers, or after changing the model |
 | `npm run admin -- <command>` | Account admin: `grant`, `revoke`, `password`, `unmatched`, `link`, `pending`, `approve`, `reject` (section 9e) | When a payment needs a hand, or someone forgot their password |
 
@@ -1069,6 +1071,30 @@ Buy a domain (e.g. Namecheap, Cloudflare, Gabia), then Render → your service �
 ### Costs
 
 Render Starter $7/month. Neon free plan: 0.5 GB storage (this app uses about 15 MB), the database sleeps after 5 idle minutes and wakes in about a second on the next visit. GitHub private repositories are free.
+
+## 18. Checks before merging
+
+Merging to `main` puts the change on the live site, so every change goes through a pull request and has to pass the same checks twice: on your computer, then on GitHub.
+
+**On your computer.** With Postgres running:
+
+```bash
+npm run check
+```
+
+It takes well under a minute and stops at the first problem:
+
+1. Code and JSON files have no syntax errors, including the scripts inside pages.
+2. Pages only point to pages, scripts and styles that exist.
+3. A new, empty database can be set up, and set up a second time.
+4. The app starts, and every page and its files open, signed out and signed in.
+5. All the tests pass, with the mock Claude.
+
+It uses the Postgres server in your `.env` but a database of its own, `hanja_check`, which it deletes and makes again each time. Your app's database is not touched, nothing is emailed and no API credit is used. It refuses a database that is not on this computer.
+
+**On GitHub.** `.github/workflows/checks.yml` runs the same command on every pull request, and again on `main` after a merge. The result shows at the bottom of the pull request as **Checks**; select it to read what failed.
+
+**Branch protection.** The rule is in the repository's Settings → Branches, not in the code. It should require a pull request (with 0 approvals, because GitHub doesn't let you approve your own) and the status check named `Checks`, and block force pushes and deleting `main`. If you rename the job in `checks.yml`, change the rule too, or no pull request can merge.
 
 ## Notes
 
