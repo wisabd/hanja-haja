@@ -23,6 +23,7 @@ a:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 </style>
 <link rel="stylesheet" href="css/ink.css">
 <link rel="stylesheet" href="css/cosy.css">
+<link rel="stylesheet" href="css/motion.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@500;700&display=swap">
 <script src="js/cosy.js" defer></script>
 </head>
@@ -122,7 +123,9 @@ body.signed-in .visitor{display:none}
 @media(max-width:900px){.hero,.try,.close,.rt,.gsum{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:480px){.kw li{height:54px;line-height:52px;font-size:27px}.kw .m{font-size:15px}.kw .m i{font-size:16px}.tq ol{grid-template-columns:minmax(0,1fr)}.rt b{font-size:38px}.rt a{grid-template-columns:50px minmax(0,1fr) auto}}
 </style>
-<section class="wrap hero">
+<section class="slides" id="slides" aria-label="Start here">
+<div class="track" id="track">
+<div class="slide wrap hero" role="group" aria-label="Make a free account">
 <div>
 <h1>Learn <span class="han" id="kwH" lang="ko">學</span> once, and <span id="kwN">56</span> TOPIK words start to make sense.</h1>
 <p>More than half of Korean vocabulary is built from Hanja. 한자하자 groups the words you need for TOPIK by the character they share, so each new word is one you already half know.</p>
@@ -130,8 +133,12 @@ body.signed-in .visitor{display:none}
 </div>
 <div>
 <div class="kw-tabs" id="kwT" role="group" aria-label="Choose a character"></div>
-<ul class="kw" id="kw" lang="ko" aria-live="polite"></ul>
+<ul class="kw" id="kw" lang="ko"></ul>
 </div>
+</div>
+<div class="slide wrap cz-sample" role="group" aria-label="How many minutes do you have today?"></div>
+</div>
+<div class="dots2" id="dots"><button type="button" aria-label="Make a free account" aria-current="true"></button><button type="button" aria-label="How many minutes do you have today?"></button><i aria-hidden="true"></i></div>
 </section>
 
 <section class="wrap" id="roots">
@@ -168,10 +175,10 @@ body.signed-in .visitor{display:none}
 <a class="btn ink" href="account.html#signup">Make a free account</a>
 <p style="font-size:14px;margin:18px 0 0;color:var(--mute)">Your progress and role-play conversations are saved with your account. <a href="privacy.html">What is saved and who handles it</a></p></div>
 <ul class="toc">
-<li><a href="roots.html"><b id="nRoots">1,202</b><span>Hanja, each with its family of words</span></a></li>
-<li><a href="roots.html#/cards"><b id="nPics">4,333</b><span>picture cards with example sentences</span></a></li>
-<li><a href="grammar.html"><b id="gTotal2">324</b><span>grammar patterns</span></a></li>
-<li><a href="practice.html"><b id="nQs">832</b><span>past-paper questions, and practice sets in the same format</span></a></li>
+<li><a href="roots.html"><b id="nRoots" data-n>1,202</b><span>Hanja, each with its family of words</span></a></li>
+<li><a href="roots.html#/cards"><b id="nPics" data-n>4,333</b><span>picture cards with example sentences</span></a></li>
+<li><a href="grammar.html"><b id="gTotal2" data-n>324</b><span>grammar patterns</span></a></li>
+<li><a href="practice.html"><b id="nQs" data-n>832</b><span>past-paper questions, and practice sets in the same format</span></a></li>
 <li><a href="roleplay.html"><b>25</b><span>conversations to rehearse, with a coach who checks your manners</span></a></li>
 </ul>
 </div>
@@ -191,6 +198,23 @@ function family(h){const [s,n,w]=F[h];$('kwH').textContent=h;$('kwN').textConten
   $('kw').innerHTML=w.map(([a,z,hj,en])=>`<li><span class="a">${a}</span><b>${s}</b><span class="z">${z}</span><span class="m"><span lang="en">${en}</span><i>${hj}</i></span></li>`).join('')}
 family('學');
 $('kwT').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;family(b.dataset.h);$('kwT').querySelector('[aria-pressed=true]').focus()});
+
+// ---- the two front panels: swipe, press a circle or use the arrow keys; the dark circle follows the movement
+const track=$('track'),dots=[...$('dots').querySelectorAll('button')],slides=[...track.children],calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let at=-1;
+function place(){const p=track.scrollLeft/(track.clientWidth||1),n=Math.round(p);$('dots').style.setProperty('--p',p);
+  if(n!==at){at=n;slides.forEach((s,i)=>s.inert=i!==n);dots.forEach((d,i)=>i===n?d.setAttribute('aria-current','true'):d.removeAttribute('aria-current'))}}
+const go=i=>{const from=track.scrollLeft,to=i*track.clientWidth;if(calm||from===to){track.scrollLeft=to;return}
+  track.style.scrollSnapType='none';const t0=performance.now();
+  const step=now=>{const x=Math.min(1,Math.max(0,now-t0)/650),e=x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;track.scrollLeft=from+(to-from)*e;if(x<1)requestAnimationFrame(step);else track.style.scrollSnapType=''};requestAnimationFrame(step)};
+track.addEventListener('scroll',place,{passive:true});place();
+addEventListener('resize',()=>{track.scrollLeft=at*track.clientWidth});
+dots.forEach((d,i)=>d.onclick=()=>go(i));
+$('dots').addEventListener('keydown',e=>{const i=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?0:-1;if(i>=0){e.preventDefault();dots[i].focus();go(i)}});
+// plays through once by itself: each character, then the second panel. Any touch, key or hover on the panels stops it
+const turn=calm?0:setInterval(()=>{if(document.hidden||document.body.classList.contains('signed-in')||scrollY>200)return;const k=Object.keys(F),i=k.indexOf($('kwH').textContent)+1;if(i<k.length)family(k[i]);else{stop();go(1)}},2600);
+function stop(){clearInterval(turn)}
+for(const ev of ['pointerdown','pointerover','keydown','focusin','wheel'])$('slides').addEventListener(ev,stop,{passive:true});
 
 $('tq').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const all=[...$('tq').querySelectorAll('button')],right=b===all[0];
   all.forEach(x=>x.className='');all[0].className='ok';if(!right)b.className='no';
@@ -212,6 +236,7 @@ fetch('/api/stats').then(r=>r.json()).then(s=>{const set=(i,v)=>{$(i).textConten
 }
 </script>
 <script src="js/nav.js"></script>
+<script src="js/motion.js"></script>
 <script src="js/shell.js"></script>
 <script src="js/today.js"></script>
 </body>

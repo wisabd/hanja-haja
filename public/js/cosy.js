@@ -35,7 +35,7 @@
       const to = (s) => (me ? s.href : "account.html#signup");
       el.innerHTML = `<div class="cz-ask"><div class="q"><h1>오늘은 몇 분<br>공부할까요?</h1><p lang="en">How many minutes do you have today?</p></div>
           <div class="cz-mins" role="group" aria-label="공부 시간 · Study time">${TIMES.map((t) => `<button type="button" data-t="${t}" aria-pressed="${t === minutes}">${t}<small>분 <span lang="en">min</span></small></button>`).join("")}</div></div>
-        <div class="cz-fit"><div class="cz-left"><h2>${minutes}분이면 ${COUNT[steps.length]} 가지를 해요</h2><p class="muted">${me ? "Change the time and the plan changes too. If you don't finish, carry on tomorrow." : "This is a sample. Join free and it is built from your own reviews."}</p>
+        <div class="cz-fit"><div class="cz-left"><h2><span data-n>${minutes}</span>분이면 ${COUNT[steps.length]} 가지를 해요</h2><p class="muted">${me ? "Change the time and the plan changes too. If you don't finish, carry on tomorrow." : "This is a sample. Join free and it is built from your own reviews."}</p>
             <a class="cz-go" href="${to(steps[0])}">${me ? '시작하기 <small lang="en">Start</small>' : '무료로 시작하기 <small lang="en">Join free</small>'}</a>${me ? week(me) : ""}</div>
           <div><div class="cz-bar" aria-hidden="true">${steps.map((s) => `<i style="flex:${s.m}"></i>`).join("")}</div><ol class="cz-steps" aria-live="polite">${steps.map((s) => `<li><a href="${to(s)}"><b class="han" aria-hidden="true">${s.han}</b><span><strong>${s.ko}</strong><small lang="en">${s.en}</small></span><em>${s.m}분</em></a></li>`).join("")}</ol></div></div>`;
       if (focus) el.querySelector(`[data-t="${minutes}"]`).focus();
@@ -60,8 +60,8 @@
       cells += `<li class="${on ? "on" : ""}"><i aria-hidden="true">${on ? "✓" : ""}</i>${"일월화수목금토"[d.getDay()]}</li>`;
     }
     const l = me.last;
-    return `<div class="cz-week"><h3>지난 일주일, ${n}일 공부했어요</h3><ul aria-label="${n} of the last 7 days studied">${cells}</ul></div>
-      ${l || me.pct !== null ? `<p class="cz-more">${l ? `<a href="roots.html#/r/${encodeURIComponent(l.id)}" class="cont-root"></a>` : ""}${me.pct === null ? "" : `<a href="practice.html">TOPIK 정답률 ${me.pct}%</a>`}</p>` : ""}`;
+    return `<div class="cz-week"><h3>지난 일주일, <span data-n>${n}</span>일 공부했어요</h3><ul aria-label="${n} of the last 7 days studied">${cells}</ul></div>
+      ${l || me.pct !== null ? `<p class="cz-more">${l ? `<a href="roots.html#/r/${encodeURIComponent(l.id)}" class="cont-root"></a>` : ""}${me.pct === null ? "" : `<a href="practice.html">TOPIK 정답률 <span data-n>${me.pct}</span>%</a>`}</p>` : ""}`;
   }
 
   function home(me) {
@@ -82,8 +82,6 @@
 
   function start() {
     menu(); addEventListener("hashchange", () => setTimeout(menu));
-    const hero = document.querySelector(".hero");
-    if (hero) hero.after(Object.assign(document.createElement("section"), { className: "wrap cz-sample" }));
     const sample = document.querySelector(".cz-sample");
     if (sample) sample.append(planner(null));
     if (window.HHToday) home(window.HHToday);
