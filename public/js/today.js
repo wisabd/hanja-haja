@@ -53,7 +53,7 @@
   const wp = week && week.settings && week.settings.auto && week.plan;
   const wOpen = wp ? wp.tasks.filter((x) => x.status === "active") : [];
   const wNext = wOpen.filter((x) => !x.finished).slice(0, 3);
-  const planPanel = !week ? "" : `<div class="pnl recall wplan"><h3><span>계획 <small lang="en">Weekly plan</small></span>${wp ? `<span>${wOpen.length - wOpen.filter((x) => !x.finished).length}/${wOpen.length} tasks</span>` : ""}</h3>
+  const planPanel = !week ? "" : `<div class="pnl recall wplan"><h3><span>주간 계획 <small lang="en">Weekly plan</small></span>${wp ? `<span>${wOpen.length - wOpen.filter((x) => !x.finished).length}/${wOpen.length} tasks</span>` : ""}</h3>
     ${week.running ? `<p style="margin:10px 0 0">Your next plan is being made. <a href="plan.html">Open it</a></p>`
       : wp ? `<p style="margin:10px 0 0"><strong>${esc(wp.goal.headline)}</strong></p>${wNext.length ? `<div class="rsteps">${wNext.map((x) => `<a href="plan.html"><b>${Math.min(x.done, x.target)}/${x.target}</b><span><strong>${esc(x.title)}</strong><small>${x.minutes} min</small></span></a>`).join("")}</div>` : `<p class="muted" style="margin:6px 0 0">Everything is done for this week.</p>`}`
       : `<p style="margin:10px 0 12px">Get one goal a week and the exercises for it, chosen from your own results.</p><a class="btn" href="plan.html">Make my first plan</a>`}</div>`;
@@ -75,7 +75,7 @@
           : `<div class="big">${pct}<small>%</small></div><p class="muted">${ps.correct} of ${ps.marked} answers right · <a href="practice.html">keep going</a></p>`}</div>
     </div>
     ${planPanel}
-    <div class="pnl recall"><h3><span>회상 <small lang="en">Active recall</small></span></h3><div class="rsteps">
+    <div class="pnl recall"><h3><span>떠올리기 <small lang="en">Active recall</small></span></h3><div class="rsteps">
       <a href="roots.html#/recall"><b>${nWrite || "–"}</b><span><strong>Meaning → Korean</strong><small>${nWrite ? "words to write today" : known ? "nothing to write today" : "opens once you know some cards"}</small></span></a>
       <a href="roots.html#/recall?mode=guess"><b>10</b><span><strong>Guess from roots</strong><small>new words to work out</small></span></a>
       <a href="roots.html#/recall?mode=root"><b>${rootDone ? "✓" : "1"}</b><span><strong>Root of the day</strong><small>${rootDone ? "done for today" : "write its words from memory"}</small></span></a>
