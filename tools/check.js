@@ -75,7 +75,7 @@ async function freshDatabase(url) {
 
 // Settings for everything we start: no .env and no real keys, so nothing can email anyone or spend API credit.
 function cleanEnv(url) {
-  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(ANTHROPIC|RESEND|MAIL|ADMIN|FREE|UMAMI|ROLEPLAY|PLAN|READ|SCENES|AI|CLAUDE|TOSS|KOFI)_/.test(k)));
+  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(ANTHROPIC|RESEND|MAIL|ADMIN|FREE|UMAMI|ROLEPLAY|PLAN|READ|SCENES|AI|CLAUDE|TOSS|KOFI|BACKUP)_/.test(k)));
   return { ...env, DOTENV_CONFIG_PATH: join(ROOT, "no-env-file-for-checks"), DATABASE_URL: url, TEST_DATABASE_URL: url };
 }
 

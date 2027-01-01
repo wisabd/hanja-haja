@@ -27,6 +27,14 @@ services:
         sync: false
       - key: MAIL_FROM             # sender for password-reset emails, e.g. 한자하자 <hello@hanjahaja.com>; verify the domain in Resend first
         sync: false
+      - key: BACKUP_BUCKET_URL     # daily encrypted backup (docs/GUIDE.md section 19): all four, or it stays off
+        sync: false
+      - key: BACKUP_ACCESS_KEY_ID
+        sync: false
+      - key: BACKUP_SECRET_ACCESS_KEY
+        sync: false
+      - key: BACKUP_PASSPHRASE     # keep a copy in a password manager: without it no backup can be opened
+        sync: false
       - key: APP_URL               # where links in emails open
         value: https://hanjahaja.com
       - key: NOTIFY_SIGNUPS        # email ADMIN_EMAIL about every new account (needs RESEND_API_KEY)

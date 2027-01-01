@@ -48,6 +48,7 @@ TOPIK vocabulary by Hanja root, TOPIK I and II grammar, and TOPIK II past-paper 
 16. [API reference](#16-api-reference)
 17. [Put the app online (Render + Neon)](#17-put-the-app-online-render--neon)
 18. [Checks before merging](#18-checks-before-merging)
+19. [Daily backup, and restoring it](#19-daily-backup-and-restoring-it)
 
 ---
 
@@ -498,7 +499,7 @@ The `npm run admin -- pending|approve|reject` commands keep working alongside th
 
 A link works once, for an hour, and only its SHA-256 is stored. Using it signs out every device. The page gives the same answer whether or not an email has an account. One address can ask 3 times an hour.
 
-**Account deletion.** Learners can delete their account on the account page, with their password. Progress, answers, conversations, plans and activity go with it. What stays is about nobody in particular: running totals over all deleted accounts (messages per scenario, coach issues by type, ratings, right and wrong answers per question; table `deleted_totals`, CSV on `/admin/usage`), the cost of past Claude calls with only their day, and old payment amounts. The owner's account can't be deleted there, because someone else could then register its email and open `/admin/usage`. **You also have to delete their sign-up email and any files you exported while they had an account (9f3).** Backups hold the data until they expire.
+**Account deletion.** Learners can delete their account on the account page, with their password. Progress, answers, conversations, plans and activity go with it. What stays is about nobody in particular: running totals over all deleted accounts (messages per scenario, coach issues by type, ratings, right and wrong answers per question; table `deleted_totals`, CSV on `/admin/usage`), the cost of past Claude calls with only their day, and old payment amounts. The owner's account can't be deleted there, because someone else could then register its email and open `/admin/usage`. **You also have to delete their sign-up email and any files you exported while they had an account (9f3).** Backups hold the data for up to 14 days; restoring one deletes the account again (section 19).
 
 *Why conversations aren't kept.* Korea's Personal Information Protection Act tells operators to destroy personal data without delay once its purpose is over (Article 21), and stops applying only when a person can no longer be recognised, reasonably considering time, cost and technology (Article 58-2). In the 이루다 case (2021) Korea's privacy commission said data of members who had left had to be removed from the training database. The GDPR gives a right to erasure (Article 17), and the EU regulators' opinion on anonymisation says removing direct identifiers is not enough in itself. Learners write about their own lives in role-play, and no tool finds every such detail. This is a reading of the sources, not legal advice.
 
@@ -764,6 +765,7 @@ Run each one in the project folder, in a terminal, with `npm run <name>` (or `np
 | `npm test` | Tests the weekly plan, the learner model and Read anything against the mock Claude. Needs `TEST_DATABASE_URL`, a separate database (section 9i) | After changing `server/plan/`, `server/skills/` or `server/read/` |
 | `npm run check` | Every check a pull request must pass (section 18): code, pages, database setup, start-up and all the tests. Makes its own database, so there is nothing to set up | Before you push a change |
 | `npm run skills -- <command>` | The learner model (section 9j): `eval` checks its predictions, `rebuild` works the scores out again, `catch-up` goes through earlier activity again | When you want the numbers, or after changing the model |
+| `npm run backup -- <command>` | Backups (section 19): `list`, `now`, `restore` | To check on the backups, or after losing data |
 | `npm run admin -- <command>` | Account admin: `grant`, `revoke`, `password`, `unmatched`, `link`, `pending`, `approve`, `reject` (section 9e) | When a payment needs a hand, or someone forgot their password |
 
 And one Python script, run from the project folder:
@@ -889,6 +891,7 @@ hanja-roots-app/
 │  ├─ lessons/           Beginner path (section 9l): units.json, scenarios.json, lessons.js (what is taught by when, quiz marking), routes.js (/api/lessons)
 │  ├─ auth.js            accounts, sessions, Ko-fi webhook, the $1 access gate (section 9e)
 │  ├─ analytics.js       adds the Umami visitor script to pages (section 9d)
+│  ├─ backup.js          the daily encrypted backup (section 19)
 │  └─ mail.js            owner emails with Approve / Reject buttons, via Resend (section 9f)
 ├─ public/               the website
 │  ├─ index.html         home page (open to everyone)
@@ -1097,6 +1100,38 @@ It uses the Postgres server in your `.env` but a database of its own, `hanja_che
 **Branch protection.** The rule lives in the repository's settings on GitHub; `.github/rulesets/protect-main.json` is a copy of it, and changing the file does not change the rule. To turn it on, open Settings → Rules → Rulesets, choose New ruleset → Import a ruleset, pick that file, and select Create. It requires a pull request (with 0 approvals, because GitHub doesn't let you approve your own) and a passing `Checks` job, and blocks force pushes and deleting `main`. If you rename the job in `checks.yml`, change the rule too, or no pull request can merge.
 
 A pull request opened before the checks existed shows `Checks` as waiting until its branch gets a new push.
+
+## 19. Daily backup, and restoring it
+
+Once a day the app saves everything learners own (accounts, progress, conversations, plans, logs) as one encrypted file in a private bucket at Cloudflare R2. It sits with a different company from the database, so it also helps if the Neon project itself is lost. Files are kept for 14 days. Code: `server/backup.js`.
+
+- The dictionary, grammar and questions are not in the file, because `seed/` in the repository already has them. Sign-in sessions aren't either, so after a restore everyone signs in again.
+- The app checks every hour whether today's file (UTC) exists, and makes it if not. A failure is emailed to `ADMIN_EMAIL`, at most once a day, when owner emails are on (9f).
+- Files are encrypted with `BACKUP_PASSPHRASE` before they leave the app. **Nobody can open a backup without it, including you**, so keep a copy outside Render.
+- When a learner deletes their account, a marker with only its random id is left in the bucket for 15 days. Restoring reads the markers and deletes those accounts again.
+- The privacy page promises the 14 days and names Cloudflare. To keep files longer, change the page first, then `KEEP_DAYS`. To stop backups, remove the settings **and empty the bucket**: a switched-off app can't delete old files.
+
+### Turn it on
+
+1. Cloudflare dashboard → **Storage & databases → R2 → Overview**. Turn R2 on if it asks. 10 GB is free, far more than this needs.
+2. **Create bucket**: name `hanja-haja-backups`, location **Asia-Pacific**. Leave public access off.
+3. In the bucket's **Settings**, under **Object Lifecycle Rules**, add a rule that deletes objects with the prefix `daily/` after 14 days, so old files go even if the app is down.
+4. R2 → Overview → API Tokens → **Manage** → create a token with **Object Read & Write**, applied to this bucket only. Copy the Access Key ID and the Secret Access Key; the secret is shown once. The same page shows the endpoint, `https://ACCOUNT_ID.r2.cloudflarestorage.com`; `BACKUP_BUCKET_URL` is that address followed by `/hanja-haja-backups`.
+5. Make a long random passphrase in your password manager and save it there.
+6. Render → `hanja-haja` → **Environment**: add `BACKUP_BUCKET_URL`, `BACKUP_ACCESS_KEY_ID`, `BACKUP_SECRET_ACCESS_KEY` and `BACKUP_PASSPHRASE`, then save and deploy.
+7. The log says `Daily backup: on`, and about a minute later `Backup saved: daily/….hhb`. `npm run backup -- list` in Render's Shell shows the files.
+
+### Restore
+
+Lost only a few hours? Try Neon's own restore first: it goes back 6 hours on the free plan. Otherwise:
+
+1. In Neon, create a **new** database and copy its connection string. The restore command refuses one that already has learners in it, so it can't overwrite anything.
+2. On your computer, in the project folder, set `DATABASE_URL` in `.env` to the new database and add the four `BACKUP_` settings.
+3. Run `npm run db:prepare`, then `npm run backup -- restore` for the newest file, or `npm run backup -- restore 2027-01-02` for that day's.
+4. It prints how many accounts and rows came back. A wrong passphrase or a damaged file stops it with the database unchanged.
+5. On Render, change `DATABASE_URL` to the new database and deploy. Then put your own `.env` back.
+
+Try this once with a spare database before you need it, and again every few months.
 
 ## Notes
 
