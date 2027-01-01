@@ -212,7 +212,7 @@ $('dots').addEventListener('keydown',e=>{const i=e.key==='ArrowRight'?1:e.key===
 let g=null;
 track.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'&&e.isPrimary)g={x:e.clientX,y:e.clientY,t:e.timeStamp,on:false}});
 track.addEventListener('pointermove',e=>{if(!g||!e.isPrimary)return;const dx=e.clientX-g.x;
-  if(!g.on){if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(e.clientY-g.y))return;g.on=true;g.w=track.clientWidth;g.from=-new DOMMatrix(getComputedStyle(track).transform).e/g.w;g.x=e.clientX;box.classList.add('drag');track.setPointerCapture(e.pointerId);return}
+  if(!g.on){if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(e.clientY-g.y))return;g.on=true;g.w=track.clientWidth;g.from=-new DOMMatrix(getComputedStyle(track).transform).e/g.w;g.x=e.clientX;box.classList.add('drag');put(g.from);track.setPointerCapture(e.pointerId);return}
   const p=g.from-dx/g.w;g.p=p<0?p/4:p>1?1+(p-1)/4:p;put(g.p)});
 const drop=e=>{if(!g)return;const k=g;g=null;if(!k.on)return;const dx=e.clientX-k.x,quick=e.type==='pointerup'&&Math.abs(dx)>24&&Math.abs(dx)/(e.timeStamp-k.t)>.35;go(quick?(dx<0?1:0):Math.round(k.p??k.from))};
 track.addEventListener('pointerup',drop);track.addEventListener('pointercancel',drop);
