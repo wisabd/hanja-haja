@@ -6,7 +6,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>TOPIK 문법 · Let's Learn Hanja</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <style>
 /* VOICE: the app's warm paper and serif, as a grammar reference you study from, not skim.
    IDEA: a grammar card file: one index card per pattern, the pattern stamped large, the example sentence beneath it.
@@ -17,7 +17,7 @@
 :root[data-theme=dark]{--bg:#1A1714;--card:#231F1A;--ink:#F3EBDD;--soft:#CFC3B0;--mute:#A99C89;--line:#3A332B;--sand:#3A3122;--wash:#2A251F;--jw:#1F3A2C}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1A1714;--card:#231F1A;--ink:#F3EBDD;--soft:#CFC3B0;--mute:#A99C89;--line:#3A332B;--sand:#3A3122;--wash:#2A251F;--jw:#1F3A2C}}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
 .band{padding:clamp(18px,3vw,36px) max(4vw,16px);max-width:1288px;margin:0 auto}
 button,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--red);outline-offset:2px}
@@ -26,7 +26,7 @@ button,input{font:inherit;color:inherit}
 <script src="js/learner.js"></script>
 <link rel="stylesheet" href="css/ink.css">
 <link rel="stylesheet" href="css/cosy.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&family=Noto+Sans+KR:wght@900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@500;700&display=swap">
 <script src="js/cosy.js" defer></script>
 </head>
 <body>
@@ -34,7 +34,7 @@ button,input{font:inherit;color:inherit}
 .top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 94%,transparent);border-bottom:1px solid var(--line)}
 .top nav{max-width:1288px;margin:0 auto;padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
-.logo b{font:900 20px "Noto Serif KR",serif}.logo span{font-weight:500;font-size:15px;color:var(--mute)}
+.logo b{font:900 20px "IBM Plex Sans KR",sans-serif}.logo span{font-weight:500;font-size:15px;color:var(--mute)}
 .links{display:flex;flex-wrap:wrap;gap:4px;flex:1 1 auto}
 .links a{padding:8px 14px;border-radius:999px;color:var(--mute);text-decoration:none;font-size:15px}
 .links a[aria-current=page]{background:var(--sand);color:var(--ink);font-weight:500}
@@ -42,7 +42,7 @@ button,input{font:inherit;color:inherit}
 </style>
 <aside class="side" aria-label="Main">
 <a class="brand" href="index.html"><span class="seal" aria-hidden="true">漢</span><span><b>한자하자</b><small>Let's Learn Hanja</small></span></a>
-<button class="cmdk" type="button" data-cmdk aria-label="Search roots, words and pages">⌕ <span class="t">찾기 · Search</span><kbd>Ctrl K</kbd></button>
+<button class="cmdk" type="button" data-cmdk aria-label="Search roots, words and pages"><span class="t">찾기 <small lang="en">Search</small></span><kbd>Ctrl K</kbd></button>
 <nav class="snav" aria-label="Sections">
 <a href="index.html"><i aria-hidden="true">家</i>처음 <span>Home</span></a>
 <a href="lessons.html"><i aria-hidden="true">初</i>첫걸음 <span>Beginner path</span></a>
@@ -63,7 +63,7 @@ button,input{font:inherit;color:inherit}
 </aside>
 
 <style>
-h1{font:900 clamp(32px,4.4vw,50px)/1.1 "Noto Serif KR",serif;margin:14px 0 8px;text-wrap:balance}
+h1{font:900 clamp(32px,4.4vw,50px)/1.1 "IBM Plex Sans KR",sans-serif;margin:14px 0 8px;text-wrap:balance}
 .lede{color:var(--soft);max-width:66ch;margin:0}
 .tag{display:inline-block;padding:6px 12px;border-radius:999px;background:#E3ECF8;color:var(--blue);font-size:14px;font-weight:700}
 .lv{display:inline-flex;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:4px;margin-top:20px;gap:4px}
@@ -81,7 +81,6 @@ h1{font:900 clamp(32px,4.4vw,50px)/1.1 "Noto Serif KR",serif;margin:14px 0 8px;t
 .stat{font-size:14px;color:var(--mute);margin-top:12px}
 </style>
 <div class="band">
-<span class="tag">TOPIK I · II · 문법</span>
 <h1>Grammar for TOPIK I and TOPIK II</h1>
 <p class="lede">Every pattern with Korean example sentences and English translations. Hide the English to test yourself, and mark patterns as learned.</p>
 <div class="lv" role="group" aria-label="Level" id="lv"><button data-l="I" aria-pressed="true">TOPIK I <small id="nI"></small></button><button data-l="II" aria-pressed="false">TOPIK II <small id="nII"></small></button></div>
@@ -101,7 +100,7 @@ h1{font:900 clamp(32px,4.4vw,50px)/1.1 "Noto Serif KR",serif;margin:14px 0 8px;t
 .gc.II{border-top-color:var(--blue)}
 .gc.done{background:color-mix(in srgb,var(--jw) 55%,var(--card))}
 .gc .head{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
-.gc h3{font:900 23px/1.3 "Noto Serif KR",serif;margin:0;overflow-wrap:anywhere}
+.gc h3{font:900 23px/1.3 "IBM Plex Sans KR",sans-serif;margin:0;overflow-wrap:anywhere}
 .gc .m{color:var(--soft);font-size:15px}
 .gc .c{font-size:12px;color:var(--mute)}
 .ex{border-left:3px solid var(--line);padding:2px 0 2px 12px;display:grid;gap:1px}
@@ -141,7 +140,7 @@ function cats(){const L=G.filter(e=>e.lv===lv),c={};L.forEach(e=>c[e.cat]=(c[e.c
   const order=Object.keys(c).sort((a,b)=>c[b]-c[a]);
   $('#cats').innerHTML=`<button data-c="all" aria-pressed="${cat==='all'}">All<b>${L.length}</b></button>`+order.map(k=>`<button data-c="${esc(k)}" aria-pressed="${cat===k}">${esc(k)}<b>${c[k]}</b></button>`).join('')}
 function card(e){const d=!!learned[id(e)];
-  return `<article class="gc ${e.lv}${d?' done':''}"><div class="head"><div><h3>${esc(e.p)}</h3><div class="c">${esc(e.cat)}</div></div><button class="lrn" data-id="${esc(id(e))}" aria-pressed="${d}">${d?'Learned ✓':'Mark learned'}</button></div>
+  return `<article class="gc ${e.lv}${d?' done':''}"><div class="head"><div><h3>${esc(e.p)}</h3><div class="c">${esc(e.cat)}</div></div><button class="lrn" data-id="${esc(id(e))}" aria-pressed="${d}">${d?'Learned':'Mark learned'}</button></div>
   <div class="m">${esc(e.m)}</div>
   ${e.ex.map(x=>`<div class="ex"><span class="ko" lang="ko">${esc(x.ko)}</span>${x.rom?`<span class="rom">${esc(x.rom)}</span>`:''}<span class="en">${esc(x.en)}${x.w?' <span class="w">· example written for this app</span>':''}</span></div>`).join('')}
   ${e.note?`<details><summary>Usage notes</summary><p style="margin:6px 0 0">${esc(e.note)}</p></details>`:''}</article>`}

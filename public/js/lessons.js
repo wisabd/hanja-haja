@@ -26,7 +26,7 @@
     const v = synth.getVoices().find((x) => /^ko/i.test(x.lang)); if (v) u.voice = v;
     u.onend = u.onerror = done; synth.speak(u);
   });
-  const sayBtn = (text) => (synth ? `<button class="say" type="button" data-say="${esc(text)}" aria-label="Listen: ${esc(text)}">🔊</button>` : "");
+  const sayBtn = (text) => (synth ? `<button class="say" type="button" data-say="${esc(text)}" aria-label="Listen: ${esc(text)}"><i class="say-i"></i></button>` : "");
   const switches = () => `<div>${synth ? `<label class="sw"><input type="checkbox" data-slow ${slow ? "checked" : ""}> Speak slowly</label> &nbsp; ` : ""}<label class="sw"><input type="checkbox" data-hide ${hideEn ? "checked" : ""}> Hide English</label></div>`;
   const line = (x, extra = "") => `${sayBtn(x.ko)}<span><span class="ko" lang="ko">${esc(x.ko)}${extra}</span><span class="en">${esc(x.en)}</span></span>`;
 
@@ -34,7 +34,7 @@
   const finished = (u) => u.progress.passed;
   function home() {
     const next = D.units.find((u) => !finished(u));
-    view.innerHTML = `<h1>첫걸음 · Beginner path</h1>
+    view.innerHTML = `<h1>첫걸음 <small lang="en">Beginner path</small></h1>
       <p class="lede">Short first lessons in everyday Korean. Each unit has 15 words, two grammar points, a conversation, one Hanja root, a quiz and an easy chat. You need to be able to read Hangul.</p>
       <ol class="units">${D.units.map((u) => {
         const p = u.progress;
@@ -56,7 +56,7 @@
       <ul class="ex">${g.examples.map((e) => `<li>${line(e)}</li>`).join("")}</ul><p class="tip">${esc(g.note)}</p>
       <p class="more">More examples: ${g.refs.map((r) => `<a href="grammar.html?lv=${r.level}&p=${enc(r.pattern)}" lang="ko">${esc(r.pattern)}</a>`).join(" · ")}</p></article>`).join("")}`,
     talk: (u) => `<div class="bar"><div><h2>Conversation</h2><p class="muted">${esc(u.dialogue.place)}</p></div>${switches()}</div>
-      ${synth ? '<p><button class="btn" type="button" data-play>▶ Play the conversation</button></p>' : ""}
+      ${synth ? '<p><button class="btn" type="button" data-play>Play the conversation</button></p>' : ""}
       <ul class="talk">${u.dialogue.lines.map((l) => `<li class="${l.who === "아담" ? "me" : ""}">${sayBtn(l.ko)}<div class="b"><i lang="ko">${esc(l.who)}</i><span class="ko" lang="ko">${esc(l.ko)}</span><span class="en">${esc(l.en)}</span>${(l.gloss || []).map((g) => `<span class="gl"><span lang="ko">${esc(g.ko)}</span> = ${esc(g.en)}</span>`).join("")}</div></li>`).join("")}</ul>`,
     root: (u) => { const r = u.root; return `<div class="root1"><div class="glyph han" lang="ko">${esc(r.hanja)}</div><div><h2><span lang="ko">${esc(r.read)}</span> means “${esc(r.means)}”</h2><p>${esc(r.text)}</p></div></div>
       <ul class="words">${r.words.map((w) => `<li>${sayBtn(w.ko)}<span><a class="ko" lang="ko" style="color:inherit" href="roots.html#/w/${enc(w.ko)}">${esc(w.ko)}</a><span class="en">${esc(w.how)} = <b>${esc(w.en)}</b></span></span></li>`).join("")}</ul>
@@ -73,7 +73,7 @@
 
   function unit(u, step) {
     const i = STEPS.findIndex((s) => s[0] === step), after = D.units[D.units.indexOf(u) + 1];
-    view.innerHTML = `<a class="back" href="#/">← All units</a>
+    view.innerHTML = `<a class="back" href="#/">All units</a>
       <div class="uhead"><h1>${u.n}. ${esc(u.title)} <span lang="ko">${esc(u.title_ko)}</span></h1></div>
       <nav aria-label="Steps in this unit"><ol class="steps">${STEPS.map((s) => `<li><a href="#/${u.id}/${s[0]}" ${s[0] === step ? 'aria-current="step"' : ""}><span lang="ko">${s[1]}</span><small>${s[2]}</small></a></li>`).join("")}</ol></nav>
       <div id="body" class="${hideEn ? "noEn" : ""}">${BODY[step](u)}</div>
@@ -120,11 +120,11 @@
     const d = b.dataset, u = here();
     if ("say" in d) { hush(); speak(d.say); }
     else if ("play" in d) {
-      if (d.play === "on") { hush(); b.textContent = "▶ Play the conversation"; d.play = ""; return; }
-      hush(); const run = playing; d.play = "on"; b.textContent = "■ Stop";
+      if (d.play === "on") { hush(); b.textContent = "Play the conversation"; d.play = ""; return; }
+      hush(); const run = playing; d.play = "on"; b.textContent = "Stop";
       const rows = [...view.querySelectorAll(".talk li")];
       for (const [i, l] of u.dialogue.lines.entries()) { if (run !== playing) break; rows[i].classList.add("on"); await speak(l.ko); rows[i].classList.remove("on"); }
-      d.play = ""; b.textContent = "▶ Play the conversation";
+      d.play = ""; b.textContent = "Play the conversation";
     } else if ("save" in d) {
       b.disabled = true;
       try { await api("POST", "/api/my-words", { keys: u.words.filter((w) => w.key).map((w) => w.key), source: `lesson:${u.id}` }); u.progress.saved = true; document.getElementById("save").innerHTML = saved(u); }

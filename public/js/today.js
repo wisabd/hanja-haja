@@ -53,38 +53,38 @@
   const wp = week && week.settings && week.settings.auto && week.plan;
   const wOpen = wp ? wp.tasks.filter((x) => x.status === "active") : [];
   const wNext = wOpen.filter((x) => !x.finished).slice(0, 3);
-  const planPanel = !week ? "" : `<div class="pnl recall wplan"><h3><span>계획 · Weekly plan</span>${wp ? `<span>${wOpen.length - wOpen.filter((x) => !x.finished).length}/${wOpen.length} tasks</span>` : ""}</h3>
-    ${week.running ? `<p style="margin:10px 0 0">Your next plan is being made. <a href="plan.html">Open it →</a></p>`
+  const planPanel = !week ? "" : `<div class="pnl recall wplan"><h3><span>계획 <small lang="en">Weekly plan</small></span>${wp ? `<span>${wOpen.length - wOpen.filter((x) => !x.finished).length}/${wOpen.length} tasks</span>` : ""}</h3>
+    ${week.running ? `<p style="margin:10px 0 0">Your next plan is being made. <a href="plan.html">Open it</a></p>`
       : wp ? `<p style="margin:10px 0 0"><strong>${esc(wp.goal.headline)}</strong></p>${wNext.length ? `<div class="rsteps">${wNext.map((x) => `<a href="plan.html"><b>${Math.min(x.done, x.target)}/${x.target}</b><span><strong>${esc(x.title)}</strong><small>${x.minutes} min</small></span></a>`).join("")}</div>` : `<p class="muted" style="margin:6px 0 0">Everything is done for this week.</p>`}`
       : `<p style="margin:10px 0 12px">Get one goal a week and the exercises for it, chosen from your own results.</p><a class="btn" href="plan.html">Make my first plan</a>`}</div>`;
 
   box.innerHTML = `
     <div class="thead"><div><h1>${hello}${name}.</h1>
       <p class="muted">${due ? `${due} card${due === 1 ? " is" : "s are"} due for review today.` : ids.length ? "Nothing is due today. Learn a new root, or practise TOPIK." : "Grade a few flashcards and they come back here when it's time to review them."}</p></div>
-      <div class="chiprow"><span class="chipx r">🔥 ${streak}-day streak</span><span class="chipx">${known} cards known</span></div></div>
+      <div class="chiprow"><span class="chipx r">${streak}-day streak</span><span class="chipx">${known} cards known</span></div></div>
     <div class="tgrid">
-      <div class="pnl due"><h3><span>복습 · Due now</span></h3>
+      <div class="pnl due"><h3><span>복습 <small lang="en">Due now</small></span></h3>
         <div class="big">${due} <small>cards${newToday ? ` · ${newToday} new today` : ""}</small></div>
         <div class="racts"><a class="btn ink" href="roots.html#/cards?deck=due">Start review</a><a class="btn" href="roots.html#/cards">Learn new cards</a></div></div>
-      <div class="pnl"><h3><span>이어서 · Continue root</span>${last ? `<span>${lastKnown}/${last.words.length}</span>` : ""}</h3>
+      <div class="pnl"><h3><span>이어서 <small lang="en">Continue root</small></span>${last ? `<span>${lastKnown}/${last.words.length}</span>` : ""}</h3>
         ${last ? `<a class="cont" href="roots.html#/r/${encodeURIComponent(last.id)}"><b class="han">${esc(last.hanja || last.hangul)}</b><span><strong>${esc(last.hangul)} · ${esc((last.gloss || "").split(/[,;]/)[0])}</strong><small class="muted">${last.words.length} words in the family</small></span></a>
           <div class="meter"><i style="width:${last.words.length ? Math.round((lastKnown / last.words.length) * 100) : 0}%"></i></div>`
           : `<p class="muted">Open any root and it shows up here.</p><a class="btn" href="roots.html">Browse roots</a>`}</div>
-      <div class="pnl"><h3><span>시험 · TOPIK practice</span></h3>
+      <div class="pnl"><h3><span>시험 <small lang="en">TOPIK practice</small></span></h3>
         ${pct === null ? `<p class="muted">No answers marked yet.</p><a class="btn" href="practice.html">Start practising</a>`
-          : `<div class="big">${pct}<small>%</small></div><p class="muted">${ps.correct} of ${ps.marked} answers right · <a href="practice.html">keep going →</a></p>`}</div>
+          : `<div class="big">${pct}<small>%</small></div><p class="muted">${ps.correct} of ${ps.marked} answers right · <a href="practice.html">keep going</a></p>`}</div>
     </div>
     ${planPanel}
-    <div class="pnl recall"><h3><span>회상 · Active recall</span></h3><div class="rsteps">
+    <div class="pnl recall"><h3><span>회상 <small lang="en">Active recall</small></span></h3><div class="rsteps">
       <a href="roots.html#/recall"><b>${nWrite || "–"}</b><span><strong>Meaning → Korean</strong><small>${nWrite ? "words to write today" : known ? "nothing to write today" : "opens once you know some cards"}</small></span></a>
       <a href="roots.html#/recall?mode=guess"><b>10</b><span><strong>Guess from roots</strong><small>new words to work out</small></span></a>
       <a href="roots.html#/recall?mode=root"><b>${rootDone ? "✓" : "1"}</b><span><strong>Root of the day</strong><small>${rootDone ? "done for today" : "write its words from memory"}</small></span></a>
     </div></div>
     <div class="tgrid two">
-      <div class="pnl"><h3><span>공부한 날 · Study days, last 6 months</span><span>${studied} days</span></h3><div class="heat" aria-label="${studied} study days in the last 26 weeks">${cells}</div></div>
-      <div class="pnl"><h3><span>문법 · Grammar learned</span><span>${gl.length}/${gTotal}</span></h3>
+      <div class="pnl"><h3><span>공부한 날 <small lang="en">Study days, last 6 months</small></span><span>${studied} day${studied === 1 ? "" : "s"}</span></h3><div class="heat" aria-label="${studied} study days in the last 26 weeks">${cells}</div></div>
+      <div class="pnl"><h3><span>문법 <small lang="en">Grammar learned</small></span><span>${gl.length}/${gTotal}</span></h3>
         <div class="big">${gl.length} <small>patterns</small></div><div class="meter"><i style="width:${Math.round((gl.length / gTotal) * 100)}%"></i></div>
-        <p class="muted">${Array.isArray(mine) && mine.length ? `${mine.length} words in My words · <a href="roots.html#/cards?deck=mine">study them →</a>` : `<a href="grammar.html">Open the grammar →</a>`}</p></div>
+        <p class="muted">${Array.isArray(mine) && mine.length ? `${mine.length} words in My words · <a href="roots.html#/cards?deck=mine">study them</a>` : `<a href="grammar.html">Open the grammar</a>`}</p></div>
     </div>`;
   box.hidden = false;
   document.body.classList.add("signed-in");

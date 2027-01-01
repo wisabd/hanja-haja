@@ -6,14 +6,14 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>Beginner path 첫걸음 · Let's Learn Hanja</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <style>
 /* IDEA: a first Korean book, one page at a time. The unit list is the contents page; a unit is six short steps along the
    top (words, grammar, conversation, Hanja root, quiz, chat), and one dark button always leads to the next step.
    Korean is large, English sits under it and can be hidden. Colours and type: css/ink.css and css/cosy.css. */
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
 main{padding:clamp(18px,3vw,36px) max(4vw,16px);max-width:1080px;margin:0 auto}
 button{font:inherit;color:inherit;cursor:pointer}
 h1{font:900 clamp(28px,3.6vw,40px)/1.25 var(--serif);margin:0 0 6px;text-wrap:balance}
@@ -78,13 +78,13 @@ footer{padding:24px;text-align:center;font-size:14px;color:var(--mute);margin-to
 </style>
 <link rel="stylesheet" href="css/ink.css">
 <link rel="stylesheet" href="css/cosy.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&family=Noto+Sans+KR:wght@900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@500;700&display=swap">
 <script src="js/cosy.js" defer></script>
 </head>
 <body>
 <aside class="side" aria-label="Main">
 <a class="brand" href="index.html"><span class="seal" aria-hidden="true">漢</span><span><b>한자하자</b><small>Let's Learn Hanja</small></span></a>
-<button class="cmdk" type="button" data-cmdk aria-label="Search roots, words and pages">⌕ <span class="t">찾기 · Search</span><kbd>Ctrl K</kbd></button>
+<button class="cmdk" type="button" data-cmdk aria-label="Search roots, words and pages"><span class="t">찾기 <small lang="en">Search</small></span><kbd>Ctrl K</kbd></button>
 <nav class="snav" aria-label="Sections">
 <a href="index.html"><i aria-hidden="true">家</i>처음 <span>Home</span></a>
 <a href="lessons.html" aria-current="page"><i aria-hidden="true">初</i>첫걸음 <span>Beginner path</span></a>

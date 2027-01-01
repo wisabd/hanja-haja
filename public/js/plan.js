@@ -63,7 +63,7 @@
   function goal(p) {
     const g = p.goal, few = g.now.n != null && g.now.n < 5;
     const state = g.now.met ? "Goal reached." : few ? `${g.now.n ? `Only ${g.now.n} so far. ` : ""}It needs at least 5 ${g.metric === "slips" ? "messages" : "answers"} to count.` : "";
-    return `<section class="pnl goal"><div><span class="lab">이번 주 목표 · This week's goal</span><h2>${esc(g.headline)}</h2><p>${esc(g.why)}</p></div>
+    return `<section class="pnl goal"><div><span class="lab">이번 주 목표 <small lang="en">This week's goal</small></span><h2>${esc(g.headline)}</h2><p>${esc(g.why)}</p></div>
       <div><div class="nums"><div><span class="lab">Before</span><b>${num(g, g.baseline)}</b></div><div class="${g.now.met ? "met" : "now"}"><span class="lab">Now</span><b>${num(g, g.now.value)}</b></div><div><span class="lab">Target</span><b>${num(g, g.target)}</b></div></div>
       <p class="muted small" style="margin-top:8px">${esc(MEASURE[g.metric](g))}. ${state}</p></div></section>`;
   }
@@ -77,11 +77,11 @@
     const daysLeft = Math.max(0, Math.ceil((new Date(p.ends_at) - Date.now()) / 86400e3));
     const check = p.checks[p.checks.length - 1];
     const seen = [...new Set(p.lookups.map((l) => SEEN[l]).filter(Boolean))];
-    return `<div class="head"><div><h1>${p.week}주차 계획 · Week ${p.week}</h1>
+    return `<div class="head"><div><h1>${p.week}주차 계획 <small lang="en">Week ${p.week}</small></h1>
         <p class="muted" style="margin:0">${day(p.starts_at)} to ${day(p.ends_at)} · ${daysLeft} day${daysLeft === 1 ? "" : "s"} left · ${done} of ${open.length} tasks done</p></div></div>
       ${error ? `<div class="err" role="alert">${esc(error)}</div>` : ""}
       ${goal(p)}
-      <div class="two"><section><h2>할 일 · To do</h2><ul class="tasks">${p.tasks.map(task).join("")}</ul></section>
+      <div class="two"><section><h2>할 일 <small lang="en">To do</small></h2><ul class="tasks">${p.tasks.map(task).join("")}</ul></section>
       <div class="side2">
         ${p.note ? `<div class="pnl"><h3>For you</h3><p>${esc(p.note)}</p></div>` : ""}
         ${check && (check.note || check.changes.length) ? `<div class="pnl"><h3>Mid-week check · ${day(check.at)}</h3><p>${esc(check.note)}</p>${check.changes.length ? `<ul class="pl small">${check.changes.map((c) => `<li>${esc(c.what)}. <span class="muted">${esc(c.why)}</span></li>`).join("")}</ul>` : ""}</div>` : ""}
@@ -95,7 +95,7 @@
 
   function history() {
     if (!S.history.length) return "";
-    return `<section><h2>지난 주 · Past weeks</h2><div class="pnl" style="overflow-x:auto"><table class="weeks"><thead><tr><th>Week</th><th>Goal</th><th>Before</th><th>Result</th><th>Plan done</th></tr></thead><tbody>
+    return `<section><h2>지난 주 <small lang="en">Past weeks</small></h2><div class="pnl" style="overflow-x:auto"><table class="weeks"><thead><tr><th>Week</th><th>Goal</th><th>Before</th><th>Result</th><th>Plan done</th></tr></thead><tbody>
       ${S.history.map((h) => { const r = h.result?.goal || {}; return `<tr><td class="n">${h.week_no}</td><td>${esc(h.goal.headline)}</td><td class="n">${num(h.goal, h.goal.baseline)}</td>
         <td class="n">${num(h.goal, r.value)} ${r.met === true ? "· reached" : r.met === false ? "· not yet" : "· too little practice to tell"}</td><td class="n">${Math.round((h.result?.completion || 0) * 100)}%</td></tr>`; }).join("")}</tbody></table></div></section>`;
   }
@@ -104,7 +104,7 @@
     const s = S.settings || { minutes: 20, level: Number((() => { try { return localStorage.getItem("hr-rp-level"); } catch { return 0; } })()) || 3, aim: "" };
     const radio = (name, v, label) => `<label><input type="radio" name="${name}" value="${v}" ${s[name] === v ? "checked" : ""}> ${label}</label>`;
     const on = S.plan && S.settings?.auto;
-    return `<h1>${on ? "계획 설정 · Plan settings" : "이번 주 계획 · Weekly plan"}</h1>
+    return `<h1>${on ? '계획 설정 <small lang="en">Plan settings</small>' : '이번 주 계획 <small lang="en">Weekly plan</small>'}</h1>
       ${on ? '<p class="lede">These apply from your next plan. To use them this week, save and then choose “Make a new plan now”.</p>'
         : `<p class="lede">Each week the app reads your cards, TOPIK answers and role-play notes, sets one goal, and picks the exercises for it. Halfway through it checks how you're doing. The next week's plan is built on your results.</p>
            <p class="lede">It adds new words to your My words deck and moves hard words up in your reviews. You can skip any task or stop at any time.</p>`}
@@ -118,10 +118,10 @@
   }
 
   function draw() {
-    if (S.running) view.innerHTML = `<h1>계획을 세우는 중 · Working on your plan</h1><div class="pnl wait"><span class="dot"></span><p style="margin:0">Reading your cards, answers and conversations, and choosing this week's exercises. This can take a minute or two. You can leave this page and come back.</p></div>${history()}`;
+    if (S.running) view.innerHTML = `<h1>계획을 세우는 중 <small lang="en">Working on your plan</small></h1><div class="pnl wait"><span class="dot"></span><p style="margin:0">Reading your cards, answers and conversations, and choosing this week's exercises. This can take a minute or two. You can leave this page and come back.</p></div>${history()}`;
     else if (editing || !S.settings?.auto) view.innerHTML = form();
     else if (S.plan) view.innerHTML = planView();
-    else view.innerHTML = `<h1>이번 주 계획 · Weekly plan</h1><div class="err" role="alert">Your plan couldn't be made just now.</div><button class="btn ink" type="button" data-act="again">Try again</button>`;
+    else view.innerHTML = `<h1>이번 주 계획 <small lang="en">Weekly plan</small></h1><div class="err" role="alert">Your plan couldn't be made just now.</div><button class="btn ink" type="button" data-act="again">Try again</button>`;
   }
 
   async function load() {
