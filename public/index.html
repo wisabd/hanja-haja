@@ -190,18 +190,26 @@ function family(h){const [s,n,w]=F[h];$('kwH').textContent=h;$('kwN').textConten
 family('學');
 $('kwT').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;family(b.dataset.h);$('kwT').querySelector('[aria-pressed=true]').focus()});
 
-// ---- the two front panels: swipe, press a circle or use the arrow keys; the dark circle follows the movement
-const track=$('track'),dots=[...$('dots').querySelectorAll('button')],slides=[...track.children],calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let at=-1;
-function place(){const p=track.scrollLeft/(track.clientWidth||1),n=Math.round(p);$('dots').style.setProperty('--p',p);
-  if(n!==at){at=n;slides.forEach((s,i)=>s.inert=i!==n);dots.forEach((d,i)=>i===n?d.setAttribute('aria-current','true'):d.removeAttribute('aria-current'))}}
-const go=i=>{const from=track.scrollLeft,to=i*track.clientWidth;if(calm||from===to){track.scrollLeft=to;return}
-  track.style.scrollSnapType='none';const t0=performance.now();
-  const step=now=>{const x=Math.min(1,Math.max(0,now-t0)/650),e=x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;track.scrollLeft=from+(to-from)*e;if(x<1)requestAnimationFrame(step);else track.style.scrollSnapType=''};requestAnimationFrame(step)};
-track.addEventListener('scroll',place,{passive:true});place();
-addEventListener('resize',()=>{track.scrollLeft=at*track.clientWidth});
+// ---- the two front panels: swipe, press a circle or use the arrow keys.
+// The strip is moved with one CSS transition (css/motion.css), so a press in the middle of a slide turns it round from where it is.
+const box=$('slides'),track=$('track'),dot=$('dots').querySelector('i'),dots=[...$('dots').querySelectorAll('button')],slides=[...track.children],calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let at=0;
+const put=p=>{track.style.transform=`translate3d(${-100*p}%,0,0)`;dot.style.transform=`translate3d(${34*p}px,0,0)`};
+const go=i=>{at=Math.max(0,Math.min(1,i));box.classList.remove('drag');put(at);slides.forEach((s,k)=>s.inert=k!==at);dots.forEach((d,k)=>k===at?d.setAttribute('aria-current','true'):d.removeAttribute('aria-current'))};
+go(0);
 dots.forEach((d,i)=>d.onclick=()=>go(i));
 $('dots').addEventListener('keydown',e=>{const i=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?0:-1;if(i>=0){e.preventDefault();dots[i].focus();go(i)}});
+// a finger: the panels follow it, then settle on the nearer one, or the next one after a quick flick
+let g=null;
+track.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'&&e.isPrimary)g={x:e.clientX,y:e.clientY,t:e.timeStamp,on:false}});
+track.addEventListener('pointermove',e=>{if(!g||!e.isPrimary)return;const dx=e.clientX-g.x;
+  if(!g.on){if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(e.clientY-g.y))return;g.on=true;g.w=track.clientWidth;g.from=-new DOMMatrix(getComputedStyle(track).transform).e/g.w;g.x=e.clientX;box.classList.add('drag');put(g.from);track.setPointerCapture(e.pointerId);return}
+  const p=g.from-dx/g.w;g.p=p<0?p/4:p>1?1+(p-1)/4:p;put(g.p)});
+const drop=e=>{if(!g)return;const k=g;g=null;if(!k.on)return;const dx=e.clientX-k.x,quick=e.type==='pointerup'&&Math.abs(dx)>24&&Math.abs(dx)/(e.timeStamp-k.t)>.35;go(quick?(dx<0?1:0):Math.round(k.p??k.from))};
+track.addEventListener('pointerup',drop);track.addEventListener('pointercancel',drop);
+// two fingers sideways on a trackpad: one push, one slide, however long it coasts
+let coast=0;
+box.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;e.preventDefault();const idle=e.timeStamp-coast>160;coast=e.timeStamp;if(idle)go(e.deltaX>0?1:0)},{passive:false});
 // plays through once by itself: each character, then the second panel. Any touch, key or hover on the panels stops it
 const turn=calm?0:setInterval(()=>{if(document.hidden||document.body.classList.contains('signed-in')||scrollY>200)return;const k=Object.keys(F),i=k.indexOf($('kwH').textContent)+1;if(i<k.length)family(k[i]);else{stop();go(1)}},2600);
 function stop(){clearInterval(turn)}

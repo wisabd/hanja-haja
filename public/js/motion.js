@@ -65,7 +65,8 @@
   const born = performance.now(), risen = new Set();
   function look(root) {
     const all = (sel) => [...(root.matches?.(sel) ? [root] : []), ...root.querySelectorAll(sel)];
-    all(NUMBERS).forEach((el) => { if (!el.closest(".roll")) seen.observe(el); });
+    // a number on the front panel that is still out of sight stays as it is, so that nothing else moves while the panels slide
+    all(NUMBERS).forEach((el) => { if (el.closest("[inert]")) shown.set(el, el.textContent); else if (!el.closest(".roll")) seen.observe(el); });
     all(".meter i,.trow .m i").forEach((el) => seen.observe(el));
     // sections rise once per view: answering a question or flipping a card redraws the page and must not replay it
     const view = location.pathname + location.hash;
