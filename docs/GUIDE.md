@@ -505,7 +505,7 @@ A link works once, for an hour, and only its SHA-256 is stored. Using it signs o
 
 **The page.** `public/privacy.html` (English and Korean, open to visitors) says what is saved, why, for how long and which companies handle it. Korea's Personal Information Protection Act sets what it must contain (Article 30), and allows storing data with companies abroad without separate consent when this page lists them (Article 28-8). Its Korean text has not been checked by a Korean speaker or a lawyer.
 
-- It shows `hello@hanjahaja.com` as the contact, so that address must reach you: in Cloudflare open **Email → Email Routing** and forward `hello` to your own inbox.
+- It gives your own email as the contact, twice in each language. If you change the address, change all four.
 - Change the page, in both languages, **before** you add a company, a kind of data or a new use. It says there is no visitor tracking, so change it before you set `UMAMI_*`.
 
 **The research box.** "Use my conversations for research" at sign-up is optional and unticked, and learners can change it on the account page (`users.research_consent`). Accounts made before the box existed count as no. What it decides:
