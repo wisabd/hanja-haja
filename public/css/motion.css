@@ -1,0 +1,41 @@
+/* Movement, over css/cosy.css: the front page's two sliding panels, and what js/motion.js needs. Nothing here changes how a
+   page looks at rest, except that the two front panels now share one place. */
+html[data-style=cosy]{
+  /* ---- two panels in a strip. The circles show where you are; the dark one follows the swipe */
+  .slides{--ink:#241C10;--soft:#4A4134;--mute:#57481F;--line:rgba(36,28,16,.28);--sand:rgba(36,28,16,.2);--hl:#FFE27A;--dark:#241C10;--on-dark:#fff;position:relative;background:var(--sun);color:#241C10}
+  body.signed-in .slides{display:none}
+  .track{display:grid;grid-auto-flow:column;grid-auto-columns:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;&::-webkit-scrollbar{display:none}}
+  .slide.wrap{width:100%;max-width:none;margin:0;scroll-snap-align:start;scroll-snap-stop:always;min-width:0;padding-top:44px;padding-bottom:84px}
+  .dots2{--p:0;position:absolute;left:50%;bottom:20px;display:flex;translate:-50% 0;
+    button{width:34px;height:44px;padding:0;border:0;background:radial-gradient(circle,transparent 4.6px,#241C10 5px,#241C10 6.2px,transparent 6.8px);cursor:pointer;&:focus-visible{outline:2px solid #241C10!important;outline-offset:-4px}}
+    >i{position:absolute;left:10px;top:15px;width:14px;height:14px;border-radius:50%;background:#241C10;pointer-events:none;translate:calc(var(--p)*34px) 0}}
+  .slides .cz-sample{display:grid;align-items:center}
+  .slides .cz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);grid-template-rows:auto 1fr;gap:26px 72px}
+  .slides .cz-ask{display:block;h1{margin-bottom:0}.cz-mins{margin-top:26px}}
+  .slides .cz-fit{display:contents;>div:last-child{grid-column:2;grid-row:1/span 2;min-height:464px}.muted{color:var(--mute)}}
+  .slides .cz-bar i:first-child{background:#241C10}
+  @media(max-width:900px){.slides .cz{grid-template-columns:minmax(0,1fr)}.slides .cz-fit>div:last-child{grid-column:1;grid-row:auto;min-height:0}}
+  @media(max-width:640px){.slide.wrap{padding-top:58px;padding-bottom:36px;align-content:start;align-items:start}.dots2{bottom:auto;top:8px}}
+
+  /* ---- rolling digits */
+  .roll{display:inline-flex;height:1.3em;margin-block:-.2em;vertical-align:baseline;overflow:hidden;font-variant-numeric:tabular-nums}
+  .roll,.roll *{font:inherit!important;line-height:1.3!important;color:inherit!important;letter-spacing:inherit}
+  .roll-t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.roll-c{display:block;height:1.3em;overflow:hidden}.roll-s{display:block;i{display:block;height:1.3em}}
+
+  /* ---- small movements that answer what you do */
+  @media(prefers-reduced-motion:no-preference){
+    .kw li>*{animation:slot .5s cubic-bezier(.16,1,.3,1) backwards}.kw li{&:nth-child(2)>*{animation-delay:.05s}&:nth-child(3)>*{animation-delay:.1s}&:nth-child(4)>*{animation-delay:.15s}&:nth-child(5)>*{animation-delay:.2s}&:nth-child(6)>*{animation-delay:.25s}}
+    .cz-steps li{animation:slot .45s cubic-bezier(.16,1,.3,1) backwards;&:nth-child(2){animation-delay:.06s}&:nth-child(3){animation-delay:.12s}&:nth-child(4){animation-delay:.18s}&:nth-child(n+5){animation-delay:.24s}}
+    .cz-bar i{transform-origin:left;animation:grow .6s cubic-bezier(.16,1,.3,1) backwards}.cz-week .on i{animation:pop .45s .3s cubic-bezier(.34,1.56,.64,1) backwards}
+    .cz-mins button{transition:background .2s,color .2s}
+    .fmain .card,.card.rc{animation:deal .32s cubic-bezier(.16,1,.3,1)}.fmain .card.back{animation:turn .42s cubic-bezier(.16,1,.3,1)}
+    .opt.ok,.opts .right,.fb b{animation:pop .3s cubic-bezier(.34,1.3,.64,1)}.opt.bad,.opts .wrong{animation:nope .35s}
+    .log>.msg:last-child,.log>.msg:nth-last-child(2){animation:bubble .35s cubic-bezier(.16,1,.3,1)}}
+}
+@keyframes slot{from{opacity:0;transform:translateY(14px)}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes pop{from{opacity:.2;transform:scale(.94)}}
+@keyframes deal{from{opacity:0;transform:translateX(28px)}}
+@keyframes turn{from{transform:perspective(1200px) rotateY(70deg);opacity:.3}}
+@keyframes nope{25%{transform:translateX(-6px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+@keyframes bubble{from{opacity:0;transform:translateY(10px) scale(.97)}}
