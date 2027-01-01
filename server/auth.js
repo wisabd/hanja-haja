@@ -89,7 +89,7 @@ export const isOwner = (u) => !!u && ownerEmails().includes(String(u.email).trim
 export const isFreeAccount = (u) => !!u && freeEmails().includes(String(u.email).trim().toLowerCase());
 
 export const publicUser = (u) => u && ({
-  email: u.email, name: u.name, hasAccess: true, free: isFreeAccount(u), owner: isOwner(u), learnerId: u.learner_id,
+  email: u.email, name: u.name, hasAccess: true, free: isFreeAccount(u), owner: isOwner(u), learnerId: u.learner_id, research: u.research_consent,
 });
 
 // ---------------------------------------------------------- middleware
@@ -126,7 +126,8 @@ authRouter.get("/me", (req, res) => {
   res.json({ user: publicUser(req.user) || null, resetByEmail: learnerMailEnabled() });
 });
 
-// body: { email, password, name?, learnerId? }  learnerId = this browser's old anonymous progress
+// body: { email, password, name?, learnerId?, research? }  learnerId = this browser's old anonymous progress
+// research = the optional box was ticked; only a plain true counts
 authRouter.post("/signup", async (req, res, next) => {
   const email = String(req.body?.email || "").trim().toLowerCase();
   const password = String(req.body?.password || "");
@@ -143,9 +144,10 @@ authRouter.post("/signup", async (req, res, next) => {
     // pay codes are 1 in a billion; ON CONFLICT on email alone, so a code clash would be a plain error
     const country = req.get("cf-ipcountry") || req.get("x-country") || null;   // only when a proxy in front adds it
     const { rows: [user] } = await client.query(
-      `INSERT INTO users (email, name, password_hash, pay_code, signup_ip, signup_agent, signup_country, signup_lang) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+      `INSERT INTO users (email, name, password_hash, pay_code, signup_ip, signup_agent, signup_country, signup_lang, research_consent, research_consent_at)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,now())
        ON CONFLICT (email) DO NOTHING RETURNING *`,
-      [email, name, hash, newPayCode(), req.ip || null, (req.get("user-agent") || "").slice(0, 300) || null, country, (req.get("accept-language") || "").slice(0, 100) || null]);
+      [email, name, hash, newPayCode(), req.ip || null, (req.get("user-agent") || "").slice(0, 300) || null, country, (req.get("accept-language") || "").slice(0, 100) || null, req.body?.research === true]);
     if (!user) { await client.query("ROLLBACK"); return res.status(409).json({ error: "An account with this email already exists. Sign in instead." }); }
     // keep progress this browser made before signing up, if that learner isn't someone else's
     const old = String(req.body?.learnerId || "");
@@ -184,6 +186,17 @@ authRouter.post("/logout", async (req, res, next) => {
     if (req.sessionHash) await pool.query("DELETE FROM sessions WHERE token_hash = $1", [req.sessionHash]);
     setSessionCookie(req, res, "", 0);
     res.json({ ok: true });
+  } catch (e) { next(e); }
+});
+
+// body: { on: true | false }: the same box on the account page. Saying no takes effect at the next export.
+authRouter.post("/research", async (req, res, next) => {
+  if (!req.user) return res.status(401).json({ error: "Sign in first." });
+  const on = req.body?.on;
+  if (typeof on !== "boolean") return res.status(400).json({ error: "on (true or false) required" });
+  try {
+    await pool.query("UPDATE users SET research_consent = $1, research_consent_at = now() WHERE id = $2", [on, req.user.id]);
+    res.json({ ok: true, research: on });
   } catch (e) { next(e); }
 });
 
@@ -277,7 +290,7 @@ authRouter.post("/delete", async (req, res, next) => {
 
 // ---------------------------------------------------------------- gate
 // Pages anyone can open. Everything else needs a signed-in account.
-const OPEN = new Set(["/", "/index", "/index.html", "/account", "/account.html", "/guide", "/guide.html", "/favicon.svg", "/js/account.js", "/js/nav.js",
+const OPEN = new Set(["/", "/index", "/index.html", "/account", "/account.html", "/guide", "/guide.html", "/privacy", "/privacy.html", "/favicon.svg", "/js/account.js", "/js/nav.js",
   "/css/ink.css", "/css/cosy.css", "/js/cosy.js", "/js/shell.js", "/js/today.js"]);   // the shared theme and sidebar, used on the open pages too
 export function gatePages(req, res, next) {
   if (OPEN.has(req.path) || hasAccess(req)) return next();

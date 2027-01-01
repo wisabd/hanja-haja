@@ -30,6 +30,8 @@ TOPIK vocabulary by Hanja root, TOPIK I and II grammar, and TOPIK II past-paper 
 9d. [See who visits the app with Umami (optional)](#9d-see-who-visits-the-app-with-umami-optional)
 9e. [Accounts and the $1 payment (Ko-fi, Toss, Raast)](#9e-accounts-and-the-1-payment-ko-fi-toss-raast)
 9f. [Email me to approve Toss / Raast payments (optional)](#9f-email-me-to-approve-toss--raast-payments-optional)
+9f2. [Password reset by email, and account deletion](#9f2-password-reset-by-email-and-account-deletion)
+9f3. [Privacy page and the research box](#9f3-privacy-page-and-the-research-box)
 9g. [Role-play conversations with an etiquette coach](#9g-role-play-conversations-with-an-etiquette-coach)
 9g2. [Real-life scenarios: group conversations](#9g2-real-life-scenarios-group-conversations)
 9h. [Logs: sign-up emails, chat and activity logs, usage dashboard](#9h-logs-sign-up-emails-chat-and-activity-logs-usage-dashboard)
@@ -495,9 +497,22 @@ The `npm run admin -- pending|approve|reject` commands keep working alongside th
 
 A link works once, for an hour, and only its SHA-256 is stored. Using it signs out every device. The page gives the same answer whether or not an email has an account. One address can ask 3 times an hour.
 
-**Account deletion.** Learners can delete their account on the account page, with their password. Progress, answers, conversations, plans and activity go with it. What stays is about nobody in particular: running totals over all deleted accounts (messages per scenario, coach issues by type, ratings, right and wrong answers per question; table `deleted_totals`, CSV on `/admin/usage`), the cost of past Claude calls with only their day, and old payment amounts. The owner's account can't be deleted there, because someone else could then register its email and open `/admin/usage`. **You also have to delete that person from files you exported and from your sign-up emails.** Backups hold the data until they expire.
+**Account deletion.** Learners can delete their account on the account page, with their password. Progress, answers, conversations, plans and activity go with it. What stays is about nobody in particular: running totals over all deleted accounts (messages per scenario, coach issues by type, ratings, right and wrong answers per question; table `deleted_totals`, CSV on `/admin/usage`), the cost of past Claude calls with only their day, and old payment amounts. The owner's account can't be deleted there, because someone else could then register its email and open `/admin/usage`. **You also have to delete their sign-up email and any files you exported while they had an account (9f3).** Backups hold the data until they expire.
 
 *Why conversations aren't kept.* Korea's Personal Information Protection Act tells operators to destroy personal data without delay once its purpose is over (Article 21), and stops applying only when a person can no longer be recognised, reasonably considering time, cost and technology (Article 58-2). In the 이루다 case (2021) Korea's privacy commission said data of members who had left had to be removed from the training database. The GDPR gives a right to erasure (Article 17), and the EU regulators' opinion on anonymisation says removing direct identifiers is not enough in itself. Learners write about their own lives in role-play, and no tool finds every such detail. This is a reading of the sources, not legal advice.
+
+## 9f3. Privacy page and the research box
+
+**The page.** `public/privacy.html` (English and Korean, open to visitors) says what is saved, why, for how long and which companies handle it. Korea's Personal Information Protection Act sets what it must contain (Article 30), and allows storing data with companies abroad without separate consent when this page lists them (Article 28-8). Its Korean text has not been checked by a Korean speaker or a lawyer.
+
+- It gives your own email as the contact, twice in each language. If you change the address, change all four.
+- Change the page, in both languages, **before** you add a company, a kind of data or a new use. It says there is no visitor tracking, so change it before you set `UMAMI_*`.
+
+**The research box.** "Use my conversations for research" at sign-up is optional and unticked, and learners can change it on the account page (`users.research_consent`). Accounts made before the box existed count as no. What it decides:
+
+- The role-play chats CSV on `/admin/usage`, `/api/roleplay/export` and `npm run admin -- rp-export` contain only learners who ticked it, with a short code instead of an email or name. The weekly plans CSV uses the same code, and leaves out the planner's steps for everyone who didn't tick it, because they can quote conversations.
+- The learner activity CSV never contains what people wrote in a conversation, and `activity_log` no longer saves it.
+- **Keep the page's promises:** read and use only conversations from these files, send them to no AI company other than Anthropic until the page names it and learners have agreed, and when someone unticks the box or deletes their account, replace older files with a fresh download within 30 days.
 
 ## 9g. Role-play conversations with an etiquette coach
 
@@ -548,7 +563,7 @@ npm run admin -- rp-export csv         # writes roleplay-log-<date>.csv (opens i
 npm run admin -- rp-export json 30     # the last 30 days as JSON
 ```
 
-On Render the files land in the service Shell's folder, so it's easier to download them in the browser while signed in with your `FREE_EMAILS` account: `/api/roleplay/export?format=csv` (or `format=json`, `format=stats`, and `&days=30`). Other accounts get 403. Learners appear only as a short code (part of a hash of their account id), never by email or name.
+On Render the files land in the service Shell's folder, so it's easier to download them in the browser while signed in with your `FREE_EMAILS` account: `/api/roleplay/export?format=csv` (or `format=json`, `format=stats`, and `&days=30`). Other accounts get 403. Only learners who ticked the research box are in the files (9f3). They appear as a short code (part of a hash of their account id), never by email or name.
 
 
 ### Premium role-play (pay as you use, when the beta is off)
@@ -609,17 +624,17 @@ Pricing doesn't change: the $1 step (9e) and role-play packs (9g) work as before
 
 **An email for every sign-up.** With `RESEND_API_KEY` and `ADMIN_EMAIL` set (9f), you get an email the moment someone creates an account: email, name, time (in `ADMIN_TIMEZONE`), language, IP address, browser, whether they kept earlier progress, and the account count. `NOTIFY_SIGNUPS=false` stops them.
 
-**Everything is saved** (`RESEARCH_LOG=off` turns the new logs off). The sign-up form tells learners that their progress, answers and conversations are saved and used to improve the app.
+**Everything is saved** (`RESEARCH_LOG=off` turns the new logs off). The privacy page tells learners what is saved and why (9f3).
 
 | Table | What it keeps |
 |---|---|
 | `roleplay_sessions`, `roleplay_turns` | Every role-play conversation and message, with the coach's note, cost, latency and 👍/👎 (9g) |
 | `ai_calls` | Every Claude API call: account, feature (`explain`, `roleplay persona`, `roleplay critic`, …), model, tokens in/out/cache, estimated cost, latency, error |
-| `activity_log` | Every page a signed-in learner opens (also in-page views like a root page), every answer, grammar tick, explanation request (with `cached`), role-play action, sign-up and sign-in, with the request body (never passwords) |
+| `activity_log` | Every page a signed-in learner opens (also in-page views like a root page), every answer, grammar tick, explanation request (with `cached`), role-play action, sign-up and sign-in, with the request body (never passwords, nor what was typed in a conversation) |
 
 **A daily cap on AI spending.** `AI_DAILY_BUDGET_USD` (default 5) is the most the whole app may spend on Claude in one day, UTC. When it is reached, AI features tell learners to come back tomorrow, the weekly plan uses its rules, and you get one email. Your own account is included. `off` removes the cap. The figure is an estimate from list prices (table `ai_spend`), and calls already running can take it slightly over, so also set a spend limit in the Claude Console.
 
-**View and download: `/admin/usage`.** Sign in with your own account (the one in `FREE_EMAILS` or `ADMIN_EMAIL`) and open `https://YOUR-SITE/admin/usage`. It shows accounts, Claude calls, cost, tokens, median and p90 latency, cost per role-play message, the explanation cache-hit rate and 👍/👎; a per-day table; a per-feature-and-model table; the latest 50 calls; and every account with its last activity, answers, role-play messages and AI cost. Pick 24 h, 7, 30, 90 days or a year. CSV downloads at the bottom: **role-play chats** (every message, the character's reply and the coach's note), Claude calls, learner activity and accounts. Any other account sees a page saying which email it is signed in as and that it is not an owner account.
+**View and download: `/admin/usage`.** Sign in with your own account (the one in `FREE_EMAILS` or `ADMIN_EMAIL`) and open `https://YOUR-SITE/admin/usage`. It shows accounts, Claude calls, cost, tokens, median and p90 latency, cost per role-play message, the explanation cache-hit rate and 👍/👎; a per-day table; a per-feature-and-model table; the latest 50 calls; and every account with its last activity, answers, role-play messages and AI cost. Pick 24 h, 7, 30, 90 days or a year. CSV downloads at the bottom: **role-play chats** (messages, replies and coach's notes of learners who allowed research, 9f3), Claude calls, learner activity and accounts. Any other account sees a page saying which email it is signed in as and that it is not an owner account.
 
 ---
 
