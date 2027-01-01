@@ -24,8 +24,11 @@ import { DAILY_BUDGET } from "./budget.js";
 const app = express();
 if (process.env.TRUST_PROXY) app.set("trust proxy", Number(process.env.TRUST_PROXY) || process.env.TRUST_PROXY);
 app.disable("x-powered-by");
-// The staging copy (render.staging.yaml) asks search engines to leave every page out. Never set NOINDEX on the live site.
-if (/^(on|true|1|yes)$/i.test(process.env.NOINDEX || "")) app.use((req, res, next) => { res.set("X-Robots-Tag", "noindex, nofollow"); next(); });
+// The staging copy (render.staging.yaml) asks search engines to leave every page out, and browsers to check for a newer
+// page on every visit, so a change shows at once. Never set NOINDEX on the live site.
+const STAGING = /^(on|true|1|yes)$/i.test(process.env.NOINDEX || "");
+const PAGE_CACHE = STAGING ? "private, no-cache" : "private, max-age=3600";
+if (STAGING) app.use((req, res, next) => { res.set("X-Robots-Tag", "noindex, nofollow"); next(); });
 app.use(express.json({ limit: "200kb" }));
 app.use(loadUser);   // req.user when a session cookie is valid
 app.use(requestContext);   // lets every Claude call be logged against the account that asked
@@ -274,7 +277,7 @@ app.get(`/${GOOGLE_VERIFICATION}`, (req, res) => res.sendFile(GOOGLE_VERIFICATIO
 app.use(gatePages);                   // sends signed-out visitors to account.html
 app.use(analyticsPages(publicDir));   // adds the Umami script to pages when UMAMI_* is set in .env
 // "private": pages and pictures are for signed-in members, so shared caches must not keep them
-app.use(express.static(publicDir, { extensions: ["html"], maxAge: "1h", setHeaders: (res) => res.set("Cache-Control", "private, max-age=3600") }));
+app.use(express.static(publicDir, { extensions: ["html"], maxAge: "1h", setHeaders: (res) => res.set("Cache-Control", PAGE_CACHE) }));
 
 app.use("/api", (req, res) => res.status(404).json({ error: "not found" }));
 app.use((err, req, res, next) => {
