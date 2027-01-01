@@ -426,9 +426,9 @@ function render() {
   const sec = ["cards", "recall"].includes(parts[0]) ? parts[0] : "roots";
   document.querySelectorAll("#subnav a").forEach((a) =>
     a.classList.toggle("on", a.getAttribute("href") === (sec === "roots" ? "#/" : `#/${sec}`)));
-  document.querySelectorAll(".lnb a[data-sec]").forEach((a) =>        // sub-menu: Roots, Cards or Recall
+  document.querySelectorAll(".snav a[data-sec]").forEach((a) =>        // sidebar: Roots, Cards or Recall
     a.toggleAttribute("aria-current", a.dataset.sec === sec));
-  document.querySelectorAll(".lnb a[aria-current]").forEach((a) => a.setAttribute("aria-current", "page"));
+  document.querySelectorAll(".snav a[aria-current]").forEach((a) => a.setAttribute("aria-current", "page"));
   if (parts[0] === "cards") wireCards();
   if (!["r", "cards"].includes(parts[0])) window.scrollTo(0, 0);
   if (parts[0] === "recall") wireRecall();

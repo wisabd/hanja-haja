@@ -48,33 +48,31 @@ footer{padding:24px;text-align:center;font-size:14px;color:var(--mute);margin-to
 </style>
 <link rel="stylesheet" href="css/ink.css">
 <link rel="stylesheet" href="css/cosy.css">
-<link rel="stylesheet" href="css/pretendard.css">
-<link rel="stylesheet" href="css/icons.css">
-<link rel="stylesheet" href="css/menu.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@500;700&display=swap">
+<script src="js/cosy.js" defer></script>
 </head>
 <body>
-<!-- nav -->
-<header class="gnb"><div class="gnb-in">
-<a class="gnb-back" href="index.html"><i aria-hidden="true"></i><b></b></a>
-<a class="brand" href="index.html"><span class="seal" aria-hidden="true">漢</span><b>한자하자</b></a>
-<nav class="tabbar" aria-label="Main">
-<a class="t-home" href="index.html"><i aria-hidden="true"></i>홈 <span lang="en">Home</span></a>
-<a class="t-learn" href="roots.html"><i aria-hidden="true"></i>학습 <span lang="en">Learn</span></a>
-<a class="t-topik" href="practice.html"><i aria-hidden="true"></i>시험 <span lang="en">TOPIK</span></a>
-<a class="t-talk" href="roleplay.html"><i aria-hidden="true"></i>회화 <span lang="en">Speak</span></a>
-<a class="t-my" href="plan.html" aria-current="true"><i aria-hidden="true"></i>MY <span lang="en">Me</span></a>
+<aside class="side" aria-label="Main">
+<a class="brand" href="index.html"><span class="seal" aria-hidden="true">漢</span><span><b>한자하자</b><small>Let's Learn Hanja</small></span></a>
+<button class="cmdk" type="button" data-cmdk aria-label="Search roots, words and pages"><span class="t">찾기 <small lang="en">Search</small></span><kbd>Ctrl K</kbd></button>
+<nav class="snav" aria-label="Sections">
+<a href="index.html"><i aria-hidden="true">家</i>처음 <span>Home</span></a>
+<a href="lessons.html"><i aria-hidden="true">初</i>첫걸음 <span>Beginner path</span></a>
+<a href="plan.html"><i aria-hidden="true">計</i>계획 <span>Weekly plan</span></a>
+<a href="skills.html"><i aria-hidden="true">力</i>실력 <span>My skills</span></a>
+<a href="roots.html"><i aria-hidden="true">根</i>어근 <span>Roots</span></a>
+<a href="roots.html#/cards"><i aria-hidden="true">字</i>카드 <span>Cards</span></a>
+<a href="roots.html#/recall"><i aria-hidden="true">憶</i>회상 <span>Recall</span></a>
+<a href="grammar.html"><i aria-hidden="true">文</i>문법 <span>Grammar</span></a>
+<a href="read.html"><i aria-hidden="true">讀</i>읽기 <span>Read anything</span></a>
+<div class="sec">연습 · PRACTICE</div>
+<a href="practice.html"><i aria-hidden="true">試</i>시험 <span>TOPIK I · II</span></a>
+<a href="roleplay.html"><i aria-hidden="true">話</i>역할극 <span>Role-play</span></a>
+<a href="scenes.html"><i aria-hidden="true">群</i>실전 <span>Real-life scenarios</span></a>
+<a href="guide.html" aria-current="page"><i aria-hidden="true">案</i>안내 <span>Guide</span></a>
 </nav>
-<button class="cmdk" type="button" data-cmdk aria-label="Search roots, words and pages"><i aria-hidden="true"></i><span class="t">단어나 한자 검색 <small lang="en">Search</small></span><kbd>Ctrl K</kbd></button>
-<div id="acts"></div>
-</div></header>
-<nav class="lnb" aria-label="Section"><div class="lnb-in">
-<a href="plan.html" data-sec="plan">계획 <span lang="en">Weekly plan</span></a>
-<a href="skills.html" data-sec="skills">실력 <span lang="en">My skills</span></a>
-<a href="account.html" data-sec="account">계정 <span lang="en">Account</span></a>
-<a href="guide.html" data-sec="guide" aria-current="page">안내 <span lang="en">Guide</span></a>
-</div></nav>
-<!-- /nav -->
+<div class="foot"><div id="acts"></div><div class="sfoot"><a href="index.html#pricing">Free to use</a> · © 한자하자</div></div>
+</aside>
 <main id="main">
 <h1>안내 <small lang="en">What you can do here</small></h1>
 <p class="lede">한자하자 teaches Korean vocabulary through the Hanja roots that words share, then helps you use it in TOPIK questions and real conversations. Everything is free. Here is each service in one line; tap one to see how it works.</p>
@@ -94,7 +92,7 @@ footer{padding:24px;text-align:center;font-size:14px;color:var(--mute);margin-to
 <li><a href="#read"><b class="han" aria-hidden="true">讀</b><span><strong>읽기 <small lang="en">Read anything</small></strong><small>Paste any Korean text and see which words you know.</small></span></a></li>
 </ul></section>
 <section class="grp"><h3>계획하기 <span>Plan and follow your progress</span></h3><ul class="ov">
-<li><a href="#today"><b class="han" aria-hidden="true">家</b><span><strong>홈 <small lang="en">Home</small></strong><small>Say how many minutes you have, and get a study list that fits.</small></span></a></li>
+<li><a href="#today"><b class="han" aria-hidden="true">家</b><span><strong>처음 <small lang="en">Home</small></strong><small>Say how many minutes you have, and get a study list that fits.</small></span></a></li>
 <li><a href="#plan"><b class="han" aria-hidden="true">計</b><span><strong>계획 <small lang="en">Weekly plan</small></strong><small>Get one goal a week, with exercises chosen from your own results.</small></span></a></li>
 <li><a href="#skills"><b class="han" aria-hidden="true">力</b><span><strong>실력 <small lang="en">My skills</small></strong><small>See which words, roots, grammar and politeness levels are strong or weak.</small></span></a></li>
 </ul></section>
@@ -148,7 +146,7 @@ footer{padding:24px;text-align:center;font-size:14px;color:var(--mute);margin-to
 </article>
 <h2 class="gh">계획하기 <small lang="en">Plan and follow your progress</small></h2>
 <article class="pnl sv" id="today">
-<div><h3><b class="han" aria-hidden="true">家</b><span>홈 <small lang="en">Home</small></span></h3><p>Choose 5, 10 or 20 minutes. Home picks from your due reviews, today's root, TOPIK questions and conversation.</p></div>
+<div><h3><b class="han" aria-hidden="true">家</b><span>처음 <small lang="en">Home</small></span></h3><p>Choose 5, 10 or 20 minutes. Home picks from your due reviews, today's root, TOPIK questions and conversation.</p></div>
 <div><ol><li>Choose your minutes.</li><li>Press <b>Start</b>, or tap any item on the list.</li><li>Come back tomorrow. Home shows the days you studied this week.</li></ol><a class="btn" href="index.html">Open Home</a></div>
 </article>
 <article class="pnl sv" id="plan">

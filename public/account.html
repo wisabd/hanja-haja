@@ -46,33 +46,31 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset
 </style>
 <link rel="stylesheet" href="css/ink.css">
 <link rel="stylesheet" href="css/cosy.css">
-<link rel="stylesheet" href="css/pretendard.css">
-<link rel="stylesheet" href="css/icons.css">
-<link rel="stylesheet" href="css/menu.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@500;700&display=swap">
+<script src="js/cosy.js" defer></script>
 </head>
 <body>
-<!-- nav -->
-<header class="gnb"><div class="gnb-in">
-<a class="gnb-back" href="index.html"><i aria-hidden="true"></i><b></b></a>
-<a class="brand" href="index.html"><span class="seal" aria-hidden="true">漢</span><b>한자하자</b></a>
-<nav class="tabbar" aria-label="Main">
-<a class="t-home" href="index.html"><i aria-hidden="true"></i>홈 <span lang="en">Home</span></a>
-<a class="t-learn" href="roots.html"><i aria-hidden="true"></i>학습 <span lang="en">Learn</span></a>
-<a class="t-topik" href="practice.html"><i aria-hidden="true"></i>시험 <span lang="en">TOPIK</span></a>
-<a class="t-talk" href="roleplay.html"><i aria-hidden="true"></i>회화 <span lang="en">Speak</span></a>
-<a class="t-my" href="plan.html" aria-current="true"><i aria-hidden="true"></i>MY <span lang="en">Me</span></a>
+<aside class="side" aria-label="Main">
+<a class="brand" href="index.html"><span class="seal" aria-hidden="true">漢</span><span><b>한자하자</b><small>Let's Learn Hanja</small></span></a>
+<button class="cmdk" type="button" data-cmdk aria-label="Search roots, words and pages"><span class="t">찾기 <small lang="en">Search</small></span><kbd>Ctrl K</kbd></button>
+<nav class="snav" aria-label="Sections">
+<a href="index.html"><i aria-hidden="true">家</i>처음 <span>Home</span></a>
+<a href="lessons.html"><i aria-hidden="true">初</i>첫걸음 <span>Beginner path</span></a>
+<a href="plan.html"><i aria-hidden="true">計</i>계획 <span>Weekly plan</span></a>
+<a href="skills.html"><i aria-hidden="true">力</i>실력 <span>My skills</span></a>
+<a href="roots.html"><i aria-hidden="true">根</i>어근 <span>Roots</span></a>
+<a href="roots.html#/cards"><i aria-hidden="true">字</i>카드 <span>Cards</span></a>
+<a href="roots.html#/recall"><i aria-hidden="true">憶</i>회상 <span>Recall</span></a>
+<a href="grammar.html"><i aria-hidden="true">文</i>문법 <span>Grammar</span></a>
+<a href="read.html"><i aria-hidden="true">讀</i>읽기 <span>Read anything</span></a>
+<div class="sec">연습 · PRACTICE</div>
+<a href="practice.html"><i aria-hidden="true">試</i>시험 <span>TOPIK I · II</span></a>
+<a href="roleplay.html"><i aria-hidden="true">話</i>역할극 <span>Role-play</span></a>
+<a href="scenes.html"><i aria-hidden="true">群</i>실전 <span>Real-life scenarios</span></a>
+<a href="guide.html"><i aria-hidden="true">案</i>안내 <span>Guide</span></a>
 </nav>
-<button class="cmdk" type="button" data-cmdk aria-label="Search roots, words and pages"><i aria-hidden="true"></i><span class="t">단어나 한자 검색 <small lang="en">Search</small></span><kbd>Ctrl K</kbd></button>
-<div id="acts"></div>
-</div></header>
-<nav class="lnb" aria-label="Section"><div class="lnb-in">
-<a href="plan.html" data-sec="plan">계획 <span lang="en">Weekly plan</span></a>
-<a href="skills.html" data-sec="skills">실력 <span lang="en">My skills</span></a>
-<a href="account.html" data-sec="account" aria-current="page">계정 <span lang="en">Account</span></a>
-<a href="guide.html" data-sec="guide">안내 <span lang="en">Guide</span></a>
-</div></nav>
-<!-- /nav -->
+<div class="foot"><div id="acts"></div><div class="sfoot">© 한자하자</div></div>
+</aside>
 
 <main>
 <!-- signed out -->
@@ -132,7 +130,6 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset
 <a href="practice.html"><b>TOPIK I · II</b><br><span>Past-paper and practice questions</span></a>
 <a href="roleplay.html"><b>Role-play 역할극</b><br><span>Practise real conversations: 30 messages a month</span></a>
 </div>
-<button class="btn out" type="button" id="bOut">Sign out 로그아웃</button>
 <details><summary>Change password</summary>
 <form id="fPw" novalidate class="card" style="margin-top:12px">
 <label for="cur">Current password</label><input id="cur" type="password" autocomplete="current-password">
@@ -223,8 +220,6 @@ $("#fDel").onsubmit = async (e) => {
   try { localStorage.clear(); } catch (x) {}      // this browser's own copy of the progress
   location.href = "index.html";
 };
-
-$("#bOut").onclick = async (e) => { e.currentTarget.disabled = true; await post("/api/auth/logout").catch(offline); location.href = "index.html"; };
 
 $("#resOn").onchange = async (e) => {
   const box = e.target, on = box.checked, p = $("#eRes"); p.className = "err"; p.textContent = ""; box.disabled = true;
