@@ -17,6 +17,7 @@ import { analyticsPages } from "./analytics.js";
 import { mailEnabled, learnerMailEnabled, appUrl } from "./mail.js";
 import { requestContext, activityLogger, logEnabled } from "./research.js";
 import { dashboardRouter } from "./dashboard.js";
+import { rateLimits } from "./limits.js";
 import { loadUser, authRouter, gateApi, gatePages, requireJson } from "./auth.js";
 import { MONTHLY_MESSAGES } from "./roleplay/billing.js";
 import { DAILY_BUDGET } from "./budget.js";
@@ -32,8 +33,12 @@ app.use((req, res, next) => {
   if (req.secure) res.set("Strict-Transport-Security", "max-age=15552000");
   next();
 });
-app.use(express.json({ limit: "200kb" }));
+// Rate limits come before the work they protect: a refused request reads no body, and one refused by address no database.
+const { byAddress, byAccount } = rateLimits();
+app.use(byAddress);
 app.use(loadUser);   // req.user when a session cookie is valid
+app.use(byAccount);
+app.use(express.json({ limit: "200kb" }));
 app.use(requestContext);   // lets every Claude call be logged against the account that asked
 app.use(activityLogger);   // research log: pages opened and actions taken by signed-in learners (docs/GUIDE.md 9h)
 

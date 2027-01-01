@@ -2,6 +2,7 @@
 //   node tools/mock-claude.js            (listens on http://localhost:4010)
 //   then in .env:  ANTHROPIC_BASE_URL=http://localhost:4010   ANTHROPIC_API_KEY=mock
 // It answers every request with canned, schema-shaped JSON (role-play) or a fixed text (Explain my mistake).
+// MOCK_DELAY=3000 makes each answer take 3 seconds, about what the real one takes (default 300 ms).
 // Remove both lines from .env to go back to the real API.
 import http from "node:http";
 
@@ -163,6 +164,6 @@ http.createServer((req, res) => {
         content: [{ type: "text", text }], stop_reason: "end_turn", stop_sequence: null,
         usage: { input_tokens: 1500, output_tokens: 200, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 },
       }));
-    }, 300);
+    }, Number(process.env.MOCK_DELAY) || 300);
   });
 }).listen(PORT, () => console.log(`Mock Claude API on http://localhost:${PORT} (set ANTHROPIC_BASE_URL to this)`));

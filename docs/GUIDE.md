@@ -48,6 +48,7 @@ TOPIK vocabulary by Hanja root, TOPIK I and II grammar, and TOPIK II past-paper 
 16. [API reference](#16-api-reference)
 17. [Put the app online (Render + Neon)](#17-put-the-app-online-render--neon)
 18. [Checks before merging](#18-checks-before-merging)
+18b. [Rate limits and the load test](#18b-rate-limits-and-the-load-test)
 
 ---
 
@@ -887,6 +888,7 @@ hanja-roots-app/
 │  ├─ skills/            learner model (section 9j): model.js (the formula and weights), evidence.js (what each exercise says), store.js (saves it), history.js (earlier activity), grammar.js, evaluate.js, routes.js (/api/skills)
 │  ├─ read/              Read anything (section 9k): analyse.js (finds the words), classify.js (know / guess / learn), private.js (hides details), lookup.js (Claude), routes.js (/api/read)
 │  ├─ lessons/           Beginner path (section 9l): units.json, scenarios.json, lessons.js (what is taught by when, quiz marking), routes.js (/api/lessons)
+│  ├─ limits.js          rate limits (section 18b)
 │  ├─ auth.js            accounts, sessions, Ko-fi webhook, the $1 access gate (section 9e)
 │  ├─ analytics.js       adds the Umami visitor script to pages (section 9d)
 │  └─ mail.js            owner emails with Approve / Reject buttons, via Resend (section 9f)
@@ -910,6 +912,7 @@ hanja-roots-app/
 ├─ seed/                 content ready to load (made by tools/build_seed.py)
 ├─ tools/build_seed.py   Excel/JSON → seed/ and public/assets/
 ├─ tools/admin.js        npm run admin (section 9e)
+├─ tools/load-test.js    how many learners the server can take (section 18b)
 └─ tools/mock-claude.js  fake Claude API for testing the AI features without a key (section 9g)
 ```
 
@@ -1097,6 +1100,50 @@ It uses the Postgres server in your `.env` but a database of its own, `hanja_che
 **Branch protection.** The rule lives in the repository's settings on GitHub; `.github/rulesets/protect-main.json` is a copy of it, and changing the file does not change the rule. To turn it on, open Settings → Rules → Rulesets, choose New ruleset → Import a ruleset, pick that file, and select Create. It requires a pull request (with 0 approvals, because GitHub doesn't let you approve your own) and a passing `Checks` job, and blocks force pushes and deleting `main`. If you rename the job in `checks.yml`, change the rule too, or no pull request can merge.
 
 A pull request opened before the checks existed shows `Checks` as waiting until its branch gets a new push.
+
+## 18b. Rate limits and the load test
+
+`server/limits.js` limits how fast one visitor can send requests, so one person, script or broken page can't slow the app down for everyone. Each limit is a token bucket: a visitor can send a burst at once, then a steady rate.
+
+| Limit | At once | Then | Counted per |
+|---|---|---|---|
+| Everything | 1,500 | 50 a second | address |
+| Sign in, sign up, password reset | 60 | 1 a second | address |
+| Pages, scripts, pictures | 600 | 15 a second | account |
+| Most of the API | 150 | 5 a second | account |
+| The big lists (`/api/roots`, `/api/cards`, `/api/questions`, `/api/grammar`, `/api/hanja-index`), review import | 60 | 1 a second | account |
+| Read anything | 10 | 1 every 10 seconds | account |
+| Explain my mistake | 20 | 1 a minute | account |
+| Conversations, hints, wrap-ups, making a weekly plan | 20 | 1 every 10 seconds | account |
+
+Over a limit, the answer is 429 with `Retry-After` and a sentence the page can show. The server log gets at most one line a minute, without addresses. The owner's account has the same limits. The stricter limits on wrong passwords in `server/auth.js`, the monthly role-play messages and the daily AI budget still apply as well.
+
+- **Addresses.** Behind Render's proxy the app uses Cloudflare's `CF-Connecting-IP`. If that header is missing, only the account limits apply, because the address could be a proxy that many visitors share.
+- **One server.** The counts are in the server's memory and start again on a restart. With two servers each would allow the full amount, so the counts would have to move to a shared store such as Redis.
+- **Turning them off.** Set `RATE_LIMITS=off` on Render and it restarts without them.
+
+**What the load test found** (2027-01-01; 0.5 CPU and 512 MB, stand-in AI replies that take 3 seconds, Postgres on the same computer, one click about every 5 seconds). Times are for everything except AI replies; 95% of requests were faster than the number shown.
+
+| | 95% faster than |
+|---|---|
+| 50, 100, 150 learners | 41, 38, 34 ms |
+| 200 learners | 5.9 s |
+| 25 learners opening the app within 5 seconds | 55 ms |
+| 50, 100 learners opening the app within 5 seconds | 0.9 s, 4.1 s |
+| 30 learners while one account downloads `/api/roots` without stopping, limits off | 5.3 s (half took over 1.9 s) |
+| The same, limits on | 0.7 s (half under 0.1 s) |
+
+The processor is what runs out, and most of it goes on the big lists: the server writes 1 to 1.5 MB of JSON again for every visitor. The live site will differ somewhat, because its database is a network trip away.
+
+**Run it yourself**, on a copy and never on the live site (the tool refuses other addresses):
+
+```bash
+MOCK_DELAY=3000 node tools/mock-claude.js
+TRUST_PROXY=1 ANTHROPIC_BASE_URL=http://localhost:4010 ANTHROPIC_API_KEY=mock AI_DAILY_BUDGET_USD=off PLAN_SCHEDULER=off node server/index.js
+node tools/load-test.js learners --n 50,100,200        # also: routes, flood, --together, --class
+```
+
+On your own computer the numbers will be higher than on Render, which has half a processor.
 
 ## Notes
 

@@ -209,6 +209,7 @@ Settings are changed later under Render → the service → **Environment**. Adm
 | `PLAN_MODEL`, `PLAN_EFFORT` | optional | weekly plan model (default `CLAUDE_MODEL`) and effort (default `medium`) |
 | `PLAN_AI_RUNS_PER_WEEK`, `PLAN_SCHEDULER` | optional | Claude runs per learner in 7 days (default `4`, then the rules plan); `off` plans only when the learner opens the app |
 | `FREE_EMAILS` | optional | comma-separated owner accounts with no role-play limit (the `ADMIN_EMAIL` account counts too) |
+| `RATE_LIMITS` | optional | `off` turns off the [rate limits](docs/GUIDE.md#18b-rate-limits-and-the-load-test), which are on by default |
 | `UMAMI_WEBSITE_ID`, `UMAMI_SCRIPT_URL` | optional | visitor analytics |
 
 Costs: Render Starter $7 a month; Neon free plan; Claude API billed per use (each explanation is generated once and then served from the database).
