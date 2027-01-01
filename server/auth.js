@@ -49,6 +49,11 @@ function readCookie(req, name) {
   return null;
 }
 
+// The visitor's own address, for the limits below. On Render every request comes through Cloudflare and Render's proxy, so
+// req.ip is a proxy shared by many visitors; Cloudflare puts the real address in CF-Connecting-IP and replaces any that a
+// visitor sends. Only used behind a proxy (TRUST_PROXY), since anyone can send that header to a server reached directly.
+const visitorIp = (req) => (process.env.TRUST_PROXY && req.get("cf-connecting-ip")) || req.ip;
+
 function setSessionCookie(req, res, token, maxAgeSec) {
   const secure = req.secure || process.env.NODE_ENV === "production";
   res.append("Set-Cookie", `${COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAgeSec}${secure ? "; Secure" : ""}`);
@@ -140,7 +145,7 @@ authRouter.post("/signup", async (req, res, next) => {
   if (!EMAIL.test(email) || email.length > 254) return res.status(400).json({ error: "Enter a valid email address." });
   if (password.length < 8) return res.status(400).json({ error: "Use a password of at least 8 characters." });
   if (password.length > 200) return res.status(400).json({ error: "That password is too long." });
-  if (!signupLimit(req.ip)) return res.status(429).json({ error: "Too many sign-ups from this network. Try again later." });
+  if (!signupLimit(visitorIp(req))) return res.status(429).json({ error: "Too many sign-ups from this network. Try again later." });
   let client;
   try {
     client = await pool.connect();       // inside try: a database that is down must be an error page, not a crash
@@ -151,7 +156,7 @@ authRouter.post("/signup", async (req, res, next) => {
     const { rows: [user] } = await client.query(
       `INSERT INTO users (email, name, password_hash, pay_code, signup_ip, signup_agent, signup_country, signup_lang) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
        ON CONFLICT (email) DO NOTHING RETURNING *`,
-      [email, name, hash, newPayCode(), req.ip || null, (req.get("user-agent") || "").slice(0, 300) || null, country, (req.get("accept-language") || "").slice(0, 100) || null]);
+      [email, name, hash, newPayCode(), visitorIp(req) || null, (req.get("user-agent") || "").slice(0, 300) || null, country, (req.get("accept-language") || "").slice(0, 100) || null]);
     if (!user) { await client.query("ROLLBACK"); return res.status(409).json({ error: "An account with this email already exists. Sign in instead." }); }
     // keep progress this browser made before signing up, if that learner isn't someone else's
     const old = String(req.body?.learnerId || "");
@@ -174,11 +179,11 @@ authRouter.post("/signup", async (req, res, next) => {
 authRouter.post("/login", async (req, res, next) => {
   const email = String(req.body?.email || "").trim().toLowerCase();
   const password = String(req.body?.password || "");
-  if (wrongLimit.full(req.ip) || !loginLimit(`${req.ip}|${email}`)) return res.status(429).json({ error: "Too many attempts. Wait 15 minutes and try again." });
+  if (wrongLimit.full(visitorIp(req)) || !loginLimit(`${visitorIp(req)}|${email}`)) return res.status(429).json({ error: "Too many attempts. Wait 15 minutes and try again." });
   try {
     const { rows: [u] } = await pool.query("SELECT id, password_hash FROM users WHERE email = $1", [email]);
     const ok = await verifyPassword(password.slice(0, 200), u ? u.password_hash : DUMMY_HASH);
-    if (!u || !ok) { wrongLimit(req.ip); return res.status(401).json({ error: "Email or password is incorrect." }); }
+    if (!u || !ok) { wrongLimit(visitorIp(req)); return res.status(401).json({ error: "Email or password is incorrect." }); }
     await startSession(req, res, u.id);
     res.json({ ok: true });
     logActivity(u.id, "login");
@@ -209,7 +214,7 @@ authRouter.post("/password", async (req, res, next) => {
   if (!req.user) return res.status(401).json({ error: "Sign in first." });
   const { current, next: nw } = req.body || {};
   if (typeof nw !== "string" || nw.length < 8 || nw.length > 200) return res.status(400).json({ error: "Use a new password of at least 8 characters." });
-  if (!loginLimit(`${req.ip}|${req.user.email}`)) return res.status(429).json({ error: "Too many attempts. Wait 15 minutes and try again." });
+  if (!loginLimit(`${visitorIp(req)}|${req.user.email}`)) return res.status(429).json({ error: "Too many attempts. Wait 15 minutes and try again." });
   try {
     if (!(await verifyPassword(String(current || "").slice(0, 200), req.user.password_hash))) return res.status(401).json({ error: "Current password is incorrect." });
     await pool.query("UPDATE users SET password_hash = $1 WHERE id = $2", [await hashPassword(nw), req.user.id]);
@@ -225,7 +230,7 @@ authRouter.post("/forgot", (req, res) => {
   const email = String(req.body?.email || "").trim().toLowerCase();
   if (!learnerMailEnabled()) return res.status(503).json({ error: "Password reset by email isn't switched on yet." });
   if (!EMAIL.test(email) || email.length > 254) return res.status(400).json({ error: "Enter a valid email address." });
-  if (!forgotIpLimit(req.ip)) return res.status(429).json({ error: "Too many requests. Try again in an hour." });
+  if (!forgotIpLimit(visitorIp(req))) return res.status(429).json({ error: "Too many requests. Try again in an hour." });
   res.json({ ok: true });
   if (forgotEmailLimit(email)) sendReset(email).catch((e) => console.error("Password reset email failed:", e.message));
 });
@@ -242,7 +247,7 @@ async function sendReset(email) {
 authRouter.post("/reset", async (req, res, next) => {
   const { token, next: nw } = req.body || {};
   if (typeof nw !== "string" || nw.length < 8 || nw.length > 200) return res.status(400).json({ error: "Use a new password of at least 8 characters." });
-  if (!forgotIpLimit(req.ip)) return res.status(429).json({ error: "Too many attempts. Try again in an hour." });
+  if (!forgotIpLimit(visitorIp(req))) return res.status(429).json({ error: "Too many attempts. Try again in an hour." });
   try {
     const hash = await hashPassword(nw);
     // one statement: the link is used up and the password changed together, so it can't work twice
@@ -274,7 +279,7 @@ authRouter.post("/delete", async (req, res, next) => {
   if (!req.user) return res.status(401).json({ error: "Sign in first." });
   // An owner email without an account could be registered by anyone, who would then see the owner dashboard.
   if (isOwner(req.user)) return res.status(403).json({ error: "This is the owner's account. Take its email out of FREE_EMAILS and ADMIN_EMAIL first." });
-  if (!loginLimit(`${req.ip}|${req.user.email}`)) return res.status(429).json({ error: "Too many attempts. Wait 15 minutes and try again." });
+  if (!loginLimit(`${visitorIp(req)}|${req.user.email}`)) return res.status(429).json({ error: "Too many attempts. Wait 15 minutes and try again." });
   let db;
   try {
     if (!(await verifyPassword(String(req.body?.password || "").slice(0, 200), req.user.password_hash))) return res.status(401).json({ error: "Password is incorrect." });

@@ -174,3 +174,14 @@ test("text a learner chose can't run as a formula in the owner's spreadsheet", a
   for (const x of ["=1+1", "+cmd", "-2+3", "@SUM(A1)"]) assert.equal(plain(x, x), `'${x}`);
   for (const x of ["학교", "-0.5", "a=b"]) assert.equal(plain(x, x), x);
 });
+
+test("behind Render's proxy, one visitor's wrong passwords don't lock out the others", async () => {
+  const s = await serve(4196, { TRUST_PROXY: "1", NODE_ENV: "production" }), email = `safety-${process.pid}-proxy@example.com`;
+  await s.join("proxy");
+  const login = (ip, e, password) => fetch("http://localhost:4196/api/auth/login", { method: "POST", body: JSON.stringify({ email: e, password }),
+    headers: { "content-type": "application/json", "cf-connecting-ip": ip, "x-forwarded-for": `${ip}, 172.70.0.1` } }).then((r) => r.status);
+  await Promise.all(Array.from({ length: 50 }, (_, i) => login("203.0.113.5", `nobody${i}@example.com`, "password1")));
+  assert.equal(await login("203.0.113.5", email, "password1"), 429);
+  assert.equal(await login("203.0.113.6", email, "password1"), 200);
+  assert.ok((await s.call("/")).headers.get("strict-transport-security"));
+});
