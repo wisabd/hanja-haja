@@ -1094,7 +1094,9 @@ It uses the Postgres server in your `.env` but a database of its own, `hanja_che
 
 **On GitHub.** `.github/workflows/checks.yml` runs the same command on every pull request, and again on `main` after a merge. The result shows at the bottom of the pull request as **Checks**; select it to read what failed.
 
-**Branch protection.** The rule is in the repository's Settings → Branches, not in the code. It should require a pull request (with 0 approvals, because GitHub doesn't let you approve your own) and the status check named `Checks`, and block force pushes and deleting `main`. If you rename the job in `checks.yml`, change the rule too, or no pull request can merge.
+**Branch protection.** The rule lives in the repository's settings on GitHub; `.github/rulesets/protect-main.json` is a copy of it, and changing the file does not change the rule. To turn it on, open Settings → Rules → Rulesets, choose New ruleset → Import a ruleset, pick that file, and select Create. It requires a pull request (with 0 approvals, because GitHub doesn't let you approve your own) and a passing `Checks` job, and blocks force pushes and deleting `main`. If you rename the job in `checks.yml`, change the rule too, or no pull request can merge.
+
+A pull request opened before the checks existed shows `Checks` as waiting until its branch gets a new push.
 
 ## Notes
 
