@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" class="app">
+<html lang="ko" data-style="cosy">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -9,10 +9,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <style>
 /* IDEA: a report card written in ink. Four subjects, each with a tally and the lines that need work first; the bar is the
-   chance of getting it right. Colours and type come from css/app.css. */
+   chance of getting it right. Colours and type come from css/ink.css. */
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;font:16px/1.6 Pretendard,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
 main{padding:clamp(18px,3vw,36px) max(4vw,16px);max-width:1200px;margin:0 auto}
 h1{font:900 clamp(28px,3.6vw,40px)/1.2 var(--serif);margin:0 0 6px;text-wrap:balance}
 h2{font:900 21px/1.35 var(--serif);margin:0}
@@ -26,7 +26,7 @@ p{margin:0 0 10px}
 .tally .strong b{color:var(--jade)}.tally .weak b{color:var(--red)}
 .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 36px;margin-top:12px}
 .cols.one{grid-template-columns:minmax(0,1fr)}
-#view .subj h3{font:700 15px Pretendard,system-ui,sans-serif;text-transform:none;letter-spacing:0;color:var(--ink);margin:6px 0 2px}
+#view .subj h3{font:700 15px "IBM Plex Sans KR",system-ui,sans-serif;text-transform:none;letter-spacing:0;color:var(--ink);margin:6px 0 2px}
 .rows{list-style:none;margin:0;padding:0}
 .rows li{display:grid;grid-template-columns:minmax(0,1fr) 90px 44px;gap:12px;align-items:center;min-height:44px;padding:6px 0;border-bottom:1px solid var(--line)}
 .rows li:last-child{border-bottom:0}
@@ -44,10 +44,12 @@ footer{padding:24px;text-align:center;font-size:14px;color:var(--mute);margin-to
 @media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.rows li{grid-template-columns:minmax(0,1fr) 64px 40px}}
 </style>
+<link rel="stylesheet" href="css/ink.css">
+<link rel="stylesheet" href="css/cosy.css">
 <link rel="stylesheet" href="css/pretendard.css">
 <link rel="stylesheet" href="css/icons.css">
-<link rel="stylesheet" href="css/app.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&display=swap">
+<link rel="stylesheet" href="css/menu.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@500;700&display=swap">
 </head>
 <body>
 <!-- nav -->
@@ -65,17 +67,16 @@ footer{padding:24px;text-align:center;font-size:14px;color:var(--mute);margin-to
 <div id="acts"></div>
 </div></header>
 <nav class="lnb" aria-label="Section"><div class="lnb-in">
-<a href="plan.html" data-sec="plan">주간 계획 <span lang="en">Weekly plan</span></a>
-<a href="skills.html" data-sec="skills" aria-current="page">내 실력 <span lang="en">My skills</span></a>
+<a href="plan.html" data-sec="plan">계획 <span lang="en">Weekly plan</span></a>
+<a href="skills.html" data-sec="skills" aria-current="page">실력 <span lang="en">My skills</span></a>
 <a href="account.html" data-sec="account">계정 <span lang="en">Account</span></a>
-<a href="guide.html" data-sec="guide">이용 안내 <span lang="en">Guide</span></a>
+<a href="guide.html" data-sec="guide">안내 <span lang="en">Guide</span></a>
 </div></nav>
 <!-- /nav -->
 <main id="view" aria-live="polite"><p class="muted">Loading…</p></main>
 <footer><span>© 한자하자 Let's Learn Hanja · Scores come from your own answers. · <a href="privacy.html">Privacy <span lang="ko">개인정보</span></a></span></footer>
 <script src="js/skills.js"></script>
 <script src="js/nav.js"></script>
-<script src="js/motion.js"></script>
 <script src="js/shell.js"></script>
 </body>
 </html>

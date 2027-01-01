@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" class="app">
+<html lang="ko" data-style="cosy">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -13,20 +13,35 @@
    PICTURE: the card grid itself, each card led by its pattern in serif with a Korean sentence and its translation.
    COLOUR/TYPE: paper #FBF6EA, ink #2B2520, taeguk red #C8343B (TOPIK I accents), blue #2C4E9A (TOPIK II), pine #2F6B4F (learned); Noto Serif KR 900 heads, Noto Sans KR body.
    LAYOUT: sticky nav; title + level switch + search; category chips; card grid; stacks to one column on phones. */
+:root{--bg:#FBF6EA;--card:#FFFDF7;--ink:#2B2520;--soft:#5A4E42;--mute:#6B5E4F;--line:#EADFC8;--red:#C8343B;--blue:#2C4E9A;--pine:#2F6B4F;--sand:#F1E4C6;--wash:#F6EEDB;--jw:#DFF0E6}
+:root[data-theme=dark]{--bg:#1A1714;--card:#231F1A;--ink:#F3EBDD;--soft:#CFC3B0;--mute:#A99C89;--line:#3A332B;--sand:#3A3122;--wash:#2A251F;--jw:#1F3A2C}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1A1714;--card:#231F1A;--ink:#F3EBDD;--soft:#CFC3B0;--mute:#A99C89;--line:#3A332B;--sand:#3A3122;--wash:#2A251F;--jw:#1F3A2C}}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Pretendard,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
 .band{padding:clamp(18px,3vw,36px) max(4vw,16px);max-width:1288px;margin:0 auto}
 button,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--red);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script src="js/learner.js"></script>
+<link rel="stylesheet" href="css/ink.css">
+<link rel="stylesheet" href="css/cosy.css">
 <link rel="stylesheet" href="css/pretendard.css">
 <link rel="stylesheet" href="css/icons.css">
-<link rel="stylesheet" href="css/app.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&display=swap">
+<link rel="stylesheet" href="css/menu.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@500;700&display=swap">
 </head>
 <body>
+<style>
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 94%,transparent);border-bottom:1px solid var(--line)}
+.top nav{max-width:1288px;margin:0 auto;padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.logo b{font:900 20px "IBM Plex Sans KR",sans-serif}.logo span{font-weight:500;font-size:15px;color:var(--mute)}
+.links{display:flex;flex-wrap:wrap;gap:4px;flex:1 1 auto}
+.links a{padding:8px 14px;border-radius:999px;color:var(--mute);text-decoration:none;font-size:15px}
+.links a[aria-current=page]{background:var(--sand);color:var(--ink);font-weight:500}
+.links a:hover{color:var(--red)}
+</style>
 <!-- nav -->
 <header class="gnb"><div class="gnb-in">
 <a class="gnb-back" href="index.html"><i aria-hidden="true"></i><b></b></a>
@@ -42,17 +57,17 @@ button,input{font:inherit;color:inherit}
 <div id="acts"></div>
 </div></header>
 <nav class="lnb" aria-label="Section"><div class="lnb-in">
-<a href="roots.html#/" data-sec="roots">한자 <span lang="en">Roots</span></a>
-<a href="roots.html#/cards" data-sec="cards">단어 카드 <span lang="en">Cards</span></a>
-<a href="roots.html#/recall" data-sec="recall">떠올리기 <span lang="en">Recall</span></a>
+<a href="roots.html#/" data-sec="roots">어근 <span lang="en">Roots</span></a>
+<a href="roots.html#/cards" data-sec="cards">카드 <span lang="en">Cards</span></a>
+<a href="roots.html#/recall" data-sec="recall">회상 <span lang="en">Recall</span></a>
 <a href="grammar.html" data-sec="grammar" aria-current="page">문법 <span lang="en">Grammar</span></a>
-<a href="read.html" data-sec="read">글 읽기 <span lang="en">Read</span></a>
+<a href="read.html" data-sec="read">읽기 <span lang="en">Read</span></a>
 <a href="lessons.html" data-sec="lessons">첫걸음 <span lang="en">Beginner path</span></a>
 </div></nav>
 <!-- /nav -->
 
 <style>
-h1{font:900 clamp(32px,4.4vw,50px)/1.1 Pretendard,sans-serif;margin:14px 0 8px;text-wrap:balance}
+h1{font:900 clamp(32px,4.4vw,50px)/1.1 "IBM Plex Sans KR",sans-serif;margin:14px 0 8px;text-wrap:balance}
 .lede{color:var(--soft);max-width:66ch;margin:0}
 .tag{display:inline-block;padding:6px 12px;border-radius:999px;background:#E3ECF8;color:var(--blue);font-size:14px;font-weight:700}
 .lv{display:inline-flex;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:4px;margin-top:20px;gap:4px}
@@ -69,8 +84,9 @@ h1{font:900 clamp(32px,4.4vw,50px)/1.1 Pretendard,sans-serif;margin:14px 0 8px;t
 .cats b{font-weight:400;color:var(--mute);margin-left:4px}.cats button[aria-pressed=true] b{color:inherit;opacity:.7}
 .stat{font-size:14px;color:var(--mute);margin-top:12px}
 </style>
-<div class="band phead">
-<h1>문법 <small lang="en">Grammar for TOPIK I and II</small></h1>
+<div class="band">
+<h1>Grammar for TOPIK I and TOPIK II</h1>
+<p class="lede">Every pattern with Korean example sentences and English translations. Hide the English to test yourself, and mark patterns as learned.</p>
 <div class="lv" role="group" aria-label="Level" id="lv"><button data-l="I" aria-pressed="true">TOPIK I <small id="nI"></small></button><button data-l="II" aria-pressed="false">TOPIK II <small id="nII"></small></button></div>
 <div class="tools">
 <input type="search" id="q" placeholder="Search a pattern, meaning or sentence, e.g. 는 바람에, because, 비가" aria-label="Search grammar">
@@ -88,7 +104,7 @@ h1{font:900 clamp(32px,4.4vw,50px)/1.1 Pretendard,sans-serif;margin:14px 0 8px;t
 .gc.II{border-top-color:var(--blue)}
 .gc.done{background:color-mix(in srgb,var(--jw) 55%,var(--card))}
 .gc .head{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
-.gc h3{font:900 23px/1.3 Pretendard,sans-serif;margin:0;overflow-wrap:anywhere}
+.gc h3{font:900 23px/1.3 "IBM Plex Sans KR",sans-serif;margin:0;overflow-wrap:anywhere}
 .gc .m{color:var(--soft);font-size:15px}
 .gc .c{font-size:12px;color:var(--mute)}
 .ex{border-left:3px solid var(--line);padding:2px 0 2px 12px;display:grid;gap:1px}
@@ -107,7 +123,7 @@ summary{cursor:pointer;color:var(--blue);font-weight:500;min-height:32px;display
 .empty{color:var(--mute);padding:30px 0}
 footer{border-top:1px solid var(--line);padding:24px;text-align:center;font-size:14px;color:var(--mute);margin-top:40px}
 </style>
-<div class="band" style="padding-top:16px!important">
+<div class="band" style="padding-top:0">
 <div class="grid" id="grid"><p class="empty">Loading the grammar list…</p></div>
 <button class="more" id="more" hidden>Show more</button>
 </div>
@@ -128,7 +144,7 @@ function cats(){const L=G.filter(e=>e.lv===lv),c={};L.forEach(e=>c[e.cat]=(c[e.c
   const order=Object.keys(c).sort((a,b)=>c[b]-c[a]);
   $('#cats').innerHTML=`<button data-c="all" aria-pressed="${cat==='all'}">All<b>${L.length}</b></button>`+order.map(k=>`<button data-c="${esc(k)}" aria-pressed="${cat===k}">${esc(k)}<b>${c[k]}</b></button>`).join('')}
 function card(e){const d=!!learned[id(e)];
-  return `<article class="gc ${e.lv}${d?' done':''}"><div class="head"><div><h3>${esc(e.p)}</h3><div class="c">${esc(e.cat)}</div></div><button class="lrn" data-id="${esc(id(e))}" aria-pressed="${d}" aria-label="Learned">${d?'익혔어요':'익힘 표시'}</button></div>
+  return `<article class="gc ${e.lv}${d?' done':''}"><div class="head"><div><h3>${esc(e.p)}</h3><div class="c">${esc(e.cat)}</div></div><button class="lrn" data-id="${esc(id(e))}" aria-pressed="${d}">${d?'Learned':'Mark learned'}</button></div>
   <div class="m">${esc(e.m)}</div>
   ${e.ex.map(x=>`<div class="ex"><span class="ko" lang="ko">${esc(x.ko)}</span>${x.rom?`<span class="rom">${esc(x.rom)}</span>`:''}<span class="en">${esc(x.en)}${x.w?' <span class="w">· example written for this app</span>':''}</span></div>`).join('')}
   ${e.note?`<details><summary>Usage notes</summary><p style="margin:6px 0 0">${esc(e.note)}</p></details>`:''}</article>`}
@@ -161,7 +177,6 @@ fetch('/api/grammar').then(r=>r.json()).then(d=>{G=d;lv=fromHash()||(['I','II'].
 }
 </script>
 <script src="js/nav.js"></script>
-<script src="js/motion.js"></script>
 <script src="js/shell.js"></script>
 </body>
 </html>
