@@ -90,6 +90,7 @@ export const isFreeAccount = (u) => !!u && freeEmails().includes(String(u.email)
 
 export const publicUser = (u) => u && ({
   email: u.email, name: u.name, hasAccess: true, free: isFreeAccount(u), owner: isOwner(u), learnerId: u.learner_id, research: u.research_consent,
+  askResearch: !u.research_consent_at,      // made their account before the box existed and hasn't answered yet: the home page asks once
 });
 
 // ---------------------------------------------------------- middleware

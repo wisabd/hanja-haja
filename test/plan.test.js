@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 
 if (!process.env.TEST_DATABASE_URL) { console.log("Set TEST_DATABASE_URL to run the weekly plan tests."); process.exit(0); }
 process.env.DATABASE_URL = process.env.TEST_DATABASE_URL;
+process.env.AI_DAILY_BUDGET_USD = "off";          // the day's spending is one shared counter; safety.test.js tests the cap
 process.env.ANTHROPIC_BASE_URL = "http://localhost:4019";
 process.env.ANTHROPIC_API_KEY = "mock";
 delete process.env.ANTHROPIC_AUTH_TOKEN;

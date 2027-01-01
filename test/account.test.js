@@ -129,6 +129,19 @@ test("conversations are exported only for learners who ticked the research box, 
   assert.deepEqual(row.detail, { to: "x" });
 });
 
+test("accounts from before the research box are asked once, and count as no until they answer", async () => {
+  for (const on of [true, false]) {
+    const email = mail(`before-${on}`), cookie = await join(email);
+    assert.equal((await me(cookie)).askResearch, false, "someone who saw the box at sign-up isn't asked");
+    await q("UPDATE users SET research_consent_at = NULL WHERE email = $1", [email]);      // as the migration leaves older accounts
+    const u = await me(cookie);
+    assert.deepEqual([u.askResearch, u.research], [true, false]);
+    assert.equal((await post("/api/auth/research", { on }, cookie)).status, 200);
+    const after = await me(cookie);
+    assert.deepEqual([after.askResearch, after.research], [false, on]);
+  }
+});
+
 test("visitors can read the privacy page", async () => {
   const r = await fetch(`http://localhost:${PORT}/privacy.html`, { redirect: "manual" });
   assert.equal(r.status, 200);
