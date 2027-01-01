@@ -28,7 +28,7 @@
   }
   const grammarLink = (key) => { const i = key.indexOf("|"); return `grammar.html?lv=${key.slice(0, i)}&p=${enc(key.slice(i + 1))}`; };
   const itemLink = (t, i) => t.kind === "grammar" ? grammarLink(i.key) : t.kind.endsWith("_words") ? `roots.html#/w/${enc(i.key)}` : null;
-  const HOW = { grammar: "Mark each pattern as learned when you know it.", roleplay: "Press Finish & review at the end so it counts." };
+  const HOW = { grammar: "Mark each pattern as learned when you know it.", roleplay: "Press 끝내기 (Finish & review) at the end so it counts." };
 
   function task(t) {
     const off = t.status === "skipped";

@@ -389,6 +389,7 @@ async function send() {
   if (!text || C.busy) return;
   $("#cerr").innerHTML = "";
   setBusy(true);
+  if (matchMedia("(max-width:860px)").matches) view.querySelector(".brief .bd")?.removeAttribute("open");
   const log = $("#log");
   log.insertAdjacentHTML("beforeend", `<div class="msg learner" id="pend"><span class="who2">You</span><div class="bub" lang="ko">${esc(text)}</div></div><div class="typing" id="typing">${esc(C.session.scenario.agent.name)} is replying… <span class="muted">(the coach is checking your message)</span></div>`);
   txt.value = ""; scrollEnd();
