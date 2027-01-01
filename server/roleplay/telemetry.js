@@ -46,7 +46,7 @@ export function logColumns({ calls, latencyMs, agentText = null, model = null, c
 }
 
 // ------------------------------------------------------------- export for the owner
-// One row per logged step, only from learners who ticked "use my conversations for research" (users.research_consent).
+// One row per logged step, only from learners who said yes to research (users.research_consent).
 // Learners appear only as a short pseudonymous id (no email or name).
 
 export const learnerRef = (userId) => crypto.createHash("sha256").update(String(userId)).digest("hex").slice(0, 10);

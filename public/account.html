@@ -85,10 +85,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset
 <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required minlength="8">
 <p class="hint" id="pwHint" hidden>At least 8 characters.</p>
 <div id="dataNote" hidden>
-<label class="tick" for="research"><input type="checkbox" id="research"><span>Use my conversations for research <span class="hint">(optional)</span>
-<small>The developer may read your role-play conversations, without your name or email, and use them to test the AI characters and the coach. The app works the same without this, and you can change it on your account page.</small>
-<small lang="ko">(선택) 역할극 대화를 이름과 이메일 없이 연구에 쓰는 데 동의합니다. 동의하지 않아도 모든 기능을 똑같이 쓸 수 있고, 계정 페이지에서 언제든 바꿀 수 있어요.</small></span></label>
-<p class="hint" style="margin-top:16px">Your progress, answers and conversations are saved with your account so the app can show them and plan from them. Delete your account and they go with it. Accounts are for people aged 14 and over. <a href="privacy.html" target="_blank" rel="noopener">What is saved and who handles it <span lang="ko">개인정보 처리방침</span></a></p>
+<p class="hint">Your progress, answers and conversations are saved with your account so the app can show them and plan from them. Delete your account and they go with it. Accounts are for people aged 14 and over. <a href="privacy.html" target="_blank" rel="noopener">What is saved and who handles it <span lang="ko">개인정보 처리방침</span></a></p>
 </div>
 <button class="btn" id="bAuth">Sign in</button>
 <p class="err" id="eAuth" role="alert"></p>
@@ -191,7 +188,7 @@ $("#fAuth").onsubmit = async (e) => {
   e.preventDefault();
   const b = $("#bAuth"); b.disabled = true; $("#eAuth").textContent = "";
   const body = { email: $("#email").value, password: $("#pw").value };
-  if (mode === "up") { body.name = $("#name").value; body.research = $("#research").checked; try { body.learnerId = localStorage.getItem("hr-learner-id"); } catch (x) {} }
+  if (mode === "up") { body.name = $("#name").value; try { body.learnerId = localStorage.getItem("hr-learner-id"); } catch (x) {} }
   const r = await post(mode === "up" ? "/api/auth/signup" : "/api/auth/login", body).catch(() => ({ data: { error: "Can't reach the server. Try again." } }));
   b.disabled = false;
   if (!r.ok) { $("#eAuth").textContent = r.data.error || "Something went wrong. Try again."; return; }

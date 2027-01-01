@@ -215,7 +215,7 @@ const EXPORTS = {
       -- rows from before 2027 also held what learners typed in conversations
       CASE WHEN a.path ~ '^/api/(roleplay|scenes)' THEN a.detail - '{text,wish,comment}'::text[] ELSE a.detail END AS detail
     FROM activity_log a LEFT JOIN users u ON u.id = a.user_id WHERE a.created_at > now() - make_interval(days => $1) ORDER BY a.id`, [days]),
-  // every role-play message of the learners who ticked "use my conversations for research": their line, the character's
+  // every role-play message of the learners who said yes to research: their line, the character's
   // reply and the coach's note. A short code stands for the learner, never an email or name.
   chats: (days) => pool.query(`SELECT t.id, t.created_at, t.user_id AS learner, t.session_id, s.scenario_id, s.learner_level, t.kind, t.learner_text, t.agent_text,
       t.note->>'severity' AS severity, t.note->>'natural_alternative' AS natural_alternative, t.issue_types, t.note, t.feedback, t.feedback_comment, t.paid_with,
@@ -223,7 +223,7 @@ const EXPORTS = {
     FROM roleplay_turns t JOIN roleplay_sessions s ON s.id = t.session_id JOIN users u ON u.id = t.user_id AND u.research_consent
     WHERE t.created_at > now() - make_interval(days => $1) ORDER BY t.session_id, t.id`, [days]).then(coded),
   // every run of the weekly planner: the tools it called, what it cost, and the week's goal and result. The steps can quote
-  // a learner's role-play lines, so they too are only there for learners who ticked the research box, under the same code.
+  // a learner's role-play lines, so they too are only there for learners who said yes to research, under the same code.
   plans: (days) => pool.query(`SELECT r.id, r.created_at, u.id AS learner, r.kind, p.week_no, r.planner, r.model, r.error, CASE WHEN u.research_consent THEN r.steps END AS steps, p.goal, p.result, p.budget_min,
       r.input_tokens, r.output_tokens, r.cost_usd, r.latency_ms FROM plan_runs r JOIN learners l ON l.id = r.learner_id LEFT JOIN users u ON u.id = l.user_id
       LEFT JOIN learning_plans p ON p.id = r.plan_id WHERE r.created_at > now() - make_interval(days => $1) ORDER BY r.id`, [days]).then(coded),

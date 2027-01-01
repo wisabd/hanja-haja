@@ -98,12 +98,13 @@ test("the owner's account can't be deleted", async () => {
   assert.ok(await me(cookie));
 });
 
-test("conversations are exported only for learners who ticked the research box, without email, name or activity text", async () => {
+test("conversations are exported only for learners who said yes to research, without email, name or activity text", async () => {
   const owner = cookieOf(await post("/api/auth/login", { email: OWNER, password: "password1" })), people = {};
   for (const [who, research] of [["yes", true], ["no", false], ["odd", "true"], ["silent", undefined]]) {
-    const r = await post("/api/auth/signup", { email: mail(who), password: "password1", name: `Name ${who} ${tag}`, research });
+    const r = await post("/api/auth/signup", { email: mail(who), password: "password1", name: `Name ${who} ${tag}` });
     assert.equal(r.status, 201);
     const cookie = cookieOf(r), said = `${who} said ${tag}`;
+    if (research !== undefined) assert.equal((await post("/api/auth/research", { on: research }, cookie)).status, typeof research === "boolean" ? 200 : 400);
     await post("/api/roleplay/sessions", { scenarioId: "cafe-order", level: 2 }, cookie);
     await q("INSERT INTO roleplay_turns (session_id, user_id, learner_text) SELECT s.id, s.user_id, $2 FROM roleplay_sessions s JOIN users u ON u.id = s.user_id WHERE u.email = $1", [mail(who), said]);
     await q("INSERT INTO activity_log (user_id, kind, method, path, detail) SELECT id, 'api', 'POST', '/api/roleplay/sessions/x/messages', jsonb_build_object('text', $2::text, 'level', 2) FROM users WHERE email = $1", [mail(who), said]);
@@ -129,16 +130,12 @@ test("conversations are exported only for learners who ticked the research box, 
   assert.deepEqual(row.detail, { to: "x" });
 });
 
-test("accounts from before the research box are asked once, and count as no until they answer", async () => {
+test("every account is asked about research once, and counts as no until it answers", async () => {
   for (const on of [true, false]) {
-    const email = mail(`before-${on}`), cookie = await join(email);
-    assert.equal((await me(cookie)).askResearch, false, "someone who saw the box at sign-up isn't asked");
-    await q("UPDATE users SET research_consent_at = NULL WHERE email = $1", [email]);      // as the migration leaves older accounts
-    const u = await me(cookie);
-    assert.deepEqual([u.askResearch, u.research], [true, false]);
+    const cookie = await join(mail(`ask-${on}`)), state = async () => { const u = await me(cookie); return [u.askResearch, u.research]; };
+    assert.deepEqual(await state(), [true, false]);
     assert.equal((await post("/api/auth/research", { on }, cookie)).status, 200);
-    const after = await me(cookie);
-    assert.deepEqual([after.askResearch, after.research], [false, on]);
+    assert.deepEqual(await state(), [false, on]);
   }
 });
 

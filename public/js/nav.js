@@ -14,6 +14,9 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const draw = () => fetch("/api/auth/me").then((r) => r.json()).then(({ user }) => {
     if (!user) { box.innerHTML = '<a class="o" href="account.html">Sign in</a><a class="r" href="account.html#signup">Join free</a>'; return; }
+    // not on the privacy page, which the question links to
+    if (user.askResearch && !/\/privacy(\.html)?$/.test(location.pathname) && !document.getElementById("ask-js"))
+      document.head.append(Object.assign(document.createElement("script"), { id: "ask-js", src: "js/ask-research.js" }));
     box.innerHTML = `<a class="o" href="account.html" title="${esc(user.email)}">${esc(user.name || "Account")}</a>`
       + '<button class="o" type="button" id="signout">Sign out</button>';
     document.getElementById("signout").onclick = () =>
