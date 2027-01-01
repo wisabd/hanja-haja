@@ -24,6 +24,8 @@ import { DAILY_BUDGET } from "./budget.js";
 const app = express();
 if (process.env.TRUST_PROXY) app.set("trust proxy", Number(process.env.TRUST_PROXY) || process.env.TRUST_PROXY);
 app.disable("x-powered-by");
+// The staging copy (render.staging.yaml) asks search engines to leave every page out. Never set NOINDEX on the live site.
+if (/^(on|true|1|yes)$/i.test(process.env.NOINDEX || "")) app.use((req, res, next) => { res.set("X-Robots-Tag", "noindex, nofollow"); next(); });
 app.use(express.json({ limit: "200kb" }));
 app.use(loadUser);   // req.user when a session cookie is valid
 app.use(requestContext);   // lets every Claude call be logged against the account that asked

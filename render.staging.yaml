@@ -1,0 +1,37 @@
+# The staging site: a private-use copy for looking at changes before they go live. See docs/GUIDE.md section 19.
+# Separate from render.yaml (the live site) on purpose: its own web service and its own database, both on Render's free plans.
+# In Render: New > Blueprint > this repository > Branch: claude/project-thread-6t3cpm > Blueprint Path: render.staging.yaml
+# No keys here: without them the staging site can't email anyone, spend API credit or reach the live database.
+services:
+  - type: web
+    name: hanja-haja-staging
+    runtime: node
+    plan: free               # sleeps after 15 idle minutes; the next visit wakes it in about a minute
+    region: singapore
+    branch: claude/project-thread-6t3cpm
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: NOINDEX             # tells search engines to leave this copy out
+        value: "on"
+      - key: NOTIFY_SIGNUPS
+        value: "false"
+      - key: RESEARCH_LOG
+        value: "off"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: hanja-haja-staging-db
+          property: connectionString
+databases:
+  - name: hanja-haja-staging-db
+    plan: free                 # Render deletes free databases about 30 days after they are made
+    region: singapore
+    ipAllowList: []            # only the staging site can reach it

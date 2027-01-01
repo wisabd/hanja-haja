@@ -48,6 +48,7 @@ TOPIK vocabulary by Hanja root, TOPIK I and II grammar, and TOPIK II past-paper 
 16. [API reference](#16-api-reference)
 17. [Put the app online (Render + Neon)](#17-put-the-app-online-render--neon)
 18. [Checks before merging](#18-checks-before-merging)
+19. [The staging site (look at a change before it goes live)](#19-the-staging-site-look-at-a-change-before-it-goes-live)
 
 ---
 
@@ -1097,6 +1098,16 @@ It uses the Postgres server in your `.env` but a database of its own, `hanja_che
 **Branch protection.** The rule lives in the repository's settings on GitHub; `.github/rulesets/protect-main.json` is a copy of it, and changing the file does not change the rule. To turn it on, open Settings → Rules → Rulesets, choose New ruleset → Import a ruleset, pick that file, and select Create. It requires a pull request (with 0 approvals, because GitHub doesn't let you approve your own) and a passing `Checks` job, and blocks force pushes and deleting `main`. If you rename the job in `checks.yml`, change the rule too, or no pull request can merge.
 
 A pull request opened before the checks existed shows `Checks` as waiting until its branch gets a new push.
+
+## 19. The staging site (look at a change before it goes live)
+
+`render.staging.yaml` describes a second copy of the app on Render, `hanja-haja-staging`. It has its own empty database, so nothing done there reaches the live site or its learners. It holds no keys: it sends no emails, and the AI features (role-play, Explain my mistake) are off. Search engines are told to leave it out (`NOINDEX=on`).
+
+**Set it up once.** In Render press **New → Blueprint**, pick this repository, set **Branch** to `claude/project-thread-6t3cpm` and **Blueprint Path** to `render.staging.yaml`. The plan must list two new things, both free: the web service and the database. Then press **Deploy Blueprint**. Leave the live site's Blueprint as it is.
+
+**Use it.** Open the address Render shows and create a new account there; your live account doesn't exist on this copy. After 15 quiet minutes it sleeps, and the next visit takes about a minute. Every push to its branch updates it.
+
+**The database expires after 30 days** on Render's free plan. Delete `hanja-haja-staging-db` in Render, then open the staging Blueprint and press **Manual Sync** to get a new one. Only test accounts are lost.
 
 ## Notes
 
