@@ -157,7 +157,9 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset
 
 <script>
 const $ = (s) => document.querySelector(s);
-const next = (() => { const n = new URLSearchParams(location.search).get("next") || ""; return /^\/(?!\/)/.test(n) ? n : ""; })();
+const next = (() => { const n = new URLSearchParams(location.search).get("next") || "";
+  // only a page of this site: browsers read "/\other.com" as another site, so let the browser itself work out where it leads
+  try { const u = new URL(n, location.origin); return n.startsWith("/") && u.origin === location.origin ? u.href : ""; } catch { return ""; } })();
 const post = (url, body) => fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
   .then(async (r) => ({ ok: r.ok, status: r.status, data: await r.json().catch(() => ({})) }));
 // The reset link's secret is taken out of the address bar at once, so it isn't left in the history

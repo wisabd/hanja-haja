@@ -77,9 +77,9 @@
     <div class="tip"><span>↑↓ move</span><span>Enter open</span><span>Esc close</span></div></div>`;
   document.body.appendChild(bg);
   const input = bg.querySelector("input"), res = bg.querySelector(".res");
-  let data = null, sel = 0, links = [];
+  let data = null, signedOut = false, sel = 0, links = [];
 
-  const load = () => data || (data = Promise.all(["/api/roots", "/api/cards"].map((u) => fetch(u).then((r) => r.json())))
+  const load = () => data || (data = Promise.all(["/api/roots", "/api/cards"].map((u) => fetch(u).then((r) => { if (r.status === 401) signedOut = true; return r.json(); })))
     .then(([roots, cards]) => ({ roots: roots.filter((r) => !r.see), cards })).catch(() => ({ roots: [], cards: [] })));
 
   const INITIALS = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
@@ -118,7 +118,8 @@
         `<a href="${R}#/w/${enc(c.id)}"><b>${esc((c.hanja || "")[0] || "·")}</b>${esc(c.hangul)} · ${esc(c.meaning)}<em>${esc(c.hanja || "")}${c.level ? ` · TOPIK ${esc(c.level)}` : ""}</em></a>`).join("");
       if (roots.length) html += `<div class="grp">어근</div>` + roots.map((r) =>
         `<a href="${R}#/r/${enc(r.id)}"><b>${esc(r.hanja || r.hangul)}</b>${esc(r.hangul)} · ${esc(r.gloss)}<em>${(r.words || []).length} words</em></a>`).join("");
-      html += `<div class="grp">찾기</div><a href="${R}#/s/${enc(q)}"><b>尋</b>All results for “${esc(q)}”</a>`;
+      if (signedOut) html += `<div class="grp">찾기</div><a href="account.html?next=${enc(`/roots.html#/s/${enc(q)}`)}"><b>尋</b>Sign in to search words for “${esc(q)}”</a>`;
+      else html += `<div class="grp">찾기</div><a href="${R}#/s/${enc(q)}"><b>尋</b>All results for “${esc(q)}”</a>`;
     }
     if (pages.length) html += `<div class="grp">페이지</div>` + pages.map((p) => `<a href="${p[2]}"><b>${p[0]}</b>${esc(p[1])}</a>`).join("");
     res.innerHTML = html || `<div class="none">Nothing found.</div>`;
