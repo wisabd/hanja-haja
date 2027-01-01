@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-style="cosy">
+<html lang="ko" class="app">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -8,16 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <style>
-/* VOICE: the app's warm paper and serif, applied to an exam room; red for wrong, pine for right.
-   IDEA: an OMR answer sheet beside the exam booklet — the question on the left page, your marks bubbled on the right.
-   PICTURE: the live question card with its four bubbles, and the answer-sheet grid that fills with red and jade as you work.
-   COLOUR/TYPE: paper #FBF6EA, ink #2B2520, taeguk red #C8343B (wrong), pine #2F6B4F (right), blue #2C4E9A; Noto Serif KR 900 heads, Noto Sans KR body.
-   LAYOUT: title + filter band; question card (wide) beside the answer sheet and score by type; stacks under 900px. */
-:root{--bg:#FBF6EA;--card:#FFFDF7;--ink:#2B2520;--mute:#6B5E4F;--line:#EADFC8;--seal:#C8343B;--jade:#2F6B4F;--wash:#F6EEDB;--jw:#DFF0E6;--sw:#F8E1DD;--blue:#2C4E9A;--sand:#F1E4C6}
-:root[data-theme=dark]{--bg:#1A1714;--card:#231F1A;--ink:#F3EBDD;--mute:#A99C89;--line:#3A332B;--wash:#2A251F;--jw:#1F3A2C;--sw:#3A2220;--sand:#3A3122}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1A1714;--card:#231F1A;--ink:#F3EBDD;--mute:#A99C89;--line:#3A332B;--wash:#2A251F;--jw:#1F3A2C;--sw:#3A2220;--sand:#3A3122}}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Pretendard,system-ui,sans-serif;overflow-x:clip}
 .band{padding:clamp(18px,3vw,36px) max(4vw,16px)}
 button,select,input,textarea{font:inherit;color:inherit}
 .chip{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:6px 16px;cursor:pointer;min-height:42px;font-weight:500}
@@ -29,79 +21,57 @@ button,select,input,textarea{font:inherit;color:inherit}
 <script src="js/learner.js"></script>
 <style>
 .xpl{margin-top:12px;border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:14px;background:var(--card);padding:14px 18px}
-.xpl h4{margin:0 0 6px;font:700 17px "IBM Plex Sans KR",sans-serif}.xpl p{margin:6px 0}.xpl ul{margin:6px 0;padding-left:20px}.xpl li{margin:3px 0}
+.xpl h4{margin:0 0 6px;font:700 17px Pretendard,sans-serif}.xpl p{margin:6px 0}.xpl ul{margin:6px 0;padding-left:20px}.xpl li{margin:3px 0}
 .xpl>.btn:only-child{margin:-4px 0}.xpl:has(>.btn:only-child){border:0;background:none;padding:0}
 .xrefs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:14px}.xrefs span{color:var(--mute);margin-right:4px}
 .xrefs a{padding:3px 10px;border-radius:999px;background:var(--wash);border:1px solid var(--line);color:var(--ink);text-decoration:none}.xrefs a:hover{border-color:var(--blue);color:var(--blue)}
 .xnote{font-size:12px;color:var(--mute);margin-top:10px!important}
 </style>
-<link rel="stylesheet" href="css/ink.css">
-<link rel="stylesheet" href="css/cosy.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@500;700&display=swap">
-<script src="js/cosy.js" defer></script>
+<link rel="stylesheet" href="css/pretendard.css">
+<link rel="stylesheet" href="css/icons.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&display=swap">
 </head>
 <body>
 <style>
-header{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between}
-h1{font:900 clamp(30px,4.4vw,46px)/1.05 "IBM Plex Sans KR",sans-serif;margin:0;text-wrap:balance}
+h1{font:900 clamp(30px,4.4vw,46px)/1.05 Pretendard,sans-serif;margin:0;text-wrap:balance}
 .lede{margin:8px 0 0;max-width:64ch;color:var(--mute)}
 .bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;margin-top:18px}
 .bar label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
 .bar select{min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:8px 10px;font-size:16px;max-width:100%}
 .grp{display:flex;flex-wrap:wrap;gap:6px}
 </style>
-<style>
-.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 94%,transparent);border-bottom:1px solid var(--line)}
-.top nav{max-width:1240px;margin:0 auto;padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px}
-.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
-.logo b{font:900 20px "IBM Plex Sans KR",sans-serif}.logo span{font-weight:500;font-size:15px;color:var(--mute)}
-.links{display:flex;flex-wrap:wrap;gap:4px;flex:1 1 auto}
-.links a{padding:8px 14px;border-radius:999px;color:var(--mute);text-decoration:none;font-size:15px}
-.links a[aria-current=page]{background:var(--sand);color:var(--ink);font-weight:500}
-.links a:hover{color:var(--seal)}
-</style>
-<aside class="side" aria-label="Main">
-<a class="brand" href="index.html"><span class="seal" aria-hidden="true">漢</span><span><b>한자하자</b><small>Let's Learn Hanja</small></span></a>
-<button class="cmdk" type="button" data-cmdk aria-label="Search roots, words and pages"><span class="t">찾기 <small lang="en">Search</small></span><kbd>Ctrl K</kbd></button>
-<nav class="snav" aria-label="Sections">
-<a href="index.html"><i aria-hidden="true">家</i>처음 <span>Home</span></a>
-<a href="lessons.html"><i aria-hidden="true">初</i>첫걸음 <span>Beginner path</span></a>
-<a href="plan.html"><i aria-hidden="true">計</i>계획 <span>Weekly plan</span></a>
-<a href="skills.html"><i aria-hidden="true">力</i>실력 <span>My skills</span></a>
-<a href="roots.html"><i aria-hidden="true">根</i>어근 <span>Roots</span></a>
-<a href="roots.html#/cards"><i aria-hidden="true">字</i>카드 <span>Cards</span></a>
-<a href="roots.html#/recall"><i aria-hidden="true">憶</i>회상 <span>Recall</span></a>
-<a href="grammar.html"><i aria-hidden="true">文</i>문법 <span>Grammar</span></a>
-<a href="read.html"><i aria-hidden="true">讀</i>읽기 <span>Read anything</span></a>
-<div class="sec">연습 · PRACTICE</div>
-<a href="practice.html" aria-current="page"><i aria-hidden="true">試</i>시험 <span>TOPIK I · II</span></a>
-<a href="roleplay.html"><i aria-hidden="true">話</i>역할극 <span>Role-play</span></a>
-<a href="scenes.html"><i aria-hidden="true">群</i>실전 <span>Real-life scenarios</span></a>
-<a href="guide.html"><i aria-hidden="true">案</i>안내 <span>Guide</span></a>
+<!-- nav -->
+<header class="gnb"><div class="gnb-in">
+<a class="gnb-back" href="index.html"><i aria-hidden="true"></i><b></b></a>
+<a class="brand" href="index.html"><span class="seal" aria-hidden="true">漢</span><b>한자하자</b></a>
+<nav class="tabbar" aria-label="Main">
+<a class="t-home" href="index.html"><i aria-hidden="true"></i>홈 <span lang="en">Home</span></a>
+<a class="t-learn" href="roots.html"><i aria-hidden="true"></i>학습 <span lang="en">Learn</span></a>
+<a class="t-topik" href="practice.html" aria-current="page"><i aria-hidden="true"></i>시험 <span lang="en">TOPIK</span></a>
+<a class="t-talk" href="roleplay.html"><i aria-hidden="true"></i>회화 <span lang="en">Speak</span></a>
+<a class="t-my" href="plan.html"><i aria-hidden="true"></i>MY <span lang="en">Me</span></a>
 </nav>
-<div class="foot"><div id="acts"></div><div class="sfoot"><a href="index.html#pricing">Free to use</a> · © 한자하자</div></div>
-</aside>
-<div class="band" style="max-width:1288px;margin:0 auto">
-<header>
-<div>
-<h1>Practise TOPIK II papers</h1>
-<p class="lede" id="lede">Real past papers from eight tests, plus practice sets written for this app in the same format. Pick an answer or write one, then check it against the key.</p>
-</div>
-</header>
+<button class="cmdk" type="button" data-cmdk aria-label="Search roots, words and pages"><i aria-hidden="true"></i><span class="t">단어나 한자 검색 <small lang="en">Search</small></span><kbd>Ctrl K</kbd></button>
+<div id="acts"></div>
+</div></header>
+<!-- /nav -->
+<div class="band">
+<h1>TOPIK II 문제 풀기 <small lang="en">Past papers and practice sets</small></h1>
+<details class="filters pnl" id="filters"><summary><b id="fNow"></b></summary>
 <div class="bar">
-<div><div style="font-size:13px;color:var(--mute);margin-bottom:4px">Papers</div><div class="grp" id="fSrc" role="group" aria-label="Papers"><button class="chip" data-src="official">Past papers 기출</button><button class="chip" data-src="practice">Practice sets 모의</button></div></div>
+<div><span class="lbl">Papers</span><div class="grp" id="fSrc" role="group" aria-label="Papers"><button class="chip" data-src="official">기출 <small lang="en">Past papers</small></button><button class="chip" data-src="practice">모의 <small lang="en">Practice</small></button></div></div>
+<div><span class="lbl">Section</span><div class="grp" id="fSec" role="group" aria-label="Section"></div></div>
 <label>Test<select id="fEx"></select></label>
-<div><div style="font-size:13px;color:var(--mute);margin-bottom:4px">Section</div><div class="grp" id="fSec" role="group" aria-label="Section"></div></div>
 <label>Question type<select id="fType"></select></label>
 <label>Show<select id="fShow"><option value="all">All questions</option><option value="new">Not tried yet</option><option value="wrong">Got wrong</option><option value="right">Got right</option></select></label>
-</div>
+</div></details>
 </div>
 
 <style>
-main{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:20px;align-items:start}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,2.6vw,30px)}
 .meta{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
-.qno{font:900 40px/1 "IBM Plex Sans KR",sans-serif;color:var(--seal)}
+.qno{font:900 40px/1 Pretendard,sans-serif;color:var(--seal)}
 .tag{font-size:14px;color:var(--mute)}
 .type{display:inline-block;background:var(--sand);border:1px solid var(--line);border-radius:999px;padding:2px 12px;font-size:14px;margin-top:8px}
 .ins{font-weight:700;margin:16px 0 8px}
@@ -114,7 +84,7 @@ main{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:20px;
 .opts{display:grid;gap:8px}
 .opt{display:flex;gap:12px;align-items:flex-start;text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;min-height:48px;cursor:pointer;width:100%}
 .opt:hover{border-color:var(--ink)}
-.opt .b{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--ink);font-weight:700;font-family:"IBM Plex Sans KR",sans-serif}
+.opt .b{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--ink);font-weight:700;font-family:Pretendard,sans-serif}
 .opt.ok{border-color:var(--jade);background:var(--jw)}.opt.ok .b{background:var(--jade);border-color:var(--jade);color:#fff}
 .opt.bad{border-color:var(--seal);background:var(--sw)}.opt.bad .b{background:var(--seal);border-color:var(--seal);color:#fff}
 .opts.short{grid-template-columns:repeat(4,minmax(0,1fr))}.opts.short .opt{justify-content:center}
@@ -142,18 +112,16 @@ main{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:20px;
 .why{margin-top:10px;border-left:4px solid var(--jade);background:var(--card);border:1px solid var(--line);border-left-width:4px;border-left-color:var(--jade);border-radius:12px;padding:10px 14px;font-size:15px}
 .why b{display:block;font-size:13px;color:var(--mute);font-weight:500;margin-bottom:2px}
 u{text-decoration-thickness:1.5px;text-underline-offset:3px}
-@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.cmp{grid-template-columns:minmax(0,1fr)}.hint{display:none}}
 </style>
-<div class="band" style="padding-top:0;max-width:1288px;margin:0 auto">
-<main>
+<div class="band" style="padding-top:0!important">
+<main class="tpk">
 <section class="card" id="q" aria-live="polite"><p class="mute">Loading the question bank…</p></section>
 
 <style>
-aside{display:grid;gap:16px;position:sticky;top:12px}
-aside h2{font:700 20px/1.2 "IBM Plex Sans KR",sans-serif;margin:0 0 4px}
+aside h2{font:700 20px/1.2 Pretendard,sans-serif;margin:0 0 4px}
 .score{display:flex;gap:18px;align-items:baseline;flex-wrap:wrap}
-.score .big{font:900 40px/1 "IBM Plex Sans KR",sans-serif}
+.score .big{font:900 40px/1 Pretendard,sans-serif}
 .sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:5px;margin-top:10px;max-height:300px;overflow:auto;padding:2px}
 .cell{border:1px solid var(--line);background:var(--card);border-radius:8px;min-height:40px;cursor:pointer;font-size:13px;padding:0}
 .cell.ok{background:var(--jade);color:#fff;border-color:var(--jade)}.cell.bad{background:var(--seal);color:#fff;border-color:var(--seal)}
@@ -164,17 +132,15 @@ aside h2{font:700 20px/1.2 "IBM Plex Sans KR",sans-serif;margin:0 0 4px}
 .trow .m{height:6px;border-radius:3px;background:var(--wash);grid-column:1/-1;overflow:hidden}
 .trow .m i{display:block;height:100%;background:var(--jade)}
 .reset{border:0;background:none;color:var(--seal);cursor:pointer;padding:6px 0;min-height:36px;font-size:14px}
-@media(max-width:900px){aside{position:static}}
 </style>
 <aside>
 <div class="card">
-<h2>Answer sheet</h2>
+<h2>답안지 <small lang="en">Answer sheet</small></h2>
 <div class="score"><span class="big" id="pct">–</span><span class="mute" id="sc">No answers yet</span></div>
 <div class="sheet" id="sheet" role="group" aria-label="Questions in this set"></div>
 </div>
 <div class="card">
-<h2>Accuracy by question type</h2>
-<p class="mute" style="margin:0;font-size:14px">Multiple-choice questions you have answered in this selection.</p>
+<h2>유형별 정답률 <small lang="en">By question type</small></h2>
 <div class="types" id="types"></div>
 <button class="reset" id="reset">Clear my answers for this selection</button>
 </div>
@@ -186,7 +152,7 @@ aside h2{font:700 20px/1.2 "IBM Plex Sans KR",sans-serif;margin:0 0 4px}
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const B='①②③④',SEC={L:'Listening 듣기',W:'Writing 쓰기',R:'Reading 읽기'};
+const B='①②③④',SEC={L:'듣기 <small lang="en">Listening</small>',W:'쓰기 <small lang="en">Writing</small>',R:'읽기 <small lang="en">Reading</small>'},SECT={L:'Listening',W:'Writing',R:'Reading'};
 let Q=[],list=[],idx=0,st={};
 try{st=JSON.parse(localStorage.getItem('hr-topik2-practice')||'{}')}catch(e){st={}}
 const save=()=>{try{localStorage.setItem('hr-topik2-practice',JSON.stringify(st))}catch(e){}};
@@ -223,9 +189,11 @@ function types(){const ts=[...new Set(Q.filter(q=>q.s===f.s&&inSrc(q)).map(q=>q.
   if(![...$('#fType').options].some(o=>o.value===f.type))f.type='all';$('#fType').value=f.type;}
 function build(keepId){
   if(PICK.length){list=PICK.map(id=>Q.find(q=>q.id===id)).filter(Boolean);if(list[0])f.s=list[0].s;
-    const b=document.querySelector('.bar');if(b)b.innerHTML=`<p class="planned" style="margin:0"><b>이번 주 계획 · Weekly plan:</b> ${list.length} question${list.length===1?'':'s'}. <a href="plan.html">Back to the plan</a> · <a href="practice.html">All questions</a></p>`}
+    const b=document.querySelector('.bar');$('#filters').open=true;if(b&&!b.querySelector('.planned'))b.innerHTML=`<p class="planned" style="margin:0"><b>이번 주 계획 · Weekly plan:</b> ${list.length} question${list.length===1?'':'s'}. <a href="plan.html">Back to the plan</a> · <a href="practice.html">All questions</a></p>`}
   else list=Q.filter(q=>q.s===f.s&&inSrc(q)&&(f.ex==='all'||q.ex==+f.ex)&&(f.type==='all'||q.b+'|'+q.t===f.type)&&(f.show==='all'||(f.show==='new'?!st[q.id]:status(q)===(f.show==='wrong'?'bad':'ok'))));
   idx=Math.max(0,keepId?list.findIndex(q=>q.id===keepId):0);if(idx<0)idx=0;
+  const pick=i=>$(i).selectedOptions[0]?.textContent||'';
+  $('#fNow').innerHTML=PICK.length?'이번 주 계획':`${f.src==='practice'?'모의':'기출'} · ${SEC[f.s].split(' ')[0]} <span lang="en">${esc([pick('#fEx'),pick('#fType'),f.show==='all'?'':pick('#fShow')].filter(Boolean).join(' · '))}</span>`;
   render();sheet();stats();saveF();
 }
 $('#fEx').addEventListener('change',e=>{f.ex=e.target.value;build()});
@@ -238,7 +206,7 @@ function render(){
   const q=list[idx],el=$('#q');
   if(!q){el.innerHTML='<p class="mute">No questions match this selection. Try another filter.</p>';return}
   const a=st[q.id];
-  let h=`<div class="meta"><span class="qno">${q.n}</span><span class="tag">${nm(q.ex)} · ${SEC[q.s]} · ${idx+1} of ${list.length}</span></div>
+  let h=`<div class="meta"><span class="qno">${q.n}</span><span class="tag">${nm(q.ex)} · ${SECT[q.s]} · ${idx+1} of ${list.length}</span></div>
   <span class="type">${esc(q.b.replace(/^\d+\.\s*/,''))} · ${esc(q.t)}</span> <span class="tag">Topic: ${esc(q.tp)}</span>${q.src==='practice'?'<span class="prac" title="Written for this app in the TOPIK II format. It is not an official TOPIK question.">Practice question · not an official TOPIK item</span>':''}`;
   if(q.h)h+=`<p class="ins">${esc(q.h.replace(/^\[[^\]]*\]\s*/,''))}</p>`;
   if(q.s==='L'&&q.sc)h+=`<div class="audio"><button class="btn" id="say">Listen</button><button class="btn ghost" id="tr" aria-expanded="${!!SHOW[q.id]}">${SHOW[q.id]?'Hide':'Show'} script</button><span class="tag" id="sayNote">Read aloud by your device's Korean voice. Try answering before you open the script.</span></div>${SHOW[q.id]||st[q.id]?`<div class="script">${esc(q.sc)}</div>`:''}`;
@@ -248,7 +216,7 @@ function render(){
   if(q.p)h+=`<div class="pass">${rich(q.p)}</div>`;
   if(q.st)h+=`<div class="stem">${rich(q.st)}</div>`;
   if(q.s!=='W')h+=mc(q,a);else h+=wr(q,a);
-  h+=`<div class="row"><button class="btn ghost" id="prev" ${idx?'':'disabled'}>Previous</button><button class="btn" id="next" ${idx<list.length-1?'':'disabled'}>Next</button><span class="hint">Keys 1–4 to answer · ← → to move</span></div>`;
+  h+=`<div class="row"><button class="btn ghost" id="prev" ${idx?'':'disabled'}>이전 <small lang="en">Back</small></button><button class="btn" id="next" ${idx<list.length-1?'':'disabled'}>다음 <small lang="en">Next</small></button><span class="hint">Keys 1–4 to answer · ← → to move</span></div>`;
   el.innerHTML=h;
   $('#prev').onclick=()=>go(idx-1);$('#next').onclick=()=>go(idx+1);
   el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>choose(q,+b.dataset.i));
@@ -295,7 +263,7 @@ function mc(q,a){
     h+=`<button class="opt ${cls}" data-i="${i}" ${a?'aria-disabled="true"':''}><span class="b">${B[i-1]}</span>${has?`<span>${esc(q.o[i-1])}</span>`:''}</button>`}
   h+='</div>';
   if(!has&&q.src!=='practice')h+=`<p class="note">${q.img?'The choices are in the picture above; pick the matching number.':'The choices could not be extracted; pick the number from the original paper.'}</p>`;
-  if(a){h+=!q.a?`<p class="verdict">No answer key for this question.</p>`:a.c===q.a?`<p class="verdict ok">Correct — ${B[q.a-1]}</p>`:`<p class="verdict bad">Not quite. You chose ${B[a.c-1]}; the answer is ${B[q.a-1]}.</p>`;
+  if(a){h+=!q.a?`<p class="verdict">No answer key for this question.</p>`:a.c===q.a?`<p class="verdict ok">맞았어요! <small lang="en">Correct, ${B[q.a-1]}</small></p>`:`<p class="verdict bad">아쉬워요. 정답은 ${B[q.a-1]} <small lang="en">You chose ${B[a.c-1]}</small></p>`;
     if(q.why)h+=`<div class="why"><b>Why ${B[q.a-1]} is right</b>${esc(q.why)}</div>`;
     if(q.a&&a.c!==q.a)h+=explainBox(q,a.c);
     h+=`<button class="btn ghost" id="retry" style="margin-top:6px">Try again</button>`}
@@ -354,6 +322,7 @@ fetch('/api/questions').then(r=>r.json()).then(d=>{Q=d;filters();build(new URLSe
 }
 </script>
 <script src="js/nav.js"></script>
+<script src="js/motion.js"></script>
 <script src="js/shell.js"></script>
 </body>
 </html>

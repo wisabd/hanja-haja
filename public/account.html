@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-style="cosy">
+<html lang="ko" class="app">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -8,17 +8,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <style>
-:root{--bg:#FBF6EA;--ink:#2B2520;--soft:#5A4E42;--mute:#6B5E4F;--line:#EADFC8;--card:#FFFDF7;--red:#C8343B;--blue:#2C4E9A;--pine:#2F6B4F;--gold:#F2B33D;--sand:#F1E4C6;--field:#fff}
-:root[data-theme=dark]{--bg:#1A1714;--ink:#F3EBDD;--soft:#CFC3B0;--mute:#A99C89;--line:#3A332B;--card:#231F1A;--sand:#3A3122;--field:#1E1B17}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1A1714;--ink:#F3EBDD;--soft:#CFC3B0;--mute:#A99C89;--line:#3A332B;--card:#231F1A;--sand:#3A3122;--field:#1E1B17}}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif}
-.top{border-bottom:1px solid var(--line)}
-.top nav{max-width:1240px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:24px}
-.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
-.logo b{font:900 20px "IBM Plex Sans KR",sans-serif}.logo span{font-weight:500;font-size:15px;color:var(--mute)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Pretendard,system-ui,sans-serif}
 main{max-width:480px;margin:0 auto;padding:48px 20px 72px}
-h1{font:900 34px/1.2 "IBM Plex Sans KR",sans-serif;margin:0 0 6px}
+h1{font:900 34px/1.2 Pretendard,sans-serif;margin:0 0 6px}
 .sub{color:var(--soft);margin:0 0 24px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px}
 .tabs{display:flex;gap:6px;background:var(--sand);padding:5px;border-radius:999px;margin-bottom:22px}
@@ -38,39 +31,36 @@ input:focus{outline:none;border-color:var(--blue)}
 .tick input{flex:none;width:20px;height:20px;margin:1px 0 0;padding:0;accent-color:var(--ink)}
 .tick small{display:block;margin-top:3px;font-size:13px;font-weight:400;color:var(--mute)}
 details{margin-top:18px;font-size:14px;color:var(--soft)}summary{cursor:pointer}
-.links{display:grid;gap:10px;margin-top:18px}
-.links a{display:block;padding:14px 18px;border:1px solid var(--line);border-radius:14px;text-decoration:none;color:var(--ink);background:var(--card)}
-.links a span{color:var(--mute);font-size:14px}
 [hidden]{display:none!important}
 a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 </style>
-<link rel="stylesheet" href="css/ink.css">
-<link rel="stylesheet" href="css/cosy.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@500;700&display=swap">
-<script src="js/cosy.js" defer></script>
+<link rel="stylesheet" href="css/pretendard.css">
+<link rel="stylesheet" href="css/icons.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&display=swap">
 </head>
 <body>
-<aside class="side" aria-label="Main">
-<a class="brand" href="index.html"><span class="seal" aria-hidden="true">漢</span><span><b>한자하자</b><small>Let's Learn Hanja</small></span></a>
-<button class="cmdk" type="button" data-cmdk aria-label="Search roots, words and pages"><span class="t">찾기 <small lang="en">Search</small></span><kbd>Ctrl K</kbd></button>
-<nav class="snav" aria-label="Sections">
-<a href="index.html"><i aria-hidden="true">家</i>처음 <span>Home</span></a>
-<a href="lessons.html"><i aria-hidden="true">初</i>첫걸음 <span>Beginner path</span></a>
-<a href="plan.html"><i aria-hidden="true">計</i>계획 <span>Weekly plan</span></a>
-<a href="skills.html"><i aria-hidden="true">力</i>실력 <span>My skills</span></a>
-<a href="roots.html"><i aria-hidden="true">根</i>어근 <span>Roots</span></a>
-<a href="roots.html#/cards"><i aria-hidden="true">字</i>카드 <span>Cards</span></a>
-<a href="roots.html#/recall"><i aria-hidden="true">憶</i>회상 <span>Recall</span></a>
-<a href="grammar.html"><i aria-hidden="true">文</i>문법 <span>Grammar</span></a>
-<a href="read.html"><i aria-hidden="true">讀</i>읽기 <span>Read anything</span></a>
-<div class="sec">연습 · PRACTICE</div>
-<a href="practice.html"><i aria-hidden="true">試</i>시험 <span>TOPIK I · II</span></a>
-<a href="roleplay.html"><i aria-hidden="true">話</i>역할극 <span>Role-play</span></a>
-<a href="scenes.html"><i aria-hidden="true">群</i>실전 <span>Real-life scenarios</span></a>
-<a href="guide.html"><i aria-hidden="true">案</i>안내 <span>Guide</span></a>
+<!-- nav -->
+<header class="gnb"><div class="gnb-in">
+<a class="gnb-back" href="index.html"><i aria-hidden="true"></i><b></b></a>
+<a class="brand" href="index.html"><span class="seal" aria-hidden="true">漢</span><b>한자하자</b></a>
+<nav class="tabbar" aria-label="Main">
+<a class="t-home" href="index.html"><i aria-hidden="true"></i>홈 <span lang="en">Home</span></a>
+<a class="t-learn" href="roots.html"><i aria-hidden="true"></i>학습 <span lang="en">Learn</span></a>
+<a class="t-topik" href="practice.html"><i aria-hidden="true"></i>시험 <span lang="en">TOPIK</span></a>
+<a class="t-talk" href="roleplay.html"><i aria-hidden="true"></i>회화 <span lang="en">Speak</span></a>
+<a class="t-my" href="plan.html" aria-current="true"><i aria-hidden="true"></i>MY <span lang="en">Me</span></a>
 </nav>
-<div class="foot"><div id="acts"></div><div class="sfoot">© 한자하자</div></div>
-</aside>
+<button class="cmdk" type="button" data-cmdk aria-label="Search roots, words and pages"><i aria-hidden="true"></i><span class="t">단어나 한자 검색 <small lang="en">Search</small></span><kbd>Ctrl K</kbd></button>
+<div id="acts"></div>
+</div></header>
+<nav class="lnb" aria-label="Section"><div class="lnb-in">
+<a href="plan.html" data-sec="plan">주간 계획 <span lang="en">Weekly plan</span></a>
+<a href="skills.html" data-sec="skills">내 실력 <span lang="en">My skills</span></a>
+<a href="account.html" data-sec="account" aria-current="page">계정 <span lang="en">Account</span></a>
+<a href="guide.html" data-sec="guide">이용 안내 <span lang="en">Guide</span></a>
+</div></nav>
+<!-- /nav -->
 
 <main>
 <!-- signed out -->
@@ -78,7 +68,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset
 <h1 id="authTitle">Sign in</h1>
 <p class="sub" id="authSub">Welcome back. 다시 오신 것을 환영해요.</p>
 <div class="card">
-<div class="tabs" role="tablist"><button role="tab" id="tIn" aria-selected="true">Sign in 로그인</button><button role="tab" id="tUp" aria-selected="false">Create account 가입</button></div>
+<div class="tabs" role="tablist"><button role="tab" id="tIn" aria-selected="true">로그인 <small lang="en">Sign in</small></button><button role="tab" id="tUp" aria-selected="false">회원가입 <small lang="en">Join</small></button></div>
 <form id="fAuth" novalidate>
 <div id="nameRow" hidden><label for="name">Name <span class="hint">(optional)</span></label><input id="name" autocomplete="name" maxlength="80"></div>
 <label for="email">Email</label><input id="email" type="email" autocomplete="email" required>
@@ -121,38 +111,45 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset
 
 <!-- signed in -->
 <section id="vDone" hidden>
-<h1 id="hello">Welcome</h1>
-<p class="sub">Everything is open and free. 모든 기능을 무료로 이용하세요.</p>
-<div class="links">
-<a href="roots.html"><b>Roots 어근</b><br><span>1,202 Hanja and the words built from them</span></a>
-<a href="roots.html#/cards"><b>Words 단어</b><br><span>Picture flashcards for TOPIK I and II</span></a>
-<a href="grammar.html"><b>Grammar 문법</b><br><span>Patterns with example sentences</span></a>
-<a href="practice.html"><b>TOPIK I · II</b><br><span>Past-paper and practice questions</span></a>
-<a href="roleplay.html"><b>Role-play 역할극</b><br><span>Practise real conversations: 30 messages a month</span></a>
+<h1 class="vh" id="hello">Welcome</h1>
+<div class="pnl prof"><span class="face" id="face" aria-hidden="true"></span><div><b id="pName"></b><small id="pMail"></small></div></div>
+<h2>학습 <small lang="en">Learning</small></h2>
+<div class="pnl set2">
+<a href="plan.html">주간 계획 <small lang="en">Weekly plan</small></a>
+<a href="skills.html">내 실력 <small lang="en">My skills</small></a>
+<a href="read.html">글 읽기 <small lang="en">Texts I have read</small></a>
 </div>
-<details><summary>Change password</summary>
-<form id="fPw" novalidate class="card" style="margin-top:12px">
+<h2>계정 <small lang="en">Account</small></h2>
+<div class="pnl set2">
+<details><summary>비밀번호 변경 <small lang="en">Change password</small></summary>
+<form id="fPw" novalidate class="in">
 <label for="cur">Current password</label><input id="cur" type="password" autocomplete="current-password">
 <label for="new">New password</label><input id="new" type="password" autocomplete="new-password" minlength="8">
 <button class="btn dark" id="bPw">Change password</button>
 <p class="err" id="ePw" role="alert"></p>
 </form>
 </details>
-<details id="resBox"><summary>Use of my conversations <span lang="ko">대화 이용 동의</span></summary>
-<label class="tick" for="resOn"><input type="checkbox" id="resOn"><span>Use my conversations for research <span class="hint">(optional)</span>
+<details id="resBox"><summary>대화 연구 이용 동의 <small lang="en">Research use of my conversations</small></summary>
+<div class="in"><label class="tick" for="resOn"><input type="checkbox" id="resOn"><span>Use my conversations for research <span class="hint">(optional)</span>
 <small>When this is on, the developer may read your role-play conversations, including earlier ones, without your name or email, and use them to test the AI characters and the coach. When it is off, they are only used to run the app for you. <a href="privacy.html#research">More about this</a></small>
 <small lang="ko">켜면 지난 대화를 포함한 역할극 대화를 이름과 이메일 없이 연구에 씁니다. 끄면 앱을 제공하는 데에만 씁니다.</small></span></label>
-<p class="err" id="eRes" role="status"></p>
+<p class="err" id="eRes" role="status"></p></div>
 </details>
-<details id="delBox"><summary>Delete my account 계정 삭제</summary>
-<form id="fDel" novalidate class="card" style="margin-top:12px">
+</div>
+<div class="pnl set2">
+<a href="guide.html">이용 안내 <small lang="en">Guide</small></a>
+<a href="privacy.html">개인정보 처리방침 <small lang="en">Privacy</small></a>
+<button type="button" id="bOut">로그아웃 <small lang="en">Sign out</small></button>
+<details id="delBox"><summary>계정 삭제 <small lang="en">Delete my account</small></summary>
+<form id="fDel" novalidate class="in">
 <p style="margin:0">This deletes your account and everything saved with it: progress, flashcards, answers, weekly plans and conversations. <b>It can't be undone.</b></p>
 <p class="hint">What stays: totals across all deleted accounts, such as how many messages a scenario had or how often a question was answered right, and what past AI calls cost. None of it says who you are or what you wrote. Backups may hold your data a little longer, until they expire.</p>
 <label for="delPw">Your password, to confirm</label><input id="delPw" type="password" autocomplete="current-password">
-<button class="btn" id="bDel">Delete my account for good</button>
+<button class="btn dark" id="bDel">Delete my account for good</button>
 <p class="err" id="eDel" role="alert"></p>
 </form>
 </details>
+</div>
 </section>
 </main>
 <footer><span>© 한자하자 Let's Learn Hanja · <a href="privacy.html">Privacy <span lang="ko">개인정보</span></a></span></footer>
@@ -221,6 +218,8 @@ $("#fDel").onsubmit = async (e) => {
   location.href = "index.html";
 };
 
+$("#bOut").onclick = async (e) => { e.currentTarget.disabled = true; await post("/api/auth/logout").catch(offline); location.href = "index.html"; };
+
 $("#resOn").onchange = async (e) => {
   const box = e.target, on = box.checked, p = $("#eRes"); p.className = "err"; p.textContent = ""; box.disabled = true;
   const r = await post("/api/auth/research", { on }).catch(offline);
@@ -247,11 +246,13 @@ async function load() {
   $("#delBox").hidden = u.owner; $("#resOn").checked = u.research;
   if (next) { location.replace(next); return; }
   $("#hello").textContent = u.name ? `Welcome, ${u.name}` : "Welcome";
+  $("#pName").textContent = u.name || u.email.split("@")[0]; $("#pMail").textContent = u.email; $("#face").textContent = [...(u.name || u.email)][0].toUpperCase();
   document.dispatchEvent(new Event("hh-auth"));
 }
 load();
 </script>
 <script src="js/nav.js"></script>
+<script src="js/motion.js"></script>
 <script src="js/shell.js"></script>
 </body>
 </html>

@@ -290,9 +290,9 @@ authRouter.post("/delete", async (req, res, next) => {
 // ---------------------------------------------------------------- gate
 // Pages anyone can open. Everything else needs a signed-in account.
 const OPEN = new Set(["/", "/index", "/index.html", "/account", "/account.html", "/guide", "/guide.html", "/privacy", "/privacy.html", "/favicon.svg", "/js/account.js", "/js/nav.js",
-  "/css/ink.css", "/css/cosy.css", "/js/cosy.js", "/js/shell.js", "/js/today.js"]);   // the shared theme and sidebar, used on the open pages too
+  "/css/app.css", "/css/icons.css", "/css/pretendard.css", "/js/shell.js", "/js/today.js", "/js/motion.js"]);   // the shared look and menu, used on the open pages too
 export function gatePages(req, res, next) {
-  if (OPEN.has(req.path) || hasAccess(req)) return next();
+  if (OPEN.has(req.path) || /^\/fonts\/[\w.-]+\.woff2$/.test(req.path) || hasAccess(req)) return next();
   const html = req.accepts(["html", "json"]) === "html" && !/\.(js|css|png|jpe?g|webp|svg|json|mp3)$/i.test(req.path);
   if (html) return res.redirect(302, `/account.html?next=${encodeURIComponent(req.originalUrl)}`);
   res.status(401).end();

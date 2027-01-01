@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-style="cosy">
+<html lang="ko" class="app">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -9,10 +9,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <style>
 /* IDEA: a report card written in ink. Four subjects, each with a tally and the lines that need work first; the bar is the
-   chance of getting it right. Colours and type come from css/ink.css. */
+   chance of getting it right. Colours and type come from css/app.css. */
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;font:16px/1.6 Pretendard,system-ui,sans-serif;overflow-x:clip}
 main{padding:clamp(18px,3vw,36px) max(4vw,16px);max-width:1200px;margin:0 auto}
 h1{font:900 clamp(28px,3.6vw,40px)/1.2 var(--serif);margin:0 0 6px;text-wrap:balance}
 h2{font:900 21px/1.35 var(--serif);margin:0}
@@ -26,7 +26,7 @@ p{margin:0 0 10px}
 .tally .strong b{color:var(--jade)}.tally .weak b{color:var(--red)}
 .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 36px;margin-top:12px}
 .cols.one{grid-template-columns:minmax(0,1fr)}
-#view .subj h3{font:700 15px "IBM Plex Sans KR",system-ui,sans-serif;text-transform:none;letter-spacing:0;color:var(--ink);margin:6px 0 2px}
+#view .subj h3{font:700 15px Pretendard,system-ui,sans-serif;text-transform:none;letter-spacing:0;color:var(--ink);margin:6px 0 2px}
 .rows{list-style:none;margin:0;padding:0}
 .rows li{display:grid;grid-template-columns:minmax(0,1fr) 90px 44px;gap:12px;align-items:center;min-height:44px;padding:6px 0;border-bottom:1px solid var(--line)}
 .rows li:last-child{border-bottom:0}
@@ -44,37 +44,38 @@ footer{padding:24px;text-align:center;font-size:14px;color:var(--mute);margin-to
 @media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.rows li{grid-template-columns:minmax(0,1fr) 64px 40px}}
 </style>
-<link rel="stylesheet" href="css/ink.css">
-<link rel="stylesheet" href="css/cosy.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@500;700&display=swap">
-<script src="js/cosy.js" defer></script>
+<link rel="stylesheet" href="css/pretendard.css">
+<link rel="stylesheet" href="css/icons.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&display=swap">
 </head>
 <body>
-<aside class="side" aria-label="Main">
-<a class="brand" href="index.html"><span class="seal" aria-hidden="true">漢</span><span><b>한자하자</b><small>Let's Learn Hanja</small></span></a>
-<button class="cmdk" type="button" data-cmdk aria-label="Search roots, words and pages"><span class="t">찾기 <small lang="en">Search</small></span><kbd>Ctrl K</kbd></button>
-<nav class="snav" aria-label="Sections">
-<a href="index.html"><i aria-hidden="true">家</i>처음 <span>Home</span></a>
-<a href="lessons.html"><i aria-hidden="true">初</i>첫걸음 <span>Beginner path</span></a>
-<a href="plan.html"><i aria-hidden="true">計</i>계획 <span>Weekly plan</span></a>
-<a href="skills.html" aria-current="page"><i aria-hidden="true">力</i>실력 <span>My skills</span></a>
-<a href="roots.html"><i aria-hidden="true">根</i>어근 <span>Roots</span></a>
-<a href="roots.html#/cards"><i aria-hidden="true">字</i>카드 <span>Cards</span></a>
-<a href="roots.html#/recall"><i aria-hidden="true">憶</i>회상 <span>Recall</span></a>
-<a href="grammar.html"><i aria-hidden="true">文</i>문법 <span>Grammar</span></a>
-<a href="read.html"><i aria-hidden="true">讀</i>읽기 <span>Read anything</span></a>
-<div class="sec">연습 · PRACTICE</div>
-<a href="practice.html"><i aria-hidden="true">試</i>시험 <span>TOPIK I · II</span></a>
-<a href="roleplay.html"><i aria-hidden="true">話</i>역할극 <span>Role-play</span></a>
-<a href="scenes.html"><i aria-hidden="true">群</i>실전 <span>Real-life scenarios</span></a>
-<a href="guide.html"><i aria-hidden="true">案</i>안내 <span>Guide</span></a>
+<!-- nav -->
+<header class="gnb"><div class="gnb-in">
+<a class="gnb-back" href="index.html"><i aria-hidden="true"></i><b></b></a>
+<a class="brand" href="index.html"><span class="seal" aria-hidden="true">漢</span><b>한자하자</b></a>
+<nav class="tabbar" aria-label="Main">
+<a class="t-home" href="index.html"><i aria-hidden="true"></i>홈 <span lang="en">Home</span></a>
+<a class="t-learn" href="roots.html"><i aria-hidden="true"></i>학습 <span lang="en">Learn</span></a>
+<a class="t-topik" href="practice.html"><i aria-hidden="true"></i>시험 <span lang="en">TOPIK</span></a>
+<a class="t-talk" href="roleplay.html"><i aria-hidden="true"></i>회화 <span lang="en">Speak</span></a>
+<a class="t-my" href="plan.html" aria-current="true"><i aria-hidden="true"></i>MY <span lang="en">Me</span></a>
 </nav>
-<div class="foot"><div id="acts"></div><div class="sfoot"><a href="index.html#pricing">Free to use</a> · © 한자하자</div></div>
-</aside>
+<button class="cmdk" type="button" data-cmdk aria-label="Search roots, words and pages"><i aria-hidden="true"></i><span class="t">단어나 한자 검색 <small lang="en">Search</small></span><kbd>Ctrl K</kbd></button>
+<div id="acts"></div>
+</div></header>
+<nav class="lnb" aria-label="Section"><div class="lnb-in">
+<a href="plan.html" data-sec="plan">주간 계획 <span lang="en">Weekly plan</span></a>
+<a href="skills.html" data-sec="skills" aria-current="page">내 실력 <span lang="en">My skills</span></a>
+<a href="account.html" data-sec="account">계정 <span lang="en">Account</span></a>
+<a href="guide.html" data-sec="guide">이용 안내 <span lang="en">Guide</span></a>
+</div></nav>
+<!-- /nav -->
 <main id="view" aria-live="polite"><p class="muted">Loading…</p></main>
 <footer><span>© 한자하자 Let's Learn Hanja · Scores come from your own answers. · <a href="privacy.html">Privacy <span lang="ko">개인정보</span></a></span></footer>
 <script src="js/skills.js"></script>
 <script src="js/nav.js"></script>
+<script src="js/motion.js"></script>
 <script src="js/shell.js"></script>
 </body>
 </html>
