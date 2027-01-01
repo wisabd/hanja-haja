@@ -6,19 +6,19 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>Account · 한자하자 Let's Learn Hanja</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <style>
 :root{--bg:#FBF6EA;--ink:#2B2520;--soft:#5A4E42;--mute:#6B5E4F;--line:#EADFC8;--card:#FFFDF7;--red:#C8343B;--blue:#2C4E9A;--pine:#2F6B4F;--gold:#F2B33D;--sand:#F1E4C6;--field:#fff}
 :root[data-theme=dark]{--bg:#1A1714;--ink:#F3EBDD;--soft:#CFC3B0;--mute:#A99C89;--line:#3A332B;--card:#231F1A;--sand:#3A3122;--field:#1E1B17}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1A1714;--ink:#F3EBDD;--soft:#CFC3B0;--mute:#A99C89;--line:#3A332B;--card:#231F1A;--sand:#3A3122;--field:#1E1B17}}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif}
 .top{border-bottom:1px solid var(--line)}
 .top nav{max-width:1240px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:24px}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
-.logo b{font:900 20px "Noto Serif KR",serif}.logo span{font-weight:500;font-size:15px;color:var(--mute)}
+.logo b{font:900 20px "IBM Plex Sans KR",sans-serif}.logo span{font-weight:500;font-size:15px;color:var(--mute)}
 main{max-width:480px;margin:0 auto;padding:48px 20px 72px}
-h1{font:900 34px/1.2 "Noto Serif KR",serif;margin:0 0 6px}
+h1{font:900 34px/1.2 "IBM Plex Sans KR",sans-serif;margin:0 0 6px}
 .sub{color:var(--soft);margin:0 0 24px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px}
 .tabs{display:flex;gap:6px;background:var(--sand);padding:5px;border-radius:999px;margin-bottom:22px}
@@ -32,7 +32,7 @@ input:focus{outline:none;border-color:var(--blue)}
 .btn[disabled]{opacity:.6;cursor:wait}
 .err{color:var(--red);font-size:14px;margin:12px 0 0;min-height:1em}
 .ok{color:var(--pine);font-size:14px;margin:12px 0 0}
-.lnk{border:0;background:none;padding:4px 0;font:inherit;color:var(--blue);text-decoration:underline;cursor:pointer}
+.lnk{border:0;background:none;padding:4px 0;font:inherit;font-size:14px;color:var(--ink);text-decoration:underline;cursor:pointer}
 .hint{font-size:13px;color:var(--mute);margin:6px 0 0}
 details{margin-top:18px;font-size:14px;color:var(--soft)}summary{cursor:pointer}
 .links{display:grid;gap:10px;margin-top:18px}
@@ -43,13 +43,13 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset
 </style>
 <link rel="stylesheet" href="css/ink.css">
 <link rel="stylesheet" href="css/cosy.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&family=Noto+Sans+KR:wght@900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@500;700&display=swap">
 <script src="js/cosy.js" defer></script>
 </head>
 <body>
 <aside class="side" aria-label="Main">
 <a class="brand" href="index.html"><span class="seal" aria-hidden="true">漢</span><span><b>한자하자</b><small>Let's Learn Hanja</small></span></a>
-<button class="cmdk" type="button" data-cmdk aria-label="Search roots, words and pages">⌕ <span class="t">찾기 · Search</span><kbd>Ctrl K</kbd></button>
+<button class="cmdk" type="button" data-cmdk aria-label="Search roots, words and pages"><span class="t">찾기 <small lang="en">Search</small></span><kbd>Ctrl K</kbd></button>
 <nav class="snav" aria-label="Sections">
 <a href="index.html"><i aria-hidden="true">家</i>처음 <span>Home</span></a>
 <a href="lessons.html"><i aria-hidden="true">初</i>첫걸음 <span>Beginner path</span></a>
@@ -119,7 +119,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset
 <h1 id="hello">Welcome</h1>
 <p class="sub">Everything is open and free. 모든 기능을 무료로 이용하세요.</p>
 <div class="links">
-<a href="roots.html"><b>Roots 어근</b><br><span>Learn one Hanja, unlock a family of words</span></a>
+<a href="roots.html"><b>Roots 어근</b><br><span>1,202 Hanja and the words built from them</span></a>
 <a href="roots.html#/cards"><b>Words 단어</b><br><span>Picture flashcards for TOPIK I and II</span></a>
 <a href="grammar.html"><b>Grammar 문법</b><br><span>Patterns with example sentences</span></a>
 <a href="practice.html"><b>TOPIK I · II</b><br><span>Past-paper and practice questions</span></a>

@@ -36,8 +36,8 @@
       el.innerHTML = `<div class="cz-ask"><div class="q"><h1>오늘은 몇 분<br>공부할까요?</h1><p lang="en">How many minutes do you have today?</p></div>
           <div class="cz-mins" role="group" aria-label="공부 시간 · Study time">${TIMES.map((t) => `<button type="button" data-t="${t}" aria-pressed="${t === minutes}">${t}<small>분 <span lang="en">min</span></small></button>`).join("")}</div></div>
         <div class="cz-fit"><div class="cz-left"><h2>${minutes}분이면 ${COUNT[steps.length]} 가지를 해요</h2><p class="muted">${me ? "Change the time and the plan changes too. If you don't finish, carry on tomorrow." : "This is a sample. Join free and it is built from your own reviews."}</p>
-            <a class="cz-go" href="${to(steps[0])}">${me ? "시작하기 · Start" : "무료로 시작하기 · Join free"}</a>${me ? week(me) : ""}</div>
-          <ol class="cz-steps" aria-live="polite">${steps.map((s) => `<li><a href="${to(s)}"><b class="han" aria-hidden="true">${s.han}</b><span><strong>${s.ko}</strong><small lang="en">${s.en}</small></span><em>${s.m}분</em></a></li>`).join("")}</ol></div>`;
+            <a class="cz-go" href="${to(steps[0])}">${me ? '시작하기 <small lang="en">Start</small>' : '무료로 시작하기 <small lang="en">Join free</small>'}</a>${me ? week(me) : ""}</div>
+          <div><div class="cz-bar" aria-hidden="true">${steps.map((s) => `<i style="flex:${s.m}"></i>`).join("")}</div><ol class="cz-steps" aria-live="polite">${steps.map((s) => `<li><a href="${to(s)}"><b class="han" aria-hidden="true">${s.han}</b><span><strong>${s.ko}</strong><small lang="en">${s.en}</small></span><em>${s.m}분</em></a></li>`).join("")}</ol></div></div>`;
       if (focus) el.querySelector(`[data-t="${minutes}"]`).focus();
     };
     el.addEventListener("click", (e) => {
@@ -74,7 +74,14 @@
     box.querySelector(".thead").after(p);
   }
 
+  // on a narrow screen the menu is one row that scrolls: keep the page you are on in view
+  function menu() {
+    const nav = document.querySelector(".snav"), here = nav && nav.querySelector("[aria-current]");
+    if (here && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = here.offsetLeft - nav.offsetLeft - (nav.clientWidth - here.offsetWidth) / 2;
+  }
+
   function start() {
+    menu(); addEventListener("hashchange", () => setTimeout(menu));
     const hero = document.querySelector(".hero");
     if (hero) hero.after(Object.assign(document.createElement("section"), { className: "wrap cz-sample" }));
     const sample = document.querySelector(".cz-sample");

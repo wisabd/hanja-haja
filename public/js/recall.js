@@ -127,12 +127,12 @@ function wordRecall() {
   }
   const prev = mode === "produce" ? RECALL[`produce|${c.id}`] : SRS[c.id];
   const grades = rc.shown ? `<div class="grades" role="group" aria-label="How well did you know it?">${GRADES.map(([g, ko, en, ivl]) =>
-    `<button type="button" class="g${g}${g === suggest ? " sug" : ""}" data-g="${g}">${ko} · ${en}<small>${g} · ${ivl((prev && prev.ivl) || 0)}</small></button>`).join("")}</div>` : "";
+    `<button type="button" class="g${g}${g === suggest ? " sug" : ""}" data-g="${g}">${ko} <span lang="en">${en}</span><small>${ivl((prev && prev.ivl) || 0)}</small></button>`).join("")}</div>` : "";
   return `<div class="rcwrap"><div>
       <div class="deckbar"><div class="meter grow" aria-hidden="true"><i style="width:${Math.round((rc.i / rc.list.length) * 100)}%"></i></div><span class="muted">${rc.i + 1} / ${rc.list.length}</span></div>
       <div class="card back rc ${c.level === "II" ? "II" : ""}">${face}</div>${grades}
     </div>
-    <aside class="pnl sess rcside"><h3>이번 공부 · Session</h3>
+    <aside class="pnl sess rcside"><h3>이번 공부 <small lang="en">Session</small></h3>
       <div class="kv"><span>익힘 Known</span><b>${rc.known}</b></div><div class="kv"><span>다시 Again</span><b class="red">${rc.again}</b></div>
       <div class="kv"><span>Check, or accept the marked grade</span><kbd>Enter</kbd></div><div class="kv"><span>Grade</span><kbd>1–4</kbd></div>
       <p class="muted">${TIPS[mode]}</p></aside></div>`;
@@ -140,7 +140,7 @@ function wordRecall() {
 
 function wordRecallEnd() {
   const guess = `<a class="btn" href="#/recall?mode=guess">Guess new words</a>`, root = `<a class="btn" href="#/recall?mode=root">Root of the day</a>`;
-  if (rc.list.length) return `<div class="pnl rcend"><h2>잘했어요! · Done</h2><p>${rc.known} known, ${rc.again} to see again.</p>
+  if (rc.list.length) return `<div class="pnl rcend"><h2>잘했어요! <small lang="en">Done</small></h2><p>${rc.known} known, ${rc.again} to see again.</p>
     <div class="racts">${rc.mode === "guess" ? `<button type="button" id="rcmore" class="btn ink">10 more words</button>${root}` : `${guess}${root}`}</div></div>`;
   if (rc.mode === "guess") return `<div class="pnl rcend"><h2>No new words left to guess</h2><p>You have started every word made of Hanja roots.</p><div class="racts">${root}</div></div>`;
   const any = Object.keys(SRS).some((k) => SRS[k].g >= 3);
@@ -175,9 +175,9 @@ function rootRecall() {
   return `${head}<div class="pnl rcend"><h2>You wrote ${rc.found.length} word${rc.found.length === 1 ? "" : "s"}${missed.length ? `, and missed ${missed.length} you've studied` : ""}</h2>
       <p>This root comes back on ${esc(due)}.</p>
       <div class="racts">${missed.length ? `<a class="btn ink" href="#/recall?list=missed">Practise the ${missed.length} you missed</a>` : ""}<button type="button" id="rcroot" class="btn">Do another root</button><a class="btn" href="#/r/${enc(r.id)}">Open the root page</a></div></div>
-    ${missed.length ? `<h2>놓친 단어 · Missed</h2><ul class="hits">${missed.map(row).join("")}</ul>` : ""}
-    ${rc.found.length ? `<h2>쓴 단어 · You wrote</h2><ul class="hits">${rc.found.map(row).join("")}</ul>` : ""}
-    ${few.length ? `<h2>새 단어 · Not studied yet</h2><ul class="hits">${few.map(row).join("")}</ul>${fresh.length > few.length ? `<p class="muted">and ${fresh.length - few.length} more on the <a href="#/r/${enc(r.id)}"><u>root page</u></a></p>` : ""}` : ""}`;
+    ${missed.length ? `<h2>놓친 단어 <small lang="en">Missed</small></h2><ul class="hits">${missed.map(row).join("")}</ul>` : ""}
+    ${rc.found.length ? `<h2>쓴 단어 <small lang="en">You wrote</small></h2><ul class="hits">${rc.found.map(row).join("")}</ul>` : ""}
+    ${few.length ? `<h2>새 단어 <small lang="en">Not studied yet</small></h2><ul class="hits">${few.map(row).join("")}</ul>${fresh.length > few.length ? `<p class="muted">and ${fresh.length - few.length} more on the <a href="#/r/${enc(r.id)}"><u>root page</u></a></p>` : ""}` : ""}`;
 }
 const foundChips = () => rc.found.map((c) => `<span class="chip">${esc(c.hangul)}</span>`).join("");
 

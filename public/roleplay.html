@@ -6,7 +6,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <title>Role-play 역할극 · Let's Learn Hanja</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <style>
 /* VOICE: the app's warm paper; a conversation you rehearse before the real one.
    IDEA: scenario cards like index cards; in the chat, the character speaks on the left and each of your lines
@@ -17,7 +17,7 @@
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1A1714;--card:#231F1A;--ink:#F3EBDD;--soft:#CFC3B0;--mute:#A99C89;--line:#3A332B;--sand:#3A3122;--wash:#2A251F;--jw:#1F3A2C;--warn:#3A2E18;--bad:#3A1F1E;--gold:#E0B060}}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
 .band{padding:clamp(18px,3vw,36px) max(4vw,16px);max-width:1288px;margin:0 auto}
 button,input,textarea,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--red);outline-offset:2px}
@@ -25,13 +25,13 @@ button,input,textarea,select{font:inherit;color:inherit}
 .top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 94%,transparent);border-bottom:1px solid var(--line)}
 .top nav{max-width:1288px;margin:0 auto;padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
-.logo b{font:900 20px "Noto Serif KR",serif}.logo span{font-weight:500;font-size:15px;color:var(--mute)}
+.logo b{font:900 20px "IBM Plex Sans KR",sans-serif}.logo span{font-weight:500;font-size:15px;color:var(--mute)}
 .links{display:flex;flex-wrap:wrap;gap:4px;flex:1 1 auto}
 .links a{padding:8px 14px;border-radius:999px;color:var(--mute);text-decoration:none;font-size:15px}
 .links a[aria-current=page]{background:var(--sand);color:var(--ink);font-weight:500}
 .links a:hover{color:var(--red)}
-h1{font:900 clamp(30px,4.2vw,48px)/1.12 "Noto Serif KR",serif;margin:14px 0 8px;text-wrap:balance}
-h2{font:900 24px/1.3 "Noto Serif KR",serif;margin:0 0 10px}
+h1{font:900 clamp(30px,4.2vw,48px)/1.12 "IBM Plex Sans KR",sans-serif;margin:14px 0 8px;text-wrap:balance}
+h2{font:900 24px/1.3 "IBM Plex Sans KR",sans-serif;margin:0 0 10px}
 .lede{color:var(--soft);max-width:70ch;margin:0}
 .tag{display:inline-block;padding:6px 12px;border-radius:999px;background:var(--bad);color:var(--red);font-size:14px;font-weight:700}
 .muted{color:var(--mute)}
@@ -54,7 +54,7 @@ footer{border-top:1px solid var(--line);padding:24px;text-align:center;font-size
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px}
 .sc{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--red);border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;gap:8px}
 .sc.l3{border-top-color:var(--blue)}.sc.l4{border-top-color:#1D2F5E}
-.sc h3{font:900 21px/1.3 "Noto Serif KR",serif;margin:0}
+.sc h3{font:900 21px/1.3 "IBM Plex Sans KR",sans-serif;margin:0}
 .sc .en{font-weight:500;color:var(--soft);margin-top:-4px}
 .sc p{margin:0;font-size:14.5px;color:var(--soft)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -134,7 +134,7 @@ body:not(.showEn) .agent .tr:not(.on){display:none}
 .wrap{display:grid;gap:18px;max-width:900px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 22px}
 .scores{display:flex;gap:28px;flex-wrap:wrap}
-.score b{font:900 40px "Noto Serif KR",serif}.score span{color:var(--mute)}
+.score b{font:900 40px "IBM Plex Sans KR",sans-serif}.score span{color:var(--mute)}
 .goal{display:flex;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}
 .goal:last-child{border:0}
 .focus{border-left:3px solid var(--blue);padding:4px 0 4px 14px;margin:10px 0}
@@ -150,13 +150,13 @@ body:not(.showEn) .agent .tr:not(.on){display:none}
 </style>
 <link rel="stylesheet" href="css/ink.css">
 <link rel="stylesheet" href="css/cosy.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&family=Noto+Sans+KR:wght@900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@500;700&display=swap">
 <script src="js/cosy.js" defer></script>
 </head>
 <body>
 <aside class="side" aria-label="Main">
 <a class="brand" href="index.html"><span class="seal" aria-hidden="true">漢</span><span><b>한자하자</b><small>Let's Learn Hanja</small></span></a>
-<button class="cmdk" type="button" data-cmdk aria-label="Search roots, words and pages">⌕ <span class="t">찾기 · Search</span><kbd>Ctrl K</kbd></button>
+<button class="cmdk" type="button" data-cmdk aria-label="Search roots, words and pages"><span class="t">찾기 <small lang="en">Search</small></span><kbd>Ctrl K</kbd></button>
 <nav class="snav" aria-label="Sections">
 <a href="index.html"><i aria-hidden="true">家</i>처음 <span>Home</span></a>
 <a href="lessons.html"><i aria-hidden="true">初</i>첫걸음 <span>Beginner path</span></a>
@@ -231,7 +231,7 @@ function leftText() {
 // Chats from the Beginner path (lessons.html): English on from the start, phrases to tap, and the way back to the unit
 const lesson = () => C?.session?.scenario.unit;
 const enOn = () => (lesson() ? localStorage.getItem("hr-rp-en-lesson") !== "0" : S.showEn);
-const backLink = () => (lesson() ? `<a href="lessons.html#/${lesson()}/chat" class="muted" style="font-size:14px">← Back to the lesson</a>` : '<a href="#/" class="muted" style="font-size:14px">← All scenarios</a>');
+const backLink = () => (lesson() ? `<a href="lessons.html#/${lesson()}/chat" class="muted" style="font-size:14px">Back to the lesson</a>` : '<a href="#/" class="muted" style="font-size:14px">All scenarios</a>');
 const levelName = () => (lesson() ? "Beginner path" : `TOPIK ${C.session.level}`);
 const themEn = (s) => /\d/.test(s.agent.role_en) ? s.agent.role_en : `${s.agent.role_en}, ${s.agent.age}`;
 
@@ -247,11 +247,10 @@ function drawPicker() {
   const list = d.scenarios.filter((s) => S.cat === "all" || (S.cat === "kiip" ? s.kiip || s.cat === "kiip" : s.cat === S.cat))
     .sort((a, b) => (b.id === PLANNED) - (a.id === PLANNED) || Math.abs(a.level - S.level) - Math.abs(b.level - S.level) || a.level - b.level);
   view.innerHTML = `
-  <span class="tag">역할극 · Role-play with a coach</span>
   <h1>Practise real Korean conversations, and the manners that go with them</h1>
-  <p class="lede">Pick a situation. A Korean character answers you at your level, and after each of your messages a coach adds a short <b>Culture &amp; Nuance Note</b>: is it grammatical, is it polite enough for <i>this</i> person, and what a Korean would say instead. Finish to see your goals, what to practise and the new words to save.</p>
+  <p class="lede">Pick a situation. A Korean character answers you at your level, and after each of your messages a coach checks the grammar, whether it was polite enough for that person, and what a Korean would say instead.</p>
   <p class="muted">Just starting? The <a href="lessons.html">Beginner path</a> has short lessons with easier chats.</p>
-  <div class="beta">Conversations are saved with your account to improve the app. Rate each note with 👍 or 👎 to help.</div>
+  <div class="beta">Conversations are saved with your account to improve the app. You can say under each note whether it helped.</div>
   ${d.enabled ? "" : '<div class="notice"><b>Role-play is not switched on yet.</b> The site owner needs to add an Anthropic API key. You can look through the scenarios meanwhile.</div>'}
   <div class="row" style="margin-top:20px">
     <span>My level:</span>
@@ -326,7 +325,7 @@ function drawChat() {
       <div class="row" style="justify-content:space-between">
         <div class="row" style="gap:8px">
           <button class="pill red" id="send">Send</button>
-          ${Rec ? '<button class="pill ghost" id="mic" title="Speak Korean (browser speech recognition)">🎤 Speak</button>' : ""}
+          ${Rec ? '<button class="pill ghost" id="mic" title="Speak Korean (browser speech recognition)">Speak</button>' : ""}
           <button class="pill ghost" id="hintBtn">Help me say it</button>
         </div>
         <div class="row" style="gap:8px"><span class="muted" id="left" style="font-size:13px">${leftText()}</span><button class="pill" id="finish">Finish &amp; review</button></div>
@@ -345,7 +344,7 @@ function msg(m) {
   if (m.role === "agent") {
     return `<div class="msg agent"><span class="who2">${esc(s.agent.name)}</span>
       <div class="bub" lang="ko">${esc(m.text)}${m.en ? `<div class="tr" lang="en">${esc(m.en)}</div>` : ""}</div>
-      <div class="tools">${canSay() ? `<button class="mini" data-say="${esc(m.text)}" aria-label="Listen">🔊</button>` : ""}${m.en ? '<button class="mini" data-en>EN</button>' : ""}${(m.words || []).map(wordChip).join("")}</div>
+      <div class="tools">${canSay() ? `<button class="mini" data-say="${esc(m.text)}" aria-label="Listen"><i class="say-i"></i></button>` : ""}${m.en ? '<button class="mini" data-en>EN</button>' : ""}${(m.words || []).map(wordChip).join("")}</div>
       ${m.hard_words?.length ? `<div class="hw">New: ${m.hard_words.map((h) => `<span lang="ko">${esc(h.word)}</span> = ${esc(h.meaning)}`).join(" · ")}</div>` : ""}
     </div>`;
   }
@@ -355,7 +354,7 @@ function rateRow(m) {
   if (!m?.turn_id) return "";
   const f = m.feedback || 0;
   return `<div class="rate" data-turn="${m.turn_id}"><span>Was this note helpful?</span>
-    <button class="up" data-rate="1" aria-pressed="${f === 1}" aria-label="Helpful">👍</button><button class="down" data-rate="-1" aria-pressed="${f === -1}" aria-label="Not helpful">👎</button></div>`;
+    <button class="up" data-rate="1" aria-pressed="${f === 1}" aria-label="Helpful">Helpful</button><button class="down" data-rate="-1" aria-pressed="${f === -1}" aria-label="Not helpful">Not helpful</button></div>`;
 }
 function noteCard(n, m) {
   if (!n) return "";
@@ -370,7 +369,7 @@ function noteCard(n, m) {
     <div class="yn">${yn(n.grammatical, "Grammatical", "Grammar to fix")}${yn(n.socially_appropriate, "Socially appropriate", "Not quite right for this person")}</div>
     ${(n.issues || []).length ? `<ul>${n.issues.map((i) => `<li class="it"><b>${esc(ISSUE[i.type] || i.type)}</b>${i.quote ? ` · <span lang="ko">“${esc(i.quote)}”</span>` : ""}: ${esc(i.explanation)}</li>`).join("")}</ul>` : ""}
     ${n.natural_alternative ? `<div class="alt"><div class="muted" style="font-size:12.5px">A Korean would say</div><div class="ko" lang="ko">${esc(n.natural_alternative)}</div>${n.alternative_en ? `<div class="muted" style="font-size:14px">${esc(n.alternative_en)}</div>` : ""}
-      <div class="tools" style="margin-top:4px">${canSay() ? `<button class="mini" data-say="${esc(n.natural_alternative)}">🔊</button>` : ""}<button class="mini" data-use="${esc(n.natural_alternative)}">Use this</button></div></div>` : ""}
+      <div class="tools" style="margin-top:4px">${canSay() ? `<button class="mini" data-say="${esc(n.natural_alternative)}" aria-label="Listen"><i class="say-i"></i></button>` : ""}<button class="mini" data-use="${esc(n.natural_alternative)}">Use this</button></div></div>` : ""}
     ${n.praise ? `<div class="y">${esc(n.praise)}</div>` : ""}
     ${(n.grammar_points || []).length ? `<div class="tools">${n.grammar_points.map((g) => `<a class="mini" href="grammar.html?p=${encodeURIComponent(g.replace(/^[-~\s]+/, ""))}" target="_blank" rel="noopener" lang="ko">문법 ${esc(g)}</a>`).join("")}</div>` : ""}
     ${rateRow(m)}
@@ -394,9 +393,9 @@ function wireChat() {
       if (rec) { rec.stop(); return; }
       rec = new Rec(); rec.lang = "ko-KR"; rec.interimResults = true;
       const before = txt.value ? txt.value + " " : "";
-      $("#mic").classList.add("rec"); $("#mic").textContent = "■ Stop";
+      $("#mic").classList.add("rec"); $("#mic").textContent = "Stop";
       rec.onresult = (e) => { txt.value = before + [...e.results].map((r) => r[0].transcript).join(""); };
-      rec.onend = rec.onerror = () => { rec = null; $("#mic").classList.remove("rec"); $("#mic").textContent = "🎤 Speak"; };
+      rec.onend = rec.onerror = () => { rec = null; $("#mic").classList.remove("rec"); $("#mic").textContent = "Speak"; };
       rec.start();
     };
   }
@@ -436,7 +435,7 @@ async function askHint() {
     const d = await api("POST", `/api/roleplay/sessions/${C.session.id}/hint`, { wish: $("#wish").value.trim() });
     S.plan = d.plan; refreshPlan();
     out.innerHTML = `<div class="alt"><div class="ko" lang="ko">${esc(d.korean)}</div><div class="muted" style="font-size:14px">${esc(d.english)}</div><div style="font-size:14px;margin-top:4px">${esc(d.tip)}</div>
-      <div class="tools" style="margin-top:6px">${canSay() ? `<button class="mini" data-say="${esc(d.korean)}">🔊</button>` : ""}<button class="mini" data-use="${esc(d.korean)}">Use this</button></div></div>`;
+      <div class="tools" style="margin-top:6px">${canSay() ? `<button class="mini" data-say="${esc(d.korean)}" aria-label="Listen"><i class="say-i"></i></button>` : ""}<button class="mini" data-use="${esc(d.korean)}">Use this</button></div></div>`;
   } catch (e) { out.innerHTML = `<div class="err">${esc(e.message)}</div>`; if (e.data?.error === "limit" && S.plan && !S.plan.owner) { S.plan.left = 0; refreshPlan(); } }
   finally { setBusy(false); }
 }
@@ -464,10 +463,10 @@ function drawWrap() {
     <div class="card"><h2>Goals</h2>${(w.goals || []).map((g) => `<div class="goal"><span class="${g.met ? "y" : "n"}" style="font-weight:700">${g.met ? "✓" : "○"}</span><div><b>${esc(g.goal)}</b><div class="muted" style="font-size:14.5px">${esc(g.evidence)}</div></div></div>`).join("")}</div>
     ${(w.strengths || []).length ? `<div class="card"><h2>What went well</h2><ul>${w.strengths.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
     ${(w.focus || []).length ? `<div class="card"><h2>Practise next</h2>${w.focus.map((f) => `<div class="focus"><b>${esc(f.title)}</b><div>${esc(f.explanation)}</div>
-      ${f.example_ko ? `<div class="ko" lang="ko">${esc(f.example_ko)} ${canSay() ? `<button class="mini" data-say="${esc(f.example_ko)}">🔊</button>` : ""}</div><div class="muted">${esc(f.example_en)}</div>` : ""}
-      ${f.grammar ? `<a class="mini" style="display:inline-block;margin-top:6px" href="grammar.html?${f.grammar.pattern ? `lv=${f.grammar.level}&p=${encodeURIComponent(f.grammar.pattern)}` : `p=${encodeURIComponent(f.grammar.q)}`}" lang="ko">문법 ${esc(f.grammar.pattern || f.grammar.label)}${f.grammar.meaning ? ` · ${esc(f.grammar.meaning)}` : ""} →</a>` : ""}</div>`).join("")}</div>` : ""}
+      ${f.example_ko ? `<div class="ko" lang="ko">${esc(f.example_ko)} ${canSay() ? `<button class="mini" data-say="${esc(f.example_ko)}" aria-label="Listen"><i class="say-i"></i></button>` : ""}</div><div class="muted">${esc(f.example_en)}</div>` : ""}
+      ${f.grammar ? `<a class="mini" style="display:inline-block;margin-top:6px" href="grammar.html?${f.grammar.pattern ? `lv=${f.grammar.level}&p=${encodeURIComponent(f.grammar.pattern)}` : `p=${encodeURIComponent(f.grammar.q)}`}" lang="ko">문법 ${esc(f.grammar.pattern || f.grammar.label)}${f.grammar.meaning ? ` · ${esc(f.grammar.meaning)}` : ""}</a>` : ""}</div>`).join("")}</div>` : ""}
     ${(w.intent_quiz || []).length ? `<div class="card"><h2>Listening check: what do they really mean?</h2><p class="muted" style="margin:0">TOPIK II listening often asks why a speaker refuses or apologises indirectly.</p>
-      ${w.intent_quiz.map((q, i) => `<div class="q" data-q="${i}"><pre lang="ko">${esc(q.dialogue)}</pre>${canSay() ? `<button class="mini" data-say="${esc(q.dialogue.replace(/^(남자|여자)\s*:\s*/gm, ""))}">🔊 Listen</button>` : ""}
+      ${w.intent_quiz.map((q, i) => `<div class="q" data-q="${i}"><pre lang="ko">${esc(q.dialogue)}</pre>${canSay() ? `<button class="mini" data-say="${esc(q.dialogue.replace(/^(남자|여자)\s*:\s*/gm, ""))}"><i class="say-i"></i>Listen</button>` : ""}
         <p><b>${esc(q.question)}</b></p><div class="ch">${q.options.map((o, j) => `<button data-a="${j + 1}">${"①②③④"[j]} ${esc(o)}</button>`).join("")}</div><p class="why" hidden></p></div>`).join("")}</div>` : ""}
     ${(w.words || []).length ? `<div class="card"><h2>Words from this conversation</h2><p class="muted" style="margin-top:0">Tick the ones you want, then save them to your <a href="roots.html#/cards?deck=mine">My words</a> flashcards.</p>
       <div class="wl">${w.words.map((x) => `<label><input type="checkbox" value="${esc(x.key)}" ${S.mine.has(x.key) ? "checked disabled" : x.level === "II" ? "checked" : ""}><span lang="ko">${esc(x.hangul)}</span>${x.hanja ? ` <span class="muted">${esc(x.hanja)}</span>` : ""} <span class="muted">· ${esc(x.meaning)}</span></label>`).join("")}</div>
@@ -491,7 +490,7 @@ function drawWrap() {
       await api("POST", "/api/my-words", { keys, source: "roleplay:" + s.id });
       keys.forEach((k) => S.mine.add(k));
       view.querySelectorAll(".wl input:checked").forEach((i) => { i.disabled = true; });
-      $("#saveMsg").innerHTML = `Saved ${keys.length}. <a href="roots.html#/cards?deck=mine">Study them →</a>`;
+      $("#saveMsg").innerHTML = `Saved ${keys.length}. <a href="roots.html#/cards?deck=mine">Study them</a>`;
     } catch (e) { $("#saveMsg").textContent = e.message; }
   });
 }
