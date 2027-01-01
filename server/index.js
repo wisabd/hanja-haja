@@ -29,7 +29,7 @@ app.disable("x-powered-by");
 app.use((req, res, next) => {
   res.set({ "X-Content-Type-Options": "nosniff", "X-Frame-Options": "SAMEORIGIN", "Referrer-Policy": "strict-origin-when-cross-origin",
     "Content-Security-Policy": "frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'" });
-  if (req.secure) res.set("Strict-Transport-Security", "max-age=15552000");
+  if (req.secure || process.env.NODE_ENV === "production") res.set("Strict-Transport-Security", "max-age=15552000");
   next();
 });
 app.use(express.json({ limit: "200kb" }));
