@@ -89,10 +89,10 @@ function browse(section = "ㄱ") {
     if ((BASE[rs[0].section] || rs[0].section) !== section) continue;
     rows.push(`<div class="sound"><b>${esc(sound)}</b><div class="chips">${
       rs.map((r) => `<a class="chip" href="#/r/${enc(r.id)}" title="${esc(r.gloss)}">${
-        r.hanja ? `<span class="han">${esc(r.hanja)}</span>` : esc(r.hangul)}</a>`).join("")
+        r.hanja ? `<span class="han">${esc(r.hanja)}</span>` : esc(r.hangul)}<small lang="en">${esc((r.gloss || "").split(/[,;]/)[0])}</small></a>`).join("")
     }</div></div>`);
   }
-  return `<div class="tabs">${tabs}</div>${rows.join("") || `<p class="muted">No roots in ${section}.</p>`}`;
+  return `<nav class="tabs" aria-label="First consonant">${tabs}</nav><div class="pnl sounds">${rows.join("") || `<p class="muted">No roots in ${section}.</p>`}</div>`;
 }
 
 function rootPage(key, focusWord) {
@@ -115,9 +115,9 @@ function rootPage(key, focusWord) {
     const st = srsState(w.id);
     return `<li class="entry" id="w-${esc(w.id)}">
       <div class="line">
-        <a class="hw" href="#/w/${enc(w.id)}">${w.hanja ? `<small class="rb">${esc(w.hanja)}</small>` : ""}<span>${hw}${w.hada ? "*" : ""}</span></a>
+        <a class="hw" href="#/w/${enc(w.id)}">${w.hanja ? `<span class="rb">${esc(w.hanja)}</span>` : ""}<span>${hw}${w.hada ? "*" : ""}</span></a>
         <span class="mean">${esc(w.meaning)}${w.literal ? ` <span class="lit">${esc(w.literal)}</span>` : ""}</span>
-        ${st ? `<span class="st ${st}" title="${st === "known" ? "You know this card" : "Still learning"}">${st === "known" ? "익힘 known" : "학습 중 learning"}</span>` : ""}
+        ${st ? `<span class="st ${st}" title="${st === "known" ? "You know this card" : "Still learning"}">${st === "known" ? "외웠어요" : "외우는 중"}</span>` : ""}
         ${lvl(w.level)}
       </div>
       ${(w.phrases || []).map((p) => `<div class="phrase">${esc(p.ko)} — <span class="muted">${esc(p.en)}</span></div>`).join("")}
@@ -139,14 +139,14 @@ function rootPage(key, focusWord) {
       <div class="rinfo">
         <h1><span class="s">${esc(r.hangul)}</span> ${esc(r.gloss)}</h1>
         <div class="chiprow"><span class="chipx">${words.length} word${words.length === 1 ? "" : "s"}</span>${nI ? `<span class="chipx">TOPIK I · ${nI}</span>` : ""}${nII ? `<span class="chipx">TOPIK II · ${nII}</span>` : ""}
-          <span class="chipx r">${known} of ${words.length} known</span>${r.standalone ? `<span class="chipx" title="also used as a word on its own">also a word</span>` : ""}${r.alt ? `<span class="chipx">also spelled ${r.alt.map(esc).join(", ")}</span>` : ""}</div>
-        <div class="racts"><a class="btn ink" href="#/cards?root=${enc(r.id)}">이 가족 카드로 공부 <small lang="en">Study ${words.length} cards</small></a>
-          <a class="btn" href="#/recall?mode=root&root=${enc(r.id)}">기억해서 쓰기 <small lang="en">Write from memory</small></a>
-          ${siblings.length ? `<span class="muted">same sound ${esc(r.hangul)}:</span> ${siblings.map((s) => rootChip(s.id)).join(" ")}` : ""}</div>
+          <span class="chipx r">${known}/${words.length} known</span>${r.standalone ? `<span class="chipx" title="also used as a word on its own">also a word</span>` : ""}${r.alt ? `<span class="chipx">also spelled ${r.alt.map(esc).join(", ")}</span>` : ""}</div>
+        <div class="racts"><a class="btn ink" href="#/cards?root=${enc(r.id)}">카드 ${words.length}장 공부하기 <small lang="en">Study</small></a>
+          <a class="btn" href="#/recall?mode=root&root=${enc(r.id)}">떠올려서 쓰기 <small lang="en">From memory</small></a>
+          ${siblings.length ? `<span class="muted">같은 소리 <span lang="en">Same sound</span></span> ${siblings.map((s) => rootChip(s.id)).join(" ")}` : ""}</div>
       </div>
     </div>
     <div class="rgrid">
-      ${words.length > 1 ? `<div class="pnl graph"><h3><span>가족 그림 <small lang="en">Family graph</small></span><span>${Math.min(words.length, 14)} words</span></h3>${familyGraph(r)}
+      ${words.length > 1 ? `<div class="pnl graph"><h3><span>한자 가족 <small lang="en">Family</small></span><span>${Math.min(words.length, 14)} words</span></h3>${familyGraph(r)}
         <p class="gcap">Words built on ${esc(glyph)} (inside), and the other roots they use (outside).</p></div>` : ""}
       <ol class="entries">${entries || `<li class="muted">No words.</li>`}</ol>
     </div>`;
@@ -187,13 +187,13 @@ function familyGraph(r) {
 function wordPage(key) {
   const c = D.cards.get(key);
   if (!c) return `<p>Word not found: ${esc(key)}</p>`;
-  return `<div class="word-big">${esc(c.hangul)}</div>
+  return `<div class="pnl wordp"><div class="word-big">${esc(c.hangul)}</div>
     <div class="line"><span class="hj" style="font-size:1.4em">${esc(c.hanja || "")}</span>
       <span class="mean">${esc(c.meaning)}</span>${lvl(c.level)}</div>
     ${img(c.card, c.hangul)}
     ${c.found ? `<p>${esc(c.found)}<br><span class="muted">from your reading</span></p>` : ""}
     ${(c.examples || []).map((e) => `<p>${esc(e.ko)}<br><span class="muted">${esc(e.en)}</span></p>${img(e.scene, e.ko)}`).join("")}
-    ${c.roots ? `<h2>Roots</h2><div class="chips">${c.roots.map((k) => rootChip(resolve(k)?.id || k, c.id)).join("")}</div>` : ""}`;
+    ${c.roots ? `<h2>한자 <small lang="en">Roots</small></h2><div class="chips">${c.roots.map((k) => rootChip(resolve(k)?.id || k, c.id)).join("")}</div>` : ""}</div>`;
 }
 
 // ------------------------------------------------------------------ search
@@ -233,10 +233,10 @@ function search(raw) {
 function searchPage(q) {
   const { roots, words } = search(q);
   if (!roots.length && !words.length) return `<p class="muted">Nothing found for “${esc(q)}”.</p>`;
-  return `${roots.length ? `<h2>Roots</h2><ul class="hits">${roots.map((r) =>
+  return `${roots.length ? `<h2>한자 <small lang="en">Roots</small></h2><ul class="hits">${roots.map((r) =>
       `<li><a class="k" href="#/r/${enc(r.id)}">${rootLabel(r)}</a><span class="muted">${esc(r.gloss)}</span>
        <span class="lvl">${(r.words || []).length} word${(r.words || []).length === 1 ? "" : "s"}</span></li>`).join("")}</ul>` : ""}
-    ${words.length ? `<h2>Words</h2><ul class="hits">${words.map((c) =>
+    ${words.length ? `<h2>단어 <small lang="en">Words</small></h2><ul class="hits">${words.map((c) =>
       `<li><a class="k" href="#/w/${enc(c.id)}">${esc(c.hangul)}</a>
        <span class="hj">${esc(c.hanja || "")}</span><span>${esc(c.meaning)}</span>${lvl(c.level)}</li>`).join("")}</ul>` : ""}`;
 }
@@ -251,7 +251,7 @@ function srsAll() { try { return JSON.parse(localStorage.getItem(SRS_KEY) || "{}
 let SRS = srsAll();
 function srsState(id) { const s = SRS[id]; return !s ? "" : s.g >= 3 ? "known" : "learning"; }
 const GRADES = [
-  [1, "다시", "Again", () => "this session"],
+  [1, "다시", "Again", () => "soon"],
   [2, "어려움", "Hard", () => "1 day"],
   [3, "알아요", "Good", (p) => `${Math.max(3, Math.round(p * 2.2))} days`],
   [4, "쉬움", "Easy", (p) => `${Math.max(7, Math.round(p * 3.5))} days`],
@@ -326,13 +326,13 @@ function cardsPage(params) {
        ${pic ? `<img class="pic" src="${esc(pic)}" alt="${esc(ex ? ex.ko : c.hangul)}" loading="lazy">` : ""}
        ${c.found ? `<p class="sent">${esc(c.found)}<small>from your reading</small></p>` : ""}
        ${ex ? `<p class="sent">${esc(ex.ko)}<small>${esc(ex.en)}</small></p>` : ""}`
-    : `<div class="w han front">${esc(c.hangul)}</div><div class="hint">Do you know it? Tap or press Space to check.</div>`;
+    : `<div class="w han front">${esc(c.hangul)}</div><div class="hint">뜻이 떠오르나요? <span lang="en">Tap to check.</span></div>`;
   const s = SRS[c.id];
   const prev = (s && s.ivl) || 0;
   const controls = deck.flipped
     ? `<div class="grades" role="group" aria-label="How well did you know it?">${GRADES.map(([g, ko, en, ivl]) =>
         `<button type="button" class="g${g}" data-g="${g}">${ko} <span lang="en">${en}</span><small>${ivl(prev)}</small></button>`).join("")}</div>`
-    : `<div class="nav-row"><button id="prev" type="button">Prev</button><button id="flip" type="button" class="flipb">Show answer <kbd>Space</kbd></button><button id="next" type="button">Next</button></div>`;
+    : `<div class="nav-row"><button id="prev" type="button">이전</button><button id="flip" type="button" class="flipb">뜻 보기 <small lang="en">Show answer</small> <kbd>Space</kbd></button><button id="next" type="button">다음</button></div>`;
 
   // other words that share this card's roots
   const same = [];
@@ -343,7 +343,7 @@ function cardsPage(params) {
     }
   }
   const pct = Math.round(((deck.i + 1) / deck.list.length) * 100);
-  return `<div class="deckbar">${picker}<button id="shuffle" type="button">Shuffle</button>
+  return `<div class="deckbar">${picker}<button id="shuffle" type="button">섞기 <small lang="en">Shuffle</small></button>
       <div class="meter grow" aria-hidden="true"><i style="width:${pct}%"></i></div><span class="muted">${deck.i + 1} / ${deck.list.length}</span></div>
     <div class="fc">
       <aside class="pnl sess"><h3>이번 공부 <small lang="en">Session</small></h3>
@@ -355,12 +355,12 @@ function cardsPage(params) {
       <div class="fmain">
         <div class="card ${c.level === "II" ? "II" : ""}${deck.flipped ? " back" : ""}" id="card">
           ${c.level ? `<span class="seal stamp" aria-label="TOPIK ${esc(c.level)}">TOPIK <br>${c.level === "II" ? "Ⅱ" : "Ⅰ"}</span>` : ""}
-          ${s ? `<span class="srsn muted">${srsState(c.id) === "known" ? "익힘 known" : "학습 중 learning"} · seen ${s.n}×</span>` : ""}
+          ${s ? `<span class="srsn muted">${srsState(c.id) === "known" ? "외웠어요" : "외우는 중"} · seen ${s.n}×</span>` : ""}
           ${face}
         </div>
         ${controls}
       </div>
-      <aside class="pnl same"><h3>같은 뿌리 <small lang="en">Same roots</small></h3>
+      <aside class="pnl same"><h3>같은 한자 <small lang="en">Same characters</small></h3>
         ${same.slice(0, 6).map(({ r, w }) => `<a class="srow" href="#/w/${enc(w.id)}"><b class="han">${esc(r.hanja || r.hangul)}</b><span>${esc(w.hangul)}</span><em>${esc((w.meaning || "").split(/[,;]/)[0])}</em></a>`).join("") || `<p class="muted">No other words share these roots.</p>`}
       </aside>
     </div>`;
@@ -426,9 +426,11 @@ function render() {
   const sec = ["cards", "recall"].includes(parts[0]) ? parts[0] : "roots";
   document.querySelectorAll("#subnav a").forEach((a) =>
     a.classList.toggle("on", a.getAttribute("href") === (sec === "roots" ? "#/" : `#/${sec}`)));
-  document.querySelectorAll(".snav a[data-sec]").forEach((a) =>        // sidebar: Roots, Cards or Recall
+  document.querySelectorAll(".lnb a[data-sec]").forEach((a) =>        // sub-menu: Roots, Cards or Recall
     a.toggleAttribute("aria-current", a.dataset.sec === sec));
-  document.querySelectorAll(".snav a[aria-current]").forEach((a) => a.setAttribute("aria-current", "page"));
+  document.querySelectorAll(".lnb a[aria-current]").forEach((a) => a.setAttribute("aria-current", "page"));
+  document.querySelector(".subbar").hidden = ["cards", "recall"].includes(parts[0]);
+  window.HHFocus?.(parts[0] === "cards" && deck.list.length ? "단어 카드" : "", params.get("root") ? `#/r/${enc(params.get("root"))}` : params.get("words") ? "plan.html" : "index.html");
   if (parts[0] === "cards") wireCards();
   if (!["r", "cards"].includes(parts[0])) window.scrollTo(0, 0);
   if (parts[0] === "recall") wireRecall();

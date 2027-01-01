@@ -1,37 +1,22 @@
 <!DOCTYPE html>
-<html lang="ko" data-style="cosy">
+<html lang="ko" class="app">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<title>Role-play 역할극 · Let's Learn Hanja</title>
+<title>Role-play 1:1 대화 · Let's Learn Hanja</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <style>
-/* VOICE: the app's warm paper; a conversation you rehearse before the real one.
-   IDEA: scenario cards like index cards; in the chat, the character speaks on the left and each of your lines
-   gets a small "Culture & Nuance Note" pinned under it, like a teacher's margin note.
-   COLOUR/TYPE: paper #FBF6EA, ink #2B2520, taeguk red #C8343B (TOPIK 2), blue #2C4E9A (TOPIK 3–4), pine #2F6B4F (good), gold #B7791F (careful). */
-:root{--bg:#FBF6EA;--card:#FFFDF7;--ink:#2B2520;--soft:#5A4E42;--mute:#6B5E4F;--line:#EADFC8;--red:#C8343B;--blue:#2C4E9A;--pine:#2F6B4F;--gold:#9A6312;--sand:#F1E4C6;--wash:#F6EEDB;--jw:#DFF0E6;--warn:#FBEBD0;--bad:#F8DEDC}
-:root[data-theme=dark]{--bg:#1A1714;--card:#231F1A;--ink:#F3EBDD;--soft:#CFC3B0;--mute:#A99C89;--line:#3A332B;--sand:#3A3122;--wash:#2A251F;--jw:#1F3A2C;--warn:#3A2E18;--bad:#3A1F1E;--gold:#E0B060}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1A1714;--card:#231F1A;--ink:#F3EBDD;--soft:#CFC3B0;--mute:#A99C89;--line:#3A332B;--sand:#3A3122;--wash:#2A251F;--jw:#1F3A2C;--warn:#3A2E18;--bad:#3A1F1E;--gold:#E0B060}}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Pretendard,system-ui,sans-serif;overflow-x:clip}
 .band{padding:clamp(18px,3vw,36px) max(4vw,16px);max-width:1288px;margin:0 auto}
 button,input,textarea,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--red);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 94%,transparent);border-bottom:1px solid var(--line)}
-.top nav{max-width:1288px;margin:0 auto;padding:12px max(4vw,16px);display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px}
-.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
-.logo b{font:900 20px "IBM Plex Sans KR",sans-serif}.logo span{font-weight:500;font-size:15px;color:var(--mute)}
-.links{display:flex;flex-wrap:wrap;gap:4px;flex:1 1 auto}
-.links a{padding:8px 14px;border-radius:999px;color:var(--mute);text-decoration:none;font-size:15px}
-.links a[aria-current=page]{background:var(--sand);color:var(--ink);font-weight:500}
-.links a:hover{color:var(--red)}
-h1{font:900 clamp(30px,4.2vw,48px)/1.12 "IBM Plex Sans KR",sans-serif;margin:14px 0 8px;text-wrap:balance}
-h2{font:900 24px/1.3 "IBM Plex Sans KR",sans-serif;margin:0 0 10px}
+h1{font:900 clamp(30px,4.2vw,48px)/1.12 Pretendard,sans-serif;margin:14px 0 8px;text-wrap:balance}
+h2{font:900 24px/1.3 Pretendard,sans-serif;margin:0 0 10px}
 .lede{color:var(--soft);max-width:70ch;margin:0}
 .tag{display:inline-block;padding:6px 12px;border-radius:999px;background:var(--bad);color:var(--red);font-size:14px;font-weight:700}
 .muted{color:var(--mute)}
@@ -54,7 +39,7 @@ footer{border-top:1px solid var(--line);padding:24px;text-align:center;font-size
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px}
 .sc{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--red);border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;gap:8px}
 .sc.l3{border-top-color:var(--blue)}.sc.l4{border-top-color:#1D2F5E}
-.sc h3{font:900 21px/1.3 "IBM Plex Sans KR",sans-serif;margin:0}
+.sc h3{font:900 21px/1.3 Pretendard,sans-serif;margin:0}
 .sc .en{font-weight:500;color:var(--soft);margin-top:-4px}
 .sc p{margin:0;font-size:14.5px;color:var(--soft)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -134,7 +119,7 @@ body:not(.showEn) .agent .tr:not(.on){display:none}
 .wrap{display:grid;gap:18px;max-width:900px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 22px}
 .scores{display:flex;gap:28px;flex-wrap:wrap}
-.score b{font:900 40px "IBM Plex Sans KR",sans-serif}.score span{color:var(--mute)}
+.score b{font:900 40px Pretendard,sans-serif}.score span{color:var(--mute)}
 .goal{display:flex;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}
 .goal:last-child{border:0}
 .focus{border-left:3px solid var(--blue);padding:4px 0 4px 14px;margin:10px 0}
@@ -148,33 +133,31 @@ body:not(.showEn) .agent .tr:not(.on){display:none}
 .wl{display:flex;flex-wrap:wrap;gap:8px}
 .wl label{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:4px 12px;background:var(--bg);font-size:14.5px;cursor:pointer}
 </style>
-<link rel="stylesheet" href="css/ink.css">
-<link rel="stylesheet" href="css/cosy.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@500;700&display=swap">
-<script src="js/cosy.js" defer></script>
+<link rel="stylesheet" href="css/pretendard.css">
+<link rel="stylesheet" href="css/icons.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&display=swap">
 </head>
 <body>
-<aside class="side" aria-label="Main">
-<a class="brand" href="index.html"><span class="seal" aria-hidden="true">漢</span><span><b>한자하자</b><small>Let's Learn Hanja</small></span></a>
-<button class="cmdk" type="button" data-cmdk aria-label="Search roots, words and pages"><span class="t">찾기 <small lang="en">Search</small></span><kbd>Ctrl K</kbd></button>
-<nav class="snav" aria-label="Sections">
-<a href="index.html"><i aria-hidden="true">家</i>처음 <span>Home</span></a>
-<a href="lessons.html"><i aria-hidden="true">初</i>첫걸음 <span>Beginner path</span></a>
-<a href="plan.html"><i aria-hidden="true">計</i>계획 <span>Weekly plan</span></a>
-<a href="skills.html"><i aria-hidden="true">力</i>실력 <span>My skills</span></a>
-<a href="roots.html"><i aria-hidden="true">根</i>어근 <span>Roots</span></a>
-<a href="roots.html#/cards"><i aria-hidden="true">字</i>카드 <span>Cards</span></a>
-<a href="roots.html#/recall"><i aria-hidden="true">憶</i>회상 <span>Recall</span></a>
-<a href="grammar.html"><i aria-hidden="true">文</i>문법 <span>Grammar</span></a>
-<a href="read.html"><i aria-hidden="true">讀</i>읽기 <span>Read anything</span></a>
-<div class="sec">연습 · PRACTICE</div>
-<a href="practice.html"><i aria-hidden="true">試</i>시험 <span>TOPIK I · II</span></a>
-<a href="roleplay.html" aria-current="page"><i aria-hidden="true">話</i>역할극 <span>Role-play</span></a>
-<a href="scenes.html"><i aria-hidden="true">群</i>실전 <span>Real-life scenarios</span></a>
-<a href="guide.html"><i aria-hidden="true">案</i>안내 <span>Guide</span></a>
+<!-- nav -->
+<header class="gnb"><div class="gnb-in">
+<a class="gnb-back" href="index.html"><i aria-hidden="true"></i><b></b></a>
+<a class="brand" href="index.html"><span class="seal" aria-hidden="true">漢</span><b>한자하자</b></a>
+<nav class="tabbar" aria-label="Main">
+<a class="t-home" href="index.html"><i aria-hidden="true"></i>홈 <span lang="en">Home</span></a>
+<a class="t-learn" href="roots.html"><i aria-hidden="true"></i>학습 <span lang="en">Learn</span></a>
+<a class="t-topik" href="practice.html"><i aria-hidden="true"></i>시험 <span lang="en">TOPIK</span></a>
+<a class="t-talk" href="roleplay.html" aria-current="true"><i aria-hidden="true"></i>회화 <span lang="en">Speak</span></a>
+<a class="t-my" href="plan.html"><i aria-hidden="true"></i>MY <span lang="en">Me</span></a>
 </nav>
-<div class="foot"><div id="acts"></div><div class="sfoot"><a href="index.html#pricing">Free to use</a> · © 한자하자</div></div>
-</aside>
+<button class="cmdk" type="button" data-cmdk aria-label="Search roots, words and pages"><i aria-hidden="true"></i><span class="t">단어나 한자 검색 <small lang="en">Search</small></span><kbd>Ctrl K</kbd></button>
+<div id="acts"></div>
+</div></header>
+<nav class="lnb" aria-label="Section"><div class="lnb-in">
+<a href="roleplay.html" data-sec="roleplay" aria-current="page">1:1 대화 <span lang="en">Role-play</span></a>
+<a href="scenes.html" data-sec="scenes">단체 대화 <span lang="en">Group scenes</span></a>
+</div></nav>
+<!-- /nav -->
 <main class="band" id="view"><p class="muted">Loading…</p></main>
 <footer><span>© 한자하자 Let's Learn Hanja · Role-play partner and coach powered by Claude. The characters are fictional. · <a href="privacy.html">Privacy <span lang="ko">개인정보</span></a></span></footer>
 
@@ -213,9 +196,9 @@ const resetDay = () => P().resetsAt ? new Date(P().resetsAt).toLocaleDateString(
 function planBar() {
   const p = P();
   if (!S.plan) return "";
-  if (p.owner) return '<div class="plan"><b>Owner account:</b> role-play has no limit for you.</div>';
-  return `<div class="plan ${p.left > 0 ? "" : "out"}"><span><span class="chip free">Free</span> <b>${p.left}</b> of ${p.limit} role-play messages left this month, in any scenario.</span>
-    <span class="muted" style="font-size:14px">${p.left > 0 ? `Resets on ${esc(resetDay())}. “Help me say it” counts as a message; the wrap-up is free.` : `You've used them all. They come back on ${esc(resetDay())}.`}</span></div>`;
+  if (p.owner) return '<div class="plan"><b>Owner:</b> no message limit</div>';
+  return `<div class="plan ${p.left > 0 ? "" : "out"}"><span>이번 달 <b data-n>${p.left}</b>/${p.limit} <span lang="en">messages left</span></span>
+    <span class="muted" style="font-size:14px">${p.left > 0 ? `Resets on ${esc(resetDay())}. “Help me say it” counts as one.` : `You've used them all. They come back on ${esc(resetDay())}.`}</span></div>`;
 }
 function refreshPlan() {
   const pb = document.getElementById("planBar"); if (pb) pb.innerHTML = planBar();
@@ -237,6 +220,7 @@ const themEn = (s) => /\d/.test(s.agent.role_en) ? s.agent.role_en : `${s.agent.
 
 // ------------------------------------------------------------------- picker
 async function picker() {
+  window.HHFocus?.("");
   view.innerHTML = '<p class="muted">Loading scenarios…</p>';
   try { S.data = await api("GET", "/api/roleplay/scenarios"); S.plan = S.data.plan; } catch (e) { view.innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
   drawPicker();
@@ -247,30 +231,27 @@ function drawPicker() {
   const list = d.scenarios.filter((s) => S.cat === "all" || (S.cat === "kiip" ? s.kiip || s.cat === "kiip" : s.cat === S.cat))
     .sort((a, b) => (b.id === PLANNED) - (a.id === PLANNED) || Math.abs(a.level - S.level) - Math.abs(b.level - S.level) || a.level - b.level);
   view.innerHTML = `
-  <h1>Practise real Korean conversations, and the manners that go with them</h1>
-  <p class="lede">Pick a situation. A Korean character answers you at your level, and after each of your messages a coach checks the grammar, whether it was polite enough for that person, and what a Korean would say instead.</p>
-  <p class="muted">Just starting? The <a href="lessons.html">Beginner path</a> has short lessons with easier chats.</p>
-  <div class="beta">Conversations are saved with your account to improve the app. You can say under each note whether it helped.</div>
+  <h1>누구와 이야기해 볼까요? <small lang="en">Role-play</small></h1>
+  <p class="lede">A Korean character answers at your level, and a coach checks your grammar and manners after each message. New to Korean? Start with the <a href="lessons.html">Beginner path</a>.</p>
   ${d.enabled ? "" : '<div class="notice"><b>Role-play is not switched on yet.</b> The site owner needs to add an Anthropic API key. You can look through the scenarios meanwhile.</div>'}
-  <div class="row" style="margin-top:20px">
-    <span>My level:</span>
-    <div class="seg" id="lvl">${[2, 3, 4].map((l) => `<button data-l="${l}" aria-pressed="${S.level === l}">TOPIK ${l}</button>`).join("")}</div>
+  <div class="pickbar">
+    <div class="seg" id="lvl" role="group" aria-label="My level">${[2, 3, 4].map((l) => `<button data-l="${l}" aria-pressed="${S.level === l}">TOPIK ${l}</button>`).join("")}</div>
+    <div id="planBar">${planBar()}</div>
   </div>
-  <div id="planBar">${planBar()}</div>
   ${d.slips.length ? `<div class="slips"><b>Your recurring slips</b> <span class="muted">(last 60 days)</span><ul>${d.slips.map((s) => `<li><b>${esc(ISSUE[s.type] || s.type)}</b> ×${s.n}${SLIP_TIP[s.type] ? ` · <span class="muted">${esc(SLIP_TIP[s.type])}</span>` : ""}</li>`).join("")}</ul></div>` : ""}
-  <div class="cats" id="cats">${CATS.map(([k, l]) => `<button data-c="${k}" aria-pressed="${S.cat === k}">${l}</button>`).join("")}</div>
-  <div class="grid">${list.map(card).join("")}</div>`;
+  <div class="cats" id="cats" style="margin-top:16px">${CATS.map(([k, l]) => `<button data-c="${k}" aria-pressed="${S.cat === k}">${l}</button>`).join("")}</div>
+  <div class="grid">${list.map(card).join("")}</div>
+  <p class="beta">Conversations are saved with your account to improve the app. You can say under each note whether it helped.</p>`;
 }
 function card(s) {
   const h = S.data.history[s.id];
-  return `<article class="sc l${s.level}">
-    <h3 lang="ko">${esc(s.title_ko)}</h3><div class="en">${esc(s.title)}</div>
-    <div class="chips">${s.id === PLANNED ? '<span class="chip kiip">이번 주 계획 · Weekly plan</span>' : ""}<span class="chip lv${s.level}">TOPIK ${s.level}</span><span class="chip">${esc(SPEECH_SHORT[s.speech_level] || s.speech_level)}</span>${s.kiip ? '<span class="chip kiip">KIIP</span>' : ""}</div>
+  return `<article class="sc">
+    <span class="av1" aria-hidden="true">${esc([...s.agent.name.replace(/^[^가-힣]*/, "")][0] || "?")}</span>
+    <div class="body"><h3 lang="ko">${esc(s.title_ko)} <small lang="en">${esc(s.title)}</small></h3>
     <p>${esc(s.setting)}</p>
-    <div class="who">You: ${esc(s.user_role.en)} · Them: ${esc(themEn(s))}</div>
-    <div class="go"><span class="muted" style="font-size:13px">${h && h.finished ? `Done ×${h.finished}${h.best ? ` · manners ${h.best}/5` : ""}` : ""}</span>
-      ${h && h.active_id ? `<a class="pill" href="#/s/${h.active_id}">Continue</a>` : ""}
-      <button class="pill ${usable() ? "red" : ""}" data-start="${esc(s.id)}" ${S.data.enabled ? "" : "disabled"}>Start</button></div>
+    <div class="who">${s.id === PLANNED ? '<span class="chip kiip">이번 주 계획</span> ' : ""}TOPIK ${s.level} · ${esc(SPEECH_SHORT[s.speech_level] || s.speech_level)}${s.kiip ? " · KIIP" : ""} · with ${esc(themEn(s))}${h && h.finished ? ` <span class="did">· ${h.finished}번 끝냈어요${h.best ? ` (manners ${h.best}/5)` : ""}</span>` : ""}</div></div>
+    <div class="go">${h && h.active_id ? `<a class="pill cont" href="#/s/${h.active_id}">이어서 하기</a>` : ""}
+      <button class="pill ${usable() ? "red" : ""}" data-start="${esc(s.id)}" ${S.data.enabled ? "" : "disabled"} aria-label="Start: ${esc(s.title)}">${h && h.active_id ? "새로 시작" : "시작하기"}</button></div>
   </article>`;
 }
 
@@ -324,16 +305,17 @@ function drawChat() {
       <textarea id="txt" lang="ko" placeholder="한국어로 답해 보세요… (Enter to send, Shift+Enter for a new line)" aria-label="Your message"></textarea>
       <div class="row" style="justify-content:space-between">
         <div class="row" style="gap:8px">
-          <button class="pill red" id="send">Send</button>
+          <button class="pill red" id="send">보내기 <small lang="en">Send</small></button>
           ${Rec ? '<button class="pill ghost" id="mic" title="Speak Korean (browser speech recognition)">Speak</button>' : ""}
           <button class="pill ghost" id="hintBtn">Help me say it</button>
         </div>
-        <div class="row" style="gap:8px"><span class="muted" id="left" style="font-size:13px">${leftText()}</span><button class="pill" id="finish">Finish &amp; review</button></div>
+        <div class="row" style="gap:8px"><span class="muted" id="left" style="font-size:13px">${leftText()}</span><button class="pill" id="finish">끝내기 <small lang="en">Finish &amp; review</small></button></div>
       </div>
     </div>
   </section></div>`;
   wireChat();
-  scrollEnd();
+  window.HHFocus?.(s.title_ko, lesson() ? `lessons.html#/${lesson()}/chat` : "#/");
+  if (C.session.messages.length > 1) scrollEnd();
 }
 function wordChip(w) {
   const saved = S.mine.has(w.key);
@@ -407,6 +389,7 @@ async function send() {
   if (!text || C.busy) return;
   $("#cerr").innerHTML = "";
   setBusy(true);
+  if (matchMedia("(max-width:860px)").matches) view.querySelector(".brief .bd")?.removeAttribute("open");
   const log = $("#log");
   log.insertAdjacentHTML("beforeend", `<div class="msg learner" id="pend"><span class="who2">You</span><div class="bub" lang="ko">${esc(text)}</div></div><div class="typing" id="typing">${esc(C.session.scenario.agent.name)} is replying… <span class="muted">(the coach is checking your message)</span></div>`);
   txt.value = ""; scrollEnd();
@@ -415,7 +398,7 @@ async function send() {
     C.session.messages.push(d.learner, d.agent); S.plan = d.plan;
     $("#pend")?.remove(); $("#typing")?.remove();
     log.insertAdjacentHTML("beforeend", msg(d.learner) + msg(d.agent));
-    if (d.scene_done) log.insertAdjacentHTML("beforeend", '<div class="done">Scene complete! Press <b>Finish &amp; review</b> to see how you did, or keep talking.</div>');
+    if (d.scene_done) log.insertAdjacentHTML("beforeend", '<div class="done">Scene complete! Press <b>끝내기 (Finish &amp; review)</b> to see how you did, or keep talking.</div>');
     refreshPlan();
     const used = usedTargets();
     document.querySelectorAll("#tg li").forEach((li, i) => li.classList.toggle("ok", targetUsed(C.session.scenario.targets[i], used)));
@@ -455,9 +438,9 @@ async function finish() {
 function drawWrap() {
   const s = C.session.scenario, w = C.session.summary || {};
   window.scrollTo(0, 0);
+  window.HHFocus?.("");
   view.innerHTML = `<div class="wrap">
-    ${backLink()}
-    <div><span class="tag">Wrap-up 마무리</span><h1 lang="ko" style="margin-bottom:0">${esc(s.title_ko)}</h1><div class="muted">${esc(s.title)} · ${levelName()}</div></div>
+    <div><h1 lang="ko" style="margin-bottom:0">${esc(s.title_ko)}</h1><div class="muted">${esc(s.title)} · ${levelName()}</div></div>
     <div class="card"><div class="scores"><div class="score"><b>${w.etiquette_score ?? "–"}</b><span>/5 manners &amp; 눈치</span></div><div class="score"><b>${w.grammar_score ?? "–"}</b><span>/5 grammar</span></div></div>
       <p>${esc(w.summary)}</p></div>
     <div class="card"><h2>Goals</h2>${(w.goals || []).map((g) => `<div class="goal"><span class="${g.met ? "y" : "n"}" style="font-weight:700">${g.met ? "✓" : "○"}</span><div><b>${esc(g.goal)}</b><div class="muted" style="font-size:14.5px">${esc(g.evidence)}</div></div></div>`).join("")}</div>
@@ -562,6 +545,7 @@ api("GET", "/api/my-words").then((r) => { r.forEach((x) => S.mine.add(x.word_key
 }
 </script>
 <script src="js/nav.js"></script>
+<script src="js/motion.js"></script>
 <script src="js/shell.js"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 // Shared page shell: the Ctrl/⌘ K search palette and the study-day log used by the Today dashboard.
-// The sidebar itself is plain HTML in each page; this file only adds behaviour.
+// The menu itself is plain HTML in each page (tools/write-nav.js); this file only adds behaviour.
 (() => {
   "use strict";
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -64,9 +64,9 @@
 
   // ---- palette
   const PAGES = [
-    ["家", "처음 · Home", "index.html"], ["初", "첫걸음 · Beginner path", "lessons.html"], ["計", "계획 · Weekly plan", "plan.html"], ["力", "실력 · My skills", "skills.html"], ["根", "어근 · Browse roots", `${R}#/`], ["字", "카드 · Flashcards", `${R}#/cards`],
-    ["復", "복습 · Cards due today", `${R}#/cards?deck=due`], ["憶", "회상 · Active recall", `${R}#/recall`], ["文", "문법 · Grammar", "grammar.html"], ["讀", "읽기 · Read anything in Korean", "read.html"],
-    ["試", "시험 · TOPIK practice", "practice.html"], ["話", "역할극 · Role-play", "roleplay.html"], ["群", "실전 상황 · Real-life scenarios (group)", "scenes.html"], ["案", "안내 · Services and guide", "guide.html"], ["人", "계정 · Account", "account.html"], ["私", "개인정보 · Privacy", "privacy.html"],
+    ["家", "홈 · Home", "index.html"], ["初", "첫걸음 · Beginner path", "lessons.html"], ["計", "주간 계획 · Weekly plan", "plan.html"], ["力", "내 실력 · My skills", "skills.html"], ["根", "한자 · Roots", `${R}#/`], ["字", "단어 카드 · Flashcards", `${R}#/cards`],
+    ["復", "복습 · Cards due today", `${R}#/cards?deck=due`], ["憶", "떠올리기 · Active recall", `${R}#/recall`], ["文", "문법 · Grammar", "grammar.html"], ["讀", "글 읽기 · Read anything in Korean", "read.html"],
+    ["試", "시험 · TOPIK practice", "practice.html"], ["話", "1:1 대화 · Role-play", "roleplay.html"], ["群", "단체 대화 · Group scenes", "scenes.html"], ["案", "이용 안내 · Guide", "guide.html"], ["人", "계정 · Account", "account.html"], ["私", "개인정보 · Privacy", "privacy.html"],
   ];
   const bg = document.createElement("div");
   bg.className = "pal-bg";
@@ -115,7 +115,7 @@
       if (input.value.trim().normalize("NFC") !== q) return;          // typed on meanwhile
       if (words.length) html += `<div class="grp">단어</div>` + words.map((c) =>
         `<a href="${R}#/w/${enc(c.id)}"><b>${esc((c.hanja || "")[0] || "·")}</b>${esc(c.hangul)} · ${esc(c.meaning)}<em>${esc(c.hanja || "")}${c.level ? ` · TOPIK ${esc(c.level)}` : ""}</em></a>`).join("");
-      if (roots.length) html += `<div class="grp">어근</div>` + roots.map((r) =>
+      if (roots.length) html += `<div class="grp">한자</div>` + roots.map((r) =>
         `<a href="${R}#/r/${enc(r.id)}"><b>${esc(r.hanja || r.hangul)}</b>${esc(r.hangul)} · ${esc(r.gloss)}<em>${(r.words || []).length} words</em></a>`).join("");
       html += `<div class="grp">찾기</div><a href="${R}#/s/${enc(q)}"><b>尋</b>All results for “${esc(q)}”</a>`;
     }

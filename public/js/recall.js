@@ -85,7 +85,7 @@ function recallPage(params) {
     if (mode === "root") startRoot(params.get("root") ? resolve(params.get("root")) : rootDoneToday() ? null : pickRoot());
     else rc.list = missed ? shuffled(rc.missed) : mode === "guess" ? guessList() : produceList();
   }
-  const tabs = [["produce", "뜻 → 한국어", "Meaning → Korean"], ["guess", "뿌리로 추측", "Guess from roots"], ["root", "오늘의 어근", "Root of the day"]]
+  const tabs = [["produce", "뜻 보고 쓰기", "Meaning to Korean"], ["guess", "한자로 짐작하기", "Guess from roots"], ["root", "오늘의 한자", "Character of the day"]]
     .map(([m, ko, en]) => `<a href="#/recall${m === "produce" ? "" : `?mode=${m}`}" ${m === mode ? 'class="on" aria-current="page"' : ""}><b>${ko}</b><span>${en}</span></a>`).join("");
   return `<nav class="rctabs" aria-label="Recall exercises">${tabs}</nav>${mode === "root" ? rootRecall() : wordRecall()}`;
 }
@@ -132,8 +132,8 @@ function wordRecall() {
       <div class="deckbar"><div class="meter grow" aria-hidden="true"><i style="width:${Math.round((rc.i / rc.list.length) * 100)}%"></i></div><span class="muted">${rc.i + 1} / ${rc.list.length}</span></div>
       <div class="card back rc ${c.level === "II" ? "II" : ""}">${face}</div>${grades}
     </div>
-    <aside class="pnl sess rcside"><h3>이번 공부 <small lang="en">Session</small></h3>
-      <div class="kv"><span>익힘 Known</span><b>${rc.known}</b></div><div class="kv"><span>다시 Again</span><b class="red">${rc.again}</b></div>
+    <aside class="pnl sess rcside"><h3>이번 학습 <small lang="en">Session</small></h3>
+      <div class="kv"><span>외운 단어</span><b>${rc.known}</b></div><div class="kv"><span>다시 볼 단어</span><b class="red">${rc.again}</b></div>
       <div class="kv"><span>Check, or accept the marked grade</span><kbd>Enter</kbd></div><div class="kv"><span>Grade</span><kbd>1–4</kbd></div>
       <p class="muted">${TIPS[mode]}</p></aside></div>`;
 }

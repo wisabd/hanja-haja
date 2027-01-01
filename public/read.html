@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" data-style="cosy">
+<html lang="ko" class="app">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -9,17 +9,17 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <style>
 /* IDEA: a page of text a teacher has marked in ink. The text is the hero; each kind of word has its own line (solid,
-   dashed, double) so the marks work without colour. The tapped word opens beside it. Colours and type: css/ink.css. */
+   dashed, double) so the marks work without colour. The tapped word opens beside it. Colours and type: css/app.css. */
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;font:16px/1.6 Pretendard,system-ui,sans-serif;overflow-x:clip}
 main{padding:clamp(18px,3vw,36px) max(4vw,16px);max-width:1240px;margin:0 auto}
 h1{font:900 clamp(28px,3.6vw,40px)/1.2 var(--serif);margin:0 0 6px;text-wrap:balance}
 h2{font:900 21px/1.35 var(--serif);margin:0 0 6px}
 p{margin:0 0 10px}
 .muted{color:var(--mute)}.small{font-size:14px}
 .lede{color:var(--soft);max-width:68ch}
-textarea{width:100%;min-height:220px;resize:vertical;padding:16px 18px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);font:18px/1.8 "IBM Plex Sans KR",system-ui,sans-serif}
+textarea{width:100%;min-height:220px;resize:vertical;padding:16px 18px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);font:18px/1.8 Pretendard,system-ui,sans-serif}
 select{min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);font:inherit;font-size:15px;max-width:100%}
 .row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:12px 0}
 .row .end{margin-left:auto}
@@ -66,41 +66,44 @@ footer{padding:24px;text-align:center;font-size:14px;color:var(--mute);margin-to
   .grid .side2.idle{display:none}body.sheet{padding-bottom:50vh}.text{padding:14px 16px;font-size:19px}}
 @media(min-width:801px){.close{display:none!important}}
 </style>
-<link rel="stylesheet" href="css/ink.css">
-<link rel="stylesheet" href="css/cosy.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@500;700&display=swap">
-<script src="js/cosy.js" defer></script>
+<link rel="stylesheet" href="css/pretendard.css">
+<link rel="stylesheet" href="css/icons.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&display=swap">
 </head>
 <body>
-<aside class="side" aria-label="Main">
-<a class="brand" href="index.html"><span class="seal" aria-hidden="true">漢</span><span><b>한자하자</b><small>Let's Learn Hanja</small></span></a>
-<button class="cmdk" type="button" data-cmdk aria-label="Search roots, words and pages"><span class="t">찾기 <small lang="en">Search</small></span><kbd>Ctrl K</kbd></button>
-<nav class="snav" aria-label="Sections">
-<a href="index.html"><i aria-hidden="true">家</i>처음 <span>Home</span></a>
-<a href="lessons.html"><i aria-hidden="true">初</i>첫걸음 <span>Beginner path</span></a>
-<a href="plan.html"><i aria-hidden="true">計</i>계획 <span>Weekly plan</span></a>
-<a href="skills.html"><i aria-hidden="true">力</i>실력 <span>My skills</span></a>
-<a href="roots.html"><i aria-hidden="true">根</i>어근 <span>Roots</span></a>
-<a href="roots.html#/cards"><i aria-hidden="true">字</i>카드 <span>Cards</span></a>
-<a href="roots.html#/recall"><i aria-hidden="true">憶</i>회상 <span>Recall</span></a>
-<a href="grammar.html"><i aria-hidden="true">文</i>문법 <span>Grammar</span></a>
-<a href="read.html" aria-current="page"><i aria-hidden="true">讀</i>읽기 <span>Read anything</span></a>
-<div class="sec">연습 · PRACTICE</div>
-<a href="practice.html"><i aria-hidden="true">試</i>시험 <span>TOPIK I · II</span></a>
-<a href="roleplay.html"><i aria-hidden="true">話</i>역할극 <span>Role-play</span></a>
-<a href="scenes.html"><i aria-hidden="true">群</i>실전 <span>Real-life scenarios</span></a>
-<a href="guide.html"><i aria-hidden="true">案</i>안내 <span>Guide</span></a>
+<!-- nav -->
+<header class="gnb"><div class="gnb-in">
+<a class="gnb-back" href="index.html"><i aria-hidden="true"></i><b></b></a>
+<a class="brand" href="index.html"><span class="seal" aria-hidden="true">漢</span><b>한자하자</b></a>
+<nav class="tabbar" aria-label="Main">
+<a class="t-home" href="index.html"><i aria-hidden="true"></i>홈 <span lang="en">Home</span></a>
+<a class="t-learn" href="roots.html" aria-current="true"><i aria-hidden="true"></i>학습 <span lang="en">Learn</span></a>
+<a class="t-topik" href="practice.html"><i aria-hidden="true"></i>시험 <span lang="en">TOPIK</span></a>
+<a class="t-talk" href="roleplay.html"><i aria-hidden="true"></i>회화 <span lang="en">Speak</span></a>
+<a class="t-my" href="plan.html"><i aria-hidden="true"></i>MY <span lang="en">Me</span></a>
 </nav>
-<div class="foot"><div id="acts"></div><div class="sfoot"><a href="index.html#pricing">Free to use</a> · © 한자하자</div></div>
-</aside>
+<button class="cmdk" type="button" data-cmdk aria-label="Search roots, words and pages"><i aria-hidden="true"></i><span class="t">단어나 한자 검색 <small lang="en">Search</small></span><kbd>Ctrl K</kbd></button>
+<div id="acts"></div>
+</div></header>
+<nav class="lnb" aria-label="Section"><div class="lnb-in">
+<a href="roots.html#/" data-sec="roots">한자 <span lang="en">Roots</span></a>
+<a href="roots.html#/cards" data-sec="cards">단어 카드 <span lang="en">Cards</span></a>
+<a href="roots.html#/recall" data-sec="recall">떠올리기 <span lang="en">Recall</span></a>
+<a href="grammar.html" data-sec="grammar">문법 <span lang="en">Grammar</span></a>
+<a href="read.html" data-sec="read" aria-current="page">글 읽기 <span lang="en">Read</span></a>
+<a href="lessons.html" data-sec="lessons">첫걸음 <span lang="en">Beginner path</span></a>
+</div></nav>
+<!-- /nav -->
 <main>
-<h1>읽기 <small lang="en">Read anything in Korean</small></h1>
+<h1>글 읽기 <small lang="en">Read anything in Korean</small></h1>
 <p class="lede">Paste a news article, a contract or a message. You'll see which words you know, which you can guess from their Hanja roots, and which to learn.</p>
 <div id="view"></div>
 </main>
 <footer><span>© 한자하자 Let's Learn Hanja · Text you paste is not saved. · <a href="privacy.html">Privacy <span lang="ko">개인정보</span></a></span></footer>
 <script src="js/read.js"></script>
 <script src="js/nav.js"></script>
+<script src="js/motion.js"></script>
 <script src="js/shell.js"></script>
 </body>
 </html>
