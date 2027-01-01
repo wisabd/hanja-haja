@@ -24,6 +24,14 @@ import { DAILY_BUDGET } from "./budget.js";
 const app = express();
 if (process.env.TRUST_PROXY) app.set("trust proxy", Number(process.env.TRUST_PROXY) || process.env.TRUST_PROXY);
 app.disable("x-powered-by");
+// Browser protections, on every answer: no guessing of file types, no other site may show the app in a frame (where a
+// visitor could be tricked into pressing its buttons), other sites see only the domain in links, and https only once live.
+app.use((req, res, next) => {
+  res.set({ "X-Content-Type-Options": "nosniff", "X-Frame-Options": "SAMEORIGIN", "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Content-Security-Policy": "frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'" });
+  if (req.secure) res.set("Strict-Transport-Security", "max-age=15552000");
+  next();
+});
 app.use(express.json({ limit: "200kb" }));
 app.use(loadUser);   // req.user when a session cookie is valid
 app.use(requestContext);   // lets every Claude call be logged against the account that asked
@@ -104,9 +112,13 @@ app.get("/api/learners/:id/progress", learner, async (req, res, next) => {
 });
 
 // ---- flashcard reviews and study days (the Today dashboard's streak and heatmap)
-const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const DAY = { test: (s) => {      // a real date: 2027-02-31 has the right shape but the database refuses it
+  if (typeof s !== "string" || !/^(19|20|21)\d{2}-\d{2}-\d{2}$/.test(s)) return false;
+  const d = new Date(`${s}T00:00:00Z`);
+  return !isNaN(d) && d.toISOString().startsWith(s);
+} };
 const reviewRow = (k, v) => (typeof k === "string" && k.length <= 100 && v && Number.isInteger(v.g) && v.g >= 1 && v.g <= 4
-  && Number.isInteger(v.ivl) && v.ivl >= 0 && v.ivl <= 3650 && DAY.test(v.due) && Number.isInteger(v.n) && v.n >= 1 ? [k, v.g, v.ivl, v.due, v.n] : null);
+  && Number.isInteger(v.ivl) && v.ivl >= 0 && v.ivl <= 3650 && DAY.test(v.due) && Number.isInteger(v.n) && v.n >= 1 && v.n <= 1e6 ? [k, v.g, v.ivl, v.due, v.n] : null);
 // reviews sent later carry no time of their own: the due date minus the interval is the day the card was graded
 const reviewedOn = (due, days) => new Date(Date.parse(`${due}T12:00:00Z`) - days * 86400e3);
 const UPSERT_REVIEW = `INSERT INTO card_reviews (learner_id, word_key, grade, interval_days, due, reviews) VALUES ($1,$2,$3,$4,$5,$6)
@@ -171,7 +183,8 @@ app.post("/api/learners/:id/recall", learner, async (req, res, next) => {
 // body: { cards: { wordKey: { g, ivl, due, n } }, days: [...] } — uploads what this browser saved before it was signed in
 app.post("/api/learners/:id/reviews/import", learner, async (req, res, next) => {
   const rows = Object.entries((req.body && req.body.cards) || {}).slice(0, 10000).map(([k, v]) => reviewRow(k, v)).filter(Boolean);
-  const days = [...new Set(((req.body && req.body.days) || []).filter((d) => typeof d === "string" && DAY.test(d)))].slice(-400);
+  const sent = req.body && req.body.days;
+  const days = [...new Set((Array.isArray(sent) ? sent : []).filter((d) => DAY.test(d)))].slice(-400);
   try {
     if (rows.length) {
       const cols = rows[0].length;
@@ -188,7 +201,7 @@ app.post("/api/learners/:id/reviews/import", learner, async (req, res, next) => 
 // body: { day: "YYYY-MM-DD" } — the learner's local date
 app.post("/api/learners/:id/days", learner, async (req, res, next) => {
   const day = req.body && req.body.day;
-  if (typeof day !== "string" || !DAY.test(day)) return res.status(400).json({ error: "day (YYYY-MM-DD) required" });
+  if (!DAY.test(day)) return res.status(400).json({ error: "day (YYYY-MM-DD) required" });
   try { await pool.query("INSERT INTO study_days (learner_id, day) VALUES ($1, $2) ON CONFLICT DO NOTHING", [req.params.id, day]); res.json({ ok: true }); } catch (e) { next(e); }
 });
 
@@ -210,7 +223,7 @@ app.put("/api/learners/:id/practice/:qid", learner, async (req, res, next) => {
   try {
     const { rows: [q] } = await pool.query("SELECT answer, section FROM exam_questions WHERE id = $1", [req.params.qid]);
     if (!q) return res.status(404).json({ error: "unknown question" });
-    const choice = Number.isInteger(state.c) ? state.c : null;
+    const choice = [1, 2, 3, 4].includes(state.c) ? state.c : null;
     const correct = q.section === "W" ? (state.auto || state.self === "ok" ? true : state.self === "bad" ? false : null)
       : choice && q.answer ? choice === q.answer : null;
     await pool.query(`INSERT INTO question_attempts (learner_id, question_id, choice, correct, state) VALUES ($1,$2,$3,$4,$5)
@@ -275,9 +288,13 @@ app.use(analyticsPages(publicDir));   // adds the Umami script to pages when UMA
 app.use(express.static(publicDir, { extensions: ["html"], maxAge: "1h", setHeaders: (res) => res.set("Cache-Control", "private, max-age=3600") }));
 
 app.use("/api", (req, res) => res.status(404).json({ error: "not found" }));
+// Values the database can't hold (a number too large, an impossible date, a zero byte) are the sender's mistake, not ours
+const BAD_VALUE = new Set(["22003", "22007", "22008", "22021", "22P02", "22P05"]);
 app.use((err, req, res, next) => {
-  console.error(err);
+  const status = err.status >= 400 && err.status < 500 ? err.status : BAD_VALUE.has(err.code) ? 400 : 500;
+  if (status === 500) console.error(err);
   if (res.headersSent) return next(err);      // the answer has already gone out, so it can't be replaced
+  if (status !== 500) return res.status(status).json({ error: status === 413 ? "That is too large." : "That request couldn't be read." });
   res.status(500).json({ error: "server error", detail: process.env.NODE_ENV === "production" ? undefined : err.message });
 });
 

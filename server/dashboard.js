@@ -4,7 +4,7 @@
 import express from "express";
 import { pool } from "../db/pool.js";
 import { isOwner, ownerEmails } from "./auth.js";
-import { learnerRef } from "./roleplay/telemetry.js";
+import { learnerRef, plain } from "./roleplay/telemetry.js";
 import { ENOUGH, evaluate } from "./skills/evaluate.js";
 
 export const dashboardRouter = express.Router();
@@ -197,7 +197,7 @@ dashboardRouter.get("/skills", async (req, res, next) => {
 // ------------------------------------------------------------------ CSV
 const cell = (v) => {
   if (v === null || v === undefined) return "";
-  const s = v instanceof Date ? v.toISOString() : typeof v === "object" ? JSON.stringify(v) : String(v);
+  const s = v instanceof Date ? v.toISOString() : typeof v === "object" ? JSON.stringify(v) : plain(v, String(v));
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 const csv = (rows) => {
