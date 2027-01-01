@@ -14,7 +14,8 @@
     "skills": "node tools/skills.js",
     "start:server": "node server/index.js",
     "db:prepare": "node db/prepare.js",
-    "test": "node --test \"test/*.test.js\""
+    "test": "node --test \"test/*.test.js\"",
+    "check": "node tools/check.js"
   },
   "engines": {
     "node": "22.x"

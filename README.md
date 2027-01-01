@@ -177,6 +177,8 @@ ANTHROPIC_API_KEY=mock
 
 To use role-play without the monthly limit, put your account's email in `FREE_EMAILS` (or `ADMIN_EMAIL`).
 
+**Before you push:** `npm run check` runs everything a pull request must pass (syntax, pages, database setup, start-up and all tests) in a database of its own. GitHub Actions runs the same command on every pull request. See [Checks before merging](docs/GUIDE.md#18-checks-before-merging).
+
 Step-by-step instructions for installing Node and Postgres on Windows and Mac, troubleshooting, and rebuilding the content from Excel are in the [full guide](docs/GUIDE.md).
 
 ---
