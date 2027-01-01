@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" class="app">
+<html lang="ko" data-style="cosy">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -10,10 +10,10 @@
 <style>
 /* IDEA: a first Korean book, one page at a time. The unit list is the contents page; a unit is six short steps along the
    top (words, grammar, conversation, Hanja root, quiz, chat), and one dark button always leads to the next step.
-   Korean is large, English sits under it and can be hidden. Colours and type: css/app.css. */
+   Korean is large, English sits under it and can be hidden. Colours and type: css/ink.css and css/cosy.css. */
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;font:16px/1.6 Pretendard,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
 main{padding:clamp(18px,3vw,36px) max(4vw,16px);max-width:1080px;margin:0 auto}
 button{font:inherit;color:inherit;cursor:pointer}
 h1{font:900 clamp(28px,3.6vw,40px)/1.25 var(--serif);margin:0 0 6px;text-wrap:balance}
@@ -76,10 +76,12 @@ footer{padding:24px;text-align:center;font-size:14px;color:var(--mute);margin-to
 @media(max-width:700px){.steps{grid-template-columns:repeat(3,minmax(0,1fr))}.unit{grid-template-columns:60px minmax(0,1fr);gap:4px 14px;padding:14px}.unit>b{width:60px;height:60px;border-radius:20px;font-size:30px;grid-row:1/3}.unit em{text-align:left}
  .gp{padding:20px}.gt td{display:block;border:0;padding:2px 0}.gt tr{display:block;padding:8px 0;border-bottom:1px solid var(--line)}.root1{grid-template-columns:minmax(0,1fr)}.root1 .glyph{width:110px;height:110px;font-size:66px}.talk li{max-width:100%}}
 </style>
+<link rel="stylesheet" href="css/ink.css">
+<link rel="stylesheet" href="css/cosy.css">
 <link rel="stylesheet" href="css/pretendard.css">
 <link rel="stylesheet" href="css/icons.css">
-<link rel="stylesheet" href="css/app.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&display=swap">
+<link rel="stylesheet" href="css/menu.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@500;700&display=swap">
 </head>
 <body>
 <!-- nav -->
@@ -97,11 +99,11 @@ footer{padding:24px;text-align:center;font-size:14px;color:var(--mute);margin-to
 <div id="acts"></div>
 </div></header>
 <nav class="lnb" aria-label="Section"><div class="lnb-in">
-<a href="roots.html#/" data-sec="roots">한자 <span lang="en">Roots</span></a>
-<a href="roots.html#/cards" data-sec="cards">단어 카드 <span lang="en">Cards</span></a>
-<a href="roots.html#/recall" data-sec="recall">떠올리기 <span lang="en">Recall</span></a>
+<a href="roots.html#/" data-sec="roots">어근 <span lang="en">Roots</span></a>
+<a href="roots.html#/cards" data-sec="cards">카드 <span lang="en">Cards</span></a>
+<a href="roots.html#/recall" data-sec="recall">회상 <span lang="en">Recall</span></a>
 <a href="grammar.html" data-sec="grammar">문법 <span lang="en">Grammar</span></a>
-<a href="read.html" data-sec="read">글 읽기 <span lang="en">Read</span></a>
+<a href="read.html" data-sec="read">읽기 <span lang="en">Read</span></a>
 <a href="lessons.html" data-sec="lessons" aria-current="page">첫걸음 <span lang="en">Beginner path</span></a>
 </div></nav>
 <!-- /nav -->
@@ -109,7 +111,6 @@ footer{padding:24px;text-align:center;font-size:14px;color:var(--mute);margin-to
 <footer><span>© 한자하자 Let's Learn Hanja · The people in these lessons are fictional. · <a href="privacy.html">Privacy <span lang="ko">개인정보</span></a></span></footer>
 <script src="js/lessons.js"></script>
 <script src="js/nav.js"></script>
-<script src="js/motion.js"></script>
 <script src="js/shell.js"></script>
 </body>
 </html>

@@ -604,7 +604,7 @@ ROLEPLAY_PACK_PKR=850
 
 ## 9g2. Real-life scenarios: group conversations
 
-The page `scenes.html` (menu: 회화 › 단체 대화 · Group scenes) puts the learner in a group: a team dinner, a cafe with a friend's friend, a university group project, or 추석 at a friend's family home. Three AI characters, each with their own persona and speech style, talk with the learner and react to each other. It needs the same `ANTHROPIC_API_KEY` as role-play and nothing else.
+The page `scenes.html` (menu: 회화 › 실전 · Real-life scenarios) puts the learner in a group: a team dinner, a cafe with a friend's friend, a university group project, or 추석 at a friend's family home. Three AI characters, each with their own persona and speech style, talk with the learner and react to each other. It needs the same `ANTHROPIC_API_KEY` as role-play and nothing else.
 
 - **Who answers:** a "director" call (Claude Haiku 5.5) picks 1 to 3 speakers and what each should do; each character then writes its own line (Haiku 5.5), in order, so they can answer each other. The Culture & Nuance Note comes from the role-play coach, judged against the person the learner addressed. A plain 네 or 감사합니다 skips the coach as in 9g, but only if it is right for everyone who just spoke. How it works in detail: README, "A group round".
 - **Who the learner is talking to:** the "Talking to" buttons above the text box, or a name/title in the message (부장님, 지수야), or else whoever spoke last.
@@ -640,7 +640,7 @@ Pricing doesn't change: the $1 step (9e) and role-play packs (9g) work as before
 
 ## 9i. Weekly plan: a teaching agent
 
-The page `plan.html` (menu: MY › 주간 계획 · Weekly plan) gives a learner one goal a week and the exercises for it. The learner chooses minutes a day, a TOPIK level and, if they like, an aim in their own words. After that it runs by itself each week until they press **Stop weekly plans**.
+The page `plan.html` (menu: MY › 계획 · Weekly plan) gives a learner one goal a week and the exercises for it. The learner chooses minutes a day, a TOPIK level and, if they like, an aim in their own words. After that it runs by itself each week until they press **Stop weekly plans**.
 
 **The week**
 
@@ -671,7 +671,7 @@ The page `plan.html` (menu: MY › 주간 계획 · Weekly plan) gives a learner
 
 ## 9j. My skills: the learner model
 
-The page `skills.html` (menu: MY › 내 실력 · My skills) shows how well a learner knows each word, Hanja root, grammar pattern and politeness level. The scores come from plain arithmetic in `server/skills/`. No AI is called.
+The page `skills.html` (menu: MY › 실력 · My skills) shows how well a learner knows each word, Hanja root, grammar pattern and politeness level. The scores come from plain arithmetic in `server/skills/`. No AI is called.
 
 **Evidence.** Every answer adds one row per skill to `learner_evidence`, with an outcome from 0 to 1 and a weight. Rows are only ever added.
 
@@ -698,7 +698,7 @@ The page `skills.html` (menu: MY › 내 실력 · My skills) shows how well a l
 
 ## 9k. Read anything in Korean
 
-The page `read.html` (menu: 학습 › 글 읽기 · Read anything) takes up to 5,000 characters of Korean and marks each word: **you know**, **guess from roots**, or **to learn**. Tapping a word opens its meaning and roots; for a word the learner could guess, the roots come first. One button turns the chosen words into flashcards in My words.
+The page `read.html` (menu: 학습 › 읽기 · Read anything) takes up to 5,000 characters of Korean and marks each word: **you know**, **guess from roots**, or **to learn**. Tapping a word opens its meaning and roots; for a word the learner could guess, the roots come first. One button turns the chosen words into flashcards in My words.
 
 **Finding the words** (`server/read/analyse.js`, no AI service). [garu-ko](https://github.com/ongjin/garu), a small Korean analyser that runs inside the server, separates words from their endings. The result is matched to the dictionary, joining pieces (`최저` + `임금`) and undoing helper verbs (`도와주다`) where needed. `node tools/read-eval.js` checks it: 96% of the dictionary's words are found in their own example sentence, and most of the rest sit inside a longer word. garu-ko's word data comes partly from the National Institute of Korean Language (CC BY-SA 2.0 KR, see `node_modules/garu-ko/models/NOTICE.md`).
 

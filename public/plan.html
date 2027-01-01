@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" class="app">
+<html lang="ko" data-style="cosy">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -9,10 +9,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <style>
 /* IDEA: a teacher's weekly sheet. One goal at the top with its number, the exercises as a list to tick off,
-   and beside it what changed since last week and why. Colours and type come from css/app.css. */
+   and beside it what changed since last week and why. Colours and type come from css/ink.css. */
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;font:16px/1.6 Pretendard,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
 main{padding:clamp(18px,3vw,36px) max(4vw,16px);max-width:1200px;margin:0 auto}
 button,input,select{font:inherit;color:inherit}
 h1{font:900 clamp(28px,3.6vw,40px)/1.2 var(--serif);margin:0 0 6px;text-wrap:balance}
@@ -32,7 +32,7 @@ p{margin:0 0 10px}
 .tasks{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .task{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 18px;display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:4px 14px;align-items:start}
 .task .k{font:600 24px/1.2 var(--serif);color:var(--seal);text-align:center}
-.task h3{font:700 17px/1.4 Pretendard,system-ui,sans-serif;margin:0}
+.task h3{font:700 17px/1.4 "IBM Plex Sans KR",system-ui,sans-serif;margin:0}
 .task .why{color:var(--soft);font-size:15px;margin:2px 0 8px}
 .task .bar{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
 .task .bar .meter{flex:1;max-width:260px}
@@ -71,10 +71,12 @@ footer{padding:24px;text-align:center;font-size:14px;color:var(--mute);margin-to
 @media(max-width:900px){.two,.goal{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.task{grid-template-columns:28px minmax(0,1fr)}.task .do{grid-column:2;display:flex;gap:16px;align-items:center;margin-top:8px}}
 </style>
+<link rel="stylesheet" href="css/ink.css">
+<link rel="stylesheet" href="css/cosy.css">
 <link rel="stylesheet" href="css/pretendard.css">
 <link rel="stylesheet" href="css/icons.css">
-<link rel="stylesheet" href="css/app.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&display=swap">
+<link rel="stylesheet" href="css/menu.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@500;700&display=swap">
 </head>
 <body>
 <!-- nav -->
@@ -92,17 +94,16 @@ footer{padding:24px;text-align:center;font-size:14px;color:var(--mute);margin-to
 <div id="acts"></div>
 </div></header>
 <nav class="lnb" aria-label="Section"><div class="lnb-in">
-<a href="plan.html" data-sec="plan" aria-current="page">주간 계획 <span lang="en">Weekly plan</span></a>
-<a href="skills.html" data-sec="skills">내 실력 <span lang="en">My skills</span></a>
+<a href="plan.html" data-sec="plan" aria-current="page">계획 <span lang="en">Weekly plan</span></a>
+<a href="skills.html" data-sec="skills">실력 <span lang="en">My skills</span></a>
 <a href="account.html" data-sec="account">계정 <span lang="en">Account</span></a>
-<a href="guide.html" data-sec="guide">이용 안내 <span lang="en">Guide</span></a>
+<a href="guide.html" data-sec="guide">안내 <span lang="en">Guide</span></a>
 </div></nav>
 <!-- /nav -->
 <main id="view" aria-live="polite"><p class="muted">Loading…</p></main>
 <footer><span>© 한자하자 Let's Learn Hanja · Progress is counted from your own cards, answers and conversations. · <a href="privacy.html">Privacy <span lang="ko">개인정보</span></a></span></footer>
 <script src="js/plan.js"></script>
 <script src="js/nav.js"></script>
-<script src="js/motion.js"></script>
 <script src="js/shell.js"></script>
 </body>
 </html>

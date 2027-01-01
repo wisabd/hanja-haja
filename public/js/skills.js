@@ -7,11 +7,11 @@
   const TYPES = [
     { id: "word", title: '단어 <small lang="en">Words</small>', link: (x) => `roots.html#/w/${enc(x.key)}`, empty: 'Grade a few <a href="roots.html#/cards">flashcards</a> to see your words here.',
       act: (w) => `<a class="btn ink" href="roots.html#/cards?words=${w.map((x) => enc(x.key)).join(",")}">Review ${w.length > 1 ? `these ${w.length} words` : "this word"}</a>` },
-    { id: "root", title: '한자 <small lang="en">Hanja roots</small>', link: (x) => `roots.html#/r/${enc(x.key)}`, empty: "Every word you answer also counts a little for its roots.",
+    { id: "root", title: '어근 <small lang="en">Hanja roots</small>', link: (x) => `roots.html#/r/${enc(x.key)}`, empty: "Every word you answer also counts a little for its roots.",
       act: (w) => `<a class="btn" href="roots.html#/recall?mode=root&root=${enc(w[0].key)}">Recall the ${esc(w[0].hanja)} words</a>` },
     { id: "grammar", title: '문법 <small lang="en">Grammar</small>', link: (x) => { const i = x.key.indexOf("|"); return `grammar.html?lv=${x.key.slice(0, i)}&p=${enc(x.key.slice(i + 1))}`; },
       empty: 'Grammar is scored from questions 1 to 4 of <a href="practice.html">TOPIK reading</a> and from what you write in <a href="roleplay.html">role-play</a>.', act: () => '<a class="btn" href="practice.html">Practise TOPIK questions</a>' },
-    { id: "politeness", title: '높임말 <small lang="en">Politeness levels</small>', link: () => null, empty: 'The coach in <a href="roleplay.html">role-play</a> and <a href="scenes.html">group scenes</a> checks these.', act: () => '<a class="btn" href="roleplay.html">Practise in role-play</a>' },
+    { id: "politeness", title: '높임말 <small lang="en">Politeness levels</small>', link: () => null, empty: 'The coach in <a href="roleplay.html">role-play</a> and <a href="scenes.html">real-life scenarios</a> checks these.', act: () => '<a class="btn" href="roleplay.html">Practise in role-play</a>' },
   ];
   const NAMES = { strong: "strong", learning: "getting there", weak: "weak", unsure: "not sure yet" };
 
@@ -51,9 +51,9 @@
       if (r.status === 401) { location.href = "account.html?next=" + enc("/skills.html"); return; }
       if (!r.ok) throw new Error();
       const d = await r.json();
-      view.innerHTML = `<h1>내 실력 <small lang="en">My skills</small></h1><p class="lede">What you know now, worked out from your flashcards, Recall, TOPIK answers and conversations.</p>
+      view.innerHTML = `<h1>실력 <small lang="en">My skills</small></h1><p class="lede">What you know now, worked out from your flashcards, Recall, TOPIK answers and conversations.</p>
         ${TYPES.map((t) => subject(t, d[t.id])).join("")}${HOW}`;
-    } catch { view.innerHTML = '<h1>내 실력 <small lang="en">My skills</small></h1><div class="err" role="alert">Your skills could not be loaded. Reload the page to try again.</div>'; }
+    } catch { view.innerHTML = '<h1>실력 <small lang="en">My skills</small></h1><div class="err" role="alert">Your skills could not be loaded. Reload the page to try again.</div>'; }
   }
   addEventListener("pageshow", (e) => { if (e.persisted) load(); });
   load();

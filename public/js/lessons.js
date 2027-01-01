@@ -33,7 +33,6 @@
   // ---- the unit list
   const finished = (u) => u.progress.passed;
   function home() {
-    window.HHFocus?.("");
     const next = D.units.find((u) => !finished(u));
     view.innerHTML = `<h1>첫걸음 <small lang="en">Beginner path</small></h1>
       <p class="lede">Short first lessons in everyday Korean. Each unit has 15 words, two grammar points, a conversation, one Hanja root, a quiz and an easy chat. You need to be able to read Hangul.</p>
@@ -73,7 +72,6 @@
     : `<button class="btn" type="button" data-save>Add ${u.words.filter((w) => w.key).length} words to my cards</button>`);
 
   function unit(u, step) {
-    window.HHFocus?.(`${u.n}. ${u.title_ko}`, "#/");
     const i = STEPS.findIndex((s) => s[0] === step), after = D.units[D.units.indexOf(u) + 1];
     view.innerHTML = `<a class="back" href="#/">All units</a>
       <div class="uhead"><h1>${u.n}. ${esc(u.title)} <span lang="ko">${esc(u.title_ko)}</span></h1></div>

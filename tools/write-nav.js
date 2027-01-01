@@ -10,9 +10,9 @@ const PAGES = {          // page: [tab, sub-menu item]
 };
 const TABS = [["home", "홈", "Home", "index.html"], ["learn", "학습", "Learn", "roots.html"], ["topik", "시험", "TOPIK", "practice.html"], ["talk", "회화", "Speak", "roleplay.html"], ["my", "MY", "Me", "plan.html"]];
 const SUB = {
-  learn: [["roots", "한자", "Roots", "roots.html#/"], ["cards", "단어 카드", "Cards", "roots.html#/cards"], ["recall", "떠올리기", "Recall", "roots.html#/recall"], ["grammar", "문법", "Grammar", "grammar.html"], ["read", "글 읽기", "Read", "read.html"], ["lessons", "첫걸음", "Beginner path", "lessons.html"]],
-  talk: [["roleplay", "1:1 대화", "Role-play", "roleplay.html"], ["scenes", "단체 대화", "Group scenes", "scenes.html"]],
-  my: [["plan", "주간 계획", "Weekly plan", "plan.html"], ["skills", "내 실력", "My skills", "skills.html"], ["account", "계정", "Account", "account.html"], ["guide", "이용 안내", "Guide", "guide.html"]],
+  learn: [["roots", "어근", "Roots", "roots.html#/"], ["cards", "카드", "Cards", "roots.html#/cards"], ["recall", "회상", "Recall", "roots.html#/recall"], ["grammar", "문법", "Grammar", "grammar.html"], ["read", "읽기", "Read", "read.html"], ["lessons", "첫걸음", "Beginner path", "lessons.html"]],
+  talk: [["roleplay", "역할극", "Role-play", "roleplay.html"], ["scenes", "실전", "Real-life scenarios", "scenes.html"]],
+  my: [["plan", "계획", "Weekly plan", "plan.html"], ["skills", "실력", "My skills", "skills.html"], ["account", "계정", "Account", "account.html"], ["guide", "안내", "Guide", "guide.html"]],
 };
 const label = (ko, en) => `${ko} <span lang="en">${en}</span>`;
 

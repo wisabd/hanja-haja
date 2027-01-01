@@ -1,0 +1,42 @@
+/* The five-tab menu (the same one as the front page, whose look is css/app.css) on every other page, over css/cosy.css.
+   Only the menu is styled here. The markup comes from tools/write-nav.js, the icons from css/icons.css. */
+html[data-style=cosy]{
+  .gnb,.lnb{--m-bg:#fff;--m-ink:#1D1C1A;--m-mute:#716E68;--m-line:#ECEBE7;--m-fill:#F5F5F2;--m-dark:#1D1C1A;--m-ondark:#fff;--m-font:Pretendard,"IBM Plex Sans KR",system-ui,sans-serif;
+    background:var(--m-bg);border-bottom:1px solid var(--m-line);color:var(--m-ink);font-family:var(--m-font);letter-spacing:-.01em}
+  @media(prefers-color-scheme:dark){.gnb,.lnb{--m-bg:#1E1E1C;--m-ink:#F4F3EF;--m-mute:#A09D95;--m-line:#2E2E2B;--m-fill:#2A2A27;--m-dark:#F4F3EF;--m-ondark:#1D1C1A}}
+  .gnb{position:sticky;top:0;z-index:30;display:block;margin:0;padding:0}
+  .gnb-in,.lnb-in{display:flex;align-items:center;padding:0 var(--gut)}
+  .gnb-in{height:64px;gap:28px}
+  .gnb a,.lnb a{text-decoration:none}
+  .gnb-back{display:none}
+  .gnb .brand{display:flex;align-items:center;gap:9px;flex:none;padding:0;color:var(--m-ink);
+    b{font:800 20px/1.2 var(--m-font);letter-spacing:-.045em}
+    .seal{display:grid;place-items:center;width:32px;height:32px;border:0;border-radius:9px;background:#FFD43B;color:#1D1C1A;box-shadow:none;transform:none;font:700 19px/1 "Noto Serif KR",serif}}
+  .tabbar{display:flex;gap:4px;flex:1;i{display:none}
+    a{display:flex;align-items:baseline;gap:5px;padding:9px 11px;border-radius:10px;font:600 17px/1.6 var(--m-font);color:var(--m-mute);white-space:nowrap;span{font-size:13px;font-weight:500}&:hover{background:var(--m-fill)}&[aria-current]{color:var(--m-ink);font-weight:700}}}
+  .gnb .cmdk{display:flex;align-items:center;gap:8px;flex:none;width:230px;height:40px;min-height:0;margin:0;padding:0 12px;border:0!important;border-radius:10px!important;background:var(--m-fill)!important;color:var(--m-mute)!important;font:400 15px var(--m-font);text-align:left;cursor:pointer;
+    i{width:17px;height:17px;flex:none;background:currentColor;-webkit-mask:var(--i-find) center/contain no-repeat;mask:var(--i-find) center/contain no-repeat}
+    .t{display:block;flex:1;white-space:nowrap}.t small{display:none}kbd{margin:0;padding:0;border:0;background:none;font:500 12px var(--m-font);color:inherit}}
+  .gnb #acts{display:flex;align-items:center;gap:6px;flex:none;margin:0 0 0 -12px;
+    a{display:flex;align-items:center;height:40px;min-height:0;padding:0 14px;border:0;border-radius:10px;background:none;color:var(--m-ink);font:600 15px var(--m-font);white-space:nowrap;&:hover{background:var(--m-fill)}}
+    .r{background:var(--m-dark);color:var(--m-ondark);&:hover{background:var(--m-dark);opacity:.85}}
+    .me{width:36px;height:36px;padding:0;justify-content:center;border-radius:50%;background:#FFD43B;color:#1D1C1A;font-weight:700;&:hover{background:#F7C61F}}}
+  .lnb-in{gap:26px;height:48px;overflow-x:auto;scrollbar-width:none;&::-webkit-scrollbar{display:none}
+    a{display:flex;align-items:center;gap:5px;height:48px;flex:none;border-bottom:2px solid transparent;font:500 15px var(--m-font);color:var(--m-mute);white-space:nowrap;span{font-size:13px;font-weight:400}&:hover{color:var(--m-ink)}&[aria-current]{color:var(--m-ink);font-weight:700;border-color:var(--m-ink);span{color:var(--m-mute)}}&:focus-visible{outline-offset:-3px}}}
+  @media(max-width:1100px){.gnb-in{gap:16px}.tabbar a span{display:none}.gnb .cmdk{width:44px;padding:0;justify-content:center;:is(.t,kbd){display:none}}.gnb #acts{margin:0}}
+  @media(max-width:720px){
+    body{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
+    .gnb-in,.lnb-in{padding:0 20px}.gnb-in{height:54px;gap:4px}
+    .gnb .brand{flex:1;.seal{width:29px;height:29px;font-size:17px}b{font-size:19px}}
+    .gnb .cmdk{width:44px;height:44px;background:none!important;color:var(--m-ink)!important;i{width:21px;height:21px}}
+    .gnb #acts{.me{width:32px;height:32px;font-size:14px}a{padding:0 10px;font-size:14px;height:36px}.me{padding:0}}
+    .tabbar{position:fixed;inset:auto 0 0;z-index:40;gap:0;padding:0 4px env(safe-area-inset-bottom);background:var(--m-bg);border-top:1px solid var(--m-line);
+      a{flex:1;flex-wrap:wrap;justify-content:center;align-content:center;align-items:center;gap:1px 3px;height:60px;padding:0;border-radius:0;font-size:11.5px;line-height:1.6;color:var(--m-mute);letter-spacing:-.02em;&:hover{background:none}span{display:inline;font-size:11px}
+        i{display:block;flex:0 0 100%;height:25px;background:currentColor;-webkit-mask:var(--ic) center/25px no-repeat;mask:var(--ic) center/25px no-repeat}}
+      .t-home{--ic:var(--i-home)}.t-learn{--ic:var(--i-learn)}.t-topik{--ic:var(--i-topik)}.t-talk{--ic:var(--i-talk)}.t-my{--ic:var(--i-my)}
+      .t-learn[aria-current]{--ic:var(--i-learn-on)}.t-topik[aria-current]{--ic:var(--i-topik-on)}.t-talk[aria-current]{--ic:var(--i-talk-on)}.t-my[aria-current]{--ic:var(--i-my-on)}}
+    .lnb-in{gap:20px;height:46px;a{height:46px;span{display:none}}}
+    /* while you chat, the message box takes the tabs' place; the bar at the top still leads out */
+    &:has(.comp){.tabbar{display:none}body{padding-bottom:0}}
+    /* the word panel on the reading page stays above the tabs */
+    .grid .side2{bottom:calc(60px + env(safe-area-inset-bottom));padding:16px 20px 20px!important;background:var(--card)!important}}}
