@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { DAY, mastery, read, status, update } from "../server/skills/model.js";
 
 process.env.DATABASE_URL = process.env.TEST_DATABASE_URL || "postgres://not-used";       // never the real database
+process.env.AI_DAILY_BUDGET_USD = "off";          // the day's spending is one shared counter; safety.test.js tests the cap
 const near = (a, b, tol = 1e-6) => assert.ok(Math.abs(a - b) <= tol, `${a} is not ${b}`);
 
 test("the score: unknown at 0.5, moves with evidence, fades with time", () => {

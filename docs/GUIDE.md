@@ -508,7 +508,7 @@ A link works once, for an hour, and only its SHA-256 is stored. Using it signs o
 - It gives your own email as the contact, twice in each language. If you change the address, change all four.
 - Change the page, in both languages, **before** you add a company, a kind of data or a new use. It says there is no visitor tracking, so change it before you set `UMAMI_*`.
 
-**The research box.** "Use my conversations for research" at sign-up is optional and unticked, and learners can change it on the account page (`users.research_consent`). Accounts made before the box existed count as no. What it decides:
+**The research box.** "Use my conversations for research" at sign-up is optional and unticked, and learners can change it on the account page (`users.research_consent`). Accounts made before the box existed count as no until they answer: the home page asks them once (`research_consent_at` is empty), and either answer ends it. What it decides:
 
 - The role-play chats CSV on `/admin/usage`, `/api/roleplay/export` and `npm run admin -- rp-export` contain only learners who ticked it, with a short code instead of an email or name. The weekly plans CSV uses the same code, and leaves out the planner's steps for everyone who didn't tick it, because they can quote conversations.
 - The learner activity CSV never contains what people wrote in a conversation, and `activity_log` no longer saves it.

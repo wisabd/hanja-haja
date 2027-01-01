@@ -10,6 +10,29 @@
   const ls = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
   const day = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
+  // Accounts from before the research box at sign-up are asked once. Either answer is saved and ends it; until then
+  // nothing is assumed, and their conversations stay out of research.
+  function askResearch() {
+    const el = document.createElement("section");
+    el.className = "askres"; el.setAttribute("aria-labelledby", "askresH");
+    el.innerHTML = `<div><h2 id="askresH">대화를 연구에 써도 될까요? <small lang="en">May we use your conversations for research?</small></h2>
+      <p lang="en">The developer would read your role-play conversations, including earlier ones, without your name or email, and use them to test the AI characters and the coach. It's optional: the app works the same either way, and you can change your answer on the <a href="account.html">account page</a>. <a href="privacy.html#research">More about this</a></p>
+      <p lang="ko">지난 대화를 포함한 역할극 대화를 이름과 이메일 없이 연구에 씁니다. 선택 사항이며, 어떻게 답해도 앱은 똑같이 쓸 수 있어요. <a href="privacy.html#research-ko">자세히 보기</a></p></div>
+      <div class="racts"><button type="button" class="btn" data-on="1">네 <small lang="en">Yes, you may</small></button><button type="button" class="btn" data-on="">아니요 <small lang="en">No</small></button></div>
+      <p class="say" role="status" tabindex="-1"></p>`;
+    box.querySelector(".thead").after(el);          // js/cosy.js puts the day's plan above it
+    el.addEventListener("click", async (e) => {
+      const b = e.target.closest("[data-on]");
+      if (!b) return;
+      const on = !!b.dataset.on, all = el.querySelectorAll("button"), say = el.querySelector(".say");
+      all.forEach((x) => { x.disabled = true; }); say.textContent = "";
+      const r = await fetch("/api/auth/research", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ on }) }).catch(() => null);
+      if (!r || !r.ok) { all.forEach((x) => { x.disabled = false; }); say.textContent = "Your answer could not be saved. Try again."; return; }
+      say.innerHTML = `${on ? "고맙습니다. Thank you, your answer is saved." : "알겠습니다. Saved. Your conversations stay out of research."} You can change it on the <a href="account.html">account page</a>.`;
+      el.replaceChildren(say); say.focus();
+    });
+  }
+
   const me = await json("/api/auth/me");
   const user = me && me.user;
   if (!user || !user.hasAccess) return;
@@ -87,6 +110,7 @@
         <p class="muted">${Array.isArray(mine) && mine.length ? `${mine.length} words in My words · <a href="roots.html#/cards?deck=mine">study them</a>` : `<a href="grammar.html">Open the grammar</a>`}</p></div>
     </div>`;
   box.hidden = false;
+  if (user.askResearch) askResearch();
   document.body.classList.add("signed-in");
   // the numbers above, for looks that lay the page out differently (js/cosy.js)
   window.HHToday = { due, write: nWrite, rootDone, days, pct, last };

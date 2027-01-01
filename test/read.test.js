@@ -10,6 +10,7 @@ import { hide, maskNumbers, sentenceAt } from "../server/read/private.js";
 if (!process.env.TEST_DATABASE_URL) { console.log("Set TEST_DATABASE_URL to run the reading tests."); process.exit(0); }
 Object.assign(process.env, { DATABASE_URL: process.env.TEST_DATABASE_URL, ANTHROPIC_BASE_URL: "http://localhost:4032", ANTHROPIC_API_KEY: "mock", PORT: "4031", PLAN_SCHEDULER: "off", READ_LOOKUPS_PER_DAY: "2", RESEARCH_LOG: "on", FREE_EMAILS: "", ADMIN_EMAIL: "" });
 delete process.env.ANTHROPIC_AUTH_TOKEN;
+process.env.AI_DAILY_BUDGET_USD = "off";          // the day's spending is one shared counter; safety.test.js tests the cap
 
 const { pool } = await import("../db/pool.js");
 const { analyse, dictionary, joining, partsOf } = await import("../server/read/analyse.js");
