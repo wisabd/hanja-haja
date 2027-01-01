@@ -32,6 +32,7 @@ input:focus{outline:none;border-color:var(--blue)}
 .btn[disabled]{opacity:.6;cursor:wait}
 .err{color:var(--red);font-size:14px;margin:12px 0 0;min-height:1em}
 .ok{color:var(--pine);font-size:14px;margin:12px 0 0}
+.lnk{border:0;background:none;padding:4px 0;font:inherit;font-size:14px;color:var(--ink);text-decoration:underline;cursor:pointer}
 .hint{font-size:13px;color:var(--mute);margin:6px 0 0}
 details{margin-top:18px;font-size:14px;color:var(--soft)}summary{cursor:pointer}
 .links{display:grid;gap:10px;margin-top:18px}
@@ -80,11 +81,37 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset
 <label for="email">Email</label><input id="email" type="email" autocomplete="email" required>
 <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required minlength="8">
 <p class="hint" id="pwHint" hidden>At least 8 characters.</p>
-<p class="hint" id="dataNote" hidden>Your progress, answers and role-play conversations are saved with your account and used to improve the app.</p>
+<p class="hint" id="dataNote" hidden>Your progress, answers and role-play conversations are saved with your account and used to improve the app. You can delete your account at any time, and all of this goes with it. Only totals that say nothing about you stay.</p>
 <button class="btn" id="bAuth">Sign in</button>
 <p class="err" id="eAuth" role="alert"></p>
+<p class="hint" id="forgotRow" hidden><button type="button" class="lnk" id="bForgot">Forgot your password? 비밀번호 찾기</button></p>
 </form>
 </div>
+</section>
+
+<!-- forgot password: ask for a link -->
+<section id="vForgot" hidden>
+<h1>Reset your password</h1>
+<p class="sub">We'll email you a link to choose a new one. 비밀번호 재설정 링크를 보내 드려요.</p>
+<form id="fForgot" novalidate class="card">
+<label for="fEmail">Email</label><input id="fEmail" type="email" autocomplete="email" required>
+<button class="btn" id="bSend">Email me a link</button>
+<p class="err" id="eForgot" role="alert"></p>
+<p class="hint"><button type="button" class="lnk" data-back>Back to sign in</button></p>
+</form>
+</section>
+
+<!-- opened from the email -->
+<section id="vReset" hidden>
+<h1>Choose a new password</h1>
+<p class="sub">This signs you out on every other device. 새 비밀번호를 정해 주세요.</p>
+<form id="fReset" novalidate class="card">
+<label for="rPw">New password</label><input id="rPw" type="password" autocomplete="new-password" minlength="8" required>
+<p class="hint">At least 8 characters.</p>
+<button class="btn" id="bReset">Save and sign in</button>
+<p class="err" id="eReset" role="alert"></p>
+<p class="hint"><button type="button" class="lnk" data-back>Back to sign in</button></p>
+</form>
 </section>
 
 <!-- signed in -->
@@ -106,6 +133,15 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset
 <p class="err" id="ePw" role="alert"></p>
 </form>
 </details>
+<details id="delBox"><summary>Delete my account 계정 삭제</summary>
+<form id="fDel" novalidate class="card" style="margin-top:12px">
+<p style="margin:0">This deletes your account and everything saved with it: progress, flashcards, answers, weekly plans and conversations. <b>It can't be undone.</b></p>
+<p class="hint">What stays: totals across all deleted accounts, such as how many messages a scenario had or how often a question was answered right, and what past AI calls cost. None of it says who you are or what you wrote. Backups may hold your data a little longer, until they expire.</p>
+<label for="delPw">Your password, to confirm</label><input id="delPw" type="password" autocomplete="current-password">
+<button class="btn" id="bDel">Delete my account for good</button>
+<p class="err" id="eDel" role="alert"></p>
+</form>
+</details>
 </section>
 </main>
 
@@ -114,6 +150,9 @@ const $ = (s) => document.querySelector(s);
 const next = (() => { const n = new URLSearchParams(location.search).get("next") || ""; return /^\/(?!\/)/.test(n) ? n : ""; })();
 const post = (url, body) => fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
   .then(async (r) => ({ ok: r.ok, status: r.status, data: await r.json().catch(() => ({})) }));
+// The reset link's secret is taken out of the address bar at once, so it isn't left in the history
+let resetToken = (location.hash.match(/^#reset=([\w-]+)$/) || [])[1] || null, canReset = false;
+if (resetToken) history.replaceState(null, "", location.pathname);
 let mode = location.hash === "#signup" ? "up" : "in";
 
 function setMode(m) {
@@ -126,7 +165,10 @@ function setMode(m) {
   $("#authTitle").textContent = up ? "Create your account" : "Sign in";
   $("#authSub").textContent = up ? "Free. An account keeps your progress. 무료입니다." : "Welcome back. 다시 오신 것을 환영해요.";
   $("#eAuth").textContent = "";
+  $("#forgotRow").hidden = up || !canReset;
 }
+const show = (id) => { for (const v of ["vAuth", "vForgot", "vReset", "vDone"]) $("#" + v).hidden = v !== id; };
+const offline = () => ({ data: { error: "Can't reach the server. Try again." } });
 $("#tIn").onclick = () => setMode("in");
 $("#tUp").onclick = () => setMode("up");
 
@@ -142,6 +184,31 @@ $("#fAuth").onsubmit = async (e) => {
   load();
 };
 
+$("#bForgot").onclick = () => { $("#fEmail").value = $("#email").value; show("vForgot"); $("#fEmail").focus(); };
+for (const b of document.querySelectorAll("[data-back]")) b.onclick = () => { resetToken = null; load(); };
+$("#fForgot").onsubmit = async (e) => {
+  e.preventDefault(); const p = $("#eForgot"), b = $("#bSend"); p.className = "err"; p.textContent = ""; b.disabled = true;
+  const r = await post("/api/auth/forgot", { email: $("#fEmail").value }).catch(offline);
+  b.disabled = false;
+  if (!r.ok) { p.textContent = r.data.error || "Something went wrong. Try again."; return; }
+  p.className = "ok"; p.textContent = "If that email has an account, a link is on its way. It works for an hour. Check your spam folder too.";
+};
+$("#fReset").onsubmit = async (e) => {
+  e.preventDefault(); const p = $("#eReset"), b = $("#bReset"); p.textContent = ""; b.disabled = true;
+  const r = await post("/api/auth/reset", { token: resetToken, next: $("#rPw").value }).catch(offline);
+  b.disabled = false;
+  if (!r.ok) { p.textContent = r.data.error || "Something went wrong. Try again."; return; }
+  $("#rPw").value = ""; resetToken = null; load();
+};
+$("#fDel").onsubmit = async (e) => {
+  e.preventDefault(); const p = $("#eDel"), b = $("#bDel"); p.textContent = ""; b.disabled = true;
+  const r = await post("/api/auth/delete", { password: $("#delPw").value }).catch(offline);
+  b.disabled = false;
+  if (!r.ok) { p.textContent = r.data.error || "The account could not be deleted. Try again."; return; }
+  try { localStorage.clear(); } catch (x) {}      // this browser's own copy of the progress
+  location.href = "index.html";
+};
+
 $("#fPw").onsubmit = async (e) => {
   e.preventDefault(); const p = $("#ePw"); p.className = "err"; p.textContent = "";
   const r = await post("/api/auth/password", { current: $("#cur").value, next: $("#new").value });
@@ -153,8 +220,11 @@ async function load() {
   const me = await fetch("/api/auth/me").then((r) => r.json()).catch(() => null);
   if (!me) return;
   const u = me.user;
-  $("#vAuth").hidden = !!u; $("#vDone").hidden = !u;
+  canReset = !!me.resetByEmail;
+  if (resetToken) { show("vReset"); $("#rPw").focus(); return; }
+  show(u ? "vDone" : "vAuth");
   if (!u) { setMode(mode); return; }
+  $("#delBox").hidden = u.owner;
   if (next) { location.replace(next); return; }
   $("#hello").textContent = u.name ? `Welcome, ${u.name}` : "Welcome";
   document.dispatchEvent(new Event("hh-auth"));

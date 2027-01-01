@@ -1,11 +1,11 @@
-// Accounts: sign up, sign in, sign out and sessions. The app is free; an account is all it takes.
+// Accounts: sign up, sign in, sign out, sessions, password reset by email and account deletion. The app is free; an account is all it takes.
 // Passwords are hashed with scrypt (Node's built-in crypto, no extra packages).
 // Sessions are random tokens in an HttpOnly cookie; only their SHA-256 is stored.
 import crypto from "node:crypto";
 import { promisify } from "node:util";
 import express from "express";
 import { pool } from "../db/pool.js";
-import { notifyOwner, signupMail, mailEnabled } from "./mail.js";
+import { notifyOwner, signupMail, mailEnabled, learnerMailEnabled, sendResetMail } from "./mail.js";
 import { logActivity } from "./research.js";
 
 const scrypt = promisify(crypto.scrypt);
@@ -73,6 +73,9 @@ function limiter(max, windowMs) {
 }
 const loginLimit = limiter(10, 15 * 60 * 1000);
 const signupLimit = limiter(20, 60 * 60 * 1000);
+const forgotIpLimit = limiter(20, 60 * 60 * 1000);
+const forgotEmailLimit = limiter(3, 60 * 60 * 1000);
+const RESET_MINUTES = 60;
 
 // The owner's accounts: no role-play message limit, and the /admin/usage logs page.
 // FREE_EMAILS = comma-separated account emails (the owner's own account). Emails aren't verified,
@@ -120,7 +123,7 @@ export const authRouter = express.Router();
 authRouter.use(requireJson);
 
 authRouter.get("/me", (req, res) => {
-  res.json({ user: publicUser(req.user) || null });
+  res.json({ user: publicUser(req.user) || null, resetByEmail: learnerMailEnabled() });
 });
 
 // body: { email, password, name?, learnerId? }  learnerId = this browser's old anonymous progress
@@ -194,8 +197,82 @@ authRouter.post("/password", async (req, res, next) => {
     if (!(await verifyPassword(String(current || "").slice(0, 200), req.user.password_hash))) return res.status(401).json({ error: "Current password is incorrect." });
     await pool.query("UPDATE users SET password_hash = $1 WHERE id = $2", [await hashPassword(nw), req.user.id]);
     await pool.query("DELETE FROM sessions WHERE user_id = $1 AND token_hash <> $2", [req.user.id, req.sessionHash]);
+    await pool.query("DELETE FROM password_resets WHERE user_id = $1", [req.user.id]);
     res.json({ ok: true });
   } catch (e) { next(e); }
+});
+
+// body: { email }. The answer is the same whether or not the account exists, and is sent before looking, so neither
+// the words nor the time taken tell a stranger who has an account.
+authRouter.post("/forgot", (req, res) => {
+  const email = String(req.body?.email || "").trim().toLowerCase();
+  if (!learnerMailEnabled()) return res.status(503).json({ error: "Password reset by email isn't switched on yet." });
+  if (!EMAIL.test(email) || email.length > 254) return res.status(400).json({ error: "Enter a valid email address." });
+  if (!forgotIpLimit(req.ip)) return res.status(429).json({ error: "Too many requests. Try again in an hour." });
+  res.json({ ok: true });
+  if (forgotEmailLimit(email)) sendReset(email).catch((e) => console.error("Password reset email failed:", e.message));
+});
+async function sendReset(email) {
+  const { rows: [u] } = await pool.query("SELECT id, email FROM users WHERE email = $1", [email]);
+  if (!u) return;
+  const token = crypto.randomBytes(32).toString("base64url");
+  await pool.query("DELETE FROM password_resets WHERE expires_at < now()");
+  await pool.query(`INSERT INTO password_resets (token_hash, user_id, expires_at) VALUES ($1, $2, now() + interval '${RESET_MINUTES} minutes')`, [sha256(token), u.id]);
+  await sendResetMail(u.email, token, RESET_MINUTES);
+}
+
+// body: { token, next }: the token from the email. Signs out every device, then signs in here.
+authRouter.post("/reset", async (req, res, next) => {
+  const { token, next: nw } = req.body || {};
+  if (typeof nw !== "string" || nw.length < 8 || nw.length > 200) return res.status(400).json({ error: "Use a new password of at least 8 characters." });
+  if (!forgotIpLimit(req.ip)) return res.status(429).json({ error: "Too many attempts. Try again in an hour." });
+  try {
+    const hash = await hashPassword(nw);
+    // one statement: the link is used up and the password changed together, so it can't work twice
+    const { rows: [u] } = await pool.query(`WITH used AS (DELETE FROM password_resets WHERE token_hash = $1 AND expires_at > now() RETURNING user_id)
+      UPDATE users SET password_hash = $2 FROM used WHERE users.id = used.user_id RETURNING users.id`, [sha256(String(token || "")), hash]);
+    if (!u) return res.status(400).json({ error: "This link has expired or was already used. Ask for a new one." });
+    await pool.query("DELETE FROM sessions WHERE user_id = $1", [u.id]);
+    await pool.query("DELETE FROM password_resets WHERE user_id = $1", [u.id]);
+    await startSession(req, res, u.id);
+    res.json({ ok: true });
+    logActivity(u.id, "password_reset");
+  } catch (e) { next(e); }
+});
+
+// Adds an account's counts to the totals: no text, dates or ids of the person, and no row per deleted account.
+const keepTotals = (db, user) => db.query(`INSERT INTO deleted_totals AS d (kind, key, n)
+    SELECT 'roleplay messages', s.scenario_id, count(*) FROM roleplay_turns t JOIN roleplay_sessions s ON s.id = t.session_id WHERE t.user_id = $1 AND t.kind = 'turn' GROUP BY 2
+    UNION ALL SELECT 'coach issues', i, count(*) FROM roleplay_turns t, unnest(t.issue_types) i WHERE t.user_id = $1 GROUP BY 2
+    UNION ALL SELECT 'coach notes rated', CASE feedback WHEN 1 THEN 'helpful' ELSE 'not helpful' END, count(*) FROM roleplay_turns WHERE user_id = $1 AND feedback IS NOT NULL GROUP BY 2
+    UNION ALL SELECT CASE WHEN correct THEN 'answered right' ELSE 'answered wrong' END, question_id, count(*) FROM question_attempts WHERE learner_id = $2 AND correct IS NOT NULL GROUP BY 1, 2
+  ON CONFLICT (kind, key) DO UPDATE SET n = d.n + EXCLUDED.n`, [user.id, user.learner_id]);
+
+// body: { password }. Deletes the account and, through the foreign keys, everything saved under it: progress, answers,
+// conversations, activity and sessions. Conversations are deleted, not kept with the names masked: masking free text
+// always misses some, so it would still be personal data, which Korea's PIPA and the GDPR say must go (docs/GUIDE.md 9f2).
+// What stays is about nobody: running totals over all deleted accounts (deleted_totals), what each past Claude call
+// cost with only its day (ai_calls), and old payment amounts.
+authRouter.post("/delete", async (req, res, next) => {
+  if (!req.user) return res.status(401).json({ error: "Sign in first." });
+  // An owner email without an account could be registered by anyone, who would then see the owner dashboard.
+  if (isOwner(req.user)) return res.status(403).json({ error: "This is the owner's account. Take its email out of FREE_EMAILS and ADMIN_EMAIL first." });
+  if (!loginLimit(`${req.ip}|${req.user.email}`)) return res.status(429).json({ error: "Too many attempts. Wait 15 minutes and try again." });
+  let db;
+  try {
+    if (!(await verifyPassword(String(req.body?.password || "").slice(0, 200), req.user.password_hash))) return res.status(401).json({ error: "Password is incorrect." });
+    db = await pool.connect();
+    await db.query("BEGIN");
+    await db.query("SELECT 1 FROM users WHERE id = $1 FOR UPDATE", [req.user.id]);      // a message being answered now can't slip in
+    await keepTotals(db, req.user);
+    await db.query("UPDATE ai_calls SET created_at = date_trunc('day', created_at), error = NULL WHERE user_id = $1", [req.user.id]);
+    await db.query("UPDATE payments SET email = NULL, from_name = NULL, message = NULL, raw = '{}' WHERE user_id = $1 OR lower(email) = $2", [req.user.id, req.user.email]);
+    await db.query("DELETE FROM users WHERE id = $1", [req.user.id]);
+    await db.query("COMMIT");
+    setSessionCookie(req, res, "", 0);
+    res.json({ ok: true });
+  } catch (e) { await db?.query("ROLLBACK").catch(() => {}); next(e); }
+  finally { db?.release(); }
 });
 
 // ---------------------------------------------------------------- gate

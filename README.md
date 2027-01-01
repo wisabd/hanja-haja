@@ -196,7 +196,8 @@ Settings are changed later under Render → the service → **Environment**. Adm
 | `DATABASE_URL` | **yes** | Postgres connection string (Neon in production) |
 | `NODE_ENV`, `TRUST_PROXY` | set by `render.yaml` | `production`, and `1` so secure cookies and client IPs work behind Render's proxy |
 | `RESEND_API_KEY`, `ADMIN_EMAIL` | optional | email the owner about each new sign-up (`NOTIFY_SIGNUPS=false` stops it) |
-| `ADMIN_TIMEZONE`, `APP_URL`, `MAIL_FROM` | optional | time zone in emails, link base (Render fills it), sender |
+| `MAIL_FROM` | for password reset | sender on a domain verified in Resend; with `RESEND_API_KEY` it turns on "Forgot your password?" |
+| `ADMIN_TIMEZONE`, `APP_URL` | optional | time zone in emails, link base |
 | `ANTHROPIC_API_KEY` | for AI | turns on Explain my mistake, Role-play and Claude's weekly plans |
 | `CLAUDE_MODEL` | optional | default model, `claude-sonnet-5-5` |
 | `ROLEPLAY_MODEL`, `ROLEPLAY_CRITIC_MODEL` | optional | character and critic models (each defaults to the one before) |

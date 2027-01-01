@@ -66,7 +66,7 @@ html[data-style=cosy]{
   .btn,.pill,.rcf button,.rcx button,select,.deckbar button,.nav-row button,.cz-go,.rcend button,.rcroot .racts button,.more:is(button),.lrn,.mini,#view .btn{
     border-radius:var(--r)!important;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);font-family:var(--serif);font-weight:600;transition:background .12s;
     &:hover:not(:disabled){background:var(--hl);opacity:1}&:active:not(:disabled){transform:translateY(1px)}}
-  .btn.ink,.btn:not(.ghost):is(.band *):is(button),.pill.red,.pill.dark,.nav-row .flipb,.rcf .ink,#bAuth,.cz-go,#view .btn.ink{background:var(--dark)!important;color:var(--on-dark)!important;border-color:var(--dark)!important;text-align:center;justify-content:center;
+  .btn.ink,.btn:not(.ghost):is(.band *):is(button),.pill.red,.pill.dark,.nav-row .flipb,.rcf .ink,:is(#bAuth,#bSend,#bReset),.cz-go,#view .btn.ink{background:var(--dark)!important;color:var(--on-dark)!important;border-color:var(--dark)!important;text-align:center;justify-content:center;
     &:hover:not(:disabled){background:color-mix(in srgb,var(--dark) 84%,var(--sun))!important;opacity:1}}
   .btn.ink kbd,.nav-row .flipb kbd{color:inherit}
   kbd{border-radius:3px;font-family:var(--serif);font-size:12px;background:none}
@@ -187,7 +187,8 @@ html[data-style=cosy]{
   .first{border-radius:0;background:var(--sun);li::before{content:counter(n);background:none;color:#241C10;border-radius:0;width:auto;height:auto;display:block;font:700 30px/1 var(--serif)}}
   .sv{padding:20px 0 26px!important;border-top:1px solid var(--line)!important;margin:0;h3 b{background:none;width:auto;font-size:34px;font-weight:500}}.sv:target{outline:0;background:var(--hl)}
   .subj{margin-top:32px}
-  #vAuth,#vDone{max-width:440px;.card{border:0;border-radius:0;background:none;padding:0}.btn{border-radius:var(--r)}.sub{margin-bottom:22px}}
+  #vAuth,#vForgot,#vReset,#vDone{max-width:440px;.card{border:0;border-radius:0;background:none;padding:0}.btn{border-radius:var(--r)}.sub{margin-bottom:22px}form .btn{text-align:center;justify-content:center}.lnk{color:inherit;text-underline-offset:4px;min-height:32px;&:hover{text-decoration-thickness:2px}}}
+  #bDel{color:var(--red)!important;border-color:var(--red)!important;&:hover{background:var(--sw)!important}}
   .tabs:has([role=tab]){gap:24px;background:none;padding:0;border-radius:0;border-bottom:1px solid var(--line);button{flex:none;padding:8px 0;border-radius:0;border-bottom:3px solid transparent;margin-bottom:-1px;font-weight:500;&[aria-selected=true]{background:none;border-color:var(--ink)}}}
   #vDone .links{gap:0;border-top:2px solid var(--ink);a{border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:12px 0;&:hover{background:var(--hl)}}}
   .ex .ko{font-weight:500}.gt td{border-color:var(--line)}.root1 .glyph{font-family:var(--han)!important}

@@ -25,6 +25,10 @@ services:
         sync: false
       - key: ADMIN_EMAIL           # where those emails go (on Resend's free plan, the address you signed up with); this account also has no role-play limit
         sync: false
+      - key: MAIL_FROM             # sender for password-reset emails, e.g. 한자하자 <hello@hanjahaja.com>; verify the domain in Resend first
+        sync: false
+      - key: APP_URL               # where links in emails open
+        value: https://hanjahaja.com
       - key: NOTIFY_SIGNUPS        # email ADMIN_EMAIL about every new account (needs RESEND_API_KEY)
         value: "true"
       - key: RESEARCH_LOG          # save every Claude call, role-play chat and learner action; view/download at /admin/usage
