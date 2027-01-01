@@ -36,6 +36,14 @@ export function logActivity(userId, kind, fields = {}) {
 // Request bodies worth keeping for research. Auth bodies (passwords) are never stored, nor is /api/read: learners paste
 // contracts and private messages there. Do not add it.
 const KEEP_BODY = /^\/api\/(learners|explain|roleplay|scenes|my-words|plan|lessons|events)\b/;
+// What learners type in a conversation stays out of this log: it is saved once, in roleplay_turns, and downloads of it
+// follow the learner's research choice. The scenario, level and so on are still logged.
+const CONVERSATION = /^\/api\/(roleplay|scenes)\b/;
+function keptBody(path, body) {
+  if (!CONVERSATION.test(path) || !body || typeof body !== "object") return trimBody(body);
+  const { text, wish, comment, ...rest } = body;
+  return trimBody(rest);
+}
 const ASSET = /\.(js|css|png|jpe?g|webp|svg|json|mp3|ico|woff2?)$/i;
 function trimBody(body) {
   if (!body || typeof body !== "object") return null;
@@ -58,7 +66,7 @@ export function activityLogger(req, res, next) {
     logActivity(userId, page ? "page" : "api", {
       method: req.method, path: page ? req.originalUrl.slice(0, 300) : path, status: res.statusCode, latencyMs: Math.round(performance.now() - t0),
       // res.locals.logExtra: what a route adds about the outcome, e.g. { cached: true } for an explanation
-      detail: isApi && KEEP_BODY.test(path) ? { ...trimBody(req.body), ...res.locals.logExtra } : undefined,
+      detail: isApi && KEEP_BODY.test(path) ? { ...keptBody(path, req.body), ...res.locals.logExtra } : undefined,
     });
   });
   next();

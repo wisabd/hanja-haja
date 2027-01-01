@@ -34,6 +34,9 @@ input:focus{outline:none;border-color:var(--blue)}
 .ok{color:var(--pine);font-size:14px;margin:12px 0 0}
 .lnk{border:0;background:none;padding:4px 0;font:inherit;font-size:14px;color:var(--ink);text-decoration:underline;cursor:pointer}
 .hint{font-size:13px;color:var(--mute);margin:6px 0 0}
+.tick{display:flex;gap:10px;align-items:flex-start;margin:18px 0 0;font-size:15px;line-height:1.5;cursor:pointer}
+.tick input{flex:none;width:20px;height:20px;margin:1px 0 0;padding:0;accent-color:var(--ink)}
+.tick small{display:block;margin-top:3px;font-size:13px;font-weight:400;color:var(--mute)}
 details{margin-top:18px;font-size:14px;color:var(--soft)}summary{cursor:pointer}
 .links{display:grid;gap:10px;margin-top:18px}
 .links a{display:block;padding:14px 18px;border:1px solid var(--line);border-radius:14px;text-decoration:none;color:var(--ink);background:var(--card)}
@@ -81,7 +84,12 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset
 <label for="email">Email</label><input id="email" type="email" autocomplete="email" required>
 <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required minlength="8">
 <p class="hint" id="pwHint" hidden>At least 8 characters.</p>
-<p class="hint" id="dataNote" hidden>Your progress, answers and role-play conversations are saved with your account and used to improve the app. You can delete your account at any time, and all of this goes with it. Only totals that say nothing about you stay.</p>
+<div id="dataNote" hidden>
+<label class="tick" for="research"><input type="checkbox" id="research"><span>Use my conversations for research <span class="hint">(optional)</span>
+<small>The developer may read your role-play conversations, without your name or email, and use them to test the AI characters and the coach. The app works the same without this, and you can change it on your account page.</small>
+<small lang="ko">(선택) 역할극 대화를 이름과 이메일 없이 연구에 쓰는 데 동의합니다. 동의하지 않아도 모든 기능을 똑같이 쓸 수 있고, 계정 페이지에서 언제든 바꿀 수 있어요.</small></span></label>
+<p class="hint" style="margin-top:16px">Your progress, answers and conversations are saved with your account so the app can show them and plan from them. Delete your account and they go with it. Accounts are for people aged 14 and over. <a href="privacy.html" target="_blank" rel="noopener">What is saved and who handles it <span lang="ko">개인정보 처리방침</span></a></p>
+</div>
 <button class="btn" id="bAuth">Sign in</button>
 <p class="err" id="eAuth" role="alert"></p>
 <p class="hint" id="forgotRow" hidden><button type="button" class="lnk" id="bForgot">Forgot your password? 비밀번호 찾기</button></p>
@@ -133,6 +141,12 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset
 <p class="err" id="ePw" role="alert"></p>
 </form>
 </details>
+<details id="resBox"><summary>Use of my conversations <span lang="ko">대화 이용 동의</span></summary>
+<label class="tick" for="resOn"><input type="checkbox" id="resOn"><span>Use my conversations for research <span class="hint">(optional)</span>
+<small>When this is on, the developer may read your role-play conversations, including earlier ones, without your name or email, and use them to test the AI characters and the coach. When it is off, they are only used to run the app for you. <a href="privacy.html#research">More about this</a></small>
+<small lang="ko">켜면 지난 대화를 포함한 역할극 대화를 이름과 이메일 없이 연구에 씁니다. 끄면 앱을 제공하는 데에만 씁니다.</small></span></label>
+<p class="err" id="eRes" role="status"></p>
+</details>
 <details id="delBox"><summary>Delete my account 계정 삭제</summary>
 <form id="fDel" novalidate class="card" style="margin-top:12px">
 <p style="margin:0">This deletes your account and everything saved with it: progress, flashcards, answers, weekly plans and conversations. <b>It can't be undone.</b></p>
@@ -144,6 +158,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset
 </details>
 </section>
 </main>
+<footer><span>© 한자하자 Let's Learn Hanja · <a href="privacy.html">Privacy <span lang="ko">개인정보</span></a></span></footer>
 
 <script>
 const $ = (s) => document.querySelector(s);
@@ -176,7 +191,7 @@ $("#fAuth").onsubmit = async (e) => {
   e.preventDefault();
   const b = $("#bAuth"); b.disabled = true; $("#eAuth").textContent = "";
   const body = { email: $("#email").value, password: $("#pw").value };
-  if (mode === "up") { body.name = $("#name").value; try { body.learnerId = localStorage.getItem("hr-learner-id"); } catch (x) {} }
+  if (mode === "up") { body.name = $("#name").value; body.research = $("#research").checked; try { body.learnerId = localStorage.getItem("hr-learner-id"); } catch (x) {} }
   const r = await post(mode === "up" ? "/api/auth/signup" : "/api/auth/login", body).catch(() => ({ data: { error: "Can't reach the server. Try again." } }));
   b.disabled = false;
   if (!r.ok) { $("#eAuth").textContent = r.data.error || "Something went wrong. Try again."; return; }
@@ -209,6 +224,14 @@ $("#fDel").onsubmit = async (e) => {
   location.href = "index.html";
 };
 
+$("#resOn").onchange = async (e) => {
+  const box = e.target, on = box.checked, p = $("#eRes"); p.className = "err"; p.textContent = ""; box.disabled = true;
+  const r = await post("/api/auth/research", { on }).catch(offline);
+  box.disabled = false;
+  if (!r.ok) { box.checked = !on; p.textContent = r.data.error || "Your choice could not be saved. Try again."; return; }
+  p.className = "ok"; p.textContent = on ? "Saved. Thank you." : "Saved. Your conversations are left out from now on.";
+};
+
 $("#fPw").onsubmit = async (e) => {
   e.preventDefault(); const p = $("#ePw"); p.className = "err"; p.textContent = "";
   const r = await post("/api/auth/password", { current: $("#cur").value, next: $("#new").value });
@@ -224,7 +247,7 @@ async function load() {
   if (resetToken) { show("vReset"); $("#rPw").focus(); return; }
   show(u ? "vDone" : "vAuth");
   if (!u) { setMode(mode); return; }
-  $("#delBox").hidden = u.owner;
+  $("#delBox").hidden = u.owner; $("#resOn").checked = u.research;
   if (next) { location.replace(next); return; }
   $("#hello").textContent = u.name ? `Welcome, ${u.name}` : "Welcome";
   document.dispatchEvent(new Event("hh-auth"));

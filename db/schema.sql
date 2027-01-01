@@ -415,6 +415,10 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS signup_ip      text;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS signup_agent   text;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS signup_country text;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS signup_lang    text;
+-- "Use my conversations for research": the optional box at sign-up, also on the account page. Off unless the learner
+-- ticks it, so accounts from before the box are off. Exports of conversations contain only learners who ticked it.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS research_consent    boolean NOT NULL DEFAULT false;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS research_consent_at timestamptz;      -- when they last said yes or no
 
 -- ------------------------------------------------- real-life scenarios (group conversations)
 -- Group scenes reuse roleplay_sessions / roleplay_turns (scenario_id 'group-…', server/scenes/scenarios.json).

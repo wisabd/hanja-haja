@@ -30,7 +30,8 @@ html[data-style=cosy]{
   .muted,.big,.kv b,em,td{font-variant-numeric:tabular-nums}
   .lede{max-width:62ch!important;font-size:17px;line-height:1.6}
   .tl,.pnl p a:not(.btn),main p a:not(.btn),.band p a:not(.btn){color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
-  .tl{font-weight:600}.tl:hover,main p a:not(.btn):hover{text-decoration-thickness:2px}
+  footer a,.pol li a,.know dd a,.tick a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+  .tl{font-weight:600}:is(.tl,footer a,.pol li a,.know dd a,.tick a):hover,main p a:not(.btn):hover{text-decoration-thickness:2px}
   .tag{background:none!important;color:var(--mute)!important;padding:0;font-weight:400;border-radius:0}
 
   /* ------------------------------------------------- one left edge everywhere */

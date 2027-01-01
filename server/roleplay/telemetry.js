@@ -46,9 +46,10 @@ export function logColumns({ calls, latencyMs, agentText = null, model = null, c
 }
 
 // ------------------------------------------------------------- export for the owner
-// One row per logged step. Learners appear only as a short pseudonymous id (no email or name).
+// One row per logged step, only from learners who ticked "use my conversations for research" (users.research_consent).
+// Learners appear only as a short pseudonymous id (no email or name).
 
-const learnerRef = (userId) => crypto.createHash("sha256").update(String(userId)).digest("hex").slice(0, 10);
+export const learnerRef = (userId) => crypto.createHash("sha256").update(String(userId)).digest("hex").slice(0, 10);
 export const EXPORT_COLUMNS = ["id", "created_at", "learner", "session_id", "scenario_id", "learner_level", "kind", "learner_text", "agent_text",
   "grammatical", "socially_appropriate", "severity", "nunchi", "issue_types", "natural_alternative", "note", "flags",
   "model", "critic_model", "input_tokens", "output_tokens", "cache_read_tokens", "cache_write_tokens", "cost_usd", "latency_ms",
@@ -56,7 +57,7 @@ export const EXPORT_COLUMNS = ["id", "created_at", "learner", "session_id", "sce
 
 export async function exportRows({ days = null } = {}) {
   const { rows } = await pool.query(`SELECT t.*, s.scenario_id, s.learner_level FROM roleplay_turns t JOIN roleplay_sessions s ON s.id = t.session_id
-    WHERE ($1::int IS NULL OR t.created_at > now() - make_interval(days => $1::int)) ORDER BY t.id`, [days]);
+    JOIN users u ON u.id = t.user_id AND u.research_consent WHERE ($1::int IS NULL OR t.created_at > now() - make_interval(days => $1::int)) ORDER BY t.id`, [days]);
   return rows.map((t) => ({
     id: Number(t.id), created_at: t.created_at.toISOString(), learner: learnerRef(t.user_id), session_id: t.session_id, scenario_id: t.scenario_id,
     learner_level: t.learner_level, kind: t.kind, learner_text: t.learner_text, agent_text: t.agent_text,

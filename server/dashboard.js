@@ -4,6 +4,7 @@
 import express from "express";
 import { pool } from "../db/pool.js";
 import { isOwner, ownerEmails } from "./auth.js";
+import { learnerRef } from "./roleplay/telemetry.js";
 import { ENOUGH, evaluate } from "./skills/evaluate.js";
 
 export const dashboardRouter = express.Router();
@@ -151,7 +152,7 @@ ${signups.length ? signups.map((u) => `<tr><td>${esc(when(u.created_at))}</td><t
 </tbody></table></div>
 
 <h2>Download (CSV, last ${days === 1 ? "24 hours" : `${days} days`})</h2>
-<p class="dl"><a href="/admin/usage/export/ai_calls.csv?days=${days}">Claude calls</a><a href="/admin/usage/export/activity.csv?days=${days}">Learner activity</a><a href="/admin/usage/export/plans.csv?days=${days}">Weekly plans</a><a href="/admin/usage/export/evidence.csv?days=${days}">Learner model evidence</a><a href="/admin/usage/export/accounts.csv">Accounts</a><a href="/admin/usage/export/deleted_totals.csv">Totals from deleted accounts</a><a href="/admin/usage/export/chats.csv?days=${days}"><b>Role-play chats</b> (every message, reply and coach note, by learner)</a></p>
+<p class="dl"><a href="/admin/usage/export/ai_calls.csv?days=${days}">Claude calls</a><a href="/admin/usage/export/activity.csv?days=${days}">Learner activity</a><a href="/admin/usage/export/plans.csv?days=${days}">Weekly plans</a><a href="/admin/usage/export/evidence.csv?days=${days}">Learner model evidence</a><a href="/admin/usage/export/accounts.csv">Accounts</a><a href="/admin/usage/export/deleted_totals.csv">Totals from deleted accounts</a><a href="/admin/usage/export/chats.csv?days=${days}"><b>Role-play chats</b> (messages, replies and coach notes of learners who allowed research, without names)</a></p>
 </main></body></html>`;
 }
 
@@ -204,22 +205,28 @@ const csv = (rows) => {
   const cols = Object.keys(rows[0]);
   return "﻿" + [cols.join(","), ...rows.map((r) => cols.map((c) => cell(r[c])).join(","))].join("\r\n") + "\r\n";
 };
+// A short code in place of the account id, in every file that can hold what someone wrote in a conversation
+const coded = ({ rows }) => ({ rows: rows.map((r) => ({ ...r, learner: r.learner && learnerRef(r.learner) })) });
 const EXPORTS = {
   ai_calls: (days) => pool.query(`SELECT c.id, c.created_at, u.email, c.feature, c.model, c.ok, c.error, c.input_tokens, c.output_tokens,
       c.cache_read_tokens, c.cache_write_tokens, c.cost_usd, c.latency_ms FROM ai_calls c LEFT JOIN users u ON u.id = c.user_id
     WHERE c.created_at > now() - make_interval(days => $1) ORDER BY c.id`, [days]),
-  activity: (days) => pool.query(`SELECT a.id, a.created_at, u.email, a.kind, a.method, a.path, a.status, a.latency_ms, a.detail
+  activity: (days) => pool.query(`SELECT a.id, a.created_at, u.email, a.kind, a.method, a.path, a.status, a.latency_ms,
+      -- rows from before 2027 also held what learners typed in conversations
+      CASE WHEN a.path ~ '^/api/(roleplay|scenes)' THEN a.detail - '{text,wish,comment}'::text[] ELSE a.detail END AS detail
     FROM activity_log a LEFT JOIN users u ON u.id = a.user_id WHERE a.created_at > now() - make_interval(days => $1) ORDER BY a.id`, [days]),
-  // every role-play message with who sent it: the learner's line, the character's reply and the coach's note
-  chats: (days) => pool.query(`SELECT t.id, t.created_at, u.email, u.name, t.session_id, s.scenario_id, s.learner_level, t.kind, t.learner_text, t.agent_text,
+  // every role-play message of the learners who ticked "use my conversations for research": their line, the character's
+  // reply and the coach's note. A short code stands for the learner, never an email or name.
+  chats: (days) => pool.query(`SELECT t.id, t.created_at, t.user_id AS learner, t.session_id, s.scenario_id, s.learner_level, t.kind, t.learner_text, t.agent_text,
       t.note->>'severity' AS severity, t.note->>'natural_alternative' AS natural_alternative, t.issue_types, t.note, t.feedback, t.feedback_comment, t.paid_with,
       t.model, t.cost_usd, t.latency_ms, t.round
-    FROM roleplay_turns t JOIN roleplay_sessions s ON s.id = t.session_id LEFT JOIN users u ON u.id = t.user_id
-    WHERE t.created_at > now() - make_interval(days => $1) ORDER BY t.session_id, t.id`, [days]),
-  // every run of the weekly planner: the tools it called, what it cost, and the week's goal and result
-  plans: (days) => pool.query(`SELECT r.id, r.created_at, u.email, r.kind, p.week_no, r.planner, r.model, r.error, r.steps, p.goal, p.result, p.budget_min,
+    FROM roleplay_turns t JOIN roleplay_sessions s ON s.id = t.session_id JOIN users u ON u.id = t.user_id AND u.research_consent
+    WHERE t.created_at > now() - make_interval(days => $1) ORDER BY t.session_id, t.id`, [days]).then(coded),
+  // every run of the weekly planner: the tools it called, what it cost, and the week's goal and result. The steps can quote
+  // a learner's role-play lines, so they too are only there for learners who ticked the research box, under the same code.
+  plans: (days) => pool.query(`SELECT r.id, r.created_at, u.id AS learner, r.kind, p.week_no, r.planner, r.model, r.error, CASE WHEN u.research_consent THEN r.steps END AS steps, p.goal, p.result, p.budget_min,
       r.input_tokens, r.output_tokens, r.cost_usd, r.latency_ms FROM plan_runs r JOIN learners l ON l.id = r.learner_id LEFT JOIN users u ON u.id = l.user_id
-      LEFT JOIN learning_plans p ON p.id = r.plan_id WHERE r.created_at > now() - make_interval(days => $1) ORDER BY r.id`, [days]),
+      LEFT JOIN learning_plans p ON p.id = r.plan_id WHERE r.created_at > now() - make_interval(days => $1) ORDER BY r.id`, [days]).then(coded),
   // every piece of evidence in the learner model, with what it predicted beforehand
   evidence: (days) => pool.query(`SELECT e.id, e.created_at, u.email, e.source, e.item, e.skill_type, e.skill_key, e.outcome, e.weight, e.direct, e.repeat, e.predicted, e.prior_evidence
     FROM learner_evidence e JOIN learners l ON l.id = e.learner_id LEFT JOIN users u ON u.id = l.user_id WHERE e.created_at > now() - make_interval(days => $1) ORDER BY e.id`, [days]),

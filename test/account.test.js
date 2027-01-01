@@ -97,3 +97,40 @@ test("the owner's account can't be deleted", async () => {
   assert.equal((await post("/api/auth/delete", { password: "password1" }, cookie)).status, 403);
   assert.ok(await me(cookie));
 });
+
+test("conversations are exported only for learners who ticked the research box, without email, name or activity text", async () => {
+  const owner = cookieOf(await post("/api/auth/login", { email: OWNER, password: "password1" })), people = {};
+  for (const [who, research] of [["yes", true], ["no", false], ["odd", "true"], ["silent", undefined]]) {
+    const r = await post("/api/auth/signup", { email: mail(who), password: "password1", name: `Name ${who} ${tag}`, research });
+    assert.equal(r.status, 201);
+    const cookie = cookieOf(r), said = `${who} said ${tag}`;
+    await post("/api/roleplay/sessions", { scenarioId: "cafe-order", level: 2 }, cookie);
+    await q("INSERT INTO roleplay_turns (session_id, user_id, learner_text) SELECT s.id, s.user_id, $2 FROM roleplay_sessions s JOIN users u ON u.id = s.user_id WHERE u.email = $1", [mail(who), said]);
+    await q("INSERT INTO activity_log (user_id, kind, method, path, detail) SELECT id, 'api', 'POST', '/api/roleplay/sessions/x/messages', jsonb_build_object('text', $2::text, 'level', 2) FROM users WHERE email = $1", [mail(who), said]);
+    await q(`INSERT INTO plan_runs (learner_id, kind, planner, steps) SELECT l.id, 'plan', 'rules', jsonb_build_array($2::text) FROM learners l JOIN users u ON u.id = l.user_id WHERE u.email = $1`, [mail(who), said]);
+    people[who] = { cookie, said };
+  }
+  const get = async (path) => { const r = await fetch(`http://localhost:${PORT}${path}`, { headers: { cookie: owner } }); assert.equal(r.status, 200, path); return r.text(); };
+  const has = async (path, ...want) => { const t = await get(path); for (const who in people) assert.equal(t.includes(people[who].said), want.includes(who), `${path} ${who}`); return t; };
+  const files = ["/admin/usage/export/chats.csv", "/admin/usage/export/plans.csv", "/api/roleplay/export?format=csv", "/api/roleplay/export?format=json"];
+  for (const f of files) { const t = await has(f, "yes"); assert.ok(!t.includes(mail("yes")) && !t.includes(`Name yes ${tag}`), f); }
+  assert.match(await has("/admin/usage/export/activity.csv"), /level/);
+  // changed on the account page, both ways
+  assert.equal((await me(people.yes.cookie)).research, true);
+  assert.equal((await post("/api/auth/research", { on: false }, people.yes.cookie)).status, 200);
+  assert.equal((await post("/api/auth/research", { on: true }, people.no.cookie)).status, 200);
+  assert.equal((await post("/api/auth/research", { on: "yes" }, people.odd.cookie)).status, 400);
+  assert.equal((await post("/api/auth/research", { on: true })).status, 401);
+  for (const f of files) await has(f, "no");
+  // what is typed in a conversation isn't copied into the activity log
+  const typed = `typed ${tag}`;
+  await post("/api/roleplay/sessions/00000000-0000-4000-8000-000000000000/messages", { text: typed, wish: typed, to: "x" }, people.no.cookie);
+  let row; for (let i = 0; i < 40 && !row; i++) { [row] = await q("SELECT detail FROM activity_log WHERE path LIKE '%8000-000000000000%' AND user_id = (SELECT id FROM users WHERE email = $1)", [mail("no")]); await new Promise((ok) => setTimeout(ok, 25)); }
+  assert.deepEqual(row.detail, { to: "x" });
+});
+
+test("visitors can read the privacy page", async () => {
+  const r = await fetch(`http://localhost:${PORT}/privacy.html`, { redirect: "manual" });
+  assert.equal(r.status, 200);
+  assert.match(await r.text(), /개인정보 처리방침/);
+});
