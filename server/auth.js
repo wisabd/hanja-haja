@@ -90,7 +90,7 @@ export const isFreeAccount = (u) => !!u && freeEmails().includes(String(u.email)
 
 export const publicUser = (u) => u && ({
   email: u.email, name: u.name, hasAccess: true, free: isFreeAccount(u), owner: isOwner(u), learnerId: u.learner_id, research: u.research_consent,
-  askResearch: !u.research_consent_at,      // made their account before the box existed and hasn't answered yet: the home page asks once
+  askResearch: !u.research_consent_at,      // hasn't answered yet: js/ask-research.js asks on the next page
 });
 
 // ---------------------------------------------------------- middleware
@@ -127,8 +127,7 @@ authRouter.get("/me", (req, res) => {
   res.json({ user: publicUser(req.user) || null, resetByEmail: learnerMailEnabled() });
 });
 
-// body: { email, password, name?, learnerId?, research? }  learnerId = this browser's old anonymous progress
-// research = the optional box was ticked; only a plain true counts
+// body: { email, password, name?, learnerId? }  learnerId = this browser's old anonymous progress
 authRouter.post("/signup", async (req, res, next) => {
   const email = String(req.body?.email || "").trim().toLowerCase();
   const password = String(req.body?.password || "");
@@ -145,10 +144,9 @@ authRouter.post("/signup", async (req, res, next) => {
     // pay codes are 1 in a billion; ON CONFLICT on email alone, so a code clash would be a plain error
     const country = req.get("cf-ipcountry") || req.get("x-country") || null;   // only when a proxy in front adds it
     const { rows: [user] } = await client.query(
-      `INSERT INTO users (email, name, password_hash, pay_code, signup_ip, signup_agent, signup_country, signup_lang, research_consent, research_consent_at)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,now())
+      `INSERT INTO users (email, name, password_hash, pay_code, signup_ip, signup_agent, signup_country, signup_lang) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
        ON CONFLICT (email) DO NOTHING RETURNING *`,
-      [email, name, hash, newPayCode(), req.ip || null, (req.get("user-agent") || "").slice(0, 300) || null, country, (req.get("accept-language") || "").slice(0, 100) || null, req.body?.research === true]);
+      [email, name, hash, newPayCode(), req.ip || null, (req.get("user-agent") || "").slice(0, 300) || null, country, (req.get("accept-language") || "").slice(0, 100) || null]);
     if (!user) { await client.query("ROLLBACK"); return res.status(409).json({ error: "An account with this email already exists. Sign in instead." }); }
     // keep progress this browser made before signing up, if that learner isn't someone else's
     const old = String(req.body?.learnerId || "");
@@ -190,7 +188,7 @@ authRouter.post("/logout", async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-// body: { on: true | false }: the same box on the account page. Saying no takes effect at the next export.
+// body: { on: true | false }: the answer to the pop-up after the first sign-in, or the box on the account page. Saying no takes effect at the next export.
 authRouter.post("/research", async (req, res, next) => {
   if (!req.user) return res.status(401).json({ error: "Sign in first." });
   const on = req.body?.on;

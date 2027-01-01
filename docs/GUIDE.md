@@ -31,7 +31,7 @@ TOPIK vocabulary by Hanja root, TOPIK I and II grammar, and TOPIK II past-paper 
 9e. [Accounts and the $1 payment (Ko-fi, Toss, Raast)](#9e-accounts-and-the-1-payment-ko-fi-toss-raast)
 9f. [Email me to approve Toss / Raast payments (optional)](#9f-email-me-to-approve-toss--raast-payments-optional)
 9f2. [Password reset by email, and account deletion](#9f2-password-reset-by-email-and-account-deletion)
-9f3. [Privacy page and the research box](#9f3-privacy-page-and-the-research-box)
+9f3. [Privacy page and the research question](#9f3-privacy-page-and-the-research-question)
 9g. [Role-play conversations with an etiquette coach](#9g-role-play-conversations-with-an-etiquette-coach)
 9g2. [Real-life scenarios: group conversations](#9g2-real-life-scenarios-group-conversations)
 9h. [Logs: sign-up emails, chat and activity logs, usage dashboard](#9h-logs-sign-up-emails-chat-and-activity-logs-usage-dashboard)
@@ -501,18 +501,18 @@ A link works once, for an hour, and only its SHA-256 is stored. Using it signs o
 
 *Why conversations aren't kept.* Korea's Personal Information Protection Act tells operators to destroy personal data without delay once its purpose is over (Article 21), and stops applying only when a person can no longer be recognised, reasonably considering time, cost and technology (Article 58-2). In the 이루다 case (2021) Korea's privacy commission said data of members who had left had to be removed from the training database. The GDPR gives a right to erasure (Article 17), and the EU regulators' opinion on anonymisation says removing direct identifiers is not enough in itself. Learners write about their own lives in role-play, and no tool finds every such detail. This is a reading of the sources, not legal advice.
 
-## 9f3. Privacy page and the research box
+## 9f3. Privacy page and the research question
 
 **The page.** `public/privacy.html` (English and Korean, open to visitors) says what is saved, why, for how long and which companies handle it. Korea's Personal Information Protection Act sets what it must contain (Article 30), and allows storing data with companies abroad without separate consent when this page lists them (Article 28-8). Its Korean text has not been checked by a Korean speaker or a lawyer.
 
 - It gives your own email as the contact, twice in each language. If you change the address, change all four.
 - Change the page, in both languages, **before** you add a company, a kind of data or a new use. It says there is no visitor tracking, so change it before you set `UMAMI_*`.
 
-**The research box.** "Use my conversations for research" at sign-up is optional and unticked, and learners can change it on the account page (`users.research_consent`). Accounts made before the box existed count as no until they answer: the home page asks them once (`research_consent_at` is empty), and either answer ends it. What it decides:
+**The research question.** After the first sign-in, a pop-up asks "May we use your conversations for research?" (`public/js/ask-research.js`). It waits for a Yes or a No on every page except the privacy page, and doesn't come back after an answer. Keep the two buttons equal and the app the same for both, because consent only counts when it is given freely. Learners can change their answer on the account page (`users.research_consent`), and anyone who hasn't answered (`research_consent_at` is empty) counts as no. What it decides:
 
-- The role-play chats CSV on `/admin/usage`, `/api/roleplay/export` and `npm run admin -- rp-export` contain only learners who ticked it, with a short code instead of an email or name. The weekly plans CSV uses the same code, and leaves out the planner's steps for everyone who didn't tick it, because they can quote conversations.
+- The role-play chats CSV on `/admin/usage`, `/api/roleplay/export` and `npm run admin -- rp-export` contain only learners who said yes, with a short code instead of an email or name. The weekly plans CSV uses the same code, and leaves out the planner's steps for everyone who didn't, because they can quote conversations.
 - The learner activity CSV never contains what people wrote in a conversation, and `activity_log` no longer saves it.
-- **Keep the page's promises:** read and use only conversations from these files, send them to no AI company other than Anthropic until the page names it and learners have agreed, and when someone unticks the box or deletes their account, replace older files with a fresh download within 30 days.
+- **Keep the page's promises:** read and use only conversations from these files, send them to no AI company other than Anthropic until the page names it and learners have agreed, and when someone changes their answer to no or deletes their account, replace older files with a fresh download within 30 days.
 
 ## 9g. Role-play conversations with an etiquette coach
 
@@ -563,7 +563,7 @@ npm run admin -- rp-export csv         # writes roleplay-log-<date>.csv (opens i
 npm run admin -- rp-export json 30     # the last 30 days as JSON
 ```
 
-On Render the files land in the service Shell's folder, so it's easier to download them in the browser while signed in with your `FREE_EMAILS` account: `/api/roleplay/export?format=csv` (or `format=json`, `format=stats`, and `&days=30`). Other accounts get 403. Only learners who ticked the research box are in the files (9f3). They appear as a short code (part of a hash of their account id), never by email or name.
+On Render the files land in the service Shell's folder, so it's easier to download them in the browser while signed in with your `FREE_EMAILS` account: `/api/roleplay/export?format=csv` (or `format=json`, `format=stats`, and `&days=30`). Other accounts get 403. Only learners who said yes to research are in the files (9f3). They appear as a short code (part of a hash of their account id), never by email or name.
 
 
 ### Premium role-play (pay as you use, when the beta is off)
