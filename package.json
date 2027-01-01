@@ -12,6 +12,7 @@
     "db:setup": "node db/migrate.js && node db/seed.js",
     "admin": "node tools/admin.js",
     "skills": "node tools/skills.js",
+    "backup": "node tools/backup.js",
     "start:server": "node server/index.js",
     "db:prepare": "node db/prepare.js",
     "test": "node --test \"test/*.test.js\"",
@@ -22,6 +23,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
+    "aws4fetch": "^1.0.20",
     "dotenv": "^16.4.5",
     "express": "^4.21.2",
     "garu-ko": "0.15.8",

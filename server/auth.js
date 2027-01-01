@@ -7,6 +7,7 @@ import express from "express";
 import { pool } from "../db/pool.js";
 import { notifyOwner, signupMail, mailEnabled, learnerMailEnabled, sendResetMail } from "./mail.js";
 import { logActivity } from "./research.js";
+import { rememberDeleted } from "./backup.js";
 
 const scrypt = promisify(crypto.scrypt);
 const COOKIE = "hh_session";
@@ -265,11 +266,24 @@ const keepTotals = (db, user) => db.query(`INSERT INTO deleted_totals AS d (kind
     UNION ALL SELECT CASE WHEN correct THEN 'answered right' ELSE 'answered wrong' END, question_id, count(*) FROM question_attempts WHERE learner_id = $2 AND correct IS NOT NULL GROUP BY 1, 2
   ON CONFLICT (kind, key) DO UPDATE SET n = d.n + EXCLUDED.n`, [user.id, user.learner_id]);
 
-// body: { password }. Deletes the account and, through the foreign keys, everything saved under it: progress, answers,
+// Deletes an account and, through the foreign keys, everything saved under it: progress, answers,
 // conversations, activity and sessions. Conversations are deleted, not kept with the names masked: masking free text
 // always misses some, so it would still be personal data, which Korea's PIPA and the GDPR say must go (docs/GUIDE.md 9f2).
 // What stays is about nobody: running totals over all deleted accounts (deleted_totals), what each past Claude call
-// cost with only its day (ai_calls), and old payment amounts.
+// cost with only its day (ai_calls), and old payment amounts. Also used after restoring a backup (tools/backup.js).
+export async function eraseAccount(db, user) {
+  await db.query("BEGIN");
+  try {
+    await db.query("SELECT 1 FROM users WHERE id = $1 FOR UPDATE", [user.id]);      // a message being answered now can't slip in
+    await keepTotals(db, user);
+    await db.query("UPDATE ai_calls SET created_at = date_trunc('day', created_at), error = NULL WHERE user_id = $1", [user.id]);
+    await db.query("UPDATE payments SET email = NULL, from_name = NULL, message = NULL, raw = '{}' WHERE user_id = $1 OR lower(email) = $2", [user.id, user.email]);
+    await db.query("DELETE FROM users WHERE id = $1", [user.id]);
+    await db.query("COMMIT");
+  } catch (e) { await db.query("ROLLBACK").catch(() => {}); throw e; }
+}
+
+// body: { password }
 authRouter.post("/delete", async (req, res, next) => {
   if (!req.user) return res.status(401).json({ error: "Sign in first." });
   // An owner email without an account could be registered by anyone, who would then see the owner dashboard.
@@ -279,16 +293,11 @@ authRouter.post("/delete", async (req, res, next) => {
   try {
     if (!(await verifyPassword(String(req.body?.password || "").slice(0, 200), req.user.password_hash))) return res.status(401).json({ error: "Password is incorrect." });
     db = await pool.connect();
-    await db.query("BEGIN");
-    await db.query("SELECT 1 FROM users WHERE id = $1 FOR UPDATE", [req.user.id]);      // a message being answered now can't slip in
-    await keepTotals(db, req.user);
-    await db.query("UPDATE ai_calls SET created_at = date_trunc('day', created_at), error = NULL WHERE user_id = $1", [req.user.id]);
-    await db.query("UPDATE payments SET email = NULL, from_name = NULL, message = NULL, raw = '{}' WHERE user_id = $1 OR lower(email) = $2", [req.user.id, req.user.email]);
-    await db.query("DELETE FROM users WHERE id = $1", [req.user.id]);
-    await db.query("COMMIT");
+    await eraseAccount(db, req.user);
     setSessionCookie(req, res, "", 0);
     res.json({ ok: true });
-  } catch (e) { await db?.query("ROLLBACK").catch(() => {}); next(e); }
+    rememberDeleted(req.user.id);      // in the background, so a restored backup doesn't bring the account back
+  } catch (e) { next(e); }
   finally { db?.release(); }
 });
 

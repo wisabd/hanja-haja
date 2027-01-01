@@ -199,6 +199,7 @@ Settings are changed later under Render → the service → **Environment**. Adm
 | `NODE_ENV`, `TRUST_PROXY` | set by `render.yaml` | `production`, and `1` so secure cookies and client IPs work behind Render's proxy |
 | `RESEND_API_KEY`, `ADMIN_EMAIL` | optional | email the owner about each new sign-up (`NOTIFY_SIGNUPS=false` stops it) |
 | `MAIL_FROM` | for password reset | sender on a domain verified in Resend; with `RESEND_API_KEY` it turns on "Forgot your password?" |
+| `BACKUP_BUCKET_URL`, `BACKUP_ACCESS_KEY_ID`, `BACKUP_SECRET_ACCESS_KEY`, `BACKUP_PASSPHRASE` | for backups | all four turn on the daily encrypted backup to a private Cloudflare R2 bucket, kept 14 days ([guide, section 19](docs/GUIDE.md#19-daily-backup-and-restoring-it)) |
 | `ADMIN_TIMEZONE`, `APP_URL` | optional | time zone in emails, link base |
 | `ANTHROPIC_API_KEY` | for AI | turns on Explain my mistake, Role-play and Claude's weekly plans |
 | `CLAUDE_MODEL` | optional | default model, `claude-sonnet-5-5` |

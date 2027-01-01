@@ -20,6 +20,7 @@ import { dashboardRouter } from "./dashboard.js";
 import { loadUser, authRouter, gateApi, gatePages, requireJson } from "./auth.js";
 import { MONTHLY_MESSAGES } from "./roleplay/billing.js";
 import { DAILY_BUDGET } from "./budget.js";
+import { startBackups, backupsOn, KEEP_DAYS } from "./backup.js";
 
 const app = express();
 if (process.env.TRUST_PROXY) app.set("trust proxy", Number(process.env.TRUST_PROXY) || process.env.TRUST_PROXY);
@@ -303,6 +304,7 @@ process.on("unhandledRejection", (e) => console.error("unhandled rejection:", e)
 
 const port = Number(process.env.PORT) || 3000;
 startScheduler();
+startBackups();
 app.listen(port, () => {
   catchUp().catch((e) => console.error("learner model, earlier activity:", e.message));   // in the background; safe to repeat
   console.log(`Let's Learn Hanja is running at http://localhost:${port}`);
@@ -310,6 +312,7 @@ app.listen(port, () => {
   console.log(DAILY_BUDGET === null ? "AI spending cap: off" : `AI spending cap: $${DAILY_BUDGET} a day for the whole app (AI_DAILY_BUDGET_USD)`);
   console.log(mailEnabled() ? `Owner emails: on (to ${process.env.ADMIN_EMAIL}, links point to ${appUrl()})` : "Owner emails: off (set RESEND_API_KEY and ADMIN_EMAIL to get an email for each sign-up)");
   console.log(learnerMailEnabled() ? `Password reset by email: on (from ${process.env.MAIL_FROM})` : "Password reset by email: off (set RESEND_API_KEY and MAIL_FROM, an address on a domain verified in Resend)");
+  console.log(backupsOn() ? `Daily backup: on (encrypted, kept ${KEEP_DAYS} days)` : "Daily backup: off (set the four BACKUP_ settings, docs/GUIDE.md section 19)");
   console.log(logEnabled() ? `Logs: on (every Claude call, role-play chat and learner action is saved; view and download at ${appUrl()}/admin/usage for the accounts in FREE_EMAILS or ADMIN_EMAIL)` : "Logs: off (RESEARCH_LOG=off)");
   console.log(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN
     ? `AI features (Explain my mistake, Role-play): on, model ${process.env.ROLEPLAY_MODEL || process.env.CLAUDE_MODEL || "claude-sonnet-5-5"}`
