@@ -185,26 +185,21 @@ body:not(.showEn) .agent .tr:not(.on){display:none}
 <script src="js/cosy.js" defer></script>
 </head>
 <body>
-<aside class="side" aria-label="Main">
+<aside class="side" aria-label="Header">
 <a class="brand" href="index.html"><span class="seal" aria-hidden="true">漢</span><span><b>한자하자</b><small>Let's Learn Hanja</small></span></a>
-<button class="cmdk" type="button" data-cmdk aria-label="Search roots, words and pages"><span class="t">찾기 <small lang="en">Search</small></span><kbd>Ctrl K</kbd></button>
-<nav class="snav" aria-label="Sections">
-<a href="index.html"><i aria-hidden="true">家</i>처음 <span>Home</span></a>
-<a href="lessons.html"><i aria-hidden="true">初</i>첫걸음 <span>Beginner path</span></a>
-<a href="plan.html"><i aria-hidden="true">計</i>계획 <span>Weekly plan</span></a>
-<a href="skills.html"><i aria-hidden="true">力</i>실력 <span>My skills</span></a>
-<a href="roots.html"><i aria-hidden="true">根</i>어근 <span>Roots</span></a>
-<a href="roots.html#/cards"><i aria-hidden="true">字</i>카드 <span>Cards</span></a>
-<a href="roots.html#/recall"><i aria-hidden="true">憶</i>회상 <span>Recall</span></a>
-<a href="grammar.html"><i aria-hidden="true">文</i>문법 <span>Grammar</span></a>
-<a href="read.html"><i aria-hidden="true">讀</i>읽기 <span>Read anything</span></a>
-<div class="sec">연습 · PRACTICE</div>
-<a href="practice.html"><i aria-hidden="true">試</i>시험 <span>TOPIK I · II</span></a>
-<a href="roleplay.html"><i aria-hidden="true">話</i>역할극 <span>Role-play</span></a>
-<a href="scenes.html" aria-current="page"><i aria-hidden="true">群</i>실전 <span>Real-life scenarios</span></a>
-<a href="guide.html"><i aria-hidden="true">案</i>안내 <span>Guide</span></a>
+<nav class="tabs5" aria-label="Main">
+<a href="index.html">홈 <span lang="en">Home</span></a>
+<a href="roots.html">학습 <span lang="en">Learn</span></a>
+<a href="practice.html">시험 <span lang="en">TOPIK</span></a>
+<a href="roleplay.html" aria-current="true">회화 <span lang="en">Speak</span></a>
+<a href="plan.html">MY <span lang="en">Me</span></a>
 </nav>
-<div class="foot"><div id="acts"></div><div class="sfoot"><a href="index.html#pricing">Free to use</a> · © 한자하자</div></div>
+<button class="cmdk" type="button" data-cmdk aria-label="Search roots, words and pages"><span class="t">찾기 <small lang="en">Search</small></span><kbd>Ctrl K</kbd></button>
+<nav class="snav" aria-label="Pages in this section">
+<a href="roleplay.html" data-sec="roleplay">역할극 <span lang="en">Role-play</span></a>
+<a href="scenes.html" data-sec="scenes" aria-current="page">실전 <span lang="en">Real-life scenarios</span></a>
+</nav>
+<div class="foot"><div id="acts"><a class="pill out" href="account.html">Sign in</a><a class="pill red" href="account.html#signup">Join free</a></div><div class="sfoot"><a href="index.html#pricing">Free to use</a> · © 한자하자</div></div>
 </aside>
 <main class="band" id="view"><p class="muted">Loading…</p></main>
 <footer><span>© 한자하자 Let's Learn Hanja · Group characters and coach powered by Claude. The characters are fictional. · <a href="privacy.html">Privacy <span lang="ko">개인정보</span></a></span></footer>

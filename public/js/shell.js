@@ -1,5 +1,5 @@
 // Shared page shell: the Ctrl/⌘ K search palette and the study-day log used by the Today dashboard.
-// The sidebar itself is plain HTML in each page; this file only adds behaviour.
+// The header itself is plain HTML in each page (tools/write-nav.js); this file only adds behaviour.
 (() => {
   "use strict";
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -63,10 +63,11 @@
   };
 
   // ---- palette
-  const PAGES = [
-    ["家", "처음 · Home", "index.html"], ["初", "첫걸음 · Beginner path", "lessons.html"], ["計", "계획 · Weekly plan", "plan.html"], ["力", "실력 · My skills", "skills.html"], ["根", "어근 · Browse roots", `${R}#/`], ["字", "카드 · Flashcards", `${R}#/cards`],
-    ["復", "복습 · Cards due today", `${R}#/cards?deck=due`], ["憶", "회상 · Active recall", `${R}#/recall`], ["文", "문법 · Grammar", "grammar.html"], ["讀", "읽기 · Read anything in Korean", "read.html"],
-    ["試", "시험 · TOPIK practice", "practice.html"], ["話", "역할극 · Role-play", "roleplay.html"], ["群", "실전 상황 · Real-life scenarios (group)", "scenes.html"], ["案", "안내 · Services and guide", "guide.html"], ["人", "계정 · Account", "account.html"], ["私", "개인정보 · Privacy", "privacy.html"],
+  const PAGES = [            // in the order of the menu
+    ["家", "홈 · Home", "index.html"], ["根", "한자 · Browse roots", `${R}#/`], ["字", "단어 카드 · Flashcards", `${R}#/cards`], ["復", "복습 · Cards due today", `${R}#/cards?deck=due`],
+    ["憶", "떠올리기 · Active recall", `${R}#/recall`], ["文", "문법 · Grammar", "grammar.html"], ["讀", "글 읽기 · Read anything in Korean", "read.html"], ["初", "첫걸음 · Beginner path", "lessons.html"],
+    ["試", "시험 · TOPIK practice", "practice.html"], ["話", "역할극 · Role-play", "roleplay.html"], ["群", "실전 상황 · Real-life scenarios (group)", "scenes.html"],
+    ["計", "계획 · Weekly plan", "plan.html"], ["力", "실력 · My skills", "skills.html"], ["人", "계정 · Account", "account.html"], ["案", "안내 · Services and guide", "guide.html"], ["私", "개인정보 · Privacy", "privacy.html"],
   ];
   const bg = document.createElement("div");
   bg.className = "pal-bg";
