@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" class="app">
+<html lang="ko" data-style="cosy">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -8,135 +8,174 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <style>
+:root{--bg:#FBF6EA;--ink:#2B2520;--soft:#5A4E42;--mute:#6B5E4F;--line:#EADFC8;--card:#FFFDF7;--red:#C8343B;--blue:#2C4E9A;--pine:#2F6B4F;--gold:#F2B33D;--sand:#F1E4C6}
+:root[data-theme=dark]{--bg:#1A1714;--ink:#F3EBDD;--soft:#CFC3B0;--mute:#A99C89;--line:#3A332B;--card:#231F1A;--sand:#3A3122}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1A1714;--ink:#F3EBDD;--soft:#CFC3B0;--mute:#A99C89;--line:#3A332B;--card:#231F1A;--sand:#3A3122}}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Pretendard,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:1240px;margin:0 auto;padding:48px 24px}
-.serif{font-family:Pretendard,sans-serif;font-weight:900}
-h2{font:900 36px/1.2 Pretendard,sans-serif;margin:0 0 8px}
+.serif{font-family:"IBM Plex Sans KR",sans-serif;font-weight:900}
+h2{font:900 36px/1.2 "IBM Plex Sans KR",sans-serif;margin:0 0 8px}
 .pill{display:inline-block;padding:10px 18px;border-radius:999px;text-decoration:none;font-size:15px;font-weight:500;min-height:44px}
 .pill.out{border:1.5px solid var(--ink);color:var(--ink)}.pill.red{background:var(--red);color:#fff;font-weight:700}.pill.dark{background:var(--ink);color:var(--bg);font-weight:700}
 a:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="css/pretendard.css">
-<link rel="stylesheet" href="css/icons.css">
-<link rel="stylesheet" href="css/app.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&display=swap">
+<link rel="stylesheet" href="css/ink.css">
+<link rel="stylesheet" href="css/cosy.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@500;700&display=swap">
+<script src="js/cosy.js" defer></script>
 </head>
 <body>
-<!-- nav -->
-<header class="gnb"><div class="gnb-in">
-<a class="gnb-back" href="index.html"><i aria-hidden="true"></i><b></b></a>
-<a class="brand" href="index.html"><span class="seal" aria-hidden="true">漢</span><b>한자하자</b></a>
-<nav class="tabbar" aria-label="Main">
-<a class="t-home" href="index.html" aria-current="page"><i aria-hidden="true"></i>홈 <span lang="en">Home</span></a>
-<a class="t-learn" href="roots.html"><i aria-hidden="true"></i>학습 <span lang="en">Learn</span></a>
-<a class="t-topik" href="practice.html"><i aria-hidden="true"></i>시험 <span lang="en">TOPIK</span></a>
-<a class="t-talk" href="roleplay.html"><i aria-hidden="true"></i>회화 <span lang="en">Speak</span></a>
-<a class="t-my" href="plan.html"><i aria-hidden="true"></i>MY <span lang="en">Me</span></a>
+<aside class="side" aria-label="Main">
+<a class="brand" href="index.html"><span class="seal" aria-hidden="true">漢</span><span><b>한자하자</b><small>Let's Learn Hanja</small></span></a>
+<button class="cmdk" type="button" data-cmdk aria-label="Search roots, words and pages"><span class="t">찾기 <small lang="en">Search</small></span><kbd>Ctrl K</kbd></button>
+<nav class="snav" aria-label="Sections">
+<a href="index.html" aria-current="page"><i aria-hidden="true">家</i>처음 <span>Home</span></a>
+<a href="lessons.html"><i aria-hidden="true">初</i>첫걸음 <span>Beginner path</span></a>
+<a href="plan.html"><i aria-hidden="true">計</i>계획 <span>Weekly plan</span></a>
+<a href="skills.html"><i aria-hidden="true">力</i>실력 <span>My skills</span></a>
+<a href="roots.html"><i aria-hidden="true">根</i>어근 <span>Roots</span></a>
+<a href="roots.html#/cards"><i aria-hidden="true">字</i>카드 <span>Cards</span></a>
+<a href="roots.html#/recall"><i aria-hidden="true">憶</i>회상 <span>Recall</span></a>
+<a href="grammar.html"><i aria-hidden="true">文</i>문법 <span>Grammar</span></a>
+<a href="read.html"><i aria-hidden="true">讀</i>읽기 <span>Read anything</span></a>
+<div class="sec">연습 · PRACTICE</div>
+<a href="practice.html"><i aria-hidden="true">試</i>시험 <span>TOPIK I · II</span></a>
+<a href="roleplay.html"><i aria-hidden="true">話</i>역할극 <span>Role-play</span></a>
+<a href="scenes.html"><i aria-hidden="true">群</i>실전 <span>Real-life scenarios</span></a>
+<a href="guide.html"><i aria-hidden="true">案</i>안내 <span>Guide</span></a>
 </nav>
-<button class="cmdk" type="button" data-cmdk aria-label="Search roots, words and pages"><i aria-hidden="true"></i><span class="t">단어나 한자 검색 <small lang="en">Search</small></span><kbd>Ctrl K</kbd></button>
-<div id="acts"></div>
-</div></header>
-<!-- /nav -->
+<div class="foot"><div id="acts"><a class="pill out" href="account.html">Sign in</a><a class="pill red" href="account.html#signup">Join free</a></div><div class="sfoot"><a href="index.html#pricing">Free to use</a> · © 한자하자</div></div>
+</aside>
 
-<main class="home" id="today" hidden aria-label="Today"></main>
 <style>
-/* The landing page. The picture is the idea itself: six words stacked so the syllable they share lines up in one column. */
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,480px);gap:40px 64px;align-items:center}
-.hero p{font-size:18px;line-height:1.65;margin:0 0 28px;max-width:38ch;color:#453A12}
-.ctas{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
-.demo{padding:18px 26px 14px;border-radius:28px;background:var(--card);color:var(--ink)}
-.kw-tabs{display:flex;gap:4px;margin:0 -8px 8px}
-.kw-tabs button{display:grid;place-items:center;flex:1;height:60px;border:0;border-radius:16px;background:none;color:var(--faint);font:600 32px/1 var(--han);cursor:pointer}
-.kw-tabs button:hover{color:var(--ink)}.kw-tabs button[aria-pressed=true]{color:var(--ink);background:var(--base)}
-.kw{position:relative;list-style:none;margin:0;padding:0}
-.kw::before{content:"";position:absolute;inset:4px auto 4px 2.15em;width:1.5em;border-radius:14px;background:var(--sun);font-size:28px}
-.kw li{position:relative;display:grid;grid-template-columns:2.15em 1.5em 1.3em minmax(0,1fr);align-items:center;height:56px;font-size:28px;font-weight:700;letter-spacing:-.03em}
-.kw .a{text-align:right;padding-right:.16em}.kw .z{padding-left:.16em}.kw b{text-align:center;color:#1D1C1A}
-.kw .m{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px;line-height:1.3;font-weight:500;letter-spacing:-.01em;padding-left:10px;color:var(--soft)}
-.kw .m i{font:500 17px/1 var(--han);white-space:nowrap;color:var(--mute)}
-.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 24px;margin-bottom:20px}
-.rt{list-style:none;margin:0;padding:12px 28px;border-radius:20px;background:var(--card);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px}
-.rt a{padding:12px}.rt .mark{width:56px;height:56px;border-radius:17px;font-size:32px}.rt em b{font-size:18px;color:var(--ink)}
-.try{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px 64px;align-items:center}
-.try p,.close p{color:var(--soft);margin:8px 0 22px;font-size:17px;max-width:42ch}
-.tq .src{font-size:14px;color:var(--mute);margin:0}.tq .stem{font-size:21px;font-weight:600;line-height:1.5;margin:6px 0 18px;color:var(--ink);max-width:none}
-.tq ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.tq .opt{width:100%;cursor:pointer}.tq .ans{min-height:3.2em;margin:16px 0 0;font-size:15px;max-width:none}
-.toc{list-style:none;margin:0;padding:12px 28px;border-radius:20px;background:var(--card)}
-.toc b{width:3.2em;font-size:26px;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums;flex:none!important}
-.toc span{font-size:16px}
-.close{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px 64px;align-items:center}
-body.signed-in .visitor{display:none}
-@media(max-width:900px){.hero,.try,.close,.rt{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:720px){.demo{padding:12px 18px 10px;border-radius:24px}.kw li{height:50px;font-size:25px}.kw::before{font-size:25px}.tq ol{grid-template-columns:minmax(0,1fr)}.rt,.toc{margin:0 -20px;border-radius:0;padding:8px 20px}.toc b{font-size:22px}}
+/* Today dashboard (signed-in learners): js/today.js fills it; the landing hero and pricing step aside */
+.today{padding-top:28px;padding-bottom:8px}
+.thead{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;margin-bottom:20px}
+.thead h1{font:900 clamp(26px,3vw,32px)/1.2 "IBM Plex Sans KR",sans-serif;margin:0 0 4px}.thead p{margin:0}
+.chiprow{display:flex;flex-wrap:wrap;gap:8px}
+.tgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:18px;margin-bottom:18px}
+.tgrid.two{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.tgrid .pnl{display:flex;flex-direction:column;gap:12px}
+.tgrid .due{background:linear-gradient(135deg,var(--tint),var(--card) 70%)}
+.big{font:900 44px/1 "IBM Plex Sans KR",sans-serif}.big small{font:500 17px "IBM Plex Sans KR",sans-serif;color:var(--mute)}
+.racts{display:flex;flex-wrap:wrap;gap:10px}
+.cont{display:flex;gap:16px;align-items:center;color:var(--ink);text-decoration:none}.cont b{font:900 56px/1 "IBM Plex Sans KR",sans-serif}
+.cont strong{display:block;font-size:18px}.cont small{display:block;font-size:13px}
+.tgrid p{margin:0}.tgrid p a{color:var(--red)}
+.heat{display:grid;grid-template-rows:repeat(7,13px);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}
+.heat i{border-radius:3px;background:var(--sand)}.heat i.on{background:var(--ink)}.heat i:last-child{outline:1.5px solid var(--red)}
+.recall{margin-bottom:18px}.wplan .rsteps b{white-space:nowrap;flex:none;width:auto}.rsteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.rsteps a{display:flex;align-items:center;gap:14px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;color:var(--ink);text-decoration:none}
+.rsteps a:hover{border-color:var(--ink)}.rsteps b{font:900 30px/1 "IBM Plex Sans KR",sans-serif;min-width:36px;text-align:center}
+.rsteps strong,.rsteps small{display:block}.rsteps small{color:var(--mute);font-size:13px}
+@media(max-width:900px){.rsteps{grid-template-columns:minmax(0,1fr)}}
+body.signed-in .hero,body.signed-in #pricing{display:none}
+@media(max-width:900px){.tgrid,.tgrid.two{grid-template-columns:minmax(0,1fr)}}
 </style>
-<div class="visitor">
-<section class="slides" aria-label="Start here">
-<div class="track" id="track">
-<div class="slide wrap hero" id="s-join" role="group" aria-label="Sign up free">
+<section class="wrap today" id="today" hidden aria-label="Today"></section>
+<style>
+/* The landing page. The picture is the idea itself: six words stacked so the syllable they share lines up in one
+   white column. Everything under it is set like a study book: rules, columns and numbers, no boxes. */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);gap:32px 72px;align-items:center}
+.hero h1{font-size:clamp(34px,4.1vw,54px);line-height:1.16;letter-spacing:-.035em;margin:0 0 18px}
+.hero h1 .han{font-weight:700;letter-spacing:0;font-size:1.04em}
+.hero p{font-size:18px;line-height:1.6;margin:0 0 26px;max-width:42ch}
+.ctas{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+.kw-tabs{display:flex;gap:4px;margin:0 0 10px}
+.kw-tabs button{display:grid;place-items:center;width:52px;height:52px;border:0;border-bottom:3px solid transparent;background:none;color:inherit;font:500 30px/1 var(--han);cursor:pointer;opacity:.5}
+.kw-tabs button:hover{opacity:1}.kw-tabs button[aria-pressed=true]{opacity:1;border-color:currentColor;font-weight:700}
+.kw{list-style:none;margin:0;padding:0;border-top:2px solid #241C10}
+.kw li{display:grid;grid-template-columns:2.15em 1.5em 1.3em minmax(0,1fr);align-items:stretch;height:62px;border-bottom:1px solid rgba(36,28,16,.28);font-size:32px;line-height:60px;font-weight:600}
+.kw li:last-child{border-bottom:2px solid #241C10}
+.kw .a{text-align:right;padding-right:.12em}.kw .z{padding-left:.12em}
+.kw b{background:#fff;text-align:center;font-weight:700;color:#C8281E;margin-bottom:-1px}
+.kw .m{display:flex;justify-content:space-between;align-items:center;gap:14px;font-size:16px;line-height:1.3;font-weight:400;padding-left:10px}
+.kw .m i{font:500 18px/1 var(--han);white-space:nowrap}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 24px;margin-bottom:18px}
+.head p{margin:0;color:var(--soft);flex-basis:100%}
+.rt{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:56px}
+.rt a{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:0 16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
+.rt b{font:700 46px/1.15 var(--han)}.rt strong{font-size:18px;font-weight:600}.rt strong span{font-weight:400;color:var(--soft)}
+.rt small{display:block;font-size:15px;color:var(--mute)}.rt em{font-style:normal;font-size:14px;color:var(--mute);text-align:right}.rt em i{display:block;font:600 22px/1.1 var(--serif);color:var(--ink)}
+.rt a:hover{background:var(--hl)}
+.try{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:28px 72px}
+.try h2+p{color:var(--soft);margin:0 0 20px}
+.tq{border-top:2px solid var(--ink);padding-top:14px}.tq .src{font-size:14px;color:var(--mute);margin:0}.tq .stem{font-size:22px;line-height:1.5;margin:8px 0 16px}
+.tq ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
+.tq button{display:flex;gap:12px;align-items:center;width:100%;min-height:54px;padding:8px 4px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:400 18px/1.4 var(--serif);text-align:left;cursor:pointer}
+.tq button i{flex:none;width:28px;height:28px;border:1.5px solid currentColor;border-radius:50%;display:grid;place-items:center;font:600 15px/1 var(--serif)}
+.tq button:hover{background:var(--hl)}
+.tq .ok i{background:var(--jade);border-color:var(--jade);color:#fff}.tq .ok{font-weight:600}.tq .no{text-decoration:line-through;color:var(--red)}
+.tq .ans{min-height:3.2em;margin:14px 0 0;color:var(--soft)}
+.gsum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 56px}
+.glv{display:block;border-top:2px solid var(--ink);padding-top:12px;text-decoration:none;color:var(--ink)}
+.glv .t{font-size:18px;font-weight:600;margin-bottom:8px}.glv .t span{font-weight:400;color:var(--mute);font-size:15px;margin-left:6px}
+.glv ul{list-style:none;margin:0 0 12px;padding:0}.glv li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:16px}
+.glv li b{font-weight:400;color:var(--mute);font-variant-numeric:tabular-nums}.glv .go{font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.close{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:28px 72px}.close p{color:var(--soft);margin:0 0 20px;max-width:44ch}
+.toc{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.toc a{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:16px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
+.toc b{font-size:24px;line-height:1.2;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}.toc span{color:var(--soft)}.toc a:hover span{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+body.signed-in .visitor{display:none}
+@media(max-width:900px){.hero,.try,.close,.rt,.gsum{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.kw li{height:54px;line-height:52px;font-size:27px}.kw .m{font-size:15px}.kw .m i{font-size:16px}.tq ol{grid-template-columns:minmax(0,1fr)}.rt b{font-size:38px}.rt a{grid-template-columns:50px minmax(0,1fr) auto}}
+</style>
+<section class="wrap hero">
 <div>
-<h1>Learn <span class="han" id="kwH" lang="ko">學</span> once, and <span id="kwN" data-n>56</span> TOPIK words start to make sense.</h1>
-<p>More than half of Korean vocabulary is built from Hanja. 한자하자 groups TOPIK words by the character they share, so a new word is one you already half know.</p>
-<div class="ctas"><a class="btn ink" href="account.html#signup">무료로 시작하기 <small lang="en">Start free</small></a></div>
+<h1>Learn <span class="han" id="kwH" lang="ko">學</span> once, and <span id="kwN">56</span> TOPIK words start to make sense.</h1>
+<p>More than half of Korean vocabulary is built from Hanja. 한자하자 groups the words you need for TOPIK by the character they share, so each new word is one you already half know.</p>
+<div class="ctas"><a class="btn ink" href="account.html#signup">Make a free account</a><a class="tl" href="guide.html">See what's inside</a></div>
 </div>
-<div class="demo">
+<div>
 <div class="kw-tabs" id="kwT" role="group" aria-label="Choose a character"></div>
-<ul class="kw" id="kw" lang="ko"></ul>
+<ul class="kw" id="kw" lang="ko" aria-live="polite"></ul>
 </div>
-</div>
-<div class="slide wrap hero" id="s-time" role="group" aria-label="How many minutes do you have today?">
-<div>
-<h2 class="h1" lang="ko">오늘은 몇 분 공부할까요?</h2>
-<p>How many minutes do you have today? Pick a time and the list fits&nbsp;it.</p>
-<div class="mins" id="mins" role="group" aria-label="Minutes"><button type="button" data-t="5" aria-pressed="false"><b>5</b>분</button><button type="button" data-t="10" aria-pressed="true"><b>10</b>분</button><button type="button" data-t="20" aria-pressed="false"><b>20</b>분</button></div>
-</div>
-<div class="demo fit">
-<h3 lang="ko"><b id="fitN" data-n>10</b>분이면 할 수 있어요 <small lang="en">What fits</small></h3>
-<ol class="rows2" id="fit" aria-live="polite"></ol>
-<a class="btn sun" href="account.html#signup">이대로 시작하기 <small lang="en">Start with this</small></a>
-</div>
-</div>
-</div>
-<div class="sdots" id="dots"><button type="button" aria-label="Sign up free" aria-current="true"></button><button type="button" aria-label="How many minutes do you have today?"></button><i aria-hidden="true"></i></div>
 </section>
 
+<section class="wrap" id="roots">
+<div class="head"><h2>The characters that do the most work</h2><a class="tl" href="roots.html">All <span id="nRoots2">1,202</span> characters</a></div>
+<ul class="rt" id="rootGrid"></ul>
+</section>
 
-<section class="wrap lsec" id="practice">
+<section class="wrap visitor" id="practice">
 <div class="try">
-<div><h2>Try one from the 96th TOPIK</h2>
-<p>Every past-paper question here is marked at once. When you get one wrong, ask why and get an explanation with the grammar behind it.</p></div>
-<div class="pnl tq">
-<p class="src" lang="ko">96회 읽기 3번 · 의미가 가장 비슷한 것을 고르십시오.</p>
+<div><h2>Try one from the 96th test</h2>
+<p>There are 832 past-paper questions here, and as many again written for practice. Pick an answer and see what the key says.</p>
+<a class="tl" href="practice.html">Open TOPIK practice</a></div>
+<div class="tq">
+<p class="src" lang="ko">96회 읽기 3번. 밑줄 친 부분과 의미가 가장 비슷한 것을 고르십시오.</p>
 <p class="stem" lang="ko">버스를 잘못 <u>타는 바람에</u> 수업에 늦었다.</p>
-<ol id="tq" lang="ko"><li><button class="opt" type="button"><span class="b">1</span>탄 탓에</button></li><li><button class="opt" type="button"><span class="b">2</span>타는 김에</button></li><li><button class="opt" type="button"><span class="b">3</span>탄 반면에</button></li><li><button class="opt" type="button"><span class="b">4</span>타는 대신에</button></li></ol>
+<ol id="tq" lang="ko"><li><button type="button"><i>1</i>탄 탓에</button></li><li><button type="button"><i>2</i>타는 김에</button></li><li><button type="button"><i>3</i>탄 반면에</button></li><li><button type="button"><i>4</i>타는 대신에</button></li></ol>
 <p class="ans" id="tqs" role="status"></p>
 </div>
 </div>
 </section>
 
-<section class="wrap lsec" id="roots">
-<div class="head"><h2>The characters that do the most work</h2><a class="tl" href="roots.html">All 1,202 characters</a></div>
-<ul class="rt" id="rootGrid"></ul>
+<section class="wrap" id="grammar">
+<div class="head"><h2>Grammar, sorted by what it does</h2><a class="tl" href="grammar.html">All <span id="gTotal">324</span> patterns</a></div>
+<div class="gsum" id="gsum">
+<a class="glv" href="grammar.html#topik-1"><div class="t">TOPIK I <span>96 patterns</span></div></a>
+<a class="glv" href="grammar.html#topik-2"><div class="t">TOPIK II <span>228 patterns</span></div></a>
+</div>
 </section>
 
-<section class="wrap lsec" id="pricing">
+<section class="wrap visitor" id="pricing">
 <div class="close">
 <div><h2>All of it is free</h2>
 <p>You need an account so your progress has somewhere to live. Conversations with the AI characters are limited to 30 messages a month.</p>
-<a class="btn ink" href="account.html#signup">무료로 시작하기 <small lang="en">Start free</small></a>
-<p style="font-size:14px;margin:18px 0 0;color:var(--mute)">Your progress and conversations are saved with your account. <a href="privacy.html">What is saved and who handles it</a></p></div>
+<a class="btn ink" href="account.html#signup">Make a free account</a>
+<p style="font-size:14px;margin:18px 0 0;color:var(--mute)">Your progress and role-play conversations are saved with your account. <a href="privacy.html">What is saved and who handles it</a></p></div>
 <ul class="toc">
-<li><a class="row2" href="roots.html"><b id="nRoots" data-n>1,202</b><span>Hanja, each with its family of words</span><i class="go-i"></i></a></li>
-<li><a class="row2" href="roots.html#/cards"><b id="nPics" data-n>4,333</b><span>picture cards with example sentences</span><i class="go-i"></i></a></li>
-<li><a class="row2" href="grammar.html"><b id="gTotal" data-n>324</b><span>grammar patterns</span><i class="go-i"></i></a></li>
-<li><a class="row2" href="practice.html"><b id="nQs" data-n>832</b><span>past-paper questions, and as many practice questions</span><i class="go-i"></i></a></li>
-<li><a class="row2" href="roleplay.html"><b data-n>25</b><span>conversations, with a coach who checks your manners</span><i class="go-i"></i></a></li>
+<li><a href="roots.html"><b id="nRoots">1,202</b><span>Hanja, each with its family of words</span></a></li>
+<li><a href="roots.html#/cards"><b id="nPics">4,333</b><span>picture cards with example sentences</span></a></li>
+<li><a href="grammar.html"><b id="gTotal2">324</b><span>grammar patterns</span></a></li>
+<li><a href="practice.html"><b id="nQs">832</b><span>past-paper questions, and practice sets in the same format</span></a></li>
+<li><a href="roleplay.html"><b>25</b><span>conversations to rehearse, with a coach who checks your manners</span></a></li>
 </ul>
 </div>
 </section>
-</div>
 <footer><span>© 한자하자 Let's Learn Hanja · <a href="privacy.html">Privacy <span lang="ko">개인정보</span></a></span></footer>
 
 <script>
@@ -151,53 +190,28 @@ function family(h){const [s,n,w]=F[h];$('kwH').textContent=h;$('kwN').textConten
   $('kwT').innerHTML=Object.keys(F).map(k=>`<button type="button" data-h="${k}" aria-pressed="${k===h}" lang="ko">${k}</button>`).join('');
   $('kw').innerHTML=w.map(([a,z,hj,en])=>`<li><span class="a">${a}</span><b>${s}</b><span class="z">${z}</span><span class="m"><span lang="en">${en}</span><i>${hj}</i></span></li>`).join('')}
 family('學');
-// ---- what fits in 5, 10 or 20 minutes (the same order js/today.js uses for a new learner)
-const DO=[[3,'字','새 카드 12장 만나기','Learn 12 new cards'],[2,'根','오늘의 한자 떠올리기','Character of the day, from memory'],[5,'試','TOPIK 읽기 다섯 문제','Five TOPIK reading questions'],[5,'話','1:1 대화 한 장면','One role-play conversation'],[5,'文','문법 두 개 읽기','Read two grammar patterns']];
-function fit(min){let left=min;
-  $('fit').innerHTML=DO.filter(([m])=>m<=left&&(left-=m,true)).map(([m,h,k,e],i)=>`<li style="--i:${i}"><div class="row2"><span class="mark" aria-hidden="true">${h}</span><span><strong lang="ko">${k}</strong><small lang="en">${e}</small></span><em>${m}분</em></div></li>`).join('');
-  $('fitN').textContent=min;$('mins').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.t===min));
-  try{localStorage.setItem('hh-minutes',min)}catch(e){}}
-let was=10;try{was=+localStorage.getItem('hh-minutes')||10}catch(e){}
-fit([5,10,20].includes(was)?was:10);
-$('mins').addEventListener('click',e=>{const b=e.target.closest('button');if(b)fit(+b.dataset.t)});
-
-// ---- the two front panels: swipe, press a circle or use the arrow keys; the dark circle follows the movement
-const track=$('track'),dots=[...$('dots').querySelectorAll('button')],slides=[...track.children],calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let at=0;
-function place(){const p=track.scrollLeft/(track.clientWidth||1);$('dots').style.setProperty('--p',p);const n=Math.round(p);
-  if(n!==at||!slides[1].inert&&!slides[0].inert){at=n;slides.forEach((s,i)=>s.inert=i!==n);dots.forEach((d,i)=>i===n?d.setAttribute('aria-current','true'):d.removeAttribute('aria-current'))}}
-const go=i=>{const from=track.scrollLeft,to=i*track.clientWidth;if(calm||from===to){track.scrollLeft=to;return}
-  track.style.scrollSnapType='none';const t0=performance.now(),D=650;
-  const step=now=>{const x=Math.min(1,(now-t0)/D),e=x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;track.scrollLeft=from+(to-from)*e;if(x<1)requestAnimationFrame(step);else track.style.scrollSnapType=''};requestAnimationFrame(step)};
-track.addEventListener('scroll',place,{passive:true});place();
-addEventListener('resize',()=>{track.scrollLeft=at*track.clientWidth});
-dots.forEach((d,i)=>d.onclick=()=>go(i));
-$('dots').addEventListener('keydown',e=>{const i=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?0:-1;if(i>=0){e.preventDefault();dots[i].focus();go(i)}});
-
-// plays through once by itself: each character, then the second panel. Any touch, key or hover on the panels stops it.
-let turn=calm?0:setInterval(()=>{if(document.hidden||document.body.classList.contains('signed-in')||scrollY>200)return;const k=Object.keys(F),i=k.indexOf($('kwH').textContent)+1;if(i<k.length)family(k[i]);else{stop();go(1)}},2600);
-function stop(){clearInterval(turn)}
-for(const ev of ['pointerdown','pointerover','keydown','focusin','wheel'])document.querySelector('.slides').addEventListener(ev,stop,{passive:true});
 $('kwT').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;family(b.dataset.h);$('kwT').querySelector('[aria-pressed=true]').focus()});
 
 $('tq').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const all=[...$('tq').querySelectorAll('button')],right=b===all[0];
-  all.forEach(x=>x.className='opt');all[0].classList.add('ok');if(!right)b.classList.add('bad');
+  all.forEach(x=>x.className='');all[0].className='ok';if(!right)b.className='no';
   $('tqs').textContent=(right?'Right. ':'The key says 1. ')+'-는 바람에 gives a cause that led to a bad result, and so does -(으)ㄴ 탓에.'});
 
 const R=[['學','학','learning','학교, 학생, 과학',56],['人','인','person','외국인, 주인, 개인',44],['生','생','life','생일, 학생, 동생',42],['國','국','nation','국내, 국립, 국어',39]];
-function drawRoots(){$('rootGrid').innerHTML=R.map(([g,r,m,w,c])=>`<li><a class="row2" href="roots.html#/r/${encodeURIComponent(r+'-'+g)}"><span class="mark" lang="ko">${esc(g)}</span><span><strong>${esc(r)} <small lang="en">${esc(m)}</small></strong><small lang="ko">${esc(w)}</small></span><em><b data-n>${Number(c)}</b> words</em></a></li>`).join('')}
+function drawRoots(){$('rootGrid').innerHTML=R.map(([g,r,m,w,c])=>`<li><a href="roots.html#/r/${encodeURIComponent(r+'-'+g)}"><b lang="ko">${esc(g)}</b><span><strong>${esc(r)} <span lang="en">${esc(m)}</span></strong><small lang="ko">${esc(w)}</small></span><em><i>${Number(c)}</i>words</em></a></li>`).join('')}
 drawRoots();
-fetch('/api/grammar-summary').then(r=>r.json()).then(S=>{$('gTotal').textContent=S.reduce((t,x)=>t+x.n,0)}).catch(()=>{});
+fetch('/api/grammar-summary').then(r=>r.json()).then(S=>{
+  $('gTotal').textContent=$('gTotal2').textContent=S.reduce((t,x)=>t+x.n,0);
+  $('gsum').innerHTML=S.map(({lv:l,n,ex,top})=>`<a class="glv" href="grammar.html#topik-${l==='I'?1:2}"><div class="t">TOPIK ${esc(l)} <span>${Number(n)} patterns, ${Number(ex)} example sentences</span></div><ul>${top.map(([k,n])=>`<li>${esc(k)}<b>${Number(n)}</b></li>`).join('')}</ul></a>`).join('');
+}).catch(()=>{});
 // live numbers and the most-used roots from the database; the values above are the fallback
 fetch('/api/stats').then(r=>r.json()).then(s=>{const set=(i,v)=>{$(i).textContent=Number(v).toLocaleString('en-US')};
-  set('nRoots',s.hanja);set('nPics',s.picture_cards);set('nQs',s.questions);
+  set('nRoots',s.hanja);set('nRoots2',s.hanja);set('nPics',s.picture_cards);set('nQs',s.questions);
   for(const t of s.topRoots||[])if(F[t.hanja])F[t.hanja][1]=t.n;
   $('kwN').textContent=F[$('kwH').textContent][1];
   if(s.topRoots&&s.topRoots.length){R.length=0;s.topRoots.forEach(t=>R.push([t.hanja,t.hangul,(t.gloss||'').split(',')[0],t.sample.join(', '),t.n]));drawRoots()}}).catch(()=>{});
 }
 </script>
 <script src="js/nav.js"></script>
-<script src="js/motion.js"></script>
 <script src="js/shell.js"></script>
 <script src="js/today.js"></script>
 </body>
