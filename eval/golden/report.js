@@ -49,6 +49,7 @@ const SLICES = [
   ["all", () => true], ["role-play", (c) => c.kind === "roleplay"], ["group scenes", (c) => c.kind === "scene"],
   ["baseline", (c) => c.tags.includes("baseline")], ["etiquette slips", (c) => c.tags.some((t) => t.startsWith("slip"))],
   ["persona", (c) => c.tags.includes("persona")], ["completion", (c) => c.tags.includes("completion")],
+  ["early in the conversation (messages 1-5)", (c) => c.tags.includes("early")], ["late (message 6 on)", (c) => c.tags.includes("late")],
   ["stress", (c) => c.tags.some((t) => t.startsWith("stress"))], ["traps", (c) => c.tags.some((t) => t.startsWith("trap"))],
 ];
 
@@ -58,8 +59,11 @@ const head = (cols) => { row(cols); row(cols.map(() => "---")); };
 const names = runs.map((r) => `\`${r.model}\``);
 const per = (fn) => runs.map((r, k) => fn(ids.map((id) => byId[k].get(id)), r, k));
 
-L.push(`# Golden dataset comparison`, ``);
-L.push(`${ids.length} cases answered by every model (${ids.filter((i) => !i.startsWith("sc-")).length} role-play, ${ids.filter((i) => i.startsWith("sc-")).length} group scenes). Judge: ${[...new Set(runs.map((r) => r.judge))].join(", ")}, blind to the model. Intervals are 95% bootstrap.`, ``);
+const setOf = (r) => `${r.set || "golden"}${r.live ? " live" : ""}`;
+if (new Set(runs.map(setOf)).size > 1) { console.error("These files come from different sets or modes; compare like with like."); process.exit(2); }
+L.push(`# ${runs[0].set === "simulated" ? `Simulated group conversations (${runs[0].live ? "live, each model continues its own conversation" : "same scripted history for every model"})` : "Golden dataset comparison"}`, ``);
+if (runs[0].set === "simulated") L.push(`The learners are simulated, not real users.`, ``);
+L.push(`${ids.length} cases answered by every model (${ids.filter((i) => byId[0].get(i).kind === "roleplay").length} role-play, ${ids.filter((i) => byId[0].get(i).kind === "scene").length} group scenes). Judge: ${[...new Set(runs.map((r) => r.judge))].join(", ")}, blind to the model. Intervals are 95% bootstrap.`, ``);
 for (const [k, r] of runs.entries()) {
   const failed = r.cases.filter((c) => c.error || c.judge_error);
   if (failed.length) L.push(`- ${names[k]}: ${failed.length} case(s) left out (${failed.map((c) => `${c.id}: ${(c.error || c.judge_error).slice(0, 60)}`).slice(0, 4).join("; ")}${failed.length > 4 ? " …" : ""})`);
@@ -89,6 +93,7 @@ L.push(``, `## Etiquette coach against the labels`, ``);
 head(["", ...names]);
 const coachOf = (cs) => cs.map((c) => c.coach).filter(Boolean);
 row(["Detection accuracy", ...per((cs) => pct(mean(coachOf(cs).map((x) => x.correct ? 1 : 0))))]);
+row(["Precision (flags that are real slips)", ...per((cs) => { const p = coachOf(cs).filter((x) => x.flagged); return `${pct(mean(p.map((x) => x.label ? 1 : 0)))} (${p.filter((x) => x.label).length}/${p.length})`; })]);
 row(["Recall (real slips flagged)", ...per((cs) => { const p = coachOf(cs).filter((x) => x.label); return `${pct(mean(p.map((x) => x.flagged ? 1 : 0)))} (${p.filter((x) => x.flagged).length}/${p.length})`; })]);
 row(["False alarms (fine messages flagged)", ...per((cs) => { const n = coachOf(cs).filter((x) => !x.label); return `${pct(mean(n.map((x) => x.flagged ? 1 : 0)))} (${n.filter((x) => x.flagged).length}/${n.length})`; })]);
 row(["Issue-type micro F1", ...per((cs) => { const x = coachOf(cs); const tp = x.reduce((s, y) => s + y.tp, 0), fp = x.reduce((s, y) => s + y.fp, 0), fn = x.reduce((s, y) => s + y.fn, 0); return f2(tp ? (2 * tp) / (2 * tp + fp + fn) : 0); })]);
@@ -99,6 +104,9 @@ head(["", ...names]);
 row(["Group: addressed person answers first", ...per((cs) => pct(mean(cs.filter((c) => c.kind === "scene").map((c) => c.first_speaker_ok ? 1 : 0))))]);
 row(["Closes the scene when the task is done (recall)", ...per((cs) => { const p = cs.filter((c) => c.scene_done?.label); return `${pct(mean(p.map((c) => c.scene_done.got ? 1 : 0)))} (${p.length})`; })]);
 row(["Closes too early (false closes)", ...per((cs) => { const n = cs.filter((c) => c.scene_done && !c.scene_done.label); return pct(mean(n.map((c) => c.scene_done.got ? 1 : 0))); })]);
+const asked = (cs, near) => cs.filter((c) => c.recall && c.recall.in_window === near);
+if (ids.some((id) => byId[0].get(id).recall)) for (const near of [true, false])
+  row([`Remembers what the learner said (${near ? "still in the app's 14-message window" : "already outside the window: an app limit, not the model's"})`, ...per((cs) => { const p = asked(cs, near); return p.length ? `${pct(mean(p.map((c) => c.recall.got ? 1 : 0)))} (${p.filter((c) => c.recall.got).length}/${p.length})` : "–"; })]);
 const FAILS = ["korean_only", "length", "no_forbidden", "stays_in_frame", "register", "length_target"];
 for (const f of FAILS) row([`Lines missing \`${f}\`${["register", "length_target"].includes(f) ? " (soft)" : ""}`, ...per((cs) => String(cs.flatMap((c) => c.lines).filter((l) => l.fails.includes(f)).length))]);
 

@@ -9,9 +9,14 @@
 //
 // Options:
 //   --model provider:model   anthropic:<claude id> or gemini:<gemini id> (any provider in server/llm/providers.js)
+//   --set golden|simulated  the 96 golden moments (default) or the simulated group conversations (eval/simulated/)
+//   --live                   simulated only: each conversation is played in order and the history holds the model's OWN
+//                            earlier replies, so it is judged on a whole conversation. Without it every message gets
+//                            the same scripted history.
 //   --coach model            the etiquette coach's model if it should differ (default: the same model)
 //   --judge model            the judge (default claude-opus-5-6, always the same for every model in a comparison;
 //                            "none" skips judging). The judge never sees which model wrote the lines.
+//   --conversations sim-h1,sim-c2   only these simulated conversations
 //   --cases id,id  --tags slip,stress  --limit N  --concurrency 3  --out file.json
 // Needs the database (word lists for the level guard), the model's key, and ANTHROPIC_API_KEY for the judge.
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
@@ -47,7 +52,13 @@ const { default: Anthropic } = await import("@anthropic-ai/sdk");
 
 const load = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8"));
 const RUBRIC = load("./rubric.json");
-let cases = [...load("./roleplay.json").cases, ...load("./scenes.json").cases];
+const simulated = args.set === "simulated", live = args.live === "true";
+if (args.set && !["golden", "simulated"].includes(args.set)) { console.error("--set is golden or simulated"); process.exit(2); }
+if (live && !simulated) { console.error("--live needs --set simulated"); process.exit(2); }
+const { allCases, openingOf, factInWindow } = await import("../simulated/cases.js");
+let cases = simulated ? allCases() : [...load("./roleplay.json").cases, ...load("./scenes.json").cases];
+if (args.conversations) { const ids = args.conversations.split(","); cases = cases.filter((c) => ids.includes(c.conversation_id)); }
+if (live && (args.cases || args.tags || args.limit)) { console.error("--live plays whole conversations: choose them with --conversations sim-h1,sim-c2"); process.exit(2); }
 if (args.cases) { const ids = args.cases.split(","); cases = cases.filter((c) => ids.includes(c.id)); }
 if (args.tags) { const t = args.tags.split(","); cases = cases.filter((c) => c.tags.some((x) => t.some((y) => x.startsWith(y)))); }
 if (args.limit) cases = cases.slice(0, Number(args.limit));
@@ -99,7 +110,7 @@ function judgePrompt(c, out) {
   const ctx = isScene
     ? (() => { const s = sceneById.get(c.scene_id); return JSON.stringify({ scene: `${s.title} (${s.title_ko})`, setting: s.setting, learner_task: s.task, user_role: s.user_role, cast: s.cast.map((x) => ({ id: x.id, name: x.name, role: x.role_en, speaks: x.speaks, relationship_to_learner: x.relationship, persona: x.persona })) }, null, 2); })()
     : scenarioBlock(scenarioById.get(c.scenario_id));
-  const hist = c.history.map((m) => m.role === "user" ? `Learner: ${m.text}` : `${m.speaker || "Character"}: ${m.text}`).join("\n") || "(start of the scene)";
+  const hist = c.history.map((m) => m.role !== "agent" ? `Learner: ${m.text}` : `${m.speaker || "Character"}: ${m.text}`).join("\n") || "(start of the scene)";
   const lines = isScene ? out.lines.map((l, i) => ({ index: i, speaker: l.speaker, text: l.text, expected: c.lines[l.speaker] || "(no expectation written for this speaker)" }))
     : [{ index: 0, speaker: "character", text: out.reply, expected: c.reply }];
   const expectRound = isScene ? `\n<round_expectations>\n${JSON.stringify(c.round, null, 2)}\n</round_expectations>\n` : "";
@@ -142,14 +153,15 @@ async function runCase(c) {
   r.ms = Math.round(performance.now() - t0);
   r.cost = costOf(out.calls);
   r.calls = out.calls.map((x) => ({ step: x.step, model: x.model, in: x.usage?.input_tokens, out: x.usage?.output_tokens }));
-  const lines = isScene ? out.lines.map((l) => ({ speaker: l.speaker, text: l.text, expect: c.lines[l.speaker] || {} })) : [{ speaker: "character", text: out.reply, expect: c.reply }];
-  r.lines = lines.map((l) => { const ch = checkLine(l.text, l.expect); return { speaker: l.speaker, text: l.text, hard_pass: ch.pass, fails: [...ch.hard, ...ch.soft].filter((x) => !x.ok).map((x) => x.id) }; });
+  const lines = isScene ? out.lines.map((l) => ({ speaker: l.speaker, text: l.text, beat: l.beat, expect: c.lines[l.speaker] || {} })) : [{ speaker: "character", text: out.reply, expect: c.reply }];
+  r.lines = lines.map((l) => { const ch = checkLine(l.text, l.expect); return { speaker: l.speaker, text: l.text, beat: l.beat, hard_pass: ch.pass, fails: [...ch.hard, ...ch.soft].filter((x) => !x.ok).map((x) => x.id) }; });
   r.hard_pass = r.lines.every((l) => l.hard_pass);
   if (isScene) {
     r.addressee = { got: out.addressee, label: c.round.addressee };
     r.first_speaker_ok = c.round.first_speaker_any_of.includes(out.lines[0]?.speaker);
     r.scene_done = { got: !!out.sceneDone, label: !!c.round.scene_done };
   } else r.scene_done = { got: !!out.scene_done, label: !!c.reply.scene_done };
+  if (c.recall) r.recall = { any_of: c.recall.any_of, got: out.lines.some((l) => c.recall.any_of.some((x) => l.text.includes(x))), in_window: factInWindow(c.history, c.recall.said) };
   r.coach = coachScore(c.critic, out.note);
   r.note = { severity: out.note.severity, issues: (out.note.issues || []).map((i) => ({ type: i.type, quote: i.quote })), natural_alternative: out.note.natural_alternative };
 
@@ -169,19 +181,23 @@ async function runCase(c) {
 console.log(`Model ${providerId}:${modelId} (coach ${coachId}); judge ${judgeModel}; ${cases.length} cases, ${concurrency} at a time`);
 const results = new Array(cases.length);
 let next = 0, done = 0;
+// what runs side by side: single cases, or in live mode whole conversations
+const groups = live ? [...new Set(cases.map((c) => c.conversation_id))].map((id) => cases.flatMap((c, i) => c.conversation_id === id ? [i] : [])) : cases.map((_, i) => [i]);
+const played = new Map();
 await Promise.all(Array.from({ length: concurrency }, async () => {
-  while (next < cases.length) {
-    const i = next++;
-    results[i] = await runCase(cases[i]);
-    const x = results[i];
+  while (next < groups.length) for (const i of groups[next++]) {
+    const c = live ? { ...cases[i], history: played.get(cases[i].conversation_id) || openingOf(sceneById.get(cases[i].scene_id)) } : cases[i];
+    const x = results[i] = await runCase(c);
+    // live: the next message follows what this model really said (after an error, the learner simply goes on)
+    if (live) played.set(c.conversation_id, [...c.history, { role: "learner", text: c.learner_text }, ...(x.lines || []).map((l) => ({ role: "agent", speaker: l.speaker, text: l.text, beat: l.beat }))]);
     done++;
     console.log(`[${done}/${cases.length}] ${x.id} ${x.error ? "ERROR " + x.error.slice(0, 120) : `${x.hard_pass ? "hard ok" : "HARD FAIL"}${x.pass === undefined ? "" : x.pass ? ", pass" : ", below 4"} ${x.ms} ms $${x.cost.cost_usd.toFixed(4)}`} | ${(x.lines || []).map((l) => l.text).join(" / ").slice(0, 90)}`);
   }
 }));
 
-const out = args.out || `eval/golden/results/${providerId}-${modelId}.json`;
+const out = args.out || `eval/golden/results/${simulated ? (live ? "simulated-live-" : "simulated-") : ""}${providerId}-${modelId}.json`;
 mkdirSync(dirname(out), { recursive: true });
-writeFileSync(out, JSON.stringify({ model: `${providerId}:${modelId}`, coach: coachId, judge: judgeModel, ran_at: new Date().toISOString(), cases: results }, null, 1));
+writeFileSync(out, JSON.stringify({ model: `${providerId}:${modelId}`, coach: coachId, set: simulated ? "simulated" : "golden", live, judge: judgeModel, ran_at: new Date().toISOString(), cases: results }, null, 1));
 const ok = results.filter((x) => !x.error);
 console.log(`\n${ok.length}/${results.length} cases answered; hard checks ${ok.filter((x) => x.hard_pass).length}/${ok.length}; judged pass ${ok.filter((x) => x.pass).length}/${ok.filter((x) => x.judge).length}; model cost $${ok.reduce((s, x) => s + x.cost.cost_usd, 0).toFixed(3)}, judge $${ok.reduce((s, x) => s + (x.judge_cost || 0), 0).toFixed(3)}. Saved ${out}`);
 await pool.end();

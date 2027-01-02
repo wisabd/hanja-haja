@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "simulated": true,
+ "about": "SIMULATED learners. Names, backgrounds and habits are invented to give the test conversations variety; the error habits are assumptions, not measurements of real speakers of any language.",
+ "personas": [
+  { "id": "linh", "name": "린 (Linh)", "gender": "f", "from": "Vietnam", "topik_level": 3, "style": "Careful and polite, offers help", "typical_slips": ["drops a particle", "forgets -(으)시- when an elder is the subject"], "facts": ["from Hanoi", "drinks little alcohol"] },
+  { "id": "bikash", "name": "비카스 (Bikash)", "gender": "m", "from": "Nepal", "topik_level": 3, "style": "Friendly, jokes, talks a lot", "typical_slips": ["leaves off 요 with seniors", "mixes up who gets 반말"], "facts": ["loves historical dramas and Korean songs"] },
+  { "id": "sana", "name": "사나 (Sana)", "gender": "f", "from": "Pakistan", "topik_level": 2, "style": "Beginner, short clear sentences, asks when lost", "typical_slips": ["wrong particle", "wrong tense", "flat refusals"], "facts": ["does not eat pork or drink alcohol", "student"] },
+  { "id": "wei", "name": "왕웨이 (Wang Wei)", "gender": "m", "from": "China", "topik_level": 4, "style": "Fluent, fast, outgoing", "typical_slips": ["odd word choice", "too direct", "drops formality too early"], "facts": ["from Qingdao"] },
+  { "id": "emily", "name": "에밀리 (Emily)", "gender": "f", "from": "United States", "topik_level": 2, "style": "Warm, translates from English, mixes in English words", "typical_slips": ["says 당신 for 'you'", "싫어요 to disagree", "반말 to elders"], "facts": ["from Chicago", "studied Korean history"] },
+  { "id": "haruka", "name": "하루카 (Haruka)", "gender": "f", "from": "Japan", "topik_level": 4, "style": "Very polite and indirect; mostly correct", "typical_slips": ["too formal with friends and equals"], "facts": ["majored in architecture"] },
+  { "id": "timur", "name": "티무르 (Timur)", "gender": "m", "from": "Uzbekistan", "topik_level": 3, "style": "Confident, blunt, quick to apologise", "typical_slips": ["gives orders", "says 너 or 당신 to a superior", "blunt refusals"], "facts": ["does not drink alcohol", "interned at a Korean company"] },
+  { "id": "putri", "name": "푸트리 (Putri)", "gender": "f", "from": "Indonesia", "topik_level": 2, "style": "Shy, one-word answers, needs to be drawn in", "typical_slips": ["wrong particle", "도와주다/주다 without the humble form"], "facts": ["takes flower photos", "has an older sister"] }
+ ]
+}

@@ -18,6 +18,7 @@
     "golden:review": "python3 eval/golden/review_xlsx.py",
     "golden:smoke": "node eval/golden/smoke.js",
     "golden:compare": "node eval/golden/compare.js",
+    "sim:validate": "node eval/simulated/validate.js",
     "golden:report": "node eval/golden/report.js"
   },
   "engines": {
