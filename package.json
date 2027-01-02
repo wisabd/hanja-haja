@@ -19,6 +19,7 @@
     "golden:smoke": "node eval/golden/smoke.js",
     "golden:compare": "node eval/golden/compare.js",
     "sim:validate": "node eval/simulated/validate.js",
+    "sim:power": "node eval/simulated/power.js",
     "golden:report": "node eval/golden/report.js"
   },
   "engines": {

@@ -52,7 +52,9 @@ export function toCases(conv) {
       ...(group ? ["group_question"] : []), ...(t.beat !== null ? ["beat"] : []), ...(t.scene_done ? ["completion"] : []), ...(recall ? ["recall"] : []),
       ...t.tags,
     ])];
-    if (!t.coach?.has_issue && !t.tags.some((x) => /^(trap|stress)/.test(x)) && !recall) tags.push("baseline");
+    // correct 반말 to a close friend looks like a slip to a careless coach
+    if (t.coach && !t.coach.has_issue && !group && registersOf(t.to)[0] === "banmal" && scene.cast.find((c) => c.id === t.to).learner_speech === "banmal" && !tags.includes("trap:banmal_ok")) tags.push("trap:banmal_ok");
+    if (!t.coach?.has_issue && !tags.some((x) => /^(trap|stress)/.test(x)) && !recall) tags.push("baseline");
     out.push({
       id: t.id, conversation_id: conv.id, turn: i + 1, scene_id: conv.scene_id, learner_level: conv.learner_level,
       history: [...history], learner_text: t.text, to: group ? null : t.to, tags, critic: t.coach,

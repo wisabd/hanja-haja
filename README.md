@@ -11,7 +11,7 @@ Node.js + Express, Postgres (Neon), plain JavaScript pages, Anthropic Claude API
 - [Deploy it (Render + Neon)](#deploy-it-render--neon)
 - [Other models](docs/MODELS.md): run Role-play and Real-life scenarios on GPT, Gemini, Qwen, EXAONE or HyperCLOVA X for comparison
 - [Golden dataset](eval/golden/README.md): labelled conversation moments and a rubric for comparing models on role-play and group scenes
-- [Simulated group conversations](eval/simulated/README.md): 24 invented learner conversations for the same comparison, turn by turn or as whole conversations
+- [Simulated group conversations](eval/simulated/README.md): 152 invented learner conversations (1,012 messages) for the same comparison, turn by turn or as whole conversations
 - [Full guide](docs/GUIDE.md): step-by-step setup for Windows and Mac, every setting, admin commands, tables and API
 
 ---

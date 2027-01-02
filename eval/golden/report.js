@@ -21,18 +21,30 @@ const ids = [...common].sort();
 
 // seeded RNG so the intervals don't change between runs
 let seed = 12345;
-const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+const rnd = () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };   // mulberry32
 const mean = (xs) => xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : NaN;
-function ci(xs, B = 2000) {
-  if (xs.length < 2) return [NaN, NaN];
-  const ms = [];
-  for (let b = 0; b < B; b++) { let s = 0; for (let i = 0; i < xs.length; i++) s += xs[Math.floor(rnd() * xs.length)]; ms.push(s / xs.length); }
-  ms.sort((a, b) => a - b);
-  return [ms[Math.floor(B * 0.025)], ms[Math.floor(B * 0.975)]];
+// The intervals resample whole conversations, not messages: messages from one conversation are alike, and counting them
+// as independent makes an interval too narrow. Golden cases stand alone, so there each case is its own group.
+// fn(case) gives that case's values (none, one or several); the statistic is their mean.
+const groupOf = (c) => c.conversation_id || c.id;
+function bootstrap(cs, fns, stat, level = 0.95, B = 4000) {
+  const groups = new Map();
+  for (const c of cs) {
+    const g = groups.get(groupOf(c)) || fns.map(() => [0, 0]);
+    fns.forEach((fn, k) => { for (const v of fn(c)) { g[k][0] += v; g[k][1]++; } });
+    groups.set(groupOf(c), g);
+  }
+  const G = [...groups.values()], total = (pick) => { const t = fns.map(() => [0, 0]); for (let i = 0; i < G.length; i++) { const g = pick(i); g.forEach(([s, n], k) => { t[k][0] += s; t[k][1] += n; }); } return stat(...t.map(([s, n]) => n ? s / n : NaN)); };
+  const point = total((i) => G[i]);
+  if (G.length < 2) return [point, NaN, NaN];
+  const ms = Array.from({ length: B }, () => total(() => G[Math.floor(rnd() * G.length)])).filter((x) => !isNaN(x)).sort((a, b) => a - b);
+  const a = (1 - level) / 2;
+  return [point, ms[Math.floor(ms.length * a)], ms[Math.min(ms.length - 1, Math.floor(ms.length * (1 - a)))]];
 }
 const pct = (x) => isNaN(x) ? "–" : `${Math.round(x * 100)}%`;
 const f2 = (x) => isNaN(x) ? "–" : x.toFixed(2);
-const withCi = (xs, fmt) => { const [lo, hi] = ci(xs); return xs.length ? `${fmt(mean(xs))} (${fmt(lo)}–${fmt(hi)})` : "–"; };
+const withCi = (cs, fn, fmt) => { const [x, lo, hi] = bootstrap(cs, [fn], (m) => m); return isNaN(x) ? "–" : `${fmt(x)} (${fmt(lo)}–${fmt(hi)})`; };
+const num = (x) => isNaN(x) ? [] : [x];
 const quant = (xs, q) => { const s = [...xs].sort((a, b) => a - b); return s.length ? s[Math.min(s.length - 1, Math.floor(q * s.length))] : NaN; };
 
 const CH = RUBRIC.rated.character.dimensions, GR = RUBRIC.rated.group.dimensions, CO = RUBRIC.rated.coach.dimensions;
@@ -63,24 +75,24 @@ const setOf = (r) => `${r.set || "golden"}${r.live ? " live" : ""}`;
 if (new Set(runs.map(setOf)).size > 1) { console.error("These files come from different sets or modes; compare like with like."); process.exit(2); }
 L.push(`# ${runs[0].set === "simulated" ? `Simulated group conversations (${runs[0].live ? "live, each model continues its own conversation" : "same scripted history for every model"})` : "Golden dataset comparison"}`, ``);
 if (runs[0].set === "simulated") L.push(`The learners are simulated, not real users.`, ``);
-L.push(`${ids.length} cases answered by every model (${ids.filter((i) => byId[0].get(i).kind === "roleplay").length} role-play, ${ids.filter((i) => byId[0].get(i).kind === "scene").length} group scenes). Judge: ${[...new Set(runs.map((r) => r.judge))].join(", ")}, blind to the model. Intervals are 95% bootstrap.`, ``);
+L.push(`${ids.length} cases answered by every model (${ids.filter((i) => byId[0].get(i).kind === "roleplay").length} role-play, ${ids.filter((i) => byId[0].get(i).kind === "scene").length} group scenes). Judge: ${[...new Set(runs.map((r) => r.judge))].join(", ")}, blind to the model. Intervals are 95% bootstrap${runs[0].set === "simulated" ? " over whole conversations" : ""}.`, ``);
 for (const [k, r] of runs.entries()) {
   const failed = r.cases.filter((c) => c.error || c.judge_error);
   if (failed.length) L.push(`- ${names[k]}: ${failed.length} case(s) left out (${failed.map((c) => `${c.id}: ${(c.error || c.judge_error).slice(0, 60)}`).slice(0, 4).join("; ")}${failed.length > 4 ? " …" : ""})`);
 }
 L.push(``, `## Headline`, ``);
 head(["", ...names]);
-row(["Pass rate (hard checks + every dimension ≥ 4)", ...per((cs) => withCi(cs.map((c) => c.pass ? 1 : 0), pct))]);
-row(["Weighted score (1–5)", ...per((cs) => withCi(cs.map(caseScore).filter((x) => !isNaN(x)), f2))]);
+row(["Pass rate (hard checks + every dimension ≥ 4)", ...per((cs) => withCi(cs, (c) => [c.pass ? 1 : 0], pct))]);
+row(["Weighted score (1–5)", ...per((cs) => withCi(cs, (c) => num(caseScore(c)), f2))]);
 row(["Hard checks passed", ...per((cs) => pct(mean(cs.map((c) => c.hard_pass ? 1 : 0))))]);
 row(["Cost per learner message (USD)", ...per((cs) => `$${mean(cs.map((c) => c.cost.cost_usd)).toFixed(4)}`)]);
 row(["Latency per message, median / p95", ...per((cs) => `${(quant(cs.map((c) => c.ms), 0.5) / 1000).toFixed(1)} s / ${(quant(cs.map((c) => c.ms), 0.95) / 1000).toFixed(1)} s`)]);
 
 L.push(``, `## Rubric dimensions (mean 1–5)`, ``);
 head(["Dimension", ...names]);
-for (const d of CH) row([`${d.name}${d.weight !== 1 ? ` (×${d.weight})` : ""}`, ...per((cs) => withCi(cs.flatMap((c) => c.judge ? c.judge.lines.map((l) => l[d.id]) : []), f2))]);
-for (const d of GR) row([`Group: ${d.name}${d.weight !== 1 ? ` (×${d.weight})` : ""}`, ...per((cs) => withCi(cs.filter((c) => c.judge?.group).map((c) => c.judge.group[d.id]), f2))]);
-for (const d of CO) row([`Coach: ${d.name}`, ...per((cs) => withCi(cs.filter((c) => c.judge?.coach).map((c) => c.judge.coach[d.id]), f2))]);
+for (const d of CH) row([`${d.name}${d.weight !== 1 ? ` (×${d.weight})` : ""}`, ...per((cs) => withCi(cs, (c) => c.judge ? c.judge.lines.map((l) => l[d.id]) : [], f2))]);
+for (const d of GR) row([`Group: ${d.name}${d.weight !== 1 ? ` (×${d.weight})` : ""}`, ...per((cs) => withCi(cs, (c) => c.judge?.group ? [c.judge.group[d.id]] : [], f2))]);
+for (const d of CO) row([`Coach: ${d.name}`, ...per((cs) => withCi(cs, (c) => c.judge?.coach ? [c.judge.coach[d.id]] : [], f2))]);
 
 L.push(``, `## Pass rate by kind of case`, ``);
 head(["Slice", "Cases", ...names]);
@@ -110,20 +122,38 @@ if (ids.some((id) => byId[0].get(id).recall)) for (const near of [true, false])
 const FAILS = ["korean_only", "length", "no_forbidden", "stays_in_frame", "register", "length_target"];
 for (const f of FAILS) row([`Lines missing \`${f}\`${["register", "length_target"].includes(f) ? " (soft)" : ""}`, ...per((cs) => String(cs.flatMap((c) => c.lines).filter((l) => l.fails.includes(f)).length))]);
 
+// Paired differences on the same cases. With several models against the first one, each interval is widened (Bonferroni)
+// so that the chance of even one false "real difference" in a row stays near 5%.
 if (runs.length > 1) {
-  L.push(``, `## Paired against ${names[0]}`, ``, `Difference on the same cases (other model minus ${names[0]}), 95% paired bootstrap. An interval that excludes 0 is a real difference on this set.`, ``);
-  head(["Model", "Pass rate Δ", "Weighted score Δ", "Cost ×", "Median latency ×"]);
-  const base = ids.map((id) => byId[0].get(id));
-  for (let k = 1; k < runs.length; k++) {
-    const cs = ids.map((id) => byId[k].get(id));
-    const dp = cs.map((c, i) => (c.pass ? 1 : 0) - (base[i].pass ? 1 : 0));
-    const ds = cs.map((c, i) => caseScore(c) - caseScore(base[i])).filter((x) => !isNaN(x));
-    const [plo, phi] = ci(dp), [slo, shi] = ci(ds);
-    const sg = (x) => (x > 0 ? "+" : "") ;
-    row([names[k], `${sg(mean(dp))}${Math.round(mean(dp) * 100)} pts (${Math.round(plo * 100)} to ${Math.round(phi * 100)})`, `${sg(mean(ds))}${f2(mean(ds))} (${f2(slo)} to ${f2(shi)})`,
-      `${(mean(cs.map((c) => c.cost.cost_usd)) / mean(base.map((c) => c.cost.cost_usd))).toFixed(2)}×`,
-      `${(quant(cs.map((c) => c.ms), 0.5) / quant(base.map((c) => c.ms), 0.5)).toFixed(2)}×`]);
+  const k = runs.length - 1, level = 1 - 0.05 / k;
+  L.push(``, `## Paired against ${names[0]}`, ``, `Other model minus ${names[0]} on the same cases, with ${(level * 100).toFixed(1)}% intervals${k > 1 ? ` (widened because ${k} models are compared)` : ""}. **Bold** means the interval excludes 0: a real difference on this set.`, ``);
+  head(["Difference", ...names.slice(1)]);
+  const flag = (c) => c.coach ? [c.coach.flagged ? 1 : 0] : [];
+  const registerOk = (c) => c.lines.map((l) => l.fails.includes("register") ? 0 : 1);
+  const METRICS = [
+    ["Coach: real slips caught", (c) => c.coach?.label ? flag(c) : [], "pts"],
+    ["Coach: false alarms (lower is better)", (c) => c.coach && !c.coach.label ? flag(c) : [], "pts"],
+    ["Lines at the right speech level", registerOk, "pts"],
+    ["Pass rate", (c) => c.judge ? [c.pass ? 1 : 0] : [], "pts"],
+    ["Weighted score (1–5)", (c) => num(caseScore(c)), "score"],
+    ["Remembers the learner's facts (inside both windows)", null, "pts"],
+  ];
+  for (const [name, fn, unit] of METRICS) {
+    const cells = runs.slice(1).map((_, i) => {
+      const m = i + 1, pairs = ids.map((id) => ({ id, conversation_id: byId[0].get(id).conversation_id, a: byId[0].get(id), b: byId[m].get(id) }));
+      const f = fn || ((c) => c.recall ? [c.recall.got ? 1 : 0] : []);
+      const use = fn ? pairs : pairs.filter((p) => p.a.recall?.in_window && p.b.recall?.in_window);
+      const [x, lo, hi] = bootstrap(use, [(p) => f(p.a), (p) => f(p.b)], (a, b) => b - a, level);
+      if (isNaN(x)) return "–";
+      const show = (v) => unit === "pts" ? `${v > 0 ? "+" : ""}${(v * 100).toFixed(1)}` : `${v > 0 ? "+" : ""}${f2(v)}`;
+      const text = `${show(x)}${unit === "pts" ? " pts" : ""} (${show(lo)} to ${show(hi)})`;
+      return lo > 0 || hi < 0 ? `**${text}**` : text;
+    });
+    if (cells.some((c) => c !== "–")) row([name, ...cells]);
   }
+  const base = ids.map((id) => byId[0].get(id)), other = runs.slice(1).map((_, i) => ids.map((id) => byId[i + 1].get(id)));
+  row(["Cost", ...other.map((cs) => `${(mean(cs.map((c) => c.cost.cost_usd)) / mean(base.map((c) => c.cost.cost_usd))).toFixed(2)}×`)]);
+  row(["Median latency", ...other.map((cs) => `${(quant(cs.map((c) => c.ms), 0.5) / quant(base.map((c) => c.ms), 0.5)).toFixed(2)}×`)]);
 }
 
 // the cases where the models disagree most, with their lines, for a person to read

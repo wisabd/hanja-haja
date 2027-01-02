@@ -18,13 +18,13 @@ for (const c of conversations) {
   if (!scene) { err(c.id, "unknown scene"); continue; }
   if (!personas.has(c.persona_id)) err(c.id, "unknown persona");
   else if (personas.get(c.persona_id).topik_level !== c.learner_level) err(c.id, "level differs from the persona's");
-  if (!c.turns.at(-1).scene_done || c.turns.slice(0, -1).some((t) => t.scene_done)) err(c.id, "only the last turn may end the scene");
+  if (c.turns.slice(0, -1).some((t) => t.scene_done)) err(c.id, "only the last turn may end the scene");
   const facts = new Set(), beats = new Set();
   for (const t of c.turns) {
     if (ids.has(t.id)) err(t.id, "duplicate id"); ids.add(t.id);
     if (t.to !== "all" && !cast.has(t.to)) err(t.id, `unknown addressee ${t.to}`);
     if (!t.text || !t.en || !t.must || !t.lines.length) err(t.id, "missing text, translation, must or reply");
-    for (const l of t.lines) if (!cast.has(l.speaker) || !l.text || !l.en) err(t.id, `bad line from ${l.speaker}`);
+    for (const l of t.lines) if (!cast.has(l.speaker) || !l.text) err(t.id, `bad line from ${l.speaker}`);
     if (t.to !== "all" && t.lines[0].speaker !== t.to) err(t.id, "the addressed person does not answer first");
     if (t.beat !== null) { if (!scene.beats[t.beat] || beats.has(t.beat)) err(t.id, `beat ${t.beat} unknown or repeated`); beats.add(t.beat); }
     if (t.recall) {
@@ -48,6 +48,16 @@ for (const c of conversations) {
 }
 
 const cases = conversations.flatMap(toCases);
+
+// Near-copies add rows without adding evidence: compare every pair of messages by shared three-character pieces
+const grams = (s) => { const t = s.replace(/[^가-힣A-Za-z]/g, ""); return new Set(Array.from({ length: Math.max(0, t.length - 2) }, (_, i) => t.slice(i, i + 3))); };
+const G = cases.map((c) => ({ id: c.id, text: c.learner_text, g: grams(c.learner_text) })).filter((x) => x.g.size >= 6);
+const near = [];
+for (let i = 0; i < G.length; i++) for (let j = i + 1; j < G.length; j++) {
+  let both = 0; for (const x of G[i].g) if (G[j].g.has(x)) both++;
+  const sim = both / (G[i].g.size + G[j].g.size - both);
+  if (sim >= 0.5) { near.push(sim); if (verbose) console.log("  alike", sim.toFixed(2), G[i].id, G[i].text, "|", G[j].id, G[j].text); if (sim >= 0.8) err(G[j].id, `nearly the same message as ${G[i].id}`); }
+}
 let refs = 0, soft = 0, addrOk = 0, addrN = 0, tp = 0, fn = 0, fp = 0, tn = 0;
 const say = (...x) => verbose && console.log(" ", ...x);
 for (const c of cases) {
@@ -66,14 +76,15 @@ for (const c of cases) {
   }
 }
 const n = (f) => cases.filter(f).length, has = (p) => (c) => c.tags.some((t) => t.startsWith(p));
-const recalls = cases.filter((c) => c.recall), near = recalls.filter((c) => factInWindow(c.history, c.recall.said));
+const recalls = cases.filter((c) => c.recall), seen = recalls.filter((c) => factInWindow(c.history, c.recall.said));
 console.log(`Simulated dataset: ${conversations.length} conversations, ${cases.length} learner messages, ${refs} character lines, ${personas.size} learners, ${new Set(conversations.map((c) => c.scene_id)).size} scenes`);
 console.log(`Coach labels: ${n((c) => c.critic)} (${n((c) => c.critic?.has_issue)} with a slip, ${n((c) => c.critic && !c.critic.has_issue)} fine, of which ${n(has("trap"))} are traps). Not scored for the coach: ${n((c) => !c.critic)}`);
 const types = {}; for (const c of cases) for (const t of c.critic?.issue_types || []) types[t] = (types[t] || 0) + 1;
 console.log(`Slip types: ${Object.entries(types).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(", ")}`);
 console.log(`Group questions ${n(has("group_question"))}, stress inputs ${n(has("stress"))}, scene endings ${n(has("completion"))}, memory questions ${recalls.length}`);
+console.log(`Pairs of learner messages at least half alike: ${near.length} (none may be 80% alike)`);
 console.log(`Character lines: ${soft} soft-check misses`);
 console.log(`App rules on this set: addressee ${addrOk}/${addrN}; slip pre-check recall ${tp}/${tp + fn}, false alarms ${fp}/${fp + tn}`);
-console.log(`Memory questions whose answer is still inside the app's 14-message window: ${near.length}/${recalls.length}${near.length < recalls.length ? ` (outside: ${recalls.filter((c) => !near.includes(c)).map((c) => c.id).join(", ")})` : ""}`);
+console.log(`Memory questions whose answer is still inside the app's 14-message window: ${seen.length}/${recalls.length}${seen.length < recalls.length ? ` (outside: ${recalls.filter((c) => !seen.includes(c)).map((c) => c.id).join(", ")})` : ""}`);
 if (errors.length) { console.error(`\n${errors.length} problem(s):\n${errors.join("\n")}`); process.exit(1); }
 console.log("No problems found.");

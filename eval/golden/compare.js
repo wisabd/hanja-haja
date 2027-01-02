@@ -142,7 +142,7 @@ const clamp = (n) => Math.min(5, Math.max(1, Math.round(Number(n) || 1)));
 async function runCase(c) {
   const isScene = !!c.scene_id;
   const session = { scenario_id: c.scenario_id || c.scene_id, learner_level: c.learner_level, messages: c.history };
-  const r = { id: c.id, kind: isScene ? "scene" : "roleplay", tags: c.tags, learner_text: c.learner_text };
+  const r = { id: c.id, kind: isScene ? "scene" : "roleplay", tags: c.tags, learner_text: c.learner_text, ...(c.conversation_id ? { conversation_id: c.conversation_id } : {}) };
   const t0 = performance.now();
   let out;
   try {
